@@ -20,8 +20,8 @@ curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/in
 # Install the zero-dependency Python SDK
 pip install ashline
 
-# Try immediately with the bundled 7-day sample (454 events, no API key required)
-ashline analyze examples/demo.jsonl --offline
+# Try immediately with the hosted 7-day sample (454 events, no clone or API key required)
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
 
 # Export FinOps FOCUS 1.5 daily-rollup CSV
 ashline analyze --format focus > costs.focus.csv

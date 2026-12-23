@@ -993,7 +993,7 @@
 
           <div class="cmd-line">
             <span class="dollar">$</span>
-            <span id="cmdText">ashline analyze examples/demo.jsonl --offline</span>
+            <span id="cmdText">curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -</span>
             <span class="cursor" aria-hidden="true"></span>
           </div>
 
@@ -1254,8 +1254,8 @@ client = ashline.<span class="syn-fn">wrap</span>(OpenAI(), app_id=<span class="
             <div class="step-left"><span class="step-num">3</span>Analyze locally &amp; export FOCUS 1.5</div>
             <button class="mini-copy" type="button" data-copy-el="code-step3">Copy</button>
           </div>
-          <pre id="code-step3" class="step-code"><span class="syn-cm"># Try immediately with the bundled 7-day sample (454 events, no API key needed)</span>
-ashline analyze examples/demo.jsonl --offline
+          <pre id="code-step3" class="step-code"><span class="syn-cm"># Try immediately with the hosted 7-day sample (454 events, no clone or API key needed)</span>
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
 
 <span class="syn-cm"># Analyze your own local events by feature &amp; model</span>
 ashline analyze --by feature,model
@@ -1314,7 +1314,7 @@ ashline prune --keep 30d --dry-run</pre>
 
       var TERM_DATA = {
         feature: {
-          cmd: "ashline analyze examples/demo.jsonl --offline",
+          cmd: "curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -",
           html:
             '<span class="c-dim">Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z\n' +
             'Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD\n' +
@@ -1345,7 +1345,7 @@ ashline prune --keep 30d --dry-run</pre>
             '           126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.'
         },
         both: {
-          cmd: "ashline analyze examples/demo.jsonl --offline --by feature,model",
+          cmd: "curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze - --by feature,model",
           html:
             '<span class="c-dim">Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z\n' +
             'Source: examples/demo.jsonl  |  Grouped by: feature,model  |  Currency: USD\n' +
@@ -1366,7 +1366,7 @@ ashline prune --keep 30d --dry-run</pre>
             '  <span class="c-dim">Tip: wrap unattributed call sites with ashline.context(feature="...") to close blind spots.</span>'
         },
         focus: {
-          cmd: "ashline analyze examples/demo.jsonl --offline --format focus",
+          cmd: "curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze - --format focus",
           html:
             '<span class="c-muted">ChargePeriodStart,ChargePeriodEnd,ServiceProviderName,ServiceCategory,ServiceName,ChargeCategory,SkuId,ResourceName,BillingCurrency,BilledCost,EffectiveCost,ConsumedQuantity,ConsumedUnit,Tags,x_AshlineCostBasis,x_AshlineCalls,x_AshlineTokensIn,x_AshlineTokensOut,x_AshlineTokensCached</span>\n' +
             '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-3-5-sonnet-20241022<span class="c-dim">,support-bot,USD,,</span><span class="c-green">5.305743</span><span class="c-dim">,2822583,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""doc-summary"",""team"":""knowledge""}"</span><span class="c-dim">,estimated,15,2696854,125729,1790108</span>\n' +
@@ -1378,7 +1378,7 @@ ashline prune --keep 30d --dry-run</pre>
             '<span class="c-cyan"># FOCUS 1.5 compliant (first 6 daily rollup rows shown):</span> uses ServiceProviderName; BilledCost stays empty until real invoice reconciliation.'
         },
         json: {
-          cmd: "ashline analyze examples/demo.jsonl --offline --format json",
+          cmd: "curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze - --format json",
           html:
             '{\n' +
             '  <span class="c-key">"source"</span>: <span class="c-str">"examples/demo.jsonl"</span>,\n' +

@@ -49,14 +49,14 @@ Install the standalone Go CLI with one line (checksum-verified from [GitHub Rele
 # Install the Go CLI binary (Linux / macOS, SHA-256 verified)
 curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
 
-# Feature-level spend attribution + deterministic Tier 1 / Tier 2 suggestions
-ashline analyze examples/demo.jsonl --offline
+# Feature-level spend attribution + deterministic Tier 1 / Tier 2 suggestions (no repo clone needed)
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
 
 # Export FinOps FOCUS 1.5 daily-rollup CSV
-ashline analyze examples/demo.jsonl --offline --format focus
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze - --format focus
 ```
 
-> The CLI (`ashline`) and Python SDK (`pip install ashline`) are separate packages. Install the CLI for `ashline analyze` and the Python SDK inside your app.
+> Air-gapped or strict zero-egress environment? Append `--offline` to use the embedded model pricing snapshot. The CLI (`ashline`) and Python SDK (`pip install ashline`) are separate packages. Install the CLI for `ashline analyze` and the Python SDK inside your app.
 
 ## Add to Your App in 3 Steps
 
