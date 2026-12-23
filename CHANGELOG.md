@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-23
+
+### Added
+
+- **Python SDK UTC daily log rotation & opt-in retention**: Default zero-config exporter now writes `.ashline/events-YYYY-MM-DD.jsonl` (multi-process `O_APPEND` safe). Explicit single-file `log_path` / `ASHLINE_LOG_PATH` stays single-file for full backward compatibility unless `ASHLINE_ROTATE=daily` is set (`ASHLINE_ROTATE=none` forces single `events.jsonl`). Optional `ASHLINE_RETENTION_DAYS=<N>` prunes expired daily files at most once per UTC day without deleting undated `events.jsonl` or unrelated files.
+- **Go CLI directory scanning, `--since`, and `ashline prune`**: `ashline analyze` now defaults to scanning `.ashline/` (supporting daily rotated files, legacy `events.jsonl`, explicit single files, and `-` stdin) and adds `--since <range>` (`7d`, `24h`, `YYYY-MM-DD`, RFC 3339) to skip out-of-range files. Added `ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]` to safely remove expired daily files while preserving undated `events.jsonl`.
+
 ## [0.1.4] - 2026-12-23
 
 ### Added

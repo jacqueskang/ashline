@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Any, TypeGuard
 
 SCHEMA_VERSION = "1"
-SDK_VERSION = "0.1.4"
+SDK_VERSION = "0.1.5"
 SDK_NAME = f"ashline-python/{SDK_VERSION}"
 DEFAULT_APP_ID = "default"
 DEFAULT_PROVIDER = "openai"

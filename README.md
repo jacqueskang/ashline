@@ -37,7 +37,7 @@ Recommendations
            126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
 ```
 
-> **Status:** Phase 1 (`v0.1.4`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.1.5`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## Try It in 5 Seconds (No API Key Required)
 
@@ -180,9 +180,9 @@ kubectl logs -l app=support-bot --since=24h \
   | ashline analyze - --by feature,model
 ```
 
-## `v0.1.4` Support Scope
+## `v0.1.5` Support Scope
 
-**Included in `v0.1.4`:**
+**Included in `v0.1.5`:**
 
 - **Python SDK (`ashline`)**:
   - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways with automatic `provider` inference for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, etc.)

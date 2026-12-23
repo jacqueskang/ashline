@@ -22,7 +22,7 @@ const (
 	// MaxResponseBytes bounds the maximum accepted HTTP response body (2 MiB).
 	MaxResponseBytes = 2 << 20
 	// UserAgent is the generic User-Agent sent on pull-only requests.
-	UserAgent = "ashline-cli/0.1.4"
+	UserAgent = "ashline-cli/0.1.5"
 
 	cacheFileName = "intel.v1.json"
 	metaFileName  = "intel.v1.meta.json"
