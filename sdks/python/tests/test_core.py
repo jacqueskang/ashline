@@ -1,0 +1,362 @@
+"""Core SDK tests: public API, contextvars, exporters, fail-open, record(), and base_url."""
+
+from __future__ import annotations
+
+import importlib
+import io
+import json
+import os
+import sys
+import threading
+import types
+from contextlib import redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import ashline
+from _helpers import SDKTestCase, assert_valid_event, read_jsonl
+
+
+class _MinCompletions:
+    def __init__(self, handler) -> None:
+        self._handler = handler
+
+    def create(self, *args, **kwargs):
+        return self._handler(*args, **kwargs)
+
+
+def _min_response(model: str = "gpt-4.1-mini") -> SimpleNamespace:
+    return SimpleNamespace(
+        model=model,
+        usage=SimpleNamespace(prompt_tokens=120, completion_tokens=45, prompt_tokens_details=None),
+        choices=[SimpleNamespace(message=SimpleNamespace(content="default response content"))],
+    )
+
+
+class _MinOpenAI:
+    def __init__(self, handler=None, *, base_url: object = "https://api.openai.com/v1") -> None:
+        self.base_url = base_url
+        self.chat = SimpleNamespace(
+            completions=_MinCompletions(handler or (lambda *a, **kw: _min_response()))
+        )
+        self.responses = _MinCompletions(lambda *a, **kw: _min_response())
+
+
+class _MinAnthropic:
+    def __init__(self) -> None:
+        self.messages = _MinCompletions(
+            lambda *a, **kw: SimpleNamespace(
+                model="claude-sonnet-4-5",
+                usage=SimpleNamespace(
+                    input_tokens=100,
+                    output_tokens=40,
+                    cache_read_input_tokens=None,
+                    cache_creation_input_tokens=None,
+                ),
+            )
+        )
+
+
+class _MinGoogleClient:
+    pass
+
+
+def _build_modules() -> dict[str, types.ModuleType]:
+    openai_mod = types.ModuleType("openai")
+    openai_mod.OpenAI = _MinOpenAI
+    openai_mod.AsyncOpenAI = type("AsyncOpenAI", (), {})
+    ant_mod = types.ModuleType("anthropic")
+    ant_mod.Anthropic = _MinAnthropic
+    ant_mod.AsyncAnthropic = type("AsyncAnthropic", (), {})
+    google_mod = types.ModuleType("google.genai")
+    google_mod.Client = _MinGoogleClient
+    return {"openai": openai_mod, "anthropic": ant_mod, "google.genai": google_mod}
+
+
+class AshlineCoreTests(SDKTestCase):
+    extra_modules = _build_modules()
+
+    def test_public_api_surface(self) -> None:
+        self.assertEqual(set(ashline.__all__), {"__version__", "context", "record", "wrap"})
+        self.assertEqual(ashline.__version__, "0.1.3")
+
+    def test_import_without_optional_sdks_installed(self) -> None:
+        with mock.patch.dict(sys.modules, {"openai": None}, clear=False):
+            mod = importlib.reload(ashline)
+            self.assertEqual(mod.__version__, "0.1.3")
+            with self.assertRaises(TypeError):
+                mod.wrap(object())
+
+        with mock.patch.dict(sys.modules, {"openai": None, "anthropic": None}, clear=False):
+            with self.assertRaises(TypeError):
+                ashline.wrap(object())
+
+        with mock.patch.dict(
+            sys.modules, {"google.genai": None, "google.genai.client": None}, clear=False
+        ):
+            with self.assertRaises(TypeError):
+                ashline.wrap(_MinGoogleClient(), log_path=self.log_path)
+
+        client = ashline.wrap(_MinAnthropic(), provider="bedrock-claude", log_path=self.log_path)
+        client.messages.create(model="claude-sonnet-4-5", max_tokens=64, messages=[])
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), 1)
+        assert_valid_event(self, events[0])
+        self.assertEqual(events[0]["provider"], "bedrock-claude")
+
+    def test_wrap_rejects_unsupported_client(self) -> None:
+        class UnsupportedClient:
+            pass
+
+        with self.assertRaises(TypeError):
+            ashline.wrap(UnsupportedClient())
+
+    def test_nested_context_merge_restore_and_precedence(self) -> None:
+        os.environ["ASHLINE_APP_ID"] = "env-app"
+        os.environ["ASHLINE_ENV"] = "env-stage"
+
+        client = ashline.wrap(
+            _MinOpenAI(),
+            app_id="wrap-app",
+            env="wrap-env",
+            team="wrap-team",
+            log_path=self.log_path,
+        )
+        with ashline.context(feature="outer", session_id="s1"):
+            client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+            with ashline.context(
+                feature="inner",
+                app_id="ctx-app",
+                team="ctx-team",
+                env="ctx-env",
+                session_id=None,
+            ):
+                client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+            client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+        client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+
+        env_client = ashline.wrap(_MinOpenAI(), log_path=self.log_path)
+        env_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+
+        os.environ.pop("ASHLINE_APP_ID", None)
+        os.environ.pop("ASHLINE_ENV", None)
+        default_client = ashline.wrap(_MinOpenAI(), log_path=self.log_path)
+        default_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), 6)
+        for ev in events:
+            assert_valid_event(self, ev)
+
+        e_outer, e_inner, e_restored, e_wrap, e_env, e_default = events
+        self.assertEqual(e_outer["feature"], "outer")
+        self.assertEqual(e_outer["session_id"], "s1")
+        self.assertEqual(e_outer["app_id"], "wrap-app")
+        self.assertEqual(e_inner["feature"], "inner")
+        self.assertEqual(e_inner["session_id"], "s1")
+        self.assertEqual(e_inner["app_id"], "ctx-app")
+        self.assertEqual(e_inner["team"], "ctx-team")
+        self.assertEqual(e_inner["env"], "ctx-env")
+        self.assertEqual(e_restored["feature"], "outer")
+        self.assertEqual(e_restored["app_id"], "wrap-app")
+        self.assertNotIn("feature", e_wrap)
+        self.assertEqual(e_wrap["app_id"], "wrap-app")
+        self.assertEqual(e_env["app_id"], "env-app")
+        self.assertEqual(e_env["env"], "env-stage")
+        self.assertEqual(e_default["app_id"], "default")
+        self.assertNotIn("env", e_default)
+        self.assertEqual(e_default["provider"], "openai")
+
+    def test_file_exporter_multithreaded_and_stdout_and_invalid_exporter(self) -> None:
+        client = ashline.wrap(
+            _MinOpenAI(), app_id="mt-app", exporter="file", log_path=self.log_path
+        )
+        num_threads, per_thread = 10, 15
+
+        def worker(tid: int) -> None:
+            with ashline.context(feature=f"thread-{tid}"):
+                for _ in range(per_thread):
+                    client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(num_threads)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), num_threads * per_thread)
+        for ev in events:
+            assert_valid_event(self, ev)
+
+        buf = io.StringIO()
+        stdout_client = ashline.wrap(_MinOpenAI(), app_id="out-app", exporter="stdout")
+        with redirect_stdout(buf):
+            stdout_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+        lines = [line for line in buf.getvalue().splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1)
+        out_event = json.loads(lines[0])
+        assert_valid_event(self, out_event)
+        self.assertEqual(out_event["app_id"], "out-app")
+
+        noop_log = Path(self._tmpdir.name) / "should_not_exist.jsonl"
+        with self.assertLogs("ashline", level="WARNING") as cm:
+            bad_client = ashline.wrap(_MinOpenAI(), exporter="invalid-dest", log_path=noop_log)
+            bad_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+            bad_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+        self.assertEqual(len(cm.output), 1)
+        self.assertIn("invalid exporter", cm.output[0])
+        self.assertFalse(noop_log.exists())
+
+        env_log = Path(self._tmpdir.name) / "from_env" / "events.jsonl"
+        os.environ["ASHLINE_EXPORTER"] = "file"
+        os.environ["ASHLINE_LOG_PATH"] = str(env_log)
+        ashline.wrap(_MinOpenAI()).chat.completions.create(model="gpt-4.1-mini", messages=[])
+        self.assertEqual(len(read_jsonl(env_log)), 1)
+
+    def test_fail_open_when_log_path_unwritable_or_exporter_raises(self) -> None:
+        blocker = Path(self._tmpdir.name) / "not_a_dir"
+        blocker.write_text("blocker", encoding="utf-8")
+        bad_path = blocker / "events.jsonl"
+
+        client = ashline.wrap(_MinOpenAI(), log_path=bad_path)
+        with self.assertLogs("ashline", level="DEBUG"):
+            resp = client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+        self.assertEqual(resp.choices[0].message.content, "default response content")
+
+        with mock.patch(
+            "ashline._exporter._FileExporter.emit", side_effect=RuntimeError("disk exploded")
+        ):
+            c_ok = ashline.wrap(_MinOpenAI(), log_path=self.log_path)
+            with self.assertLogs("ashline", level="DEBUG"):
+                resp2 = c_ok.chat.completions.create(model="gpt-4.1-mini", messages=[])
+            self.assertEqual(resp2.usage.prompt_tokens, 120)
+
+            orig = ValueError("original llm error")
+            c_err = ashline.wrap(
+                _MinOpenAI(lambda *a, **kw: (_ for _ in ()).throw(orig)),
+                log_path=self.log_path,
+            )
+            with self.assertRaises(ValueError) as raised:
+                c_err.chat.completions.create(model="gpt-4.1-mini", messages=[])
+            self.assertIs(raised.exception, orig)
+
+    def test_wrap_infers_provider_from_base_url(self) -> None:
+        class _URLLike:
+            def __init__(self, value: str) -> None:
+                self._value = value
+
+            def __str__(self) -> str:
+                return self._value
+
+        cases: list[tuple[str | _URLLike, str | None, str, str]] = [
+            ("https://api.mistral.ai/v1", None, "mistral-5-nano", "mistral"),
+            ("https://api.deepseek.com/v1", None, "deepseek-v4-flash", "deepseek"),
+            ("https://api.x.ai/v1", None, "grok-4.5", "xai"),
+            (
+                "https://generativelanguage.googleapis.com/v1beta/openai/",
+                None,
+                "gemini-2.5-flash",
+                "google",
+            ),
+            ("https://openrouter.ai/api/v1", None, "mistral/mistral-5-nano", "openrouter"),
+            (_URLLike("https://api.mistral.ai/v1/"), None, "mistral-5-nano", "mistral"),
+            ("https://llm.internal.corp/v1", None, "gpt-4.1-mini", "openai"),
+            ("https://api.mistral.ai/v1", "custom-gw", "mistral-5-nano", "custom-gw"),
+        ]
+
+        for base_url, explicit_provider, model, _expected_provider in cases:
+            with self.subTest(base_url=str(base_url), explicit_provider=explicit_provider):
+                raw_client = _MinOpenAI(
+                    lambda *a, m=model, **kw: _min_response(model=m), base_url=base_url
+                )
+                client = ashline.wrap(
+                    raw_client, provider=explicit_provider, log_path=self.log_path
+                )
+                client.chat.completions.create(
+                    model=model, messages=[{"role": "user", "content": "hi"}]
+                )
+
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), len(cases))
+        for ev, (_, _, model, expected_provider) in zip(events, cases, strict=True):
+            assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], expected_provider)
+            self.assertEqual(ev["model"], model)
+
+    def test_record_manual_event_and_context_precedence(self) -> None:
+        with ashline.context(
+            feature="doc-qa", team="platform", env="prod", session_id="sess_1", app_id="my-app"
+        ):
+            ashline.record(
+                provider="mistral",
+                model="mistral-5-nano",
+                tokens_in=500,
+                tokens_out=120,
+                tokens_cached=200,
+                latency_ms=310,
+                is_stream=False,
+                log_path=self.log_path,
+            )
+            ashline.record(
+                provider="google",
+                model="gemini-2.5-flash",
+                tokens_in=100,
+                tokens_out=25,
+                feature="override-feat",
+                app_id="override-app",
+                log_path=self.log_path,
+            )
+            ashline.record(
+                provider="deepseek",
+                model="deepseek-v4-flash",
+                tokens_in=80,
+                tokens_out=20,
+                log_path=self.log_path,
+            )
+
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), 3)
+        for ev in events:
+            assert_valid_event(self, ev)
+
+        self.assertEqual(events[0]["provider"], "mistral")
+        self.assertEqual(events[0]["model"], "mistral-5-nano")
+        self.assertEqual(events[0]["tokens_in"], 500)
+        self.assertEqual(events[0]["tokens_out"], 120)
+        self.assertEqual(events[0]["tokens_cached"], 200)
+        self.assertEqual(events[0]["latency_ms"], 310)
+        self.assertIs(events[0]["is_stream"], False)
+        self.assertEqual(events[0]["feature"], "doc-qa")
+        self.assertEqual(events[0]["app_id"], "my-app")
+        self.assertEqual(events[0]["outcome_status"], "success")
+
+        self.assertEqual(events[1]["feature"], "override-feat")
+        self.assertEqual(events[1]["app_id"], "override-app")
+        self.assertEqual(events[1]["team"], "platform")
+
+        self.assertEqual(events[2]["feature"], "doc-qa")
+        self.assertEqual(events[2]["app_id"], "my-app")
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            ashline.record(
+                provider="mistral",
+                model="mistral-5-nano",
+                tokens_in=10,
+                tokens_out=5,
+                exporter="stdout",
+            )
+        stdout_event = json.loads(buf.getvalue().strip())
+        assert_valid_event(self, stdout_event)
+        self.assertEqual(stdout_event["provider"], "mistral")
+
+        with mock.patch("ashline._record.build_exporter", side_effect=RuntimeError("boom")):
+            ashline.record(
+                provider="mistral",
+                model="mistral-5-nano",
+                tokens_in=1,
+                tokens_out=1,
+                log_path=self.log_path,
+            )
