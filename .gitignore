@@ -1,0 +1,42 @@
+# Ashline local runtime output (keep schema/examples/*.jsonl tracked)
+.ashline/
+*.local.jsonl
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+/bin/
+/dist/
+cli/ashline
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+sdks/python/build/
+sdks/python/dist/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
