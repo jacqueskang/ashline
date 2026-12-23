@@ -24,30 +24,62 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jacqueskang/ashline/cli/internal/intel"
 )
 
 const (
-	defaultCuratedPath     = "intel/curated.v1.json"
-	defaultModelsDevURL    = "https://models.dev/api.json"
-	defaultLiteLLMURL      = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-	defaultLiveURL         = intel.DefaultURL
-	defaultMaxJumpPct      = 50.0
-	defaultMaxSourceDiff   = 5.0
-	defaultHTTPTimeout     = 30 * time.Second
-	maxUpstreamBytes       = 64 << 20 // 64 MiB safety cap
-	userAgent              = "ashline-intelgen/1"
-	exitCodeOK             = 0
-	exitCodeError          = 1
-	exitCodeCircuitBreaker = 2
+	defaultCuratedPath      = "intel/curated.v1.json"
+	defaultModelsDevURL     = "https://models.dev/api.json"
+	defaultLiteLLMURL       = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+	defaultLiveURL          = intel.DefaultURL
+	defaultMaxJumpPct       = 50.0
+	defaultMaxSourceDiff    = 5.0
+	defaultMaxDropPct       = 30.0
+	minBaselineForDropGuard = 20
+	defaultHTTPTimeout      = 30 * time.Second
+	maxUpstreamBytes        = 64 << 20 // 64 MiB safety cap
+	userAgent               = "ashline-intelgen/1"
+	exitCodeOK              = 0
+	exitCodeError           = 1
+	exitCodeCircuitBreaker  = 2
+)
+
+var (
+	providerPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+
+	nonChatSubstrings = []string{
+		"-tts",
+		"-image",
+		"-embedding",
+		"-embed",
+		"-whisper",
+		"-transcribe",
+		"-realtime",
+		"-audio",
+		"-live-preview",
+		"text-embedding",
+		"dall-e",
+		"voxtral",
+	}
+
+	nonChatPrefixes = []string{
+		"tts-",
+		"whisper-",
+		"sora-",
+		"imagen-",
+		"veo-",
+	}
 )
 
 type curatedFile struct {
 	SchemaVersion string                  `json:"schema_version"`
+	AutoProviders []string                `json:"auto_providers,omitempty"`
 	Models        map[string]curatedModel `json:"models"`
 }
 
@@ -113,7 +145,13 @@ type modelsDevProvider struct {
 }
 
 type modelsDevModel struct {
-	Cost *modelsDevCost `json:"cost"`
+	Cost       *modelsDevCost       `json:"cost"`
+	Modalities *modelsDevModalities `json:"modalities,omitempty"`
+}
+
+type modelsDevModalities struct {
+	Input  []string `json:"input,omitempty"`
+	Output []string `json:"output,omitempty"`
 }
 
 type modelsDevCost struct {
@@ -138,6 +176,18 @@ type modelDiff struct {
 	Details []string
 }
 
+type runStats struct {
+	total          int
+	curated        int
+	auto           int
+	dual           int
+	single         int
+	static         int
+	overrides      int
+	skippedAuto    []string
+	providerCounts map[string]int
+}
+
 type config struct {
 	curatedPath   string
 	modelsDevURL  string
@@ -147,6 +197,7 @@ type config struct {
 	reportOutPath string
 	maxJumpPct    float64
 	maxSourceDiff float64
+	maxDropPct    float64
 	now           func() time.Time
 	httpClient    *http.Client
 }
@@ -168,6 +219,7 @@ func run(args []string, stdout, stderr io.Writer, nowFn func() time.Time, client
 	fs.StringVar(&cfg.reportOutPath, "report-out", "", "optional Markdown diff/anomaly report output path")
 	fs.Float64Var(&cfg.maxJumpPct, "max-jump-pct", defaultMaxJumpPct, "maximum allowed price jump percentage vs baseline")
 	fs.Float64Var(&cfg.maxSourceDiff, "max-source-diff-pct", defaultMaxSourceDiff, "maximum allowed relative difference between dual sources")
+	fs.Float64Var(&cfg.maxDropPct, "max-drop-pct", defaultMaxDropPct, "maximum allowed total model count drop percentage vs baseline")
 
 	if err := fs.Parse(args); err != nil {
 		return exitCodeError
@@ -176,7 +228,7 @@ func run(args []string, stdout, stderr io.Writer, nowFn func() time.Time, client
 		fmt.Fprintln(stderr, "intelgen: --out is required")
 		return exitCodeError
 	}
-	if cfg.maxJumpPct < 0 || cfg.maxSourceDiff < 0 {
+	if cfg.maxJumpPct < 0 || cfg.maxSourceDiff < 0 || cfg.maxDropPct < 0 {
 		fmt.Fprintln(stderr, "intelgen: thresholds must be non-negative")
 		return exitCodeError
 	}
@@ -241,7 +293,8 @@ func execute(cfg config) (string, error) {
 
 	outModels := make(map[string]outputModelSpec, len(modelIDs))
 	var anomalies []string
-	dualCount, singleCount, staticCount, overrideCount := 0, 0, 0, 0
+	var skippedAuto []string
+	dualCount, singleCount, staticCount, overrideCount, autoCount := 0, 0, 0, 0, 0
 
 	for _, id := range modelIDs {
 		cm := curated.Models[id]
@@ -436,33 +489,125 @@ func execute(cfg config) (string, error) {
 			}
 
 			// Gate 3b: price jump circuit breaker vs baseline.
-			if !hasPriceOverride && baselinePack != nil {
-				if prev, ok := baselinePack.Models[id]; ok {
-					if prev.InputPer1M > 0 {
-						jump := relChangePct(prev.InputPer1M, spec.InputPer1M)
-						if jump > cfg.maxJumpPct {
-							modelAnoms = append(modelAnoms, fmt.Sprintf(
-								"`%s`: input_per_1m jumped %.2f%% > %.2f%% ($%g -> $%g)",
-								id, jump, cfg.maxJumpPct, prev.InputPer1M, spec.InputPer1M,
-							))
-						}
-					}
-					if prev.OutputPer1M > 0 {
-						jump := relChangePct(prev.OutputPer1M, spec.OutputPer1M)
-						if jump > cfg.maxJumpPct {
-							modelAnoms = append(modelAnoms, fmt.Sprintf(
-								"`%s`: output_per_1m jumped %.2f%% > %.2f%% ($%g -> $%g)",
-								id, jump, cfg.maxJumpPct, prev.OutputPer1M, spec.OutputPer1M,
-							))
-						}
-					}
-				}
+			if !hasPriceOverride {
+				modelAnoms = append(modelAnoms, checkPriceJump(id, spec, baselinePack, cfg.maxJumpPct)...)
 			}
 
 			outModels[id] = spec
 		}
 
 		anomalies = append(anomalies, modelAnoms...)
+	}
+
+	// Auto-ingestion pass across curated.AutoProviders in declared order.
+	// Curated models already in outModels always win; earlier providers win on collisions.
+	for _, rawProv := range curated.AutoProviders {
+		prov := strings.ToLower(strings.TrimSpace(rawProv))
+		mdProv, ok := mdev[prov]
+		if !ok {
+			mdProv, ok = mdev[rawProv]
+		}
+		if !ok {
+			anomalies = append(anomalies, fmt.Sprintf("auto_provider %q not found in models.dev", prov))
+			continue
+		}
+
+		autoIDs := make([]string, 0, len(mdProv.Models))
+		for id := range mdProv.Models {
+			autoIDs = append(autoIDs, id)
+		}
+		sort.Strings(autoIDs)
+
+		for _, id := range autoIDs {
+			if _, exists := outModels[id]; exists {
+				continue
+			}
+			m := mdProv.Models[id]
+			if !isAutoTextModel(id, m) {
+				continue
+			}
+			idLen := utf8.RuneCountInString(id)
+			if idLen < 1 || idLen > 128 {
+				skippedAuto = append(skippedAuto, fmt.Sprintf("`%s/%s`: model ID length %d outside [1,128]", prov, id, idLen))
+				continue
+			}
+
+			if m.Cost.CacheRead != nil && (*m.Cost.CacheRead < 0 || *m.Cost.CacheRead > *m.Cost.Input) {
+				skippedAuto = append(skippedAuto, fmt.Sprintf(
+					"`%s/%s`: invalid cache_read ($%g) relative to input ($%g)",
+					prov, id, *m.Cost.CacheRead, *m.Cost.Input,
+				))
+				continue
+			}
+			if m.Cost.CacheWrite != nil && *m.Cost.CacheWrite < 0 {
+				skippedAuto = append(skippedAuto, fmt.Sprintf(
+					"`%s/%s`: negative cache_write ($%g)",
+					prov, id, *m.Cost.CacheWrite,
+				))
+				continue
+			}
+
+			in := round6(*m.Cost.Input)
+			out := round6(*m.Cost.Output)
+			spec := outputModelSpec{
+				Provider:    prov,
+				Tier:        assignAutoTier(id, out),
+				InputPer1M:  in,
+				OutputPer1M: out,
+			}
+			if m.Cost.CacheRead != nil && *m.Cost.CacheRead > 0 && *m.Cost.CacheRead < *m.Cost.Input {
+				spec.CachedInputPer1M = round6Ptr(m.Cost.CacheRead)
+				spec.SupportsPromptCaching = true
+			}
+			if m.Cost.CacheWrite != nil && *m.Cost.CacheWrite > 0 {
+				spec.CacheWritePer1M = round6Ptr(m.Cost.CacheWrite)
+			}
+
+			// Enrich Batch API discount from LiteLLM when available.
+			if len(liteLLM) > 0 {
+				candidates := []string{id, prov + "/" + id}
+				if prov == "google" {
+					candidates = append(candidates, "gemini/"+id)
+				}
+				for _, key := range candidates {
+					if llEntry, err := lookupLiteLLM(liteLLM, key); err == nil {
+						applyLiteLLMBatch(&spec, llEntry)
+						break
+					}
+				}
+			}
+
+			// Enforce price jump circuit breaker on existing auto-ingested models.
+			anomalies = append(anomalies, checkPriceJump(id, spec, baselinePack, cfg.maxJumpPct)...)
+
+			outModels[id] = spec
+			autoCount++
+		}
+	}
+
+	// Pack-level model count drop circuit breaker.
+	if baselinePack != nil && len(baselinePack.Models) >= minBaselineForDropGuard {
+		prevCount := len(baselinePack.Models)
+		nextCount := len(outModels)
+		dropPct := (float64(prevCount-nextCount) / float64(prevCount)) * 100.0
+		if dropPct > cfg.maxDropPct {
+			anomalies = append(anomalies, fmt.Sprintf(
+				"total model count dropped %.2f%% > %.2f%% (%d -> %d)",
+				dropPct, cfg.maxDropPct, prevCount, nextCount,
+			))
+		}
+	}
+
+	stats := runStats{
+		total:          len(outModels),
+		curated:        len(modelIDs),
+		auto:           autoCount,
+		dual:           dualCount,
+		single:         singleCount,
+		static:         staticCount,
+		overrides:      overrideCount,
+		skippedAuto:    skippedAuto,
+		providerCounts: countByProvider(outModels),
 	}
 
 	now := cfg.now().UTC()
@@ -479,6 +624,14 @@ func execute(cfg config) (string, error) {
 		return "", err
 	}
 
+	// Pack size guardrail matching CLI HTTP response cap.
+	if len(candidateBytes) > intel.MaxResponseBytes {
+		anomalies = append(anomalies, fmt.Sprintf(
+			"pack size %d exceeds max %d bytes",
+			len(candidateBytes), intel.MaxResponseBytes,
+		))
+	}
+
 	// Gate 3c: strict validation against cli/internal/intel.Parse.
 	if _, err := intel.Parse(candidateBytes); err != nil {
 		anomalies = append(anomalies, fmt.Sprintf("pack schema/referential validation failed: %v", err))
@@ -487,7 +640,7 @@ func execute(cfg config) (string, error) {
 	diffs := diffModels(packToOutputModels(baselinePack), outModels)
 
 	if len(anomalies) > 0 {
-		report := buildBlockedReport(now, baselineLabel, cfg, len(outModels), dualCount, singleCount, staticCount, overrideCount, anomalies)
+		report := buildBlockedReport(now, baselineLabel, cfg, stats, anomalies)
 		if err := writeReportIfRequested(cfg.reportOutPath, report); err != nil {
 			return "", err
 		}
@@ -499,7 +652,7 @@ func execute(cfg config) (string, error) {
 		if err := writeFileAtomic(cfg.outPath, liveBytes); err != nil {
 			return "", err
 		}
-		report := buildUnchangedReport(now, baselineLabel, baselinePack.PackVersion, len(outModels), dualCount, singleCount, staticCount, overrideCount)
+		report := buildUnchangedReport(now, baselineLabel, baselinePack.PackVersion, stats)
 		if err := writeReportIfRequested(cfg.reportOutPath, report); err != nil {
 			return "", err
 		}
@@ -509,7 +662,7 @@ func execute(cfg config) (string, error) {
 	if err := writeFileAtomic(cfg.outPath, candidateBytes); err != nil {
 		return "", err
 	}
-	report := buildChangedReport(now, baselineLabel, candidate.PackVersion, len(outModels), dualCount, singleCount, staticCount, overrideCount, diffs)
+	report := buildChangedReport(now, baselineLabel, candidate.PackVersion, stats, diffs)
 	if err := writeReportIfRequested(cfg.reportOutPath, report); err != nil {
 		return "", err
 	}
@@ -537,10 +690,19 @@ func loadCurated(path string) (*curatedFile, error) {
 	if len(c.Models) == 0 {
 		return nil, errors.New("curated config has no models")
 	}
+	for i, raw := range c.AutoProviders {
+		p := strings.ToLower(strings.TrimSpace(raw))
+		if p == "" || len(p) > 64 || !providerPattern.MatchString(p) {
+			return nil, fmt.Errorf("invalid auto_providers[%d]: %q", i, raw)
+		}
+	}
 	return &c, nil
 }
 
 func needsModelsDev(c *curatedFile) bool {
+	if len(c.AutoProviders) > 0 {
+		return true
+	}
 	for _, m := range c.Models {
 		if m.Upstream != nil && m.Upstream.ModelsDev != "" {
 			return true
@@ -550,12 +712,127 @@ func needsModelsDev(c *curatedFile) bool {
 }
 
 func needsLiteLLM(c *curatedFile) bool {
+	if len(c.AutoProviders) > 0 {
+		return true
+	}
 	for _, m := range c.Models {
 		if m.Upstream != nil && m.Upstream.LiteLLM != "" {
 			return true
 		}
 	}
 	return false
+}
+
+func checkPriceJump(id string, spec outputModelSpec, baselinePack *intel.Pack, maxJumpPct float64) []string {
+	if baselinePack == nil {
+		return nil
+	}
+	prev, ok := baselinePack.Models[id]
+	if !ok {
+		return nil
+	}
+	var anoms []string
+	if prev.InputPer1M > 0 {
+		jump := relChangePct(prev.InputPer1M, spec.InputPer1M)
+		if jump > maxJumpPct {
+			anoms = append(anoms, fmt.Sprintf(
+				"`%s`: input_per_1m jumped %.2f%% > %.2f%% ($%g -> $%g)",
+				id, jump, maxJumpPct, prev.InputPer1M, spec.InputPer1M,
+			))
+		}
+	}
+	if prev.OutputPer1M > 0 {
+		jump := relChangePct(prev.OutputPer1M, spec.OutputPer1M)
+		if jump > maxJumpPct {
+			anoms = append(anoms, fmt.Sprintf(
+				"`%s`: output_per_1m jumped %.2f%% > %.2f%% ($%g -> $%g)",
+				id, jump, maxJumpPct, prev.OutputPer1M, spec.OutputPer1M,
+			))
+		}
+	}
+	return anoms
+}
+
+func isAutoTextModel(id string, m modelsDevModel) bool {
+	if m.Cost == nil || m.Cost.Input == nil || m.Cost.Output == nil {
+		return false
+	}
+	if *m.Cost.Input <= 0 || *m.Cost.Output <= 0 {
+		return false
+	}
+	if m.Modalities != nil && len(m.Modalities.Output) > 0 {
+		hasText := false
+		for _, outMod := range m.Modalities.Output {
+			if strings.EqualFold(strings.TrimSpace(outMod), "text") {
+				hasText = true
+				break
+			}
+		}
+		if !hasText {
+			return false
+		}
+	}
+	lower := strings.ToLower(id)
+	for _, pfx := range nonChatPrefixes {
+		if strings.HasPrefix(lower, pfx) {
+			return false
+		}
+	}
+	for _, sub := range nonChatSubstrings {
+		if strings.Contains(lower, sub) {
+			return false
+		}
+	}
+	return true
+}
+
+func assignAutoTier(id string, outputPer1M float64) string {
+	lower := strings.ToLower(id)
+	for _, pfx := range []string{"o1", "o3", "o4"} {
+		if lower == pfx ||
+			strings.HasPrefix(lower, pfx+"-") ||
+			strings.HasPrefix(lower, pfx+".") ||
+			strings.HasPrefix(lower, pfx+"_") {
+			return "reasoning"
+		}
+	}
+	if strings.Contains(lower, "reasoner") || strings.Contains(lower, "-r1") {
+		return "reasoning"
+	}
+	switch {
+	case outputPer1M <= 0.6:
+		return "nano"
+	case outputPer1M <= 5.0:
+		return "mini"
+	case outputPer1M <= 15.0:
+		return "mid"
+	default:
+		return "flagship"
+	}
+}
+
+func countByProvider(models map[string]outputModelSpec) map[string]int {
+	counts := make(map[string]int)
+	for _, m := range models {
+		counts[m.Provider]++
+	}
+	return counts
+}
+
+func formatProviderCounts(counts map[string]int) string {
+	if len(counts) == 0 {
+		return "none"
+	}
+	keys := make([]string, 0, len(counts))
+	for k := range counts {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s: %d", k, counts[k]))
+	}
+	return strings.Join(parts, ", ")
 }
 
 func fetchResource(target string, client *http.Client) ([]byte, int, error) {
@@ -874,24 +1151,37 @@ func writeReportIfRequested(path, content string) error {
 	return writeFileAtomic(path, []byte(content))
 }
 
-func buildUnchangedReport(now time.Time, baselineLabel, packVersion string, total, dual, single, static, overrides int) string {
+func writeStatsSection(b *strings.Builder, stats runStats) {
+	fmt.Fprintf(b, "- **Models:** %d total (%d curated [%d dual-source, %d single-source, %d static, %d override], %d auto-ingested)\n",
+		stats.total, stats.curated, stats.dual, stats.single, stats.static, stats.overrides, stats.auto)
+	fmt.Fprintf(b, "- **Providers:** %s\n", formatProviderCounts(stats.providerCounts))
+	if len(stats.skippedAuto) > 0 {
+		fmt.Fprintf(b, "- **Skipped malformed auto-ingested entries (%d):**\n", len(stats.skippedAuto))
+		for _, s := range stats.skippedAuto {
+			fmt.Fprintf(b, "  - %s\n", s)
+		}
+	}
+}
+
+func buildUnchangedReport(now time.Time, baselineLabel, packVersion string, stats runStats) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## Model Intelligence Update — Unchanged\n\n")
 	fmt.Fprintf(&b, "- **Checked at (UTC):** `%s`\n", now.Format(time.RFC3339))
 	fmt.Fprintf(&b, "- **Baseline:** %s\n", baselineLabel)
 	fmt.Fprintf(&b, "- **Pack version (preserved):** `%s`\n", packVersion)
-	fmt.Fprintf(&b, "- **Models:** %d total (%d dual-source, %d single-source, %d static, %d override)\n", total, dual, single, static, overrides)
+	writeStatsSection(&b, stats)
 	fmt.Fprintf(&b, "- **Result:** Semantic model data matches live pack; original bytes preserved for stable ETag.\n")
 	return b.String()
 }
 
-func buildChangedReport(now time.Time, baselineLabel, packVersion string, total, dual, single, static, overrides int, diffs []modelDiff) string {
+func buildChangedReport(now time.Time, baselineLabel, packVersion string, stats runStats, diffs []modelDiff) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## Model Intelligence Update — Changed\n\n")
 	fmt.Fprintf(&b, "- **Generated at (UTC):** `%s`\n", now.Format(time.RFC3339))
 	fmt.Fprintf(&b, "- **Baseline:** %s\n", baselineLabel)
 	fmt.Fprintf(&b, "- **New pack version:** `%s`\n", packVersion)
-	fmt.Fprintf(&b, "- **Models:** %d total (%d dual-source, %d single-source, %d static, %d override)\n\n", total, dual, single, static, overrides)
+	writeStatsSection(&b, stats)
+	b.WriteByte('\n')
 
 	if len(diffs) == 0 {
 		fmt.Fprintf(&b, "No semantic model changes relative to baseline (initial live pack bootstrap).\n")
@@ -906,13 +1196,14 @@ func buildChangedReport(now time.Time, baselineLabel, packVersion string, total,
 	return b.String()
 }
 
-func buildBlockedReport(now time.Time, baselineLabel string, cfg config, total, dual, single, static, overrides int, anomalies []string) string {
+func buildBlockedReport(now time.Time, baselineLabel string, cfg config, stats runStats, anomalies []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## Model Intelligence Update — BLOCKED\n\n")
 	fmt.Fprintf(&b, "- **Checked at (UTC):** `%s`\n", now.Format(time.RFC3339))
 	fmt.Fprintf(&b, "- **Baseline:** %s\n", baselineLabel)
-	fmt.Fprintf(&b, "- **Thresholds:** cross-source diff `<= %.2f%%`, price jump `<= %.2f%%`\n", cfg.maxSourceDiff, cfg.maxJumpPct)
-	fmt.Fprintf(&b, "- **Models evaluated:** %d (%d dual-source, %d single-source, %d static, %d override)\n", total, dual, single, static, overrides)
+	fmt.Fprintf(&b, "- **Thresholds:** cross-source diff `<= %.2f%%`, price jump `<= %.2f%%`, max model drop `<= %.2f%%`\n",
+		cfg.maxSourceDiff, cfg.maxJumpPct, cfg.maxDropPct)
+	writeStatsSection(&b, stats)
 	fmt.Fprintf(&b, "- **Anomalies (%d):**\n\n", len(anomalies))
 	for _, a := range anomalies {
 		fmt.Fprintf(&b, "- %s\n", a)

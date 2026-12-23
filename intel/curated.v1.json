@@ -1,5 +1,6 @@
 {
   "schema_version": "1",
+  "auto_providers": ["openai", "anthropic", "google", "deepseek", "xai", "mistral"],
   "models": {
     "gpt-4o": {
       "provider": "openai",
