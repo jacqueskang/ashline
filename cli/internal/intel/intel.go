@@ -27,7 +27,7 @@ const (
 	// CurrencyUSD is the only supported currency in schema v1.
 	CurrencyUSD = "USD"
 	// DefaultURL is the default pull-only location for the latest v1 pack.
-	DefaultURL = "https://raw.githubusercontent.com/jacqueskang/ashline/main/intel/models.v1.json"
+	DefaultURL = "https://jacqueskang.github.io/ashline/intel/v1/models.json"
 	// DefaultTTL is the local cache freshness duration before checking upstream.
 	DefaultTTL = 24 * time.Hour
 	// DefaultTimeout is the maximum duration for a single pull request.

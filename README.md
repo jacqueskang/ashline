@@ -141,7 +141,7 @@ kubectl logs -l app=support-bot --since=24h \
   - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`)
   - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
   - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
-  - Pull-only model intelligence pack (24h TTL, ETag), `--intel <file>`, `--offline`, `--refresh-intel`, and embedded fallback snapshot (`18` OpenAI & Anthropic models)
+  - Pull-only model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag), `--intel <file>`, `--offline`, `--refresh-intel`, and embedded fallback snapshot (`18` OpenAI & Anthropic models)
   - Deterministic, zero-token Tier 1 and Tier 2 optimization recommendations
 - **Contracts & Demo**:
   - `schema/event.v1.json`, `schema/intel.v1.json` (JSON Schema Draft 2020-12), `intel/models.v1.json`, and `examples/demo.jsonl`
