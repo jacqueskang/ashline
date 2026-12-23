@@ -65,6 +65,12 @@ def extract_status_code(exc: BaseException) -> int | None:
         if is_nonneg_int(resp_code) and resp_code <= 599:
             return resp_code
 
+    raw_response = getattr(exc, "raw_response", None)
+    if raw_response is not None:
+        raw_code = getattr(raw_response, "status_code", None)
+        if is_nonneg_int(raw_code) and raw_code <= 599:
+            return raw_code
+
     err_code = getattr(exc, "code", None)
     if is_nonneg_int(err_code) and err_code <= 599:
         return err_code

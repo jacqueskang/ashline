@@ -19,7 +19,11 @@ Thin, metadata-only Python probe for [Ashline](https://github.com/jacqueskang/as
     - `client.models.generate_content` and `client.models.generate_content_stream` (sync)
     - `client.aio.models.generate_content` and `client.aio.models.generate_content_stream` (async, including `async with client.aio`)
     - Normalizes `thoughts_token_count` into `tokens_out`, `tool_use_prompt_token_count` into `tokens_in`, and preserves `cached_content_token_count` as `tokens_cached`
-  - `ashline.record(...)`: manual fail-open metadata helper for any native or custom LLM SDK (e.g., `mistralai`, internal gateways)
+  - `mistralai.Mistral`:
+    - `client.chat.complete` and `client.chat.stream` (sync)
+    - `client.chat.complete_async` and `client.chat.stream_async` (async)
+    - Unwraps `CompletionEvent.data` chunks and extracts prompt/completion/cached tokens
+  - `ashline.record(...)`: manual fail-open metadata helper for any other native or custom LLM SDK (e.g., internal gateways)
 
 Events strictly conform to [`schema/event.v1.json`](../../schema/event.v1.json).
 
@@ -94,7 +98,27 @@ with ashline.context(feature="gemini-summary", session_id="sess_456"):
         pass
 ```
 
-### OpenAI-Compatible Providers (Mistral, DeepSeek, xAI, Google Gemini)
+### Mistral AI (`mistralai`)
+
+```python
+from mistralai import Mistral
+import ashline
+
+client = ashline.wrap(Mistral(api_key="..."), app_id="support-bot")
+
+with ashline.context(feature="fast-triage", session_id="sess_789"):
+    resp = client.chat.complete(
+        model="mistral-5-nano",
+        messages=[{"role": "user", "content": "Classify this ticket."}],
+    )
+    for event in client.chat.stream(
+        model="mistral-5-nano",
+        messages=[{"role": "user", "content": "Explain briefly."}],
+    ):
+        pass
+```
+
+### OpenAI-Compatible Providers (DeepSeek, xAI, OpenRouter, etc.)
 
 `ashline.wrap()` automatically detects the normalized `provider` from `base_url` for known OpenAI-compatible endpoints (you can still pass `provider="..."` to override):
 

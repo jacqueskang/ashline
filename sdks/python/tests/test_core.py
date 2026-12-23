@@ -62,6 +62,10 @@ class _MinGoogleClient:
     pass
 
 
+class _MinMistral:
+    pass
+
+
 def _build_modules() -> dict[str, types.ModuleType]:
     openai_mod = types.ModuleType("openai")
     openai_mod.OpenAI = _MinOpenAI
@@ -71,7 +75,14 @@ def _build_modules() -> dict[str, types.ModuleType]:
     ant_mod.AsyncAnthropic = type("AsyncAnthropic", (), {})
     google_mod = types.ModuleType("google.genai")
     google_mod.Client = _MinGoogleClient
-    return {"openai": openai_mod, "anthropic": ant_mod, "google.genai": google_mod}
+    mistral_mod = types.ModuleType("mistralai")
+    mistral_mod.Mistral = _MinMistral
+    return {
+        "openai": openai_mod,
+        "anthropic": ant_mod,
+        "google.genai": google_mod,
+        "mistralai": mistral_mod,
+    }
 
 
 class AshlineCoreTests(SDKTestCase):
@@ -97,6 +108,10 @@ class AshlineCoreTests(SDKTestCase):
         ):
             with self.assertRaises(TypeError):
                 ashline.wrap(_MinGoogleClient(), log_path=self.log_path)
+
+        with mock.patch.dict(sys.modules, {"mistralai": None, "mistralai.sdk": None}, clear=False):
+            with self.assertRaises(TypeError):
+                ashline.wrap(_MinMistral(), log_path=self.log_path)
 
         client = ashline.wrap(_MinAnthropic(), provider="bedrock-claude", log_path=self.log_path)
         client.messages.create(model="claude-sonnet-4-5", max_tokens=64, messages=[])

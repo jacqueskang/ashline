@@ -7,6 +7,7 @@ from typing import Any, Protocol
 from .._core import _WrapConfig
 from ._anthropic import AnthropicAdapter
 from ._google import GoogleGenAIAdapter
+from ._mistral import MistralAdapter
 from ._openai import OpenAIAdapter
 
 
@@ -20,6 +21,7 @@ ADAPTERS: tuple[ProviderAdapter, ...] = (
     OpenAIAdapter(),
     AnthropicAdapter(),
     GoogleGenAIAdapter(),
+    MistralAdapter(),
 )
 
 __all__ = ["ADAPTERS", "ProviderAdapter"]

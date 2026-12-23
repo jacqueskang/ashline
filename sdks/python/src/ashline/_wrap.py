@@ -60,8 +60,8 @@ def _detect_adapter(client: Any) -> tuple[ProviderAdapter, str, bool]:
             return adapter, provider_kind, is_async
     raise TypeError(
         "ashline.wrap() only supports openai.OpenAI, openai.AsyncOpenAI, "
-        "anthropic.Anthropic, anthropic.AsyncAnthropic, and google.genai.Client "
-        f"clients; got {type(client).__name__}"
+        "anthropic.Anthropic, anthropic.AsyncAnthropic, google.genai.Client, "
+        f"and mistralai.Mistral clients; got {type(client).__name__}"
     )
 
 
@@ -75,15 +75,16 @@ def wrap(
     exporter: Literal["file", "stdout"] | None = None,
     log_path: str | os.PathLike[str] | None = None,
 ) -> T:
-    """Wrap an official OpenAI, Anthropic, or Google GenAI client for metadata-only tracking.
+    """Wrap an official LLM SDK client for metadata-only usage tracking.
 
     Supports ``openai.OpenAI``, ``openai.AsyncOpenAI``, ``anthropic.Anthropic``,
-    ``anthropic.AsyncAnthropic``, and ``google.genai.Client``. Automatically
-    infers ``provider`` from ``client.base_url`` for known OpenAI-compatible
-    hosts (such as Mistral, DeepSeek, xAI, Google Gemini, and OpenRouter) unless
-    ``provider`` is explicitly passed. Returns a lightweight proxy object that
-    delegates all attributes and request parameters unchanged, emitting
-    metadata-only events conforming to ``schema/event.v1.json``.
+    ``anthropic.AsyncAnthropic``, ``google.genai.Client``, and
+    ``mistralai.Mistral``. Automatically infers ``provider`` from
+    ``client.base_url`` for known OpenAI-compatible hosts (such as Mistral,
+    DeepSeek, xAI, Google Gemini, and OpenRouter) unless ``provider`` is
+    explicitly passed. Returns a lightweight proxy object that delegates all
+    attributes and request parameters unchanged, emitting metadata-only events
+    conforming to ``schema/event.v1.json``.
     """
     adapter, provider_kind, is_async = _detect_adapter(client)
     if provider is not None:
