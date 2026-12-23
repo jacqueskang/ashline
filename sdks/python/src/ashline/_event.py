@@ -67,6 +67,76 @@ def extract_usage(obj: Any) -> tuple[int, int, int | None] | None:
     return prompt_tokens, completion_tokens, tokens_cached
 
 
+def extract_responses_usage(obj: Any) -> tuple[int, int, int | None] | None:
+    """Extract (tokens_in, tokens_out, tokens_cached) from an OpenAI Responses object."""
+    if obj is None:
+        return None
+    usage = getattr(obj, "usage", None)
+    if usage is None:
+        return None
+
+    input_tokens = getattr(usage, "input_tokens", None)
+    output_tokens = getattr(usage, "output_tokens", None)
+    if not _is_nonneg_int(input_tokens) or not _is_nonneg_int(output_tokens):
+        return None
+
+    tokens_cached: int | None = None
+    input_details = getattr(usage, "input_tokens_details", None)
+    if input_details is not None:
+        cached = getattr(input_details, "cached_tokens", None)
+        if _is_nonneg_int(cached):
+            tokens_cached = cached
+
+    return input_tokens, output_tokens, tokens_cached
+
+
+def extract_anthropic_usage_fields(
+    usage: Any,
+) -> tuple[int | None, int | None, int | None, int | None]:
+    """Extract raw (input_tokens, output_tokens, cache_read, cache_write) from usage."""
+    if usage is None:
+        return None, None, None, None
+
+    raw_in = getattr(usage, "input_tokens", None)
+    raw_out = getattr(usage, "output_tokens", None)
+    raw_cache_read = getattr(usage, "cache_read_input_tokens", None)
+    raw_cache_write = getattr(usage, "cache_creation_input_tokens", None)
+
+    uncached_in = raw_in if _is_nonneg_int(raw_in) else None
+    tokens_out = raw_out if _is_nonneg_int(raw_out) else None
+    cache_read = raw_cache_read if _is_nonneg_int(raw_cache_read) else None
+    cache_write = raw_cache_write if _is_nonneg_int(raw_cache_write) else None
+    return uncached_in, tokens_out, cache_read, cache_write
+
+
+def normalize_anthropic_usage(
+    uncached_in: int | None,
+    output_tokens: int | None,
+    cache_read: int | None,
+    cache_write: int | None,
+) -> tuple[int, int, int | None, int | None] | None:
+    """Normalize Anthropic usage into schema (tokens_in, tokens_out, cached, cache_write).
+
+    In ``schema/event.v1.json``, ``tokens_in`` represents total input tokens
+    (uncached + cache read + cache write).
+    """
+    if uncached_in is None or output_tokens is None:
+        return None
+    tokens_in = uncached_in + (cache_read or 0) + (cache_write or 0)
+    return tokens_in, output_tokens, cache_read, cache_write
+
+
+def extract_anthropic_usage(obj: Any) -> tuple[int, int, int | None, int | None] | None:
+    """Extract and normalize Anthropic usage from a Message object."""
+    if obj is None:
+        return None
+    usage = getattr(obj, "usage", None)
+    if usage is None:
+        return None
+    uncached_in, tokens_out, cache_read, cache_write = extract_anthropic_usage_fields(usage)
+    return normalize_anthropic_usage(uncached_in, tokens_out, cache_read, cache_write)
+
+
 def extract_model(obj: Any) -> str | None:
     """Extract response/chunk model name via strict attribute whitelist."""
     if obj is None:
@@ -95,11 +165,12 @@ def classify_exception(exc: BaseException) -> str:
         return "cancelled"
     if isinstance(exc, (TimeoutError, asyncio.TimeoutError)):
         return "timeout"
-    openai_mod = sys.modules.get("openai")
-    if openai_mod is not None:
-        timeout_cls = getattr(openai_mod, "APITimeoutError", None)
-        if isinstance(timeout_cls, type) and isinstance(exc, timeout_cls):
-            return "timeout"
+    for mod_name in ("openai", "anthropic"):
+        mod = sys.modules.get(mod_name)
+        if mod is not None:
+            timeout_cls = getattr(mod, "APITimeoutError", None)
+            if isinstance(timeout_cls, type) and isinstance(exc, timeout_cls):
+                return "timeout"
     return "error"
 
 

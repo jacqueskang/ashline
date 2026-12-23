@@ -299,7 +299,11 @@ func sumCost(events []event.Event, spec intel.ModelSpec) float64 {
 		if ev.TokensCached != nil {
 			cached = *ev.TokensCached
 		}
-		total += intel.EstimateCostForSpec(spec, ev.TokensIn, ev.TokensOut, cached)
+		var cacheWrite int64
+		if ev.TokensCacheWrite != nil {
+			cacheWrite = *ev.TokensCacheWrite
+		}
+		total += intel.EstimateCostForSpecDetailed(spec, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
 	}
 	return total
 }

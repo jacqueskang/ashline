@@ -244,3 +244,27 @@ func TestDeterministicSortOrder(t *testing.T) {
 		t.Fatalf("expected last recommendation to be Tier 2, got %+v", recs[len(recs)-1])
 	}
 }
+
+func TestSumCost_IncludesCacheWrite(t *testing.T) {
+	pack := intel.Embedded()
+	spec, ok := pack.Lookup("claude-sonnet-4-5")
+	if !ok {
+		t.Fatalf("missing claude-sonnet-4-5")
+	}
+	ev := event.Event{
+		EventID:          "cw-rec-1",
+		TS:               time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC),
+		AppID:            "docs",
+		Provider:         "anthropic",
+		Model:            "claude-sonnet-4-5",
+		TokensIn:         1_000_000,
+		TokensOut:        100_000,
+		TokensCached:     int64Ptr(400_000),
+		TokensCacheWrite: int64Ptr(200_000),
+	}
+	// 0.4*3.00 + 0.4*0.30 + 0.2*3.75 + 0.1*15.00 = 1.20 + 0.12 + 0.75 + 1.50 = 3.57
+	got := sumCost([]event.Event{ev}, spec)
+	if !almostEqual(got, 3.57) {
+		t.Fatalf("expected sumCost 3.57, got %.12f", got)
+	}
+}

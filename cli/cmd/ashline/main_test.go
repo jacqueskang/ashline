@@ -50,7 +50,7 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 	if !strings.Contains(stdout.String(), "(unattributed)") || !strings.Contains(stdout.String(), "rag-answer") {
 		t.Fatalf("unexpected table output:\n%s", stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "Intel: 2026-12-23 (embedded)") {
+	if !strings.Contains(stdout.String(), "Intel: "+intel.Embedded().PackVersion+" (embedded)") {
 		t.Fatalf("expected Intel header in table output:\n%s", stdout.String())
 	}
 

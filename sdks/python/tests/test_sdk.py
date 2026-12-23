@@ -52,7 +52,72 @@ def _make_response(
     )
 
 
+def _make_responses_usage(
+    input_tokens: int,
+    output_tokens: int,
+    cached_tokens: int | None = None,
+) -> SimpleNamespace:
+    details = SimpleNamespace(cached_tokens=cached_tokens) if cached_tokens is not None else None
+    return SimpleNamespace(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        input_tokens_details=details,
+    )
+
+
+def _make_responses_object(
+    model: str = "gpt-4.1-mini",
+    input_tokens: int = 180,
+    output_tokens: int = 55,
+    cached_tokens: int | None = None,
+    output_text: str = "default responses text",
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        model=model,
+        usage=_make_responses_usage(input_tokens, output_tokens, cached_tokens),
+        output_text=output_text,
+    )
+
+
+def _make_anthropic_usage(
+    input_tokens: int | None = 100,
+    output_tokens: int | None = 40,
+    cache_read_input_tokens: int | None = None,
+    cache_creation_input_tokens: int | None = None,
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        cache_read_input_tokens=cache_read_input_tokens,
+        cache_creation_input_tokens=cache_creation_input_tokens,
+    )
+
+
+def _make_anthropic_message(
+    model: str = "claude-sonnet-4-5",
+    input_tokens: int = 100,
+    output_tokens: int = 40,
+    cache_read_input_tokens: int | None = None,
+    cache_creation_input_tokens: int | None = None,
+    content: str = "default anthropic reply",
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        model=model,
+        usage=_make_anthropic_usage(
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cache_read_input_tokens=cache_read_input_tokens,
+            cache_creation_input_tokens=cache_creation_input_tokens,
+        ),
+        content=[SimpleNamespace(type="text", text=content)],
+    )
+
+
 class _FakeAPITimeoutError(Exception):
+    pass
+
+
+class _FakeAnthropicAPITimeoutError(Exception):
     pass
 
 
@@ -172,6 +237,7 @@ class _FakeOpenAI:
         self,
         handler=None,
         *,
+        responses_handler=None,
         api_key: str = "sk-test",
         base_url: str = "https://api.openai.com/v1",
     ) -> None:
@@ -182,6 +248,9 @@ class _FakeOpenAI:
         self.exited = False
         self.chat = SimpleNamespace(
             completions=_FakeSyncCompletions(handler or (lambda *a, **kw: _make_response()))
+        )
+        self.responses = _FakeSyncCompletions(
+            responses_handler or (lambda *a, **kw: _make_responses_object())
         )
 
     def __enter__(self) -> _FakeOpenAI:
@@ -197,6 +266,7 @@ class _FakeAsyncOpenAI:
         self,
         handler=None,
         *,
+        responses_handler=None,
         api_key: str = "sk-test",
         base_url: str = "https://api.openai.com/v1",
     ) -> None:
@@ -208,6 +278,9 @@ class _FakeAsyncOpenAI:
         self.chat = SimpleNamespace(
             completions=_FakeAsyncCompletions(handler or (lambda *a, **kw: _make_response()))
         )
+        self.responses = _FakeAsyncCompletions(
+            responses_handler or (lambda *a, **kw: _make_responses_object())
+        )
 
     async def __aenter__(self) -> _FakeAsyncOpenAI:
         self.entered = True
@@ -217,11 +290,188 @@ class _FakeAsyncOpenAI:
         self.exited = True
 
 
+class _FakeSyncMessageStream:
+    def __init__(
+        self,
+        final_message: SimpleNamespace | None,
+        text_chunks: list[str] | None = None,
+        *,
+        fail_get_final: BaseException | None = None,
+    ) -> None:
+        self._final_message = final_message
+        self.text_stream = iter(text_chunks or ["hello ", "claude"])
+        self._fail_get_final = fail_get_final
+        self.final_called = False
+
+    def get_final_message(self) -> SimpleNamespace | None:
+        self.final_called = True
+        if self._fail_get_final is not None:
+            raise self._fail_get_final
+        return self._final_message
+
+
+class _FakeSyncMessageStreamManager:
+    def __init__(
+        self,
+        stream: _FakeSyncMessageStream,
+        *,
+        enter_error: BaseException | None = None,
+    ) -> None:
+        self._stream = stream
+        self._enter_error = enter_error
+        self.exited = False
+
+    def __enter__(self) -> _FakeSyncMessageStream:
+        if self._enter_error is not None:
+            raise self._enter_error
+        return self._stream
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.exited = True
+
+
+class _FakeAsyncMessageStream:
+    def __init__(
+        self,
+        final_message: SimpleNamespace | None,
+        text_chunks: list[str] | None = None,
+        *,
+        fail_get_final: BaseException | None = None,
+    ) -> None:
+        self._final_message = final_message
+        self._text_chunks = text_chunks or ["async ", "claude"]
+        self._fail_get_final = fail_get_final
+        self.final_called = False
+
+    @property
+    async def text_stream(self):
+        for part in self._text_chunks:
+            await asyncio.sleep(0)
+            yield part
+
+    async def get_final_message(self) -> SimpleNamespace | None:
+        await asyncio.sleep(0)
+        self.final_called = True
+        if self._fail_get_final is not None:
+            raise self._fail_get_final
+        return self._final_message
+
+
+class _FakeAsyncMessageStreamManager:
+    def __init__(
+        self,
+        stream: _FakeAsyncMessageStream,
+        *,
+        enter_error: BaseException | None = None,
+    ) -> None:
+        self._stream = stream
+        self._enter_error = enter_error
+        self.exited = False
+
+    async def __aenter__(self) -> _FakeAsyncMessageStream:
+        if self._enter_error is not None:
+            raise self._enter_error
+        return self._stream
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        self.exited = True
+
+
+class _FakeSyncAnthropicMessages:
+    def __init__(self, handler, stream_handler) -> None:
+        self._handler = handler
+        self._stream_handler = stream_handler
+        self.calls: list[tuple[tuple, dict]] = []
+        self.stream_calls: list[tuple[tuple, dict]] = []
+
+    def create(self, *args, **kwargs):
+        self.calls.append((args, kwargs))
+        return self._handler(*args, **kwargs)
+
+    def stream(self, *args, **kwargs):
+        self.stream_calls.append((args, kwargs))
+        return self._stream_handler(*args, **kwargs)
+
+
+class _FakeAsyncAnthropicMessages:
+    def __init__(self, handler, stream_handler) -> None:
+        self._handler = handler
+        self._stream_handler = stream_handler
+        self.calls: list[tuple[tuple, dict]] = []
+        self.stream_calls: list[tuple[tuple, dict]] = []
+
+    async def create(self, *args, **kwargs):
+        self.calls.append((args, kwargs))
+        result = self._handler(*args, **kwargs)
+        if asyncio.iscoroutine(result):
+            return await result
+        return result
+
+    def stream(self, *args, **kwargs):
+        self.stream_calls.append((args, kwargs))
+        return self._stream_handler(*args, **kwargs)
+
+
+class _FakeAnthropic:
+    def __init__(
+        self,
+        handler=None,
+        *,
+        stream_handler=None,
+        api_key: str = "sk-ant-test",
+        base_url: str = "https://api.anthropic.com",
+    ) -> None:
+        self.api_key = api_key
+        self.base_url = base_url
+        self.custom_attr = "anthropic-passthrough-sync"
+        self.messages = _FakeSyncAnthropicMessages(
+            handler or (lambda *a, **kw: _make_anthropic_message()),
+            stream_handler
+            or (
+                lambda *a, **kw: _FakeSyncMessageStreamManager(
+                    _FakeSyncMessageStream(_make_anthropic_message())
+                )
+            ),
+        )
+
+
+class _FakeAsyncAnthropic:
+    def __init__(
+        self,
+        handler=None,
+        *,
+        stream_handler=None,
+        api_key: str = "sk-ant-test",
+        base_url: str = "https://api.anthropic.com",
+    ) -> None:
+        self.api_key = api_key
+        self.base_url = base_url
+        self.custom_attr = "anthropic-passthrough-async"
+        self.messages = _FakeAsyncAnthropicMessages(
+            handler or (lambda *a, **kw: _make_anthropic_message()),
+            stream_handler
+            or (
+                lambda *a, **kw: _FakeAsyncMessageStreamManager(
+                    _FakeAsyncMessageStream(_make_anthropic_message())
+                )
+            ),
+        )
+
+
 def _fake_openai_module() -> types.ModuleType:
     mod = types.ModuleType("openai")
     mod.OpenAI = _FakeOpenAI
     mod.AsyncOpenAI = _FakeAsyncOpenAI
     mod.APITimeoutError = _FakeAPITimeoutError
+    mod.APIStatusError = _FakeAPIStatusError
+    return mod
+
+
+def _fake_anthropic_module() -> types.ModuleType:
+    mod = types.ModuleType("anthropic")
+    mod.Anthropic = _FakeAnthropic
+    mod.AsyncAnthropic = _FakeAsyncAnthropic
+    mod.APITimeoutError = _FakeAnthropicAPITimeoutError
     mod.APIStatusError = _FakeAPIStatusError
     return mod
 
@@ -255,7 +505,12 @@ class AshlineSDKTests(unittest.TestCase):
             os.environ.pop(key, None)
 
         self._openai_patch = mock.patch.dict(
-            sys.modules, {"openai": _fake_openai_module()}, clear=False
+            sys.modules,
+            {
+                "openai": _fake_openai_module(),
+                "anthropic": _fake_anthropic_module(),
+            },
+            clear=False,
         )
         self._openai_patch.start()
 
@@ -809,6 +1064,511 @@ class AshlineSDKTests(unittest.TestCase):
 
         for label, value in sentinels.items():
             self.assertNotIn(value, raw_jsonl, f"Sentinel leaked for {label}!")
+
+    def test_import_without_anthropic_installed_and_provider_override(self) -> None:
+        with mock.patch.dict(sys.modules, {"openai": None, "anthropic": None}, clear=False):
+            with self.assertRaises(TypeError):
+                ashline.wrap(object())
+
+        client = ashline.wrap(_FakeAnthropic(), provider="bedrock-claude", log_path=self.log_path)
+        client.messages.create(model="claude-sonnet-4-5", max_tokens=64, messages=[])
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 1)
+        _assert_valid_event(self, events[0])
+        self.assertEqual(events[0]["provider"], "bedrock-claude")
+
+    def test_openai_responses_sync_and_async_non_streaming_and_zero_payload(self) -> None:
+        sentinels = {
+            "input": "SENTINEL_RESPONSES_INPUT_123",
+            "output": "SENTINEL_RESPONSES_OUTPUT_456",
+            "api_key": "SENTINEL_RESPONSES_KEY_789",
+            "header": "SENTINEL_RESPONSES_HEADER_000",
+        }
+        raw_sync = _FakeOpenAI(
+            responses_handler=lambda *a, **kw: _make_responses_object(
+                model="gpt-5-mini",
+                input_tokens=400,
+                output_tokens=90,
+                cached_tokens=150,
+                output_text=sentinels["output"],
+            ),
+            api_key=sentinels["api_key"],
+        )
+        c_sync = ashline.wrap(raw_sync, app_id="resp-app", log_path=self.log_path)
+        with ashline.context(feature="summarize-v2"):
+            r1 = c_sync.responses.create(
+                model="gpt-5-mini",
+                input=sentinels["input"],
+                extra_headers={"Authorization": sentinels["header"]},
+            )
+        self.assertEqual(r1.output_text, sentinels["output"])
+        self.assertEqual(c_sync.custom_attr, "passthrough-sync")
+
+        # Missing usage is skipped safely.
+        raw_no_usage = _FakeOpenAI(
+            responses_handler=lambda *a, **kw: SimpleNamespace(
+                model="gpt-5-mini", usage=None, output_text="no usage"
+            )
+        )
+        c_no_usage = ashline.wrap(raw_no_usage, log_path=self.log_path)
+        with self.assertLogs("ashline", level="DEBUG"):
+            c_no_usage.responses.create(model="gpt-5-mini", input="hi")
+
+        async def _run_async() -> None:
+            raw_async = _FakeAsyncOpenAI(
+                responses_handler=lambda *a, **kw: _make_responses_object(
+                    model="gpt-5",
+                    input_tokens=600,
+                    output_tokens=120,
+                    cached_tokens=200,
+                )
+            )
+            c_async = ashline.wrap(raw_async, app_id="resp-async", log_path=self.log_path)
+            with ashline.context(feature="deep-qa"):
+                r2 = await c_async.responses.create(model="gpt-5", input="question")
+            self.assertEqual(r2.model, "gpt-5")
+
+            # Cancelled & timeout paths
+            async def _cancel(*a, **kw):
+                raise asyncio.CancelledError()
+
+            async def _timeout(*a, **kw):
+                raise _FakeAPITimeoutError("responses timed out")
+
+            c_cancel = ashline.wrap(
+                _FakeAsyncOpenAI(responses_handler=_cancel), log_path=self.log_path
+            )
+            with self.assertRaises(asyncio.CancelledError):
+                await c_cancel.responses.create(model="gpt-5", input="q")
+
+            c_timeout = ashline.wrap(
+                _FakeAsyncOpenAI(responses_handler=_timeout), log_path=self.log_path
+            )
+            with self.assertRaises(_FakeAPITimeoutError):
+                await c_timeout.responses.create(model="gpt-5", input="q")
+
+        asyncio.run(_run_async())
+
+        raw_jsonl = self.log_path.read_text(encoding="utf-8")
+        for label, value in sentinels.items():
+            self.assertNotIn(value, raw_jsonl, f"Sentinel leaked for {label}!")
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 4)
+        for ev in events:
+            _assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], "openai")
+            self.assertIs(ev["is_stream"], False)
+
+        self.assertEqual(events[0]["model"], "gpt-5-mini")
+        self.assertEqual(events[0]["tokens_in"], 400)
+        self.assertEqual(events[0]["tokens_out"], 90)
+        self.assertEqual(events[0]["tokens_cached"], 150)
+        self.assertEqual(events[0]["feature"], "summarize-v2")
+
+        self.assertEqual(events[1]["model"], "gpt-5")
+        self.assertEqual(events[1]["tokens_in"], 600)
+        self.assertEqual(events[1]["tokens_out"], 120)
+        self.assertEqual(events[1]["tokens_cached"], 200)
+        self.assertEqual(events[1]["feature"], "deep-qa")
+
+        self.assertEqual(events[2]["outcome_status"], "cancelled")
+        self.assertEqual(events[3]["outcome_status"], "timeout")
+
+    def test_openai_responses_streaming_sync_and_async(self) -> None:
+        delta_sentinel = "SENTINEL_RESPONSES_DELTA_SECRET"
+        sync_events = [
+            SimpleNamespace(
+                type="response.created",
+                response=SimpleNamespace(model="gpt-5-mini-2025-08-07", usage=None),
+            ),
+            SimpleNamespace(type="response.output_text.delta", delta=delta_sentinel),
+            SimpleNamespace(
+                type="response.completed",
+                response=_make_responses_object(
+                    model="gpt-5-mini-2025-08-07",
+                    input_tokens=320,
+                    output_tokens=64,
+                    cached_tokens=80,
+                ),
+            ),
+        ]
+        c_sync = ashline.wrap(
+            _FakeOpenAI(responses_handler=lambda *a, **kw: _FakeSyncStream(sync_events)),
+            log_path=self.log_path,
+        )
+        with ashline.context(feature="resp-stream"):
+            seen = list(c_sync.responses.create(model="gpt-5-mini", input="hi", stream=True))
+        self.assertEqual(len(seen), 3)
+
+        # Async stream ending without usage is skipped.
+        async def _run_async() -> None:
+            no_usage_events = [
+                SimpleNamespace(
+                    type="response.created",
+                    response=SimpleNamespace(model="gpt-5-mini", usage=None),
+                ),
+                SimpleNamespace(type="response.output_text.delta", delta="ignored"),
+            ]
+            c_empty = ashline.wrap(
+                _FakeAsyncOpenAI(
+                    responses_handler=lambda *a, **kw: _FakeAsyncStream(no_usage_events)
+                ),
+                log_path=self.log_path,
+            )
+            with self.assertLogs("ashline", level="DEBUG"):
+                async for _ in await c_empty.responses.create(
+                    model="gpt-5-mini", input="hi", stream=True
+                ):
+                    pass
+
+            ok_events = [
+                SimpleNamespace(
+                    type="response.incomplete",
+                    response=_make_responses_object(
+                        model="gpt-5-nano",
+                        input_tokens=200,
+                        output_tokens=30,
+                        cached_tokens=50,
+                    ),
+                ),
+            ]
+            c_ok = ashline.wrap(
+                _FakeAsyncOpenAI(responses_handler=lambda *a, **kw: _FakeAsyncStream(ok_events)),
+                log_path=self.log_path,
+            )
+            async for _ in await c_ok.responses.create(model="gpt-5-nano", input="hi", stream=True):
+                pass
+
+            err_stream = _FakeAsyncStream(
+                [SimpleNamespace(type="response.output_text.delta", delta="x")],
+                error_after=(1, _FakeAPIStatusError("boom", status_code=503)),
+            )
+            c_err = ashline.wrap(
+                _FakeAsyncOpenAI(responses_handler=lambda *a, **kw: err_stream),
+                log_path=self.log_path,
+            )
+            with self.assertRaises(_FakeAPIStatusError):
+                async for _ in await c_err.responses.create(model="gpt-5", input="hi", stream=True):
+                    pass
+
+        asyncio.run(_run_async())
+
+        raw_jsonl = self.log_path.read_text(encoding="utf-8")
+        self.assertNotIn(delta_sentinel, raw_jsonl)
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 3)
+        for ev in events:
+            _assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], "openai")
+            self.assertIs(ev["is_stream"], True)
+
+        self.assertEqual(events[0]["model"], "gpt-5-mini-2025-08-07")
+        self.assertEqual(events[0]["tokens_in"], 320)
+        self.assertEqual(events[0]["tokens_out"], 64)
+        self.assertEqual(events[0]["tokens_cached"], 80)
+        self.assertEqual(events[0]["outcome_status"], "success")
+
+        self.assertEqual(events[1]["model"], "gpt-5-nano")
+        self.assertEqual(events[1]["tokens_in"], 200)
+        self.assertEqual(events[1]["tokens_out"], 30)
+        self.assertEqual(events[1]["tokens_cached"], 50)
+
+        self.assertEqual(events[2]["outcome_status"], "error")
+        self.assertEqual(events[2]["status_code"], 503)
+
+    def test_anthropic_messages_create_sync_and_async_with_cache_normalization(self) -> None:
+        sentinels = {
+            "system": "SENTINEL_ANTHROPIC_SYSTEM_111",
+            "messages": "SENTINEL_ANTHROPIC_USER_222",
+            "content": "SENTINEL_ANTHROPIC_REPLY_333",
+            "api_key": "SENTINEL_ANTHROPIC_KEY_444",
+        }
+        raw_sync = _FakeAnthropic(
+            handler=lambda *a, **kw: _make_anthropic_message(
+                model="claude-3-5-sonnet-20241022",
+                input_tokens=200,
+                output_tokens=150,
+                cache_read_input_tokens=800,
+                cache_creation_input_tokens=100,
+                content=sentinels["content"],
+            ),
+            api_key=sentinels["api_key"],
+        )
+        c_sync = ashline.wrap(raw_sync, app_id="claude-app", log_path=self.log_path)
+        self.assertEqual(c_sync.custom_attr, "anthropic-passthrough-sync")
+        with ashline.context(feature="doc-review", session_id="s-ant-1"):
+            msg = c_sync.messages.create(
+                model="claude-3-5-sonnet-20241022",
+                system=sentinels["system"],
+                max_tokens=256,
+                messages=[{"role": "user", "content": sentinels["messages"]}],
+            )
+        self.assertEqual(msg.content[0].text, sentinels["content"])
+
+        async def _run_async() -> None:
+            raw_async = _FakeAsyncAnthropic(
+                handler=lambda *a, **kw: _make_anthropic_message(
+                    model="claude-haiku-4-5",
+                    input_tokens=50,
+                    output_tokens=20,
+                    cache_read_input_tokens=None,
+                    cache_creation_input_tokens=None,
+                )
+            )
+            c_async = ashline.wrap(raw_async, app_id="claude-async", log_path=self.log_path)
+            with ashline.context(feature="classify"):
+                await c_async.messages.create(model="claude-haiku-4-5", max_tokens=64, messages=[])
+
+            def _raise_timeout(*a, **kw):
+                raise _FakeAnthropicAPITimeoutError("anthropic timeout")
+
+            c_to = ashline.wrap(_FakeAsyncAnthropic(handler=_raise_timeout), log_path=self.log_path)
+            with self.assertRaises(_FakeAnthropicAPITimeoutError):
+                await c_to.messages.create(model="claude-sonnet-4-5", max_tokens=64, messages=[])
+
+        asyncio.run(_run_async())
+
+        raw_jsonl = self.log_path.read_text(encoding="utf-8")
+        for label, value in sentinels.items():
+            self.assertNotIn(value, raw_jsonl, f"Sentinel leaked for {label}!")
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 3)
+        for ev in events:
+            _assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], "anthropic")
+            self.assertIs(ev["is_stream"], False)
+
+        # tokens_in = 200 (uncached) + 800 (cache_read) + 100 (cache_write) = 1100
+        self.assertEqual(events[0]["model"], "claude-3-5-sonnet-20241022")
+        self.assertEqual(events[0]["tokens_in"], 1100)
+        self.assertEqual(events[0]["tokens_out"], 150)
+        self.assertEqual(events[0]["tokens_cached"], 800)
+        self.assertEqual(events[0]["tokens_cache_write"], 100)
+        self.assertEqual(events[0]["feature"], "doc-review")
+
+        self.assertEqual(events[1]["model"], "claude-haiku-4-5")
+        self.assertEqual(events[1]["tokens_in"], 50)
+        self.assertEqual(events[1]["tokens_out"], 20)
+        self.assertNotIn("tokens_cached", events[1])
+        self.assertNotIn("tokens_cache_write", events[1])
+
+        self.assertEqual(events[2]["outcome_status"], "timeout")
+
+    def test_anthropic_messages_create_stream_merges_events(self) -> None:
+        delta_sentinel = "SENTINEL_ANTHROPIC_DELTA_555"
+        sync_events = [
+            SimpleNamespace(
+                type="message_start",
+                message=SimpleNamespace(
+                    model="claude-sonnet-4-5",
+                    usage=_make_anthropic_usage(
+                        input_tokens=120,
+                        output_tokens=0,
+                        cache_read_input_tokens=300,
+                        cache_creation_input_tokens=None,
+                    ),
+                ),
+            ),
+            SimpleNamespace(
+                type="content_block_delta",
+                delta=SimpleNamespace(type="text_delta", text=delta_sentinel),
+            ),
+            SimpleNamespace(
+                type="message_delta",
+                usage=_make_anthropic_usage(
+                    input_tokens=None,
+                    output_tokens=85,
+                    cache_read_input_tokens=None,
+                    cache_creation_input_tokens=50,
+                ),
+            ),
+            SimpleNamespace(type="message_stop"),
+        ]
+        c_sync = ashline.wrap(
+            _FakeAnthropic(handler=lambda *a, **kw: _FakeSyncStream(sync_events)),
+            log_path=self.log_path,
+        )
+        with ashline.context(feature="ant-stream"):
+            got = list(
+                c_sync.messages.create(
+                    model="claude-sonnet-4-5", max_tokens=200, messages=[], stream=True
+                )
+            )
+        self.assertEqual(len(got), 4)
+
+        async def _run_async() -> None:
+            async_events = [
+                SimpleNamespace(
+                    type="message_start",
+                    message=SimpleNamespace(
+                        model="claude-3-7-sonnet-20250219",
+                        usage=_make_anthropic_usage(
+                            input_tokens=80,
+                            output_tokens=1,
+                            cache_read_input_tokens=0,
+                            cache_creation_input_tokens=40,
+                        ),
+                    ),
+                ),
+                SimpleNamespace(
+                    type="message_delta",
+                    usage=_make_anthropic_usage(
+                        input_tokens=None,
+                        output_tokens=60,
+                        cache_read_input_tokens=20,
+                        cache_creation_input_tokens=None,
+                    ),
+                ),
+            ]
+            c_async = ashline.wrap(
+                _FakeAsyncAnthropic(handler=lambda *a, **kw: _FakeAsyncStream(async_events)),
+                log_path=self.log_path,
+            )
+            async for _ in await c_async.messages.create(
+                model="claude-3-7-sonnet-20250219", max_tokens=200, messages=[], stream=True
+            ):
+                pass
+
+        asyncio.run(_run_async())
+
+        raw_jsonl = self.log_path.read_text(encoding="utf-8")
+        self.assertNotIn(delta_sentinel, raw_jsonl)
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 2)
+        for ev in events:
+            _assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], "anthropic")
+            self.assertIs(ev["is_stream"], True)
+            self.assertEqual(ev["outcome_status"], "success")
+
+        # 120 + 300 + 50 = 470
+        self.assertEqual(events[0]["tokens_in"], 470)
+        self.assertEqual(events[0]["tokens_out"], 85)
+        self.assertEqual(events[0]["tokens_cached"], 300)
+        self.assertEqual(events[0]["tokens_cache_write"], 50)
+
+        # 80 + 20 + 40 = 140
+        self.assertEqual(events[1]["model"], "claude-3-7-sonnet-20250219")
+        self.assertEqual(events[1]["tokens_in"], 140)
+        self.assertEqual(events[1]["tokens_out"], 60)
+        self.assertEqual(events[1]["tokens_cached"], 20)
+        self.assertEqual(events[1]["tokens_cache_write"], 40)
+
+    def test_anthropic_messages_stream_context_manager_sync_and_async(self) -> None:
+        sync_stream = _FakeSyncMessageStream(
+            _make_anthropic_message(
+                model="claude-sonnet-4-5",
+                input_tokens=150,
+                output_tokens=75,
+                cache_read_input_tokens=250,
+                cache_creation_input_tokens=50,
+                content="SENTINEL_MSG_STREAM_REPLY",
+            ),
+            text_chunks=["SENTINEL_CHUNK_A", "SENTINEL_CHUNK_B"],
+        )
+        c_sync = ashline.wrap(
+            _FakeAnthropic(
+                stream_handler=lambda *a, **kw: _FakeSyncMessageStreamManager(sync_stream)
+            ),
+            app_id="stream-ctx",
+            log_path=self.log_path,
+        )
+        with ashline.context(feature="stream-summary"):
+            with c_sync.messages.stream(
+                model="claude-sonnet-4-5", max_tokens=256, messages=[]
+            ) as stream:
+                chunks = list(stream.text_stream)
+        self.assertEqual(chunks, ["SENTINEL_CHUNK_A", "SENTINEL_CHUNK_B"])
+        self.assertTrue(sync_stream.final_called)
+
+        # Sync exception inside context manager records error and re-raises without calling final.
+        err_stream = _FakeSyncMessageStream(_make_anthropic_message())
+        c_sync_err = ashline.wrap(
+            _FakeAnthropic(
+                stream_handler=lambda *a, **kw: _FakeSyncMessageStreamManager(err_stream)
+            ),
+            log_path=self.log_path,
+        )
+        with self.assertRaises(_FakeAnthropicAPITimeoutError):
+            with c_sync_err.messages.stream(model="claude-sonnet-4-5", max_tokens=64, messages=[]):
+                raise _FakeAnthropicAPITimeoutError("mid-stream timeout")
+        self.assertFalse(err_stream.final_called)
+
+        async def _run_async() -> None:
+            async_stream = _FakeAsyncMessageStream(
+                _make_anthropic_message(
+                    model="claude-haiku-4-5",
+                    input_tokens=90,
+                    output_tokens=30,
+                    cache_read_input_tokens=10,
+                    cache_creation_input_tokens=0,
+                ),
+                text_chunks=["a", "b"],
+            )
+            c_async = ashline.wrap(
+                _FakeAsyncAnthropic(
+                    stream_handler=lambda *a, **kw: _FakeAsyncMessageStreamManager(async_stream)
+                ),
+                log_path=self.log_path,
+            )
+            collected = []
+            async with c_async.messages.stream(
+                model="claude-haiku-4-5", max_tokens=64, messages=[]
+            ) as s:
+                async for part in s.text_stream:
+                    collected.append(part)
+            self.assertEqual(collected, ["a", "b"])
+            self.assertTrue(async_stream.final_called)
+
+            cancel_stream = _FakeAsyncMessageStream(_make_anthropic_message())
+            c_cancel = ashline.wrap(
+                _FakeAsyncAnthropic(
+                    stream_handler=lambda *a, **kw: _FakeAsyncMessageStreamManager(cancel_stream)
+                ),
+                log_path=self.log_path,
+            )
+            with self.assertRaises(asyncio.CancelledError):
+                async with c_cancel.messages.stream(
+                    model="claude-haiku-4-5", max_tokens=64, messages=[]
+                ):
+                    raise asyncio.CancelledError()
+            self.assertFalse(cancel_stream.final_called)
+
+        asyncio.run(_run_async())
+
+        raw_jsonl = self.log_path.read_text(encoding="utf-8")
+        self.assertNotIn("SENTINEL_MSG_STREAM_REPLY", raw_jsonl)
+        self.assertNotIn("SENTINEL_CHUNK_A", raw_jsonl)
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 4)
+        for ev in events:
+            _assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], "anthropic")
+            self.assertIs(ev["is_stream"], True)
+
+        # 150 + 250 + 50 = 450
+        self.assertEqual(events[0]["tokens_in"], 450)
+        self.assertEqual(events[0]["tokens_out"], 75)
+        self.assertEqual(events[0]["tokens_cached"], 250)
+        self.assertEqual(events[0]["tokens_cache_write"], 50)
+        self.assertEqual(events[0]["outcome_status"], "success")
+
+        self.assertEqual(events[1]["outcome_status"], "timeout")
+
+        # 90 + 10 + 0 = 100
+        self.assertEqual(events[2]["model"], "claude-haiku-4-5")
+        self.assertEqual(events[2]["tokens_in"], 100)
+        self.assertEqual(events[2]["tokens_out"], 30)
+        self.assertEqual(events[2]["tokens_cached"], 10)
+        self.assertEqual(events[2]["tokens_cache_write"], 0)
+        self.assertEqual(events[2]["outcome_status"], "success")
+
+        self.assertEqual(events[3]["outcome_status"], "cancelled")
 
 
 if __name__ == "__main__":

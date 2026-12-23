@@ -16,6 +16,7 @@ VALID_PATH = REPO_ROOT / "schema" / "examples" / "valid.jsonl"
 INVALID_PATH = REPO_ROOT / "schema" / "examples" / "invalid.jsonl"
 INTEL_SCHEMA_PATH = REPO_ROOT / "schema" / "intel.v1.json"
 INTEL_PACK_PATH = REPO_ROOT / "intel" / "models.v1.json"
+DEMO_PATH = REPO_ROOT / "examples" / "demo.jsonl"
 
 
 def load_jsonl(path: Path) -> list[tuple[int, object]]:
@@ -53,9 +54,20 @@ def validate_event_schema() -> tuple[list[str], str]:
             rel = INVALID_PATH.relative_to(REPO_ROOT)
             errors.append(f"{rel}:{lineno}: expected invalid, but passed validation")
 
+    demo_records = load_jsonl(DEMO_PATH)
+    if not demo_records:
+        errors.append(f"{DEMO_PATH.relative_to(REPO_ROOT)}: no demo records found")
+    for lineno, record in demo_records:
+        validation_errors = sorted(validator.iter_errors(record), key=lambda e: list(e.path))
+        if validation_errors:
+            details = "; ".join(e.message for e in validation_errors)
+            rel = DEMO_PATH.relative_to(REPO_ROOT)
+            errors.append(f"{rel}:{lineno}: expected valid, got error(s): {details}")
+
     summary = (
         f"OK: {EVENT_SCHEMA_PATH.relative_to(REPO_ROOT)} is valid Draft 2020-12 "
-        f"({len(valid_records)} valid passed, {len(invalid_records)} invalid rejected)."
+        f"({len(valid_records)} valid passed, {len(invalid_records)} invalid rejected, "
+        f"{len(demo_records)} demo events passed)."
     )
     return errors, summary
 

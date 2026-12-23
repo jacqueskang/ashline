@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ashline"
 version = "0.1.0"
-description = "Thin, zero-payload LLM usage and attribution probe for Ashline."
+description = "Thin, zero-payload LLM usage and attribution probe for Ashline (OpenAI & Anthropic)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 authors = [
     { name = "Ashline Contributors" },
 ]
-keywords = ["llm", "finops", "cost-attribution", "openai", "observability"]
+keywords = ["llm", "finops", "cost-attribution", "openai", "anthropic", "observability"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -28,6 +28,7 @@ dependencies = []
 
 [project.optional-dependencies]
 openai = ["openai>=1.0"]
+anthropic = ["anthropic>=0.40"]
 dev = ["jsonschema>=4.0", "ruff>=0.8", "mypy>=1.13"]
 
 [project.urls]

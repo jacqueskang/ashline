@@ -8,6 +8,7 @@ import "github.com/jacqueskang/ashline/cli/internal/intel"
 type ModelPrice struct {
 	InputPer1M       float64
 	CachedInputPer1M float64
+	CacheWritePer1M  float64
 	OutputPer1M      float64
 }
 
@@ -22,9 +23,14 @@ func buildFallbackMap(pack *intel.Pack) map[string]ModelPrice {
 		if spec.CachedInputPer1M != nil {
 			cached = *spec.CachedInputPer1M
 		}
+		cacheWrite := spec.InputPer1M
+		if spec.CacheWritePer1M != nil {
+			cacheWrite = *spec.CacheWritePer1M
+		}
 		out[model] = ModelPrice{
 			InputPer1M:       spec.InputPer1M,
 			CachedInputPer1M: cached,
+			CacheWritePer1M:  cacheWrite,
 			OutputPer1M:      spec.OutputPer1M,
 		}
 	}
@@ -35,14 +41,21 @@ func buildFallbackMap(pack *intel.Pack) map[string]ModelPrice {
 // embedded intelligence pack. When the model is absent, priced is false and
 // cost is 0.
 func EstimateCost(model string, tokensIn, tokensOut, tokensCached int64) (cost float64, priced bool) {
-	return EstimateCostWithPack(intel.Embedded(), model, tokensIn, tokensOut, tokensCached)
+	return EstimateCostWithPackDetailed(intel.Embedded(), model, tokensIn, tokensOut, tokensCached, 0)
 }
 
 // EstimateCostWithPack calculates the estimated USD cost for a single call
 // using the supplied intelligence pack (falling back to embedded if nil).
 func EstimateCostWithPack(pack *intel.Pack, model string, tokensIn, tokensOut, tokensCached int64) (cost float64, priced bool) {
+	return EstimateCostWithPackDetailed(pack, model, tokensIn, tokensOut, tokensCached, 0)
+}
+
+// EstimateCostWithPackDetailed calculates the estimated USD cost for a single
+// call including prompt cache write tokens using the supplied intelligence pack
+// (falling back to embedded if nil).
+func EstimateCostWithPackDetailed(pack *intel.Pack, model string, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) (cost float64, priced bool) {
 	if pack == nil {
 		pack = intel.Embedded()
 	}
-	return pack.EstimateCost(model, tokensIn, tokensOut, tokensCached)
+	return pack.EstimateCostDetailed(model, tokensIn, tokensOut, tokensCached, tokensCacheWrite)
 }

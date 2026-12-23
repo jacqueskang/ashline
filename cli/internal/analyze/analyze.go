@@ -194,12 +194,16 @@ func RunWithIntel(
 		if ev.TokensCached != nil {
 			cached = *ev.TokensCached
 		}
+		var cacheWrite int64
+		if ev.TokensCacheWrite != nil {
+			cacheWrite = *ev.TokensCacheWrite
+		}
 		effectiveCached := cached
 		if effectiveCached > ev.TokensIn {
 			effectiveCached = ev.TokensIn
 		}
 
-		cost, priced := pricing.EstimateCostWithPack(pack, ev.Model, ev.TokensIn, ev.TokensOut, cached)
+		cost, priced := pricing.EstimateCostWithPackDetailed(pack, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
 		if !priced {
 			unpricedSet[ev.Model] = struct{}{}
 		}

@@ -73,3 +73,20 @@ func TestEstimateCost_AllRequiredFallbackModelsPresent(t *testing.T) {
 		}
 	}
 }
+
+func TestEstimateCostWithPackDetailed_CacheWrite(t *testing.T) {
+	// claude-3-5-haiku-20241022: in $0.80, cached $0.08, cache_write $1.00, out $4.00
+	// tokens_in = 1,000,000 (250k uncached + 500k cached + 250k cache_write)
+	cost, priced := EstimateCostWithPackDetailed(nil, "claude-3-5-haiku-20241022", 1_000_000, 250_000, 500_000, 250_000)
+	if !priced {
+		t.Fatalf("expected claude-3-5-haiku-20241022 to be priced")
+	}
+	want := 0.25*0.80 + 0.50*0.08 + 0.25*1.00 + 0.25*4.00
+	if !almostEqual(cost, want) {
+		t.Fatalf("expected %.12f, got %.12f", want, cost)
+	}
+
+	if got := StaticFallbackPrices["claude-3-5-haiku-20241022"].CacheWritePer1M; !almostEqual(got, 1.00) {
+		t.Fatalf("expected StaticFallbackPrices cache write 1.00, got %.12f", got)
+	}
+}

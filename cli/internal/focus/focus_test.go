@@ -305,3 +305,33 @@ func TestWriteCSV_UnpricedAndPartialBasis(t *testing.T) {
 		t.Errorf("partial totals mismatch: %v", pr[11:])
 	}
 }
+
+func TestWriteCSV_AccountsForTokensCacheWrite(t *testing.T) {
+	ts := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	events := []event.Event{
+		{
+			EventID:          "cw-1",
+			TS:               ts,
+			AppID:            "docs",
+			Feature:          strPtr("summary"),
+			Provider:         "anthropic",
+			Model:            "claude-sonnet-4-5",
+			TokensIn:         1_000_000, // 300k uncached + 500k read + 200k write
+			TokensOut:        100_000,
+			TokensCached:     int64Ptr(500_000),
+			TokensCacheWrite: int64Ptr(200_000),
+		},
+	}
+	var buf bytes.Buffer
+	if err := WriteCSV(&buf, events, intel.Embedded()); err != nil {
+		t.Fatalf("WriteCSV error: %v", err)
+	}
+	records := readCSV(t, buf.String())
+	if len(records) != 2 {
+		t.Fatalf("expected 2 rows, got %d", len(records))
+	}
+	// 0.3*3.00 + 0.5*0.30 + 0.2*3.75 + 0.1*15.00 = 3.30
+	if records[1][10] != "3.300000" {
+		t.Fatalf("expected EffectiveCost 3.300000, got %s", records[1][10])
+	}
+}

@@ -1,6 +1,7 @@
 package analyze
 
 import (
+	"math"
 	"reflect"
 	"testing"
 	"time"
@@ -162,5 +163,31 @@ func TestParseGroupBy(t *testing.T) {
 	}
 	if _, err := ParseGroupBy("team"); err == nil {
 		t.Errorf("expected invalid --by error")
+	}
+}
+
+func TestRun_AccountsForTokensCacheWrite(t *testing.T) {
+	ts := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	cacheRead := int64(500_000)
+	cacheWrite := int64(200_000)
+	events := []event.Event{
+		{
+			EventID:          "cw-1",
+			TS:               ts,
+			AppID:            "docs-app",
+			Provider:         "anthropic",
+			Model:            "claude-3-5-sonnet-20241022",
+			TokensIn:         1_000_000, // 300k uncached + 500k read + 200k write
+			TokensOut:        100_000,
+			TokensCached:     &cacheRead,
+			TokensCacheWrite: &cacheWrite,
+			Feature:          strPtr("doc-summary"),
+		},
+	}
+	rep := Run("cw.jsonl", events, 0, GroupByFeature)
+	// 0.3*3.00 + 0.5*0.30 + 0.2*3.75 + 0.1*15.00 = 0.90 + 0.15 + 0.75 + 1.50 = 3.30
+	want := 3.30
+	if rep.Totals.EstCostUSD == nil || math.Abs(*rep.Totals.EstCostUSD-want) > 1e-12 {
+		t.Fatalf("expected EstCostUSD=%.12f, got %v", want, rep.Totals.EstCostUSD)
 	}
 }

@@ -73,10 +73,19 @@ func TestEmbeddedSnapshotMatchesRepoFile(t *testing.T) {
 		"gpt-4.1",
 		"gpt-4.1-mini",
 		"gpt-4.1-nano",
+		"gpt-5",
+		"gpt-5-mini",
+		"gpt-5-nano",
+		"o3",
 		"o3-mini",
+		"o4-mini",
 		"claude-sonnet-4-5",
+		"claude-sonnet-4-20250514",
+		"claude-3-7-sonnet-20250219",
 		"claude-3-5-sonnet-20241022",
 		"claude-haiku-4-5",
+		"claude-3-5-haiku-20241022",
+		"claude-opus-4-1-20250805",
 	} {
 		if _, ok := pack.Lookup(m); !ok {
 			t.Errorf("embedded snapshot missing expected model %q", m)
@@ -99,6 +108,40 @@ func TestEstimateCostAndCachingClamp(t *testing.T) {
 	// Unknown model
 	if c, ok := pack.EstimateCost("does-not-exist", 1000, 1000, 0); ok || c != 0 {
 		t.Fatalf("expected (0, false), got (%f, %v)", c, ok)
+	}
+}
+
+func TestEstimateCostDetailed_CacheWriteAndClamping(t *testing.T) {
+	pack := Embedded()
+	// claude-sonnet-4-5: in $3.00, cached $0.30, cache_write $3.75, out $15.00
+	// tokens_in = 1,000,000 (200k uncached + 500k cache_read + 300k cache_write)
+	// tokens_out = 100,000
+	cost, priced := pack.EstimateCostDetailed("claude-sonnet-4-5", 1_000_000, 100_000, 500_000, 300_000)
+	want := 0.2*3.00 + 0.5*0.30 + 0.3*3.75 + 0.1*15.00
+	if !priced || !almostEqual(cost, want) {
+		t.Fatalf("expected (%.12f, true), got (%.12f, %v)", want, cost, priced)
+	}
+
+	// Clamp cache_write to remaining budget (tokens_in - tokens_cached).
+	// tokens_in=1,000,000, cached=700,000, cache_write=800,000 -> effective cache_write=300,000, uncached=0.
+	cost, priced = pack.EstimateCostDetailed("claude-sonnet-4-5", 1_000_000, 0, 700_000, 800_000)
+	want = 0.7*0.30 + 0.3*3.75
+	if !priced || !almostEqual(cost, want) {
+		t.Fatalf("expected clamped (%.12f, true), got (%.12f, %v)", want, cost, priced)
+	}
+
+	// Negative cache_write clamped to 0.
+	cost, priced = pack.EstimateCostDetailed("claude-sonnet-4-5", 1_000_000, 0, 200_000, -50_000)
+	want = 0.8*3.00 + 0.2*0.30
+	if !priced || !almostEqual(cost, want) {
+		t.Fatalf("expected negative-clamped (%.12f, true), got (%.12f, %v)", want, cost, priced)
+	}
+
+	// When model has no cache_write_per_1m (gpt-4.1: in $2.00, cached $0.50), cache_write falls back to InputPer1M.
+	cost, priced = pack.EstimateCostDetailed("gpt-4.1", 1_000_000, 0, 400_000, 200_000)
+	want = 0.4*2.00 + 0.4*0.50 + 0.2*2.00
+	if !priced || !almostEqual(cost, want) {
+		t.Fatalf("expected fallback rate (%.12f, true), got (%.12f, %v)", want, cost, priced)
 	}
 }
 

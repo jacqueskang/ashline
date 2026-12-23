@@ -122,7 +122,11 @@ func BuildRows(events []event.Event, pack *intel.Pack) ([]Row, error) {
 		if ev.TokensCached != nil {
 			cached = *ev.TokensCached
 		}
-		return pricing.EstimateCostWithPack(pack, ev.Model, ev.TokensIn, ev.TokensOut, cached)
+		var cacheWrite int64
+		if ev.TokensCacheWrite != nil {
+			cacheWrite = *ev.TokensCacheWrite
+		}
+		return pricing.EstimateCostWithPackDetailed(pack, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
 	})
 }
 

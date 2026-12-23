@@ -121,34 +121,69 @@ func (p *Pack) Lookup(model string) (ModelSpec, bool) {
 	return spec, ok
 }
 
-// EstimateCost calculates the estimated USD cost for a single call. If
-// tokensCached exceeds tokensIn, it is clamped to tokensIn. When cached pricing
-// is absent, cached tokens are billed at InputPer1M.
+// EstimateCost calculates the estimated USD cost for a single call without
+// separate cache-write token accounting. If tokensCached exceeds tokensIn, it
+// is clamped to tokensIn. When cached pricing is absent, cached tokens are
+// billed at InputPer1M.
 func (p *Pack) EstimateCost(model string, tokensIn, tokensOut, tokensCached int64) (cost float64, priced bool) {
+	return p.EstimateCostDetailed(model, tokensIn, tokensOut, tokensCached, 0)
+}
+
+// EstimateCostDetailed calculates the estimated USD cost for a single call,
+// accounting for both prompt cache reads (tokensCached) and prompt cache writes
+// (tokensCacheWrite) within the total tokensIn budget. When cache pricing is
+// absent on a model spec, those tokens fall back to InputPer1M.
+func (p *Pack) EstimateCostDetailed(model string, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) (cost float64, priced bool) {
 	spec, ok := p.Lookup(model)
 	if !ok {
 		return 0, false
 	}
-	return EstimateCostForSpec(spec, tokensIn, tokensOut, tokensCached), true
+	return EstimateCostForSpecDetailed(spec, tokensIn, tokensOut, tokensCached, tokensCacheWrite), true
 }
 
-// EstimateCostForSpec calculates the estimated USD cost using spec.
+// EstimateCostForSpec calculates the estimated USD cost using spec without
+// separate cache-write token accounting.
 func EstimateCostForSpec(spec ModelSpec, tokensIn, tokensOut, tokensCached int64) float64 {
+	return EstimateCostForSpecDetailed(spec, tokensIn, tokensOut, tokensCached, 0)
+}
+
+// EstimateCostForSpecDetailed calculates the estimated USD cost using spec,
+// clamping tokensCached and tokensCacheWrite so that
+// uncachedIn = max(0, tokensIn - tokensCached - tokensCacheWrite).
+func EstimateCostForSpecDetailed(spec ModelSpec, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) float64 {
+	if tokensIn < 0 {
+		tokensIn = 0
+	}
+	if tokensOut < 0 {
+		tokensOut = 0
+	}
 	if tokensCached < 0 {
 		tokensCached = 0
 	}
 	if tokensCached > tokensIn {
 		tokensCached = tokensIn
 	}
-	uncachedIn := tokensIn - tokensCached
+	remaining := tokensIn - tokensCached
+	if tokensCacheWrite < 0 {
+		tokensCacheWrite = 0
+	}
+	if tokensCacheWrite > remaining {
+		tokensCacheWrite = remaining
+	}
+	uncachedIn := remaining - tokensCacheWrite
 
 	cachedRate := spec.InputPer1M
 	if spec.CachedInputPer1M != nil {
 		cachedRate = *spec.CachedInputPer1M
 	}
+	cacheWriteRate := spec.InputPer1M
+	if spec.CacheWritePer1M != nil {
+		cacheWriteRate = *spec.CacheWritePer1M
+	}
 
 	return (float64(uncachedIn)*spec.InputPer1M +
 		float64(tokensCached)*cachedRate +
+		float64(tokensCacheWrite)*cacheWriteRate +
 		float64(tokensOut)*spec.OutputPer1M) / 1_000_000.0
 }
 

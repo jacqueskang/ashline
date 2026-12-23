@@ -9,6 +9,7 @@ import (
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/event"
+	"github.com/jacqueskang/ashline/cli/internal/intel"
 )
 
 func strPtr(s string) *string { return &s }
@@ -82,7 +83,7 @@ func TestWriteTable_MatchesDXSpec(t *testing.T) {
 		"Summary",
 		"Skipped: 2 invalid lines",
 		"Unpriced models: mystery-model",
-		"Intel: 2026-12-23 (embedded)",
+		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
 		"Recommendations",
 		"No optimization opportunities detected in this dataset.",
 	} {
@@ -119,7 +120,7 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 	}
 	out := buf.String()
 	for _, want := range []string{
-		"Intel: 2026-12-23 (embedded)",
+		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
 		"[Tier 1] Switch gpt-4o → gpt-4.1 (lossless upgrade)",
 		"[Tier 1] Enable prompt caching for support-reply / gpt-4o",
 		"[Tier 2] Candidate: downgrade gpt-4o → gpt-4o-mini (verify quality first)",
@@ -190,7 +191,7 @@ func TestWriteJSON(t *testing.T) {
 	if len(decoded.UnpricedModels) != 1 || decoded.UnpricedModels[0] != "mystery-model" {
 		t.Fatalf("unexpected unpriced models in json: %v", decoded.UnpricedModels)
 	}
-	if decoded.Intel == nil || decoded.Intel.Source != "embedded" || decoded.Intel.PackVersion != "2026-12-23" {
+	if decoded.Intel == nil || decoded.Intel.Source != "embedded" || decoded.Intel.PackVersion != intel.Embedded().PackVersion {
 		t.Fatalf("unexpected intel metadata in json: %+v", decoded.Intel)
 	}
 	if decoded.Recommendations == nil {
