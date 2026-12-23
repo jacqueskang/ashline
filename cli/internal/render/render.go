@@ -19,25 +19,29 @@ type Format string
 const (
 	FormatTable Format = "table"
 	FormatJSON  Format = "json"
+	FormatFocus Format = "focus"
 )
 
 // ParseFormat validates and parses the --format flag value.
 func ParseFormat(s string) (Format, error) {
 	switch Format(s) {
-	case FormatTable, FormatJSON:
+	case FormatTable, FormatJSON, FormatFocus:
 		return Format(s), nil
 	default:
-		return "", fmt.Errorf("invalid --format value %q (must be table or json)", s)
+		return "", fmt.Errorf("invalid --format value %q (must be table, json, or focus)", s)
 	}
 }
 
 // Write renders report to w in the selected format.
+// FormatFocus requires per-event granularity and must be rendered via internal/focus.
 func Write(w io.Writer, report analyze.Report, format Format) error {
 	switch format {
 	case FormatJSON:
 		return writeJSON(w, report)
 	case FormatTable:
 		return writeTable(w, report)
+	case FormatFocus:
+		return fmt.Errorf("format %q requires event-level input and must be rendered via focus.WriteCSV", format)
 	default:
 		return fmt.Errorf("unsupported format %q", format)
 	}

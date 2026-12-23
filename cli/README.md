@@ -14,7 +14,7 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze [path] [--by feature|model|feature,model] [--format table|json] [intel flags]
+ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [intel flags]
 ashline version
 ashline help
 ```
@@ -24,8 +24,8 @@ ashline help
 | Option | Default | Description |
 | --- | --- | --- |
 | `[path]` | `.ashline/events.jsonl` | Path to JSONL event log. Pass `-` to read from `stdin`. |
-| `--by` | `feature` | Grouping dimension(s): `feature`, `model`, or `feature,model`. |
-| `--format` | `table` | Output format: `table` (ASCII summary) or `json` (structured report). |
+| `--by` | `feature` | Grouping dimension(s): `feature`, `model`, or `feature,model` (ignored for `--format focus`). |
+| `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--intel-url <url>` | repo `main` raw URL | Override pull-only intelligence pack URL (also via `ASHLINE_INTEL_URL`). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
@@ -49,9 +49,38 @@ ashline help
 # Load an explicit local intel pack and output structured JSON
 ./ashline analyze ../schema/examples/valid.jsonl --intel ../intel/models.v1.json --format json
 
+# Export deterministic FOCUS 1.5 daily-rollup CSV
+./ashline analyze ../schema/examples/valid.jsonl --format focus --offline > focus.csv
+
 # Pipe JSONL from stdin
 cat events.jsonl | ./ashline analyze - --by feature,model --offline
 ```
+
+## FOCUS 1.5 CSV Export (`--format focus`)
+
+Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, model)` and writes RFC 4180 CSV sorted ascending by `(ChargePeriodStart, ServiceProviderName, SkuId, ResourceName, Tags)`. Empty input still emits the header row and exits `0`. `stderr` only prints when intel fallback warnings occur.
+
+| Column | Semantics |
+| --- | --- |
+| `ChargePeriodStart` | UTC day start (`YYYY-MM-DDT00:00:00Z`). |
+| `ChargePeriodEnd` | Next UTC day start (`YYYY-MM-DDT00:00:00Z`, half-open `[start, end)`). |
+| `ServiceProviderName` | Normalized `provider` (FOCUS 1.5; `ProviderName` was removed in 1.3+). |
+| `ServiceCategory` | `"AI and Machine Learning"`. |
+| `ServiceName` | `"LLM API"`. |
+| `ChargeCategory` | `"Usage"`. |
+| `SkuId` | `<provider>:<model>`. |
+| `ResourceName` | `app_id`. |
+| `BillingCurrency` | `"USD"`. |
+| `BilledCost` | Always empty (`""`) in Phase 1 local probe mode (estimates are never reported as billed costs). |
+| `EffectiveCost` | Estimated USD formatted to 6 decimal places when priced (`""` when fully unpriced; priced subtotal when `partial`). |
+| `ConsumedQuantity` | `tokens_in + tokens_out`. |
+| `ConsumedUnit` | `"Tokens"`. |
+| `Tags` | Deterministic JSON object with non-empty tags in fixed key order: `app_id`, `feature`, `team`, `env`. |
+| `x_AshlineCostBasis` | `estimated`, `unpriced`, or `partial`. |
+| `x_AshlineCalls` | Total call count in the rollup. |
+| `x_AshlineTokensIn` | Sum of `tokens_in`. |
+| `x_AshlineTokensOut` | Sum of `tokens_out`. |
+| `x_AshlineTokensCached` | Sum of `tokens_cached`. |
 
 ## Pull-Only Model Intelligence Pack
 

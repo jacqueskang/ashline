@@ -2,16 +2,19 @@ package main
 
 import (
 	"bytes"
+	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
+	"github.com/jacqueskang/ashline/cli/internal/focus"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
 )
 
@@ -201,5 +204,47 @@ func TestCLI_IntelFlags(t *testing.T) {
 	}
 	if cachedRep.Intel == nil || cachedRep.Intel.Source != intel.SourceCached || hits.Load() != 1 {
 		t.Fatalf("expected cached intel with 1 total hit, got intel=%+v hits=%d", cachedRep.Intel, hits.Load())
+	}
+}
+
+func TestCLI_AnalyzeFocusCSV(t *testing.T) {
+	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
+
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"analyze", validPath, "--format", "focus", "--offline"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("analyze --format focus exit=%d stderr=%s", code, stderr.String())
+	}
+	if stderr.Len() != 0 {
+		t.Fatalf("expected empty stderr on offline focus export, got %q", stderr.String())
+	}
+
+	records, err := csv.NewReader(&stdout).ReadAll()
+	if err != nil {
+		t.Fatalf("invalid focus CSV: %v", err)
+	}
+	if len(records) != 4 {
+		t.Fatalf("expected header + 3 rollup rows for valid.jsonl, got %d", len(records))
+	}
+	if !reflect.DeepEqual(records[0], focus.Header) {
+		t.Fatalf("CSV header mismatch:\n got: %v\nwant: %v", records[0], focus.Header)
+	}
+
+	// Empty stdin with --format focus outputs header row and exits 0.
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", "-", "--format", "focus", "--offline"}, strings.NewReader(""), &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("empty focus stdin exit=%d want 0 stderr=%s", code, stderr.String())
+	}
+	if stderr.Len() != 0 {
+		t.Fatalf("expected empty stderr on empty focus export, got %q", stderr.String())
+	}
+	emptyRecords, err := csv.NewReader(&stdout).ReadAll()
+	if err != nil {
+		t.Fatalf("invalid empty focus CSV: %v", err)
+	}
+	if len(emptyRecords) != 1 || !reflect.DeepEqual(emptyRecords[0], focus.Header) {
+		t.Fatalf("expected header-only CSV for empty stdin, got %v", emptyRecords)
 	}
 }

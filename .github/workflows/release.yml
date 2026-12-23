@@ -1,0 +1,149 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Tag, Schemas, SDK & CLI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache: false
+
+      - name: Verify tag matches Python SDK version
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          match = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
+          if not match:
+              sys.exit(f"Tag {tag!r} does not match strict SemVer format vX.Y.Z")
+
+          tag_version = match.group(1)
+          pyproject = tomllib.loads(
+              Path("sdks/python/pyproject.toml").read_text(encoding="utf-8")
+          )
+          pkg_version = pyproject["project"]["version"]
+          if tag_version != pkg_version:
+              sys.exit(
+                  f"Tag version ({tag_version}) does not match "
+                  f"sdks/python/pyproject.toml version ({pkg_version})"
+              )
+          print(f"OK: tag {tag} matches sdks/python/pyproject.toml ({pkg_version})")
+          PY
+
+      - name: Install Python test and static analysis tools
+        run: python -m pip install --disable-pip-version-check jsonschema ruff mypy
+
+      - name: Validate schemas and intel snapshot
+        run: python3 scripts/validate_schema.py
+
+      - name: Run Ruff lint
+        run: ruff check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
+
+      - name: Run Ruff format check
+        run: ruff format --check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
+
+      - name: Run mypy type check
+        run: mypy --config-file sdks/python/pyproject.toml sdks/python/src
+
+      - name: Run Python SDK unit tests
+        env:
+          PYTHONPATH: sdks/python/src
+        run: python3 -m unittest discover -s sdks/python/tests -v
+
+      - name: Check Go CLI formatting
+        working-directory: cli
+        run: test -z "$(gofmt -l .)"
+
+      - name: Run Go CLI vet
+        working-directory: cli
+        run: go vet ./...
+
+      - name: Run Go CLI unit tests
+        working-directory: cli
+        run: go test -race -v ./...
+
+  release-cli:
+    name: Release Go CLI
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache: false
+
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-python-sdk:
+    name: Publish Python SDK to PyPI
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/p/ashline
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install build and check tools
+        run: python -m pip install --disable-pip-version-check build twine
+
+      - name: Build Python SDK distributions
+        run: python -m build sdks/python
+
+      - name: Check distribution metadata
+        run: twine check sdks/python/dist/*
+
+      - name: Publish package to PyPI via Trusted Publishing (OIDC)
+        uses: pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0 # v1.9.0
+        with:
+          packages-dir: sdks/python/dist/

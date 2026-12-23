@@ -197,3 +197,32 @@ func TestWriteJSON(t *testing.T) {
 		t.Fatalf("expected non-nil recommendations slice in json")
 	}
 }
+
+func TestParseFormat_Focus(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want Format
+	}{
+		{"table", FormatTable},
+		{"json", FormatJSON},
+		{"focus", FormatFocus},
+	} {
+		got, err := ParseFormat(tc.in)
+		if err != nil {
+			t.Fatalf("ParseFormat(%q) unexpected error: %v", tc.in, err)
+		}
+		if got != tc.want {
+			t.Fatalf("ParseFormat(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+
+	if _, err := ParseFormat("xml"); err == nil {
+		t.Fatalf("expected error for unsupported format")
+	}
+
+	var buf bytes.Buffer
+	rep := sampleReport(analyze.GroupByFeature, 0, false)
+	if err := Write(&buf, rep, FormatFocus); err == nil {
+		t.Fatalf("expected render.Write to reject FormatFocus (requires event-level input)")
+	}
+}

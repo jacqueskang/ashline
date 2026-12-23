@@ -10,19 +10,19 @@ import (
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/event"
+	"github.com/jacqueskang/ashline/cli/internal/focus"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
-const (
-	version     = "0.1.0"
-	defaultPath = ".ashline/events.jsonl"
-)
+var version = "0.1.0"
+
+const defaultPath = ".ashline/events.jsonl"
 
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path] [--by feature|model|feature,model] [--format table|json] [intel flags]
+  ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [intel flags]
   ashline version
   ashline help
 
@@ -73,7 +73,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 
 	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension: feature, model, or feature,model")
-	formatStr := fs.String("format", string(render.FormatTable), "output format: table or json")
+	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
@@ -148,6 +148,14 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 1
+	}
+
+	if format == render.FormatFocus {
+		if err := focus.WriteCSV(stdout, parsed.Events, intelRes.Pack); err != nil {
+			fmt.Fprintf(stderr, "ashline analyze: failed to render focus CSV: %v\n", err)
+			return 1
+		}
+		return 0
 	}
 
 	report := analyze.RunWithIntel(source, parsed.Events, parsed.SkippedLines, groupBy, intelRes.Pack, intelRes.Source)
