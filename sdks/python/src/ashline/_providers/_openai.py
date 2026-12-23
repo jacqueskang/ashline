@@ -1,0 +1,287 @@
+"""OpenAI client adapter (chat.completions & responses)."""
+
+from __future__ import annotations
+
+import sys
+from collections.abc import Mapping
+from typing import Any
+
+from .._core import (
+    UsageTuple,
+    _BaseClientProxy,
+    _WrapConfig,
+    invoke_async,
+    invoke_sync,
+    safe_request_model,
+)
+from .._event import extract_model, is_nonneg_int
+from .._stream import _AsyncStreamProxy, _SyncStreamProxy, _UsageStreamState
+
+
+def extract_chat_usage(obj: Any) -> UsageTuple | None:
+    """Extract (tokens_in, tokens_out, tokens_cached, None) via strict attribute whitelist."""
+    if obj is None:
+        return None
+    usage = getattr(obj, "usage", None)
+    if usage is None:
+        return None
+
+    prompt_tokens = getattr(usage, "prompt_tokens", None)
+    completion_tokens = getattr(usage, "completion_tokens", None)
+    if not is_nonneg_int(prompt_tokens) or not is_nonneg_int(completion_tokens):
+        return None
+
+    tokens_cached: int | None = None
+    prompt_details = getattr(usage, "prompt_tokens_details", None)
+    if prompt_details is not None:
+        cached = getattr(prompt_details, "cached_tokens", None)
+        if is_nonneg_int(cached):
+            tokens_cached = cached
+
+    return prompt_tokens, completion_tokens, tokens_cached, None
+
+
+def extract_responses_usage(obj: Any) -> UsageTuple | None:
+    """Extract (tokens_in, tokens_out, tokens_cached, None) from an OpenAI Responses object."""
+    if obj is None:
+        return None
+    usage = getattr(obj, "usage", None)
+    if usage is None:
+        return None
+
+    input_tokens = getattr(usage, "input_tokens", None)
+    output_tokens = getattr(usage, "output_tokens", None)
+    if not is_nonneg_int(input_tokens) or not is_nonneg_int(output_tokens):
+        return None
+
+    tokens_cached: int | None = None
+    input_details = getattr(usage, "input_tokens_details", None)
+    if input_details is not None:
+        cached = getattr(input_details, "cached_tokens", None)
+        if is_nonneg_int(cached):
+            tokens_cached = cached
+
+    return input_tokens, output_tokens, tokens_cached, None
+
+
+def _extract_responses_chunk_model(chunk: Any) -> str | None:
+    return extract_model(getattr(chunk, "response", None))
+
+
+def _extract_responses_chunk_usage(chunk: Any) -> UsageTuple | None:
+    return extract_responses_usage(getattr(chunk, "response", None))
+
+
+class _SyncCompletionsProxy:
+    def __init__(self, completions: Any, config: _WrapConfig) -> None:
+        self._ashline_completions = completions
+        self._ashline_config = config
+
+    def _wrap_stream(
+        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
+    ) -> _SyncStreamProxy:
+        state = _UsageStreamState(
+            self._ashline_config,
+            ctx,
+            start_ns,
+            request_model,
+            extract_usage=extract_chat_usage,
+            extract_model=extract_model,
+        )
+        return _SyncStreamProxy(response, state)
+
+    def create(self, *args: Any, **kwargs: Any) -> Any:
+        return invoke_sync(
+            self._ashline_config,
+            self._ashline_completions.create,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=kwargs.get("stream") is True,
+            extract_usage=extract_chat_usage,
+            extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
+            missing_usage_msg="ashline: completion response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect completion response",
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_completions, name)
+
+
+class _AsyncCompletionsProxy:
+    def __init__(self, completions: Any, config: _WrapConfig) -> None:
+        self._ashline_completions = completions
+        self._ashline_config = config
+
+    def _wrap_stream(
+        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
+    ) -> _AsyncStreamProxy:
+        state = _UsageStreamState(
+            self._ashline_config,
+            ctx,
+            start_ns,
+            request_model,
+            extract_usage=extract_chat_usage,
+            extract_model=extract_model,
+        )
+        return _AsyncStreamProxy(response, state)
+
+    async def create(self, *args: Any, **kwargs: Any) -> Any:
+        return await invoke_async(
+            self._ashline_config,
+            self._ashline_completions.create,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=kwargs.get("stream") is True,
+            extract_usage=extract_chat_usage,
+            extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
+            missing_usage_msg="ashline: completion response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect completion response",
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_completions, name)
+
+
+class _SyncResponsesProxy:
+    def __init__(self, responses: Any, config: _WrapConfig) -> None:
+        self._ashline_responses = responses
+        self._ashline_config = config
+
+    def _wrap_stream(
+        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
+    ) -> _SyncStreamProxy:
+        state = _UsageStreamState(
+            self._ashline_config,
+            ctx,
+            start_ns,
+            request_model,
+            extract_usage=_extract_responses_chunk_usage,
+            extract_model=_extract_responses_chunk_model,
+        )
+        return _SyncStreamProxy(response, state)
+
+    def create(self, *args: Any, **kwargs: Any) -> Any:
+        return invoke_sync(
+            self._ashline_config,
+            self._ashline_responses.create,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=kwargs.get("stream") is True,
+            extract_usage=extract_responses_usage,
+            extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
+            missing_usage_msg="ashline: responses API response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect responses API response",
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_responses, name)
+
+
+class _AsyncResponsesProxy:
+    def __init__(self, responses: Any, config: _WrapConfig) -> None:
+        self._ashline_responses = responses
+        self._ashline_config = config
+
+    def _wrap_stream(
+        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
+    ) -> _AsyncStreamProxy:
+        state = _UsageStreamState(
+            self._ashline_config,
+            ctx,
+            start_ns,
+            request_model,
+            extract_usage=_extract_responses_chunk_usage,
+            extract_model=_extract_responses_chunk_model,
+        )
+        return _AsyncStreamProxy(response, state)
+
+    async def create(self, *args: Any, **kwargs: Any) -> Any:
+        return await invoke_async(
+            self._ashline_config,
+            self._ashline_responses.create,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=kwargs.get("stream") is True,
+            extract_usage=extract_responses_usage,
+            extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
+            missing_usage_msg="ashline: responses API response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect responses API response",
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_responses, name)
+
+
+class _ChatProxy:
+    def __init__(self, chat: Any, config: _WrapConfig, is_async: bool) -> None:
+        self._ashline_chat = chat
+        self._ashline_config = config
+        self._ashline_is_async = is_async
+        self._ashline_completions_proxy: Any = None
+
+    @property
+    def completions(self) -> Any:
+        if self._ashline_completions_proxy is None:
+            raw = self._ashline_chat.completions
+            if self._ashline_is_async:
+                self._ashline_completions_proxy = _AsyncCompletionsProxy(raw, self._ashline_config)
+            else:
+                self._ashline_completions_proxy = _SyncCompletionsProxy(raw, self._ashline_config)
+        return self._ashline_completions_proxy
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_chat, name)
+
+
+class _OpenAIClientProxy(_BaseClientProxy):
+    def __init__(self, client: Any, config: _WrapConfig, is_async: bool) -> None:
+        super().__init__(client, config, is_async)
+        self._ashline_chat_proxy: _ChatProxy | None = None
+        self._ashline_responses_proxy: Any = None
+
+    @property
+    def chat(self) -> _ChatProxy:
+        if self._ashline_chat_proxy is None:
+            self._ashline_chat_proxy = _ChatProxy(
+                self._ashline_client.chat,
+                self._ashline_config,
+                self._ashline_is_async,
+            )
+        return self._ashline_chat_proxy
+
+    @property
+    def responses(self) -> Any:
+        if self._ashline_responses_proxy is None:
+            raw = self._ashline_client.responses
+            if self._ashline_is_async:
+                self._ashline_responses_proxy = _AsyncResponsesProxy(raw, self._ashline_config)
+            else:
+                self._ashline_responses_proxy = _SyncResponsesProxy(raw, self._ashline_config)
+        return self._ashline_responses_proxy
+
+
+class OpenAIAdapter:
+    """Adapter detecting and wrapping ``openai.OpenAI`` / ``openai.AsyncOpenAI``."""
+
+    def detect(self, client: Any) -> tuple[str, bool] | None:
+        mod = sys.modules.get("openai")
+        if mod is None:
+            return None
+        async_cls = getattr(mod, "AsyncOpenAI", None)
+        if isinstance(async_cls, type) and isinstance(client, async_cls):
+            return "openai", True
+        sync_cls = getattr(mod, "OpenAI", None)
+        if isinstance(sync_cls, type) and isinstance(client, sync_cls):
+            return "openai", False
+        return None
+
+    def wrap(self, client: Any, config: _WrapConfig, is_async: bool) -> Any:
+        return _OpenAIClientProxy(client, config, is_async=is_async)

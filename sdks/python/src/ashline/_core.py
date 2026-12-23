@@ -1,0 +1,316 @@
+"""Shared fail-open call executors and base proxy helpers for Ashline."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from types import TracebackType
+from typing import Any
+
+from ._context import get_current_context
+from ._event import build_event, classify_exception, extract_status_code
+from ._exporter import _BaseExporter
+
+logger = logging.getLogger("ashline")
+
+UsageTuple = tuple[int, int, int | None, int | None]
+UsageExtractor = Callable[[Any], UsageTuple | None]
+ModelExtractor = Callable[[Any], str | None]
+
+
+@dataclass(frozen=True, slots=True)
+class _WrapConfig:
+    app_id: str | None
+    env: str | None
+    team: str | None
+    provider: str
+    exporter: _BaseExporter
+
+
+def latency_ms(start_ns: int) -> int:
+    """Return elapsed monotonic duration in non-negative milliseconds."""
+    return max(0, (time.monotonic_ns() - start_ns) // 1_000_000)
+
+
+def safe_get_context() -> Mapping[str, str]:
+    """Read current contextvars attribution state without raising."""
+    try:
+        return get_current_context()
+    except Exception:
+        logger.debug("ashline: failed to read context", exc_info=True)
+        return {}
+
+
+def safe_request_model(kwargs: dict[str, Any]) -> str | None:
+    """Safely read ``kwargs['model']`` when it is a non-empty string."""
+    try:
+        raw = kwargs.get("model")
+        return raw if isinstance(raw, str) and raw else None
+    except Exception:
+        return None
+
+
+def safe_emit_event(
+    config: _WrapConfig,
+    *,
+    ctx: Mapping[str, str],
+    start_ns: int,
+    model: str | None,
+    tokens_in: int,
+    tokens_out: int,
+    tokens_cached: int | None,
+    tokens_cache_write: int | None = None,
+    is_stream: bool,
+    outcome_status: str,
+    status_code: int | None = None,
+) -> None:
+    """Build and emit a metadata-only usage event, swallowing exporter errors."""
+    try:
+        event = build_event(
+            ctx=ctx,
+            wrap_app_id=config.app_id,
+            wrap_env=config.env,
+            wrap_team=config.team,
+            provider=config.provider,
+            model=model,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            tokens_cached=tokens_cached,
+            tokens_cache_write=tokens_cache_write,
+            latency_ms=latency_ms(start_ns),
+            status_code=status_code,
+            is_stream=is_stream,
+            outcome_status=outcome_status,
+        )
+        config.exporter.emit(event)
+    except Exception:
+        logger.debug("ashline: failed to emit usage event", exc_info=True)
+
+
+def safe_emit_exception(
+    config: _WrapConfig,
+    *,
+    ctx: Mapping[str, str],
+    start_ns: int,
+    model: str | None,
+    is_stream: bool,
+    exc: BaseException,
+    outcome_status: str,
+    usage: UsageTuple | None = None,
+) -> None:
+    """Record a failed/timeout/cancelled call event without masking the exception."""
+    try:
+        status_code = extract_status_code(exc)
+        if usage is not None:
+            tokens_in, tokens_out, tokens_cached, tokens_cache_write = usage
+        else:
+            tokens_in, tokens_out, tokens_cached, tokens_cache_write = 0, 0, None, None
+        safe_emit_event(
+            config,
+            ctx=ctx,
+            start_ns=start_ns,
+            model=model,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            tokens_cached=tokens_cached,
+            tokens_cache_write=tokens_cache_write,
+            is_stream=is_stream,
+            outcome_status=outcome_status,
+            status_code=status_code,
+        )
+    except Exception:
+        logger.debug("ashline: failed to record exception event", exc_info=True)
+
+
+def _emit_response_usage(
+    config: _WrapConfig,
+    *,
+    ctx: Mapping[str, str],
+    start_ns: int,
+    request_model: str | None,
+    response: Any,
+    extract_usage: UsageExtractor,
+    extract_model: ModelExtractor,
+    missing_usage_msg: str,
+    inspect_error_msg: str,
+) -> None:
+    try:
+        usage = extract_usage(response)
+        if usage is not None:
+            tokens_in, tokens_out, tokens_cached, tokens_cache_write = usage
+            model = extract_model(response) or request_model
+            safe_emit_event(
+                config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=model,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                tokens_cached=tokens_cached,
+                tokens_cache_write=tokens_cache_write,
+                is_stream=False,
+                outcome_status="success",
+            )
+        else:
+            logger.debug(missing_usage_msg)
+    except Exception:
+        logger.debug(inspect_error_msg, exc_info=True)
+
+
+def invoke_sync(
+    config: _WrapConfig,
+    fn: Callable[..., Any],
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+    *,
+    request_model: str | None,
+    is_stream: bool,
+    extract_usage: UsageExtractor,
+    extract_model: ModelExtractor,
+    wrap_stream: Callable[[Any, Mapping[str, str], int, str | None], Any] | None = None,
+    missing_usage_msg: str = "ashline: response missing usage; skipping event",
+    inspect_error_msg: str = "ashline: failed to inspect response",
+) -> Any:
+    """Invoke a sync provider call with uniform timing, fail-open capture, and streaming wrap."""
+    start_ns = time.monotonic_ns()
+    ctx = safe_get_context()
+    try:
+        response = fn(*args, **kwargs)
+    except Exception as exc:
+        safe_emit_exception(
+            config,
+            ctx=ctx,
+            start_ns=start_ns,
+            model=request_model,
+            is_stream=is_stream,
+            exc=exc,
+            outcome_status=classify_exception(exc),
+        )
+        raise
+
+    if is_stream and wrap_stream is not None:
+        return wrap_stream(response, ctx, start_ns, request_model)
+
+    _emit_response_usage(
+        config,
+        ctx=ctx,
+        start_ns=start_ns,
+        request_model=request_model,
+        response=response,
+        extract_usage=extract_usage,
+        extract_model=extract_model,
+        missing_usage_msg=missing_usage_msg,
+        inspect_error_msg=inspect_error_msg,
+    )
+    return response
+
+
+async def invoke_async(
+    config: _WrapConfig,
+    fn: Callable[..., Any],
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+    *,
+    request_model: str | None,
+    is_stream: bool,
+    extract_usage: UsageExtractor,
+    extract_model: ModelExtractor,
+    wrap_stream: Callable[[Any, Mapping[str, str], int, str | None], Any] | None = None,
+    missing_usage_msg: str = "ashline: response missing usage; skipping event",
+    inspect_error_msg: str = "ashline: failed to inspect response",
+) -> Any:
+    """Invoke an async provider call with uniform timing, cancellation, and streaming wrap."""
+    start_ns = time.monotonic_ns()
+    ctx = safe_get_context()
+    try:
+        response = await fn(*args, **kwargs)
+    except asyncio.CancelledError as exc:
+        safe_emit_exception(
+            config,
+            ctx=ctx,
+            start_ns=start_ns,
+            model=request_model,
+            is_stream=is_stream,
+            exc=exc,
+            outcome_status="cancelled",
+        )
+        raise
+    except Exception as exc:
+        safe_emit_exception(
+            config,
+            ctx=ctx,
+            start_ns=start_ns,
+            model=request_model,
+            is_stream=is_stream,
+            exc=exc,
+            outcome_status=classify_exception(exc),
+        )
+        raise
+
+    if is_stream and wrap_stream is not None:
+        return wrap_stream(response, ctx, start_ns, request_model)
+
+    _emit_response_usage(
+        config,
+        ctx=ctx,
+        start_ns=start_ns,
+        request_model=request_model,
+        response=response,
+        extract_usage=extract_usage,
+        extract_model=extract_model,
+        missing_usage_msg=missing_usage_msg,
+        inspect_error_msg=inspect_error_msg,
+    )
+    return response
+
+
+class _BaseClientProxy:
+    """Transparent base client proxy forwarding context management and attributes."""
+
+    def __init__(self, client: Any, config: _WrapConfig, is_async: bool) -> None:
+        self._ashline_client = client
+        self._ashline_config = config
+        self._ashline_is_async = is_async
+
+    def __enter__(self) -> Any:
+        enter = getattr(self._ashline_client, "__enter__", None)
+        if callable(enter):
+            enter()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> Any:
+        exit_fn = getattr(self._ashline_client, "__exit__", None)
+        if callable(exit_fn):
+            return exit_fn(exc_type, exc, tb)
+        return None
+
+    async def __aenter__(self) -> Any:
+        enter = getattr(self._ashline_client, "__aenter__", None)
+        if callable(enter):
+            await enter()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> Any:
+        exit_fn = getattr(self._ashline_client, "__aexit__", None)
+        if callable(exit_fn):
+            return await exit_fn(exc_type, exc, tb)
+        return None
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_client, name)
+
+    def __repr__(self) -> str:
+        return f"<ashline wrapped {self._ashline_client!r}>"
