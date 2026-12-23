@@ -68,6 +68,40 @@ func TestRule_LosslessUpgrade(t *testing.T) {
 		t.Fatalf("expected ($2.50, 20%%), got ($%f, %f%%)", *r.EstSavingsUSD, *r.EstSavingsPct)
 	}
 
+	// Dated snapshot gpt-4o-2024-08-06 normalizes to gpt-4o and triggers Tier 1 upgrade to gpt-4.1.
+	dated := makeEvents(1, "chat", "gpt-4o-2024-08-06", 1_000_000, 1_000_000, 0, true, "success", 0)
+	datedRecs := Generate(dated, pack)
+	dr, ok := findRule(datedRecs, RuleLosslessUpgrade, "chat / gpt-4o-2024-08-06")
+	if !ok {
+		t.Fatalf("expected lossless_upgrade recommendation for gpt-4o-2024-08-06, got %+v", datedRecs)
+	}
+	if dr.Tier != 1 || dr.EstSavingsUSD == nil || !almostEqual(*dr.EstSavingsUSD, 2.50) {
+		t.Fatalf("unexpected lossless_upgrade for dated gpt-4o: %+v", dr)
+	}
+	if !strings.Contains(dr.Title, "gpt-4o-2024-08-06 → gpt-4.1") {
+		t.Fatalf("expected original model ID preserved in title, got %q", dr.Title)
+	}
+
+	// Self-replacement guard: if canonicalID == lossless_replacement, never recommend self.
+	selfPack := &intel.Pack{
+		SchemaVersion: "1",
+		PackVersion:   "test",
+		Currency:      "USD",
+		Models: map[string]intel.ModelSpec{
+			"gpt-4.1": {
+				Provider:            "openai",
+				Tier:                "flagship",
+				InputPer1M:          2.0,
+				OutputPer1M:         8.0,
+				LosslessReplacement: "gpt-4.1",
+			},
+		},
+	}
+	selfEvents := makeEvents(1, "chat", "gpt-4.1-2025-04-14", 1_000_000, 1_000_000, 0, true, "success", 0)
+	if _, ok := findRule(Generate(selfEvents, selfPack), RuleLosslessUpgrade, "chat / gpt-4.1-2025-04-14"); ok {
+		t.Fatalf("self-replacement should never trigger lossless_upgrade")
+	}
+
 	// Same-price replacement (claude-3-5-sonnet-20241022 -> claude-sonnet-4-5) should NOT trigger.
 	samePrice := makeEvents(1, "docs", "claude-3-5-sonnet-20241022", 100_000, 100_000, 0, false, "success", 0)
 	if _, ok := findRule(Generate(samePrice, pack), RuleLosslessUpgrade, "docs / claude-3-5-sonnet-20241022"); ok {

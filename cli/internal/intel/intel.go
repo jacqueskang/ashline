@@ -35,7 +35,7 @@ const (
 	// MaxResponseBytes bounds the maximum accepted HTTP response body (2 MiB).
 	MaxResponseBytes = 2 << 20
 	// UserAgent is the generic User-Agent sent on pull-only requests.
-	UserAgent = "ashline-cli/0.1.1"
+	UserAgent = "ashline-cli/0.1.2"
 
 	cacheFileName = "intel.v1.json"
 	metaFileName  = "intel.v1.meta.json"
@@ -59,8 +59,9 @@ var (
 	embeddedPack *Pack
 	embeddedErr  error
 
-	tsPattern       = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
-	providerPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	tsPattern             = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
+	providerPattern       = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	snapshotSuffixPattern = regexp.MustCompile(`(?:-\d{4}-\d{2}-\d{2}|-\d{8}|-latest)$`)
 
 	validTiers = map[string]struct{}{
 		"flagship":  {},
@@ -112,12 +113,54 @@ func (p *Pack) Info(source Source) Info {
 	}
 }
 
-// Lookup returns the ModelSpec for model if present.
-func (p *Pack) Lookup(model string) (ModelSpec, bool) {
+// LookupCanonical resolves model to a canonical pack model ID and ModelSpec
+// without mutating caller event records. Resolution priority:
+//  1. Exact match on model.
+//  2. Lowercased, trimmed exact match.
+//  3. Lowercased, trimmed match after stripping a trailing snapshot suffix
+//     (-YYYY-MM-DD, -YYYYMMDD, or -latest).
+//  4. If a gateway prefix is present (contains '/'), repeat exact and
+//     suffix-stripped lookup on the segment after the last '/'.
+func (p *Pack) LookupCanonical(model string) (canonicalID string, spec ModelSpec, ok bool) {
 	if p == nil {
-		return ModelSpec{}, false
+		return "", ModelSpec{}, false
 	}
-	spec, ok := p.Models[model]
+	if spec, ok := p.Models[model]; ok {
+		return model, spec, true
+	}
+
+	norm := strings.ToLower(strings.TrimSpace(model))
+	if norm == "" {
+		return "", ModelSpec{}, false
+	}
+	if spec, ok := p.Models[norm]; ok {
+		return norm, spec, true
+	}
+	if stripped := snapshotSuffixPattern.ReplaceAllString(norm, ""); stripped != norm && stripped != "" {
+		if spec, ok := p.Models[stripped]; ok {
+			return stripped, spec, true
+		}
+	}
+
+	if idx := strings.LastIndexByte(norm, '/'); idx >= 0 && idx+1 < len(norm) {
+		base := norm[idx+1:]
+		if spec, ok := p.Models[base]; ok {
+			return base, spec, true
+		}
+		if stripped := snapshotSuffixPattern.ReplaceAllString(base, ""); stripped != base && stripped != "" {
+			if spec, ok := p.Models[stripped]; ok {
+				return stripped, spec, true
+			}
+		}
+	}
+
+	return "", ModelSpec{}, false
+}
+
+// Lookup returns the ModelSpec for model if present (including normalized
+// snapshot date suffixes and gateway prefixes).
+func (p *Pack) Lookup(model string) (ModelSpec, bool) {
+	_, spec, ok := p.LookupCanonical(model)
 	return spec, ok
 }
 

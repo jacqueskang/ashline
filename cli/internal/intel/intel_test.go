@@ -423,6 +423,45 @@ func TestLoad_FileOverrideStrict(t *testing.T) {
 	}
 }
 
+func TestLookupCanonical_Normalization(t *testing.T) {
+	pack := Embedded()
+	cases := []struct {
+		input     string
+		wantID    string
+		wantFound bool
+	}{
+		{"gpt-4o-2024-08-06", "gpt-4o", true},
+		{"gpt-4.1-mini-2025-04-14", "gpt-4.1-mini", true},
+		{"gpt-5-2025-08-07", "gpt-5", true},
+		{"claude-sonnet-4-5-20250929", "claude-sonnet-4-5", true},
+		{"claude-haiku-4-5-20251001", "claude-haiku-4-5", true},
+		{"openai/gpt-4o", "gpt-4o", true},
+		{"anthropic/claude-sonnet-4-5", "claude-sonnet-4-5", true},
+		{"openrouter/openai/gpt-4o-2024-08-06", "gpt-4o", true},
+		{"gpt-4o-latest", "gpt-4o", true},
+		{"  OpenAI/GPT-4O-2024-08-06  ", "gpt-4o", true},
+		{"claude-3-5-sonnet-20241022", "claude-3-5-sonnet-20241022", true},
+		{"my-custom-finetune-2025-01-01", "", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.input, func(t *testing.T) {
+			gotID, _, gotOK := pack.LookupCanonical(tc.input)
+			if gotOK != tc.wantFound || gotID != tc.wantID {
+				t.Fatalf("LookupCanonical(%q) = (%q, %v), want (%q, %v)", tc.input, gotID, gotOK, tc.wantID, tc.wantFound)
+			}
+			_, lookupOK := pack.Lookup(tc.input)
+			if lookupOK != tc.wantFound {
+				t.Fatalf("Lookup(%q) ok = %v, want %v", tc.input, lookupOK, tc.wantFound)
+			}
+		})
+	}
+
+	// Ensure EstimateCostDetailed also uses normalized lookup.
+	if cost, ok := pack.EstimateCostDetailed("openrouter/openai/gpt-4o-2024-08-06", 1_000_000, 100_000, 0, 0); !ok || !almostEqual(cost, 3.50) {
+		t.Fatalf("expected (3.50, true) for prefixed dated gpt-4o, got (%f, %v)", cost, ok)
+	}
+}
+
 func TestParse_ValidationErrors(t *testing.T) {
 	cases := []struct {
 		name string

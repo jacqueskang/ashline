@@ -5,51 +5,56 @@
 **Zero payload** · **Zero proxy** · **Local-first** · **Apache-2.0**
 
 ```text
-Ashline Cost Attribution  |  2026-12-23 09:01Z .. 2026-12-23 10:59Z
+Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z
 Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD
 Intel: 2026-12-23.2 (embedded)
 
-FEATURE          CALLS   TOKENS (IN/OUT)   CACHED   EST. COST    SHARE
-----------------------------------------------------------------------
-doc-summary          8    71.80K / 4.88K      64%       $0.18    48.8%
-refund-triage       14    54.50K / 1.33K       4%       $0.15    40.6%
-(unattributed)       2       7.90K / 800       0%       $0.03     8.8%
-rag-search           6    19.80K / 1.33K      59%     $0.0065     1.8%
-----------------------------------------------------------------------
-TOTAL               30   154.00K / 8.34K      39%       $0.36   100.0%
+FEATURE           CALLS    TOKENS (IN/OUT)   CACHED   EST. COST    SHARE
+------------------------------------------------------------------------
+contract-review     136   15.83M / 840.40K      63%     $172.60    66.6%
+doc-summary         105   18.37M / 887.69K      66%      $36.66    14.1%
+refund-triage       126    11.09M / 13.93K       1%      $27.72    10.7%
+(unattributed)       31    2.75M / 117.81K      24%      $21.61     8.3%
+rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
+------------------------------------------------------------------------
+TOTAL               454     50.89M / 1.93M      49%     $259.26   100.0%
 
 Summary
-  Calls: 30 (errors: 2, timeouts: 1)  |  Unattributed: 8.8% ($0.03)
+  Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)
 
 Recommendations
-  [Tier 1] Enable prompt caching for refund-triage / gpt-4o (est. save $0.03 / 21.3%)
-           14 calls averaging 3893 input tokens with only 4.2% cache hit rate. Assuming 50% of prompt prefix is cacheable (conservative estimate), caching saves ~$0.03.
-  [Tier 1] Switch gpt-4o → gpt-4.1 (lossless upgrade) (est. save $0.03 / 20.8%)
-           14 calls on gpt-4o cost $0.15 vs $0.12 on gpt-4.1, saving $0.03 (20.8%) with same-provider upgrade parity.
-  [Tier 1] Switch gpt-4o → gpt-4.1 (lossless upgrade) (est. save $0.0027 / 20.0%)
-           1 calls on gpt-4o cost $0.01 vs $0.01 on gpt-4.1, saving $0.0027 (20.0%) with same-provider upgrade parity.
-  [Tier 1] Investigate failures & retries on refund-triage / gpt-4o
-           2 errors, 1 timeouts (21.4% failure rate), and 5 total retries across 14 calls; fixing transient errors eliminates wasted spend with zero quality risk.
-  [Tier 2] Candidate: downgrade gpt-4o → gpt-4o-mini (verify quality first) (est. save $0.14 / 94.0%)
-           14 calls averaging 95 output tokens on gpt-4o ($0.15). Switching to gpt-4o-mini ($0.0088) could save $0.14 (94.0%); run a quality evaluation on your own samples before switching.
+  [Tier 1] Consider Batch API for refund-triage / gpt-4o-2024-08-06 (est. save $13.86 / 50.0%)
+           126 calls (94% non-streaming, $27.72 est. spend). If this workload is asynchronous / non-interactive, Batch API applies a 50% discount (~$13.86 savings).
+  [Tier 1] Enable prompt caching for refund-triage / gpt-4o-2024-08-06 (est. save $6.79 / 24.5%)
+           126 calls averaging 88016 input tokens with only 1.0% cache hit rate. Assuming 50% of prompt prefix is cacheable (conservative estimate), caching saves ~$6.79.
+  [Tier 1] Switch gpt-4o-2024-08-06 → gpt-4.1 (lossless upgrade) (est. save $5.60 / 20.2%)
+           126 calls on gpt-4o-2024-08-06 cost $27.72 vs $22.12 on gpt-4.1, saving $5.60 (20.2%) with same-provider upgrade parity.
+  [Tier 1] Switch openai/gpt-4o → gpt-4.1 (lossless upgrade) (est. save $0.23 / 20.0%)
+           9 calls on openai/gpt-4o cost $1.13 vs $0.91 on gpt-4.1, saving $0.23 (20.0%) with same-provider upgrade parity.
+  [Tier 1] Investigate failures & retries on refund-triage / gpt-4o-2024-08-06
+           8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls; fixing transient errors eliminates wasted spend with zero quality risk.
+  [Tier 2] Candidate: downgrade gpt-4o-2024-08-06 → gpt-4o-mini (verify quality first) (est. save $26.06 / 94.0%)
+           126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
 ```
 
-> **Status:** Phase 1 (`v0.1.0`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.1.2`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## Try It in 5 Seconds (No API Key Required)
 
-Build the Go CLI (or download a pre-built binary from [GitHub Releases](https://github.com/jacqueskang/ashline/releases)) and run it against the bundled zero-payload demo log:
+Install the standalone Go CLI with one line (checksum-verified from [GitHub Releases](https://github.com/jacqueskang/ashline/releases)) and run it against the bundled 7-day zero-payload demo log:
 
 ```bash
-# Build from source (Go 1.26+, zero external Go dependencies)
-go build -C cli -o ../ashline ./cmd/ashline
+# Install the Go CLI binary (Linux / macOS, SHA-256 verified)
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
 
 # Feature-level spend attribution + deterministic Tier 1 / Tier 2 suggestions
-./ashline analyze examples/demo.jsonl --offline
+ashline analyze examples/demo.jsonl --offline
 
 # Export FinOps FOCUS 1.5 daily-rollup CSV
-./ashline analyze examples/demo.jsonl --offline --format focus
+ashline analyze examples/demo.jsonl --offline --format focus
 ```
+
+> The CLI (`ashline`) and Python SDK (`pip install ashline`) are separate packages. Install the CLI for `ashline analyze` and the Python SDK inside your app.
 
 ## Add to Your App in 3 Steps
 
@@ -58,6 +63,8 @@ Install the Python thin SDK (Python `>= 3.10`, **zero mandatory runtime dependen
 ```bash
 pip install ashline
 ```
+
+> **Agent frameworks:** Any framework that accepts a custom `OpenAI()` or `Anthropic()` client instance (for example PydanticAI, Instructor, OpenAI Agents SDK, or LangGraph) works natively — just pass `ashline.wrap(client)`.
 
 ### OpenAI (`chat.completions` & `responses`)
 
@@ -108,9 +115,23 @@ with ashline.context(feature="doc-summary", session_id="sess_456"):
 
 See [`sdks/python/README.md`](sdks/python/README.md) and [`cli/README.md`](cli/README.md) for all flags, environment variables, and streaming/caching notes.
 
-## `v0.1.0` Support Scope
+### Production Containers / Kubernetes
 
-**Included in `v0.1.0`:**
+Emit metadata-only JSONL lines to container `stdout` and pipe them straight into the CLI:
+
+```bash
+# In your deployment env
+ASHLINE_EXPORTER=stdout
+
+# Analyze live or historical pod logs without writing sidecar files
+kubectl logs -l app=support-bot --since=24h \
+  | grep '"schema_version":"1"' \
+  | ashline analyze - --by feature,model
+```
+
+## `v0.1.2` Support Scope
+
+**Included in `v0.1.2`:**
 
 - **Python SDK (`ashline`)**:
   - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways)
@@ -118,7 +139,8 @@ See [`sdks/python/README.md`](sdks/python/README.md) and [`cli/README.md`](cli/R
   - `ashline.context(...)` (`contextvars`) attribution scopes and local `file` / `stdout` exporters
 - **Go Core CLI (`ashline`)**:
   - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`)
-  - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation
+  - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
+  - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
   - Pull-only model intelligence pack (24h TTL, ETag), `--intel <file>`, `--offline`, `--refresh-intel`, and embedded fallback snapshot (`18` OpenAI & Anthropic models)
   - Deterministic, zero-token Tier 1 and Tier 2 optimization recommendations
 - **Contracts & Demo**:

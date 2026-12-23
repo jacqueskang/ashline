@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
+### Added
+
+- **One-line verified CLI installer (`scripts/install.sh`)**: POSIX `sh` installer for Linux and macOS (`amd64` / `arm64`) that resolves the latest release tag, verifies SHA-256 against `checksums.txt`, installs to `${ASHLINE_INSTALL_DIR:-$HOME/.local/bin}/ashline`, and prints a `PATH` hint when needed.
+- **Production container & agent framework docs**: Added `ASHLINE_EXPORTER=stdout` Kubernetes log-piping recipe and custom-client agent framework compatibility guidance in `README.md` and `cli/README.md`.
+
+### Changed
+
+- **Realistic 7-day demo dataset (`examples/demo.jsonl`)**: Replaced the 30-event toy log with 454 zero-payload events spanning 7 days (~$259/week) across dated snapshots and gateway-prefixed model IDs (`claude-opus-4-1-20250805`, `claude-3-5-sonnet-20241022`, `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`, `gpt-4.1-mini-2025-04-14`) with zero unpriced models and all 5 deterministic recommendation rules demonstrated.
+- **Landing page (`docs/index.html`)**: Upgraded hero install strip to a `CLI` / `Python SDK` toggle pill, synced all 4 interactive terminal tabs and cost-share bar verbatim with the new demo output, and bumped version links to `v0.1.2`.
+
+### Fixed
+
+- **Model ID snapshot & gateway-prefix normalization (`cli/internal/intel`, `cli/internal/recommend`)**: Added `Pack.LookupCanonical` (and delegated `Pack.Lookup` to it) so dated snapshots (`-YYYY-MM-DD`, `-YYYYMMDD`, `-latest`) and gateway prefixes (e.g. `openai/gpt-4o`, `openrouter/openai/gpt-4o-2024-08-06`) resolve cleanly for pricing and recommendations while preserving original `ev.Model` strings. Added self-replacement guard (`canonicalID != spec.LosslessReplacement`) in `recommend.Generate`.
+
 ## [0.1.1] - 2026-12-23
 
 ### Fixed

@@ -2,14 +2,22 @@
 
 Zero-daemon local CLI for deterministic LLM cost attribution and optimization recommendations. Built with the Go standard library (zero external dependencies) and consumes local JSONL usage events conforming to [`schema/event.v1.json`](../schema/event.v1.json).
 
-## Build
+## Install
 
-Requires Go 1.26+.
+Install the pre-built static binary (Linux / macOS, SHA-256 verified):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
+```
+
+Or build from source (requires Go 1.26+):
 
 ```bash
 cd cli
 go build -o ashline ./cmd/ashline
 ```
+
+> Note: `ashline` (this CLI binary) and `pip install ashline` (the Python SDK) are installed separately.
 
 ## Usage
 
@@ -54,6 +62,9 @@ ashline help
 
 # Pipe JSONL from stdin
 cat events.jsonl | ./ashline analyze - --by feature,model --offline
+
+# Production Containers / Kubernetes (with ASHLINE_EXPORTER=stdout in your app)
+kubectl logs -l app=support-bot --since=24h | grep '"schema_version":"1"' | ashline analyze - --by feature,model
 ```
 
 ## FOCUS 1.5 CSV Export (`--format focus`)
@@ -93,7 +104,7 @@ Load priority and fail-open behavior:
 3. `--offline`: stale valid cache if present, otherwise the embedded snapshot (zero network).
 4. Single pull-only HTTP `GET` (3s timeout, 2 MiB max, `If-None-Match` ETag support, zero user/event data). On any network or validation failure, the CLI prints one concise warning to `stderr` and falls back to stale cache or the embedded snapshot.
 
-Models absent from the pack display `n/a` and are listed under `Unpriced models`.
+Models absent from the pack (even after normalizing snapshot suffixes such as `-YYYY-MM-DD`, `-YYYYMMDD`, or `-latest` and gateway prefixes such as `openai/` or `openrouter/openai/`) display `n/a` and are listed under `Unpriced models`. Original `model` strings on event records are never mutated.
 
 ## Deterministic Optimization Rules
 

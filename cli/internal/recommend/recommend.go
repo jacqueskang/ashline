@@ -142,7 +142,7 @@ func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 			})
 		}
 
-		spec, ok := pack.Lookup(g.key.model)
+		canonicalID, spec, ok := pack.LookupCanonical(g.key.model)
 		if !ok {
 			continue
 		}
@@ -150,7 +150,7 @@ func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 		currentCost := sumCost(g.events, spec)
 
 		// Rule: Tier 1 lossless_upgrade.
-		if spec.LosslessReplacement != "" {
+		if spec.LosslessReplacement != "" && canonicalID != spec.LosslessReplacement {
 			if replSpec, replOK := pack.Lookup(spec.LosslessReplacement); replOK {
 				replCost := sumCost(g.events, replSpec)
 				savings := currentCost - replCost

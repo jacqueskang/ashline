@@ -524,7 +524,7 @@ class AshlineSDKTests(unittest.TestCase):
 
     def test_public_api_surface(self) -> None:
         self.assertEqual(set(ashline.__all__), {"__version__", "context", "wrap"})
-        self.assertEqual(ashline.__version__, "0.1.1")
+        self.assertEqual(ashline.__version__, "0.1.2")
 
     def test_import_without_openai_installed(self) -> None:
         with mock.patch.dict(sys.modules, {"openai": None}, clear=False):
@@ -532,7 +532,7 @@ class AshlineSDKTests(unittest.TestCase):
             import importlib
 
             mod = importlib.reload(ashline)
-            self.assertEqual(mod.__version__, "0.1.1")
+            self.assertEqual(mod.__version__, "0.1.2")
             with self.assertRaises(TypeError):
                 mod.wrap(object())
 
@@ -603,7 +603,7 @@ class AshlineSDKTests(unittest.TestCase):
         self.assertEqual(ev["session_id"], "sess_1")
         self.assertIs(ev["is_stream"], False)
         self.assertEqual(ev["outcome_status"], "success")
-        self.assertEqual(ev["sdk"], "ashline-python/0.1.1")
+        self.assertEqual(ev["sdk"], "ashline-python/0.1.2")
         self.assertTrue(ev["ts"].endswith("Z"))
         self.assertIsInstance(ev["latency_ms"], int)
         self.assertNotIn("status_code", ev)

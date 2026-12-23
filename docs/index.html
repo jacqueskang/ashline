@@ -305,6 +305,29 @@
       background: rgba(30, 41, 59, 0.75);
     }
 
+    .install-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
+    }
+    .install-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(9, 14, 28, 0.85);
+      border: 1px solid var(--border);
+    }
+    .install-toggle .tab-btn {
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
     .install-pill {
       display: inline-flex;
       align-items: center;
@@ -314,11 +337,17 @@
       background: rgba(9, 14, 28, 0.82);
       border: 1px solid var(--border);
       font-family: var(--font-mono);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #e2e8f0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      max-width: 100%;
     }
-    .install-pill .dollar { color: var(--emerald); user-select: none; }
+    .install-pill .dollar { color: var(--emerald); user-select: none; flex: none; }
+    .install-pill #heroInstall {
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .install-pill .mini-copy { flex: none; }
 
     .mini-copy {
       font-family: var(--font-sans);
@@ -524,10 +553,11 @@
       background: rgba(30, 41, 59, 0.8);
       gap: 2px;
     }
-    .seg-doc { width: 48.8%; background: linear-gradient(90deg, #6366f1, #818cf8); }
-    .seg-ref { width: 40.6%; background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
-    .seg-una { width: 8.8%; background: #fbbf24; }
-    .seg-rag { width: 1.8%; background: #34d399; }
+    .seg-cr { width: 66.6%; background: linear-gradient(90deg, #6366f1, #818cf8); }
+    .seg-doc { width: 14.1%; background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .seg-ref { width: 10.7%; background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .seg-una { width: 8.3%; background: #fbbf24; }
+    .seg-rag { width: 0.3%; background: #34d399; }
 
     .share-legend {
       display: flex;
@@ -806,7 +836,7 @@
           <path d="M11 19.5h10" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
         </svg>
         <span>Ashline</span>
-        <span class="pill-ver">v0.1.1</span>
+        <span class="pill-ver">v0.1.2</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a class="hide-sm" href="#demo">Demo</a>
@@ -826,9 +856,9 @@
   <main id="top" class="container">
     <!-- 1. Hero -->
     <section class="hero">
-      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.1">
+      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.2">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>v0.1.1 live on PyPI &amp; GitHub Releases</span>
+        <span>v0.1.2 live on PyPI &amp; GitHub Releases</span>
         <span aria-hidden="true">→</span>
       </a>
 
@@ -848,11 +878,15 @@
         <a class="btn btn-secondary" href="#demo">Interactive Demo ↓</a>
       </div>
 
-      <div>
+      <div class="install-wrap">
+        <div class="install-toggle" role="tablist" aria-label="Install target">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-install="cli">CLI</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-install="python">Python SDK</button>
+        </div>
         <div class="install-pill">
           <span class="dollar">$</span>
-          <span id="heroInstall">pip install ashline</span>
-          <button class="mini-copy" type="button" data-copy-text="pip install ashline">Copy</button>
+          <span id="heroInstall">curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh</span>
+          <button class="mini-copy" type="button" id="heroCopyBtn">Copy</button>
         </div>
       </div>
 
@@ -898,20 +932,22 @@
 
           <div class="share-strip">
             <div class="share-top">
-              <span><strong>examples/demo.jsonl</strong> · 30 calls · $0.36 est. spend · <strong>$0.14</strong> downgrade candidate</span>
-              <span style="color: var(--emerald);">0 bytes prompt captured</span>
+              <span><strong>examples/demo.jsonl</strong> · 7 days · 454 calls · $259.26 est. spend · <strong>$26.06</strong> downgrade candidate</span>
+              <span style="color: var(--emerald);">0 bytes prompt captured · 0 unpriced</span>
             </div>
             <div class="share-bar" aria-hidden="true">
-              <div class="seg-doc" title="doc-summary 48.8%"></div>
-              <div class="seg-ref" title="refund-triage 40.6%"></div>
-              <div class="seg-una" title="(unattributed) 8.8%"></div>
-              <div class="seg-rag" title="rag-search 1.8%"></div>
+              <div class="seg-cr" title="contract-review 66.6%"></div>
+              <div class="seg-doc" title="doc-summary 14.1%"></div>
+              <div class="seg-ref" title="refund-triage 10.7%"></div>
+              <div class="seg-una" title="(unattributed) 8.3%"></div>
+              <div class="seg-rag" title="rag-search 0.3%"></div>
             </div>
             <div class="share-legend">
-              <span class="leg-item"><i class="leg-dot" style="background:#818cf8"></i>doc-summary 48.8%</span>
-              <span class="leg-item"><i class="leg-dot" style="background:#38bdf8"></i>refund-triage 40.6%</span>
-              <span class="leg-item"><i class="leg-dot" style="background:#fbbf24"></i>(unattributed) 8.8%</span>
-              <span class="leg-item"><i class="leg-dot" style="background:#34d399"></i>rag-search 1.8%</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#818cf8"></i>contract-review 66.6%</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#38bdf8"></i>doc-summary 14.1%</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#fb7185"></i>refund-triage 10.7%</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#fbbf24"></i>(unattributed) 8.3%</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#34d399"></i>rag-search 0.3%</span>
             </div>
           </div>
         </div>
@@ -1071,11 +1107,11 @@
             <div class="step-title step-left"><span class="step-num">1</span>Install SDK &amp; download CLI binary</div>
             <button class="mini-copy" type="button" data-copy-el="code-step1">Copy</button>
           </div>
-          <pre id="code-step1" class="step-code"><span class="syn-cm"># Thin Python SDK (Python &gt;= 3.10, zero required dependencies)</span>
-pip install ashline
+          <pre id="code-step1" class="step-code"><span class="syn-cm"># 1. Install the standalone Go CLI binary (Linux / macOS, SHA-256 verified)</span>
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
 
-<span class="syn-cm"># Pre-built Go CLI binaries (Linux / macOS / Windows + SHA-256 checksums)</span>
-<span class="syn-cm"># https://github.com/jacqueskang/ashline/releases/tag/v0.1.1</span></pre>
+<span class="syn-cm"># 2. Install the thin Python SDK in your app (Python &gt;= 3.10, zero required deps)</span>
+pip install ashline</pre>
         </div>
 
         <div class="step-card">
@@ -1097,7 +1133,7 @@ pip install ashline
             <div class="step-left"><span class="step-num">3</span>Analyze locally &amp; export FOCUS 1.5</div>
             <button class="mini-copy" type="button" data-copy-el="code-step3">Copy</button>
           </div>
-          <pre id="code-step3" class="step-code"><span class="syn-cm"># Try immediately with the bundled 30-event sample (no API key needed)</span>
+          <pre id="code-step3" class="step-code"><span class="syn-cm"># Try immediately with the bundled 7-day sample (454 events, no API key needed)</span>
 ashline analyze examples/demo.jsonl --offline
 
 <span class="syn-cm"># Analyze your own local events by feature &amp; model</span>
@@ -1121,7 +1157,7 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
           <div class="footer-title">Project</div>
           <ul class="footer-list">
             <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.1">Releases (v0.1.1)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.2">Releases (v0.1.2)</a></li>
             <li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li>
             <li><a href="https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json">Event Schema v1</a></li>
           </ul>
@@ -1145,59 +1181,76 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
 
   <script>
     (function () {
+      var INSTALL_CMDS = {
+        cli: "curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh",
+        python: "pip install ashline"
+      };
+      var activeInstall = "cli";
+
       var TERM_DATA = {
         feature: {
           cmd: "ashline analyze examples/demo.jsonl --offline",
           html:
-            '<span class="c-dim">Ashline Cost Attribution  |  2026-12-23 09:01Z .. 2026-12-23 10:59Z\n' +
+            '<span class="c-dim">Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z\n' +
             'Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD\n' +
             'Intel: 2026-12-23.2 (embedded)</span>\n\n' +
-            '<span class="c-muted">FEATURE          CALLS   TOKENS (IN/OUT)   CACHED   EST. COST    SHARE</span>\n' +
-            '<span class="c-dim">----------------------------------------------------------------------</span>\n' +
-            'doc-summary          8    71.80K / 4.88K      64%       $0.18    48.8%\n' +
-            'refund-triage       14    54.50K / 1.33K       4%       $0.15    40.6%\n' +
-            '<span class="c-amber">(unattributed)       2       7.90K / 800       0%       $0.03     8.8%</span>\n' +
-            'rag-search           6    19.80K / 1.33K      59%     $0.0065     1.8%\n' +
-            '<span class="c-dim">----------------------------------------------------------------------</span>\n' +
-            '<span class="c-bold">TOTAL               30   154.00K / 8.34K      39%       $0.36   100.0%</span>\n\n' +
+            '<span class="c-muted">FEATURE           CALLS    TOKENS (IN/OUT)   CACHED   EST. COST    SHARE</span>\n' +
+            '<span class="c-dim">------------------------------------------------------------------------</span>\n' +
+            'contract-review     136   15.83M / 840.40K      63%     $172.60    66.6%\n' +
+            'doc-summary         105   18.37M / 887.69K      66%      $36.66    14.1%\n' +
+            'refund-triage       126    11.09M / 13.93K       1%      $27.72    10.7%\n' +
+            '<span class="c-amber">(unattributed)       31    2.75M / 117.81K      24%      $21.61     8.3%</span>\n' +
+            'rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%\n' +
+            '<span class="c-dim">------------------------------------------------------------------------</span>\n' +
+            '<span class="c-bold">TOTAL               454     50.89M / 1.93M      49%     $259.26   100.0%</span>\n\n' +
             '<span class="c-muted">Summary</span>\n' +
-            '  Calls: 30 (errors: 2, timeouts: 1)  |  Unattributed: 8.8% ($0.03)\n\n' +
+            '  Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)\n\n' +
             '<span class="c-cyan">Recommendations</span>\n' +
-            '  <span class="c-green">[Tier 1]</span> Enable prompt caching for refund-triage / gpt-4o <span class="c-green">(est. save $0.03 / 21.3%)</span>\n' +
-            '  <span class="c-green">[Tier 1]</span> Switch gpt-4o → gpt-4.1 (lossless upgrade)       <span class="c-green">(est. save $0.03 / 20.8%)</span>\n' +
-            '  <span class="c-green">[Tier 1]</span> Switch gpt-4o → gpt-4.1 (lossless upgrade)       <span class="c-green">(est. save $0.0027 / 20.0%)</span>\n' +
-            '  <span class="c-green">[Tier 1]</span> Investigate failures &amp; retries on refund-triage  <span class="c-rose">(2 err, 1 timeout, 5 retries)</span>\n' +
-            '  <span class="c-amber">[Tier 2]</span> Candidate: downgrade gpt-4o → gpt-4o-mini        <span class="c-amber">(est. save $0.14 / 94.0%)</span>'
+            '  <span class="c-green">[Tier 1]</span> Consider Batch API for refund-triage / gpt-4o-2024-08-06 <span class="c-green">(est. save $13.86 / 50.0%)</span>\n' +
+            '           126 calls (94% non-streaming, $27.72 est. spend). If this workload is asynchronous / non-interactive, Batch API applies a 50% discount (~$13.86 savings).\n' +
+            '  <span class="c-green">[Tier 1]</span> Enable prompt caching for refund-triage / gpt-4o-2024-08-06 <span class="c-green">(est. save $6.79 / 24.5%)</span>\n' +
+            '           126 calls averaging 88016 input tokens with only 1.0% cache hit rate. Assuming 50% of prompt prefix is cacheable (conservative estimate), caching saves ~$6.79.\n' +
+            '  <span class="c-green">[Tier 1]</span> Switch gpt-4o-2024-08-06 → gpt-4.1 (lossless upgrade) <span class="c-green">(est. save $5.60 / 20.2%)</span>\n' +
+            '           126 calls on gpt-4o-2024-08-06 cost $27.72 vs $22.12 on gpt-4.1, saving $5.60 (20.2%) with same-provider upgrade parity.\n' +
+            '  <span class="c-green">[Tier 1]</span> Switch openai/gpt-4o → gpt-4.1 (lossless upgrade) <span class="c-green">(est. save $0.23 / 20.0%)</span>\n' +
+            '           9 calls on openai/gpt-4o cost $1.13 vs $0.91 on gpt-4.1, saving $0.23 (20.0%) with same-provider upgrade parity.\n' +
+            '  <span class="c-green">[Tier 1]</span> Investigate failures &amp; retries on refund-triage / gpt-4o-2024-08-06\n' +
+            '           <span class="c-rose">8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls</span>; fixing transient errors eliminates wasted spend with zero quality risk.\n' +
+            '  <span class="c-amber">[Tier 2]</span> Candidate: downgrade gpt-4o-2024-08-06 → gpt-4o-mini (verify quality first) <span class="c-amber">(est. save $26.06 / 94.0%)</span>\n' +
+            '           126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.'
         },
         both: {
           cmd: "ashline analyze examples/demo.jsonl --offline --by feature,model",
           html:
-            '<span class="c-dim">Ashline Cost Attribution  |  2026-12-23 09:01Z .. 2026-12-23 10:59Z\n' +
+            '<span class="c-dim">Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z\n' +
             'Source: examples/demo.jsonl  |  Grouped by: feature,model  |  Currency: USD\n' +
             'Intel: 2026-12-23.2 (embedded)</span>\n\n' +
-            '<span class="c-muted">FEATURE          MODEL                        PROVIDER    CALLS   TOKENS (IN/OUT)   CACHED   EST. COST    SHARE</span>\n' +
-            '<span class="c-dim">---------------------------------------------------------------------------------------------------------------</span>\n' +
-            'doc-summary      <span class="c-indigo">claude-3-5-sonnet-20241022</span>   anthropic       8    71.80K / 4.88K      64%       $0.18    48.8%\n' +
-            'refund-triage    <span class="c-cyan">gpt-4o</span>                       openai         14    54.50K / 1.33K       4%       $0.15    40.6%\n' +
-            '<span class="c-amber">(unattributed)   claude-sonnet-4-5            anthropic       1       4.10K / 380       0%       $0.02     5.0%</span>\n' +
-            '<span class="c-amber">(unattributed)   gpt-4o                       openai          1       3.80K / 420       0%       $0.01     3.8%</span>\n' +
-            'rag-search       <span class="c-green">gpt-4.1-mini</span>                 openai          6    19.80K / 1.33K      59%     $0.0065     1.8%\n' +
-            '<span class="c-dim">---------------------------------------------------------------------------------------------------------------</span>\n' +
-            '<span class="c-bold">TOTAL                                                        30   154.00K / 8.34K      39%       $0.36   100.0%</span>\n\n' +
+            '<span class="c-muted">FEATURE           MODEL                        PROVIDER     CALLS    TOKENS (IN/OUT)   CACHED   EST. COST    SHARE</span>\n' +
+            '<span class="c-dim">------------------------------------------------------------------------------------------------------------------</span>\n' +
+            'contract-review   <span class="c-indigo">claude-opus-4-1-20250805</span>     anthropic      136   15.83M / 840.40K      63%     $172.60    66.6%\n' +
+            'doc-summary       <span class="c-indigo">claude-3-5-sonnet-20241022</span>   anthropic      105   18.37M / 887.69K      66%      $36.66    14.1%\n' +
+            'refund-triage     <span class="c-cyan">gpt-4o-2024-08-06</span>            openai         126    11.09M / 13.93K       1%      $27.72    10.7%\n' +
+            '<span class="c-amber">(unattributed)    claude-opus-4-1-20250805     anthropic        9     1.15M / 55.93K      28%      $17.08     6.6%</span>\n' +
+            '<span class="c-amber">(unattributed)    claude-sonnet-4-5-20250929   anthropic       13     1.19M / 50.02K      29%       $3.39     1.3%</span>\n' +
+            '<span class="c-amber">(unattributed)    openai/gpt-4o                openrouter       9   405.75K / 11.86K       0%       $1.13     0.4%</span>\n' +
+            'rag-search        <span class="c-green">gpt-4.1-mini-2025-04-14</span>      openai          56     2.85M / 74.80K      69%       $0.67     0.3%\n' +
+            '<span class="c-dim">------------------------------------------------------------------------------------------------------------------</span>\n' +
+            '<span class="c-bold">TOTAL                                                         454     50.89M / 1.93M      49%     $259.26   100.0%</span>\n\n' +
             '<span class="c-muted">Summary</span>\n' +
-            '  Calls: 30 (errors: 2, timeouts: 1)  |  Unattributed: 8.8% ($0.03)\n' +
+            '  Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)\n' +
             '  <span class="c-dim">Tip: wrap unattributed call sites with ashline.context(feature="...") to close blind spots.</span>'
         },
         focus: {
           cmd: "ashline analyze examples/demo.jsonl --offline --format focus",
           html:
             '<span class="c-muted">ChargePeriodStart,ChargePeriodEnd,ServiceProviderName,ServiceCategory,ServiceName,ChargeCategory,SkuId,ResourceName,BillingCurrency,BilledCost,EffectiveCost,ConsumedQuantity,ConsumedUnit,Tags,x_AshlineCostBasis,x_AshlineCalls,x_AshlineTokensIn,x_AshlineTokensOut,x_AshlineTokensCached</span>\n' +
-            '<span class="c-dim">2026-12-23T00:00:00Z,2026-12-24T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-3-5-sonnet-20241022<span class="c-dim">,support-bot,USD,,</span><span class="c-green">0.176145</span><span class="c-dim">,76680,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""doc-summary"",""team"":""knowledge"",""env"":""prod""}"</span><span class="c-dim">,estimated,8,71800,4880,45900</span>\n' +
-            '<span class="c-dim">2026-12-23T00:00:00Z,2026-12-24T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-sonnet-4-5<span class="c-dim">,support-bot,USD,,</span><span class="c-green">0.018000</span><span class="c-dim">,4480,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""env"":""prod""}"</span><span class="c-dim">,estimated,1,4100,380,0</span>\n' +
-            '<span class="c-dim">2026-12-23T00:00:00Z,2026-12-24T00:00:00Z,</span><span class="c-cyan">openai</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>openai:gpt-4.1-mini<span class="c-dim">,support-bot,USD,,</span><span class="c-green">0.006523</span><span class="c-dim">,21135,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""rag-search"",""team"":""platform"",""env"":""prod""}"</span><span class="c-dim">,estimated,6,19800,1335,11776</span>\n' +
-            '<span class="c-dim">2026-12-23T00:00:00Z,2026-12-24T00:00:00Z,</span><span class="c-cyan">openai</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>openai:gpt-4o<span class="c-dim">,support-bot,USD,,</span><span class="c-green">0.013700</span><span class="c-dim">,4220,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""env"":""prod""}"</span><span class="c-dim">,estimated,1,3800,420,0</span>\n' +
-            '<span class="c-dim">2026-12-23T00:00:00Z,2026-12-24T00:00:00Z,</span><span class="c-cyan">openai</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>openai:gpt-4o<span class="c-dim">,support-bot,USD,,</span><span class="c-green">0.146650</span><span class="c-dim">,55828,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""refund-triage"",""team"":""support"",""env"":""prod""}"</span><span class="c-dim">,estimated,14,54500,1328,2304</span>\n\n' +
-            '<span class="c-cyan"># FOCUS 1.5 compliant:</span> uses ServiceProviderName; BilledCost stays empty until real invoice reconciliation.'
+            '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-3-5-sonnet-20241022<span class="c-dim">,support-bot,USD,,</span><span class="c-green">5.305743</span><span class="c-dim">,2822583,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""doc-summary"",""team"":""knowledge""}"</span><span class="c-dim">,estimated,15,2696854,125729,1790108</span>\n' +
+            '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-opus-4-1-20250805<span class="c-dim">,legal-copilot,USD,,</span><span class="c-green">28.526963</span><span class="c-dim">,2778443,Tokens,</span><span class="c-str">"{""app_id"":""legal-copilot"",""feature"":""contract-review"",""team"":""legal""}"</span><span class="c-dim">,estimated,22,2638474,139969,1678653</span>\n' +
+            '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-opus-4-1-20250805<span class="c-dim">,legal-copilot,USD,,</span><span class="c-green">3.901911</span><span class="c-dim">,270997,Tokens,</span><span class="c-str">"{""app_id"":""legal-copilot""}"</span><span class="c-dim">,estimated,2,258544,12453,67424</span>\n' +
+            '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-indigo">anthropic</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>anthropic:claude-sonnet-4-5-20250929<span class="c-dim">,legal-copilot,USD,,</span><span class="c-green">0.548553</span><span class="c-dim">,204162,Tokens,</span><span class="c-str">"{""app_id"":""legal-copilot""}"</span><span class="c-dim">,estimated,2,196667,7495,56990</span>\n' +
+            '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-cyan">openai</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>openai:gpt-4.1-mini-2025-04-14<span class="c-dim">,support-bot,USD,,</span><span class="c-green">0.103977</span><span class="c-dim">,442835,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""rag-search"",""team"":""platform""}"</span><span class="c-dim">,estimated,8,431099,11736,290800</span>\n' +
+            '<span class="c-dim">2026-12-17T00:00:00Z,2026-12-18T00:00:00Z,</span><span class="c-cyan">openai</span><span class="c-dim">,AI and Machine Learning,LLM API,Usage,</span>openai:gpt-4o-2024-08-06<span class="c-dim">,support-bot,USD,,</span><span class="c-green">4.174527</span><span class="c-dim">,1672269,Tokens,</span><span class="c-str">"{""app_id"":""support-bot"",""feature"":""refund-triage"",""team"":""support""}"</span><span class="c-dim">,estimated,18,1670187,2082,17408</span>\n\n' +
+            '<span class="c-cyan"># FOCUS 1.5 compliant (first 6 daily rollup rows shown):</span> uses ServiceProviderName; BilledCost stays empty until real invoice reconciliation.'
         },
         json: {
           cmd: "ashline analyze examples/demo.jsonl --offline --format json",
@@ -1211,18 +1264,22 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
             '    <span class="c-key">"generated_at"</span>: <span class="c-str">"2026-12-23T17:10:00Z"</span>,\n' +
             '    <span class="c-key">"source"</span>: <span class="c-str">"embedded"</span>\n' +
             '  },\n' +
+            '  <span class="c-key">"time_start"</span>: <span class="c-str">"2026-12-17T02:05:46Z"</span>,\n' +
+            '  <span class="c-key">"time_end"</span>: <span class="c-str">"2026-12-23T21:57:24Z"</span>,\n' +
             '  <span class="c-key">"rows"</span>: [\n' +
             '    {\n' +
-            '      <span class="c-key">"feature"</span>: <span class="c-str">"doc-summary"</span>,\n' +
-            '      <span class="c-key">"calls"</span>: <span class="c-num">8</span>,\n' +
-            '      <span class="c-key">"tokens_in"</span>: <span class="c-num">71800</span>,\n' +
-            '      <span class="c-key">"tokens_out"</span>: <span class="c-num">4880</span>,\n' +
-            '      <span class="c-key">"tokens_cached"</span>: <span class="c-num">45900</span>,\n' +
-            '      <span class="c-key">"cached_pct"</span>: <span class="c-num">63.93</span>,\n' +
-            '      <span class="c-key">"est_cost_usd"</span>: <span class="c-num">0.176145</span>,\n' +
-            '      <span class="c-key">"share_pct"</span>: <span class="c-num">48.79</span>\n' +
+            '      <span class="c-key">"feature"</span>: <span class="c-str">"contract-review"</span>,\n' +
+            '      <span class="c-key">"calls"</span>: <span class="c-num">136</span>,\n' +
+            '      <span class="c-key">"tokens_in"</span>: <span class="c-num">15830125</span>,\n' +
+            '      <span class="c-key">"tokens_out"</span>: <span class="c-num">840402</span>,\n' +
+            '      <span class="c-key">"tokens_cached"</span>: <span class="c-num">9952145</span>,\n' +
+            '      <span class="c-key">"cached_pct"</span>: <span class="c-num">62.86839175306576</span>,\n' +
+            '      <span class="c-key">"est_cost_usd"</span>: <span class="c-num">172.60293</span>,\n' +
+            '      <span class="c-key">"share_pct"</span>: <span class="c-num">66.57432883007515</span>,\n' +
+            '      <span class="c-key">"priced"</span>: <span class="c-num">true</span>,\n' +
+            '      <span class="c-key">"unpriced_calls"</span>: <span class="c-num">0</span>\n' +
             '    },\n' +
-            '    <span class="c-dim">/* + refund-triage, (unattributed), rag-search, totals, recommendations */</span>\n' +
+            '    <span class="c-dim">/* + doc-summary, refund-triage, (unattributed), rag-search, totals, recommendations */</span>\n' +
             '  ]\n' +
             '}'
         }
@@ -1307,6 +1364,25 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
           flashCopied(btn);
         });
       }
+
+      // Hero install toggle (CLI / Python SDK)
+      var heroInstallEl = document.getElementById("heroInstall");
+      document.querySelectorAll("[data-install]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-install]").forEach(function (b) {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          activeInstall = btn.getAttribute("data-install");
+          heroInstallEl.textContent = INSTALL_CMDS[activeInstall];
+        });
+      });
+
+      document.getElementById("heroCopyBtn").addEventListener("click", function (e) {
+        copyText(INSTALL_CMDS[activeInstall], e.currentTarget);
+      });
 
       // Terminal tabs
       document.querySelectorAll("[data-tab]").forEach(function (btn) {
