@@ -8,6 +8,8 @@
     name="description"
     content="See which AI feature burns your LLM budget — 100% locally. Zero payload, zero proxy, zero-dep Python SDK (OpenAI, Anthropic, Gemini, Mistral) + Go CLI with 6-provider daily pricing and FOCUS 1.5 export."
   />
+  <link rel="canonical" href="https://jacqueskang.github.io/ashline/" />
+  <meta property="og:site_name" content="Ashline" />
   <meta property="og:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
   <meta
     property="og:description"
@@ -15,7 +17,48 @@
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://jacqueskang.github.io/ashline/" />
+  <meta property="og:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:alt" content="Ashline — Local-first AI cost attribution and optimization CLI and Python SDK" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
+  <meta name="twitter:description" content="Zero payload, zero proxy — thin Python SDK + single Go CLI with deterministic savings rules and FOCUS 1.5 export." />
+  <meta name="twitter:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
+  <meta name="twitter:image:alt" content="Ashline — Local-first AI cost attribution and optimization CLI and Python SDK" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Ashline",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+        "softwareVersion": "0.1.5",
+        "description": "Local-first AI cost attribution and optimization. Zero payload, zero proxy — zero-dependency Python SDK (OpenAI, Anthropic, Google Gemini, Mistral) and single-binary Go CLI with deterministic savings rules and FinOps FOCUS 1.5 CSV export.",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://jacqueskang.github.io/ashline/",
+        "image": "https://jacqueskang.github.io/ashline/og-image.png",
+        "codeRepository": "https://github.com/jacqueskang/ashline",
+        "programmingLanguage": ["Python", "Go"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "Ashline",
+        "codeRepository": "https://github.com/jacqueskang/ashline",
+        "programmingLanguage": ["Python", "Go"],
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "version": "0.1.5"
+      }
+    ]
+  }
+  </script>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -618,6 +661,30 @@
     .bento-card.span-7 { grid-column: span 7; }
     .bento-card.span-5 { grid-column: span 5; }
     .bento-card.span-4 { grid-column: span 4; }
+    .bento-card.span-12 { grid-column: span 12; }
+
+    .intel-feed-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .endpoint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(5, 8, 20, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      max-width: 100%;
+      overflow-x: auto;
+    }
 
     .bento-card::before {
       content: "";
@@ -799,7 +866,8 @@
     @media (max-width: 860px) {
       .bento-card.span-7,
       .bento-card.span-5,
-      .bento-card.span-4 { grid-column: span 12; }
+      .bento-card.span-4,
+      .bento-card.span-12 { grid-column: span 12; }
       .footer-grid { grid-template-columns: 1fr; }
       .nav-links .hide-sm { display: none; }
       .hero { padding: 54px 0 32px; }
@@ -929,7 +997,36 @@
             <span class="cursor" aria-hidden="true"></span>
           </div>
 
-          <pre id="termOutput" class="term-pre" role="tabpanel"></pre>
+          <pre id="termOutput" class="term-pre" role="tabpanel"><span class="c-dim">Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z
+Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD
+Intel: 2026-12-23.2 (embedded)</span>
+
+<span class="c-muted">FEATURE           CALLS    TOKENS (IN/OUT)   CACHED   EST. COST    SHARE</span>
+<span class="c-dim">------------------------------------------------------------------------</span>
+contract-review     136   15.83M / 840.40K      63%     $172.60    66.6%
+doc-summary         105   18.37M / 887.69K      66%      $36.66    14.1%
+refund-triage       126    11.09M / 13.93K       1%      $27.72    10.7%
+<span class="c-amber">(unattributed)       31    2.75M / 117.81K      24%      $21.61     8.3%</span>
+rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
+<span class="c-dim">------------------------------------------------------------------------</span>
+<span class="c-bold">TOTAL               454     50.89M / 1.93M      49%     $259.26   100.0%</span>
+
+<span class="c-muted">Summary</span>
+  Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)
+
+<span class="c-cyan">Recommendations</span>
+  <span class="c-green">[Tier 1]</span> Consider Batch API for refund-triage / gpt-4o-2024-08-06 <span class="c-green">(est. save $13.86 / 50.0%)</span>
+           126 calls (94% non-streaming, $27.72 est. spend). If this workload is asynchronous / non-interactive, Batch API applies a 50% discount (~$13.86 savings).
+  <span class="c-green">[Tier 1]</span> Enable prompt caching for refund-triage / gpt-4o-2024-08-06 <span class="c-green">(est. save $6.79 / 24.5%)</span>
+           126 calls averaging 88016 input tokens with only 1.0% cache hit rate. Assuming 50% of prompt prefix is cacheable (conservative estimate), caching saves ~$6.79.
+  <span class="c-green">[Tier 1]</span> Switch gpt-4o-2024-08-06 → gpt-4.1 (lossless upgrade) <span class="c-green">(est. save $5.60 / 20.2%)</span>
+           126 calls on gpt-4o-2024-08-06 cost $27.72 vs $22.12 on gpt-4.1, saving $5.60 (20.2%) with same-provider upgrade parity.
+  <span class="c-green">[Tier 1]</span> Switch openai/gpt-4o → gpt-4.1 (lossless upgrade) <span class="c-green">(est. save $0.23 / 20.0%)</span>
+           9 calls on openai/gpt-4o cost $1.13 vs $0.91 on gpt-4.1, saving $0.23 (20.0%) with same-provider upgrade parity.
+  <span class="c-green">[Tier 1]</span> Investigate failures &amp; retries on refund-triage / gpt-4o-2024-08-06
+           <span class="c-rose">8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls</span>; fixing transient errors eliminates wasted spend with zero quality risk.
+  <span class="c-amber">[Tier 2]</span> Candidate: downgrade gpt-4o-2024-08-06 → gpt-4o-mini (verify quality first) <span class="c-amber">(est. save $26.06 / 94.0%)</span>
+           126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.</pre>
 
           <div class="share-strip">
             <div class="share-top">
@@ -1091,6 +1188,18 @@
             <span class="chip chip-focus">Tags</span>
           </div>
         </article>
+
+        <article class="bento-card span-12">
+          <span class="bento-kicker" style="color: var(--cyan);">Free Pull-Only Pricing Feed · Updated Daily</span>
+          <h3>Daily LLM Pricing JSON API (124+ Models)</h3>
+          <p>Zero-auth static JSON refreshed daily across OpenAI, Anthropic, Google Gemini, DeepSeek, xAI &amp; Mistral — with prompt caching, Batch API discounts, and dual-source circuit breakers.</p>
+          <div class="intel-feed-row">
+            <div class="endpoint-pill">
+              <a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">https://jacqueskang.github.io/ashline/intel/v1/models.json</a>
+            </div>
+            <button class="mini-copy" type="button" data-copy-text="https://jacqueskang.github.io/ashline/intel/v1/models.json">Copy URL</button>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -1128,7 +1237,16 @@ pip install ashline</pre>
               <button class="mini-copy" type="button" id="copySdkBtn">Copy</button>
             </div>
           </div>
-          <pre id="code-step2" class="step-code"></pre>
+          <pre id="code-step2" class="step-code"><span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI
+<span class="syn-kw">import</span> ashline
+
+<span class="syn-cm"># Auto-detects provider from base_url (DeepSeek, xAI, OpenRouter, etc.)</span>
+client = ashline.<span class="syn-fn">wrap</span>(OpenAI(), app_id=<span class="syn-str">"support-bot"</span>)
+
+<span class="syn-cm"># Scope attribution with stdlib contextvars (sync `with` / async `async with`)</span>
+<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"refund-triage"</span>, session_id=<span class="syn-str">"sess_123"</span>):
+    client.chat.completions.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4o"</span>, messages=[...])
+    client.responses.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4.1-mini"</span>, input=<span class="syn-str">"..."</span>)</pre>
         </div>
 
         <div class="step-card">

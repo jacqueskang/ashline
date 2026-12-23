@@ -1,0 +1,36 @@
+# Ashline
+
+> Local-first AI cost attribution & optimization — zero payload, zero proxy, zero-dependency Python SDK (OpenAI, Anthropic, Google Gemini, Mistral, OpenAI-compatible gateways) + single-binary Go CLI with deterministic Tier 1/Tier 2 savings rules and FinOps FOCUS 1.5 CSV export.
+
+## Core Links
+
+- [Interactive Demo & Docs](https://jacqueskang.github.io/ashline/): Browser showcase with live sample output and quickstart
+- [GitHub Repository](https://github.com/jacqueskang/ashline): Source code, releases, and issue tracker (Apache-2.0)
+- [PyPI Package](https://pypi.org/project/ashline/): Thin Python SDK (`pip install ashline`, Python >= 3.10, zero required dependencies)
+- [Daily LLM Model Pricing JSON API](https://jacqueskang.github.io/ashline/intel/v1/models.json): Zero-auth static JSON refreshed daily across 124+ active text models (OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral) with prompt caching and Batch API discounts
+- [Event JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json): Strict Draft 2020-12 whitelist schema (`additionalProperties: false`)
+- [Intel JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/intel.v1.json): Model intelligence pack contract
+
+## Quickstart
+
+```bash
+# Install the standalone Go CLI binary (Linux / macOS, SHA-256 verified)
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
+
+# Install the zero-dependency Python SDK
+pip install ashline
+
+# Try immediately with the bundled 7-day sample (454 events, no API key required)
+ashline analyze examples/demo.jsonl --offline
+
+# Export FinOps FOCUS 1.5 daily-rollup CSV
+ashline analyze --format focus > costs.focus.csv
+```
+
+## Core Guarantees
+
+- **Zero payload**: Never reads, caches, or emits prompts, responses, headers, or API keys.
+- **Zero proxy**: Calls go straight from your app to your LLM provider; no proxy sits in the critical path.
+- **Zero LLM tokens burned**: Deterministic Tier 1 (lossless) and Tier 2 (verify-first) rules run locally in milliseconds.
+- **Local-first & auditable**: No account, no outbound telemetry, Apache-2.0 licensed.
+- **FOCUS 1.5 compliant**: UTC daily rollups with `BilledCost` left blank until invoice reconciliation.

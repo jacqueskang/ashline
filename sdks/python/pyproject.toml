@@ -12,7 +12,7 @@ license = "Apache-2.0"
 authors = [
     { name = "Ashline Contributors" },
 ]
-keywords = ["llm", "finops", "cost-attribution", "openai", "anthropic", "google", "gemini", "mistral", "observability"]
+keywords = ["llm", "llm-cost", "token-tracking", "finops", "ai-finops", "focus", "cost-attribution", "cost-optimization", "openai", "anthropic", "google", "gemini", "mistral", "deepseek", "openrouter", "observability"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -34,8 +34,10 @@ mistral = ["mistralai>=1.0"]
 dev = ["jsonschema>=4.0", "ruff>=0.8", "mypy>=1.13"]
 
 [project.urls]
-Homepage = "https://github.com/jacqueskang/ashline"
+Homepage = "https://jacqueskang.github.io/ashline/"
+Documentation = "https://jacqueskang.github.io/ashline/"
 Repository = "https://github.com/jacqueskang/ashline"
+Changelog = "https://github.com/jacqueskang/ashline/blob/main/CHANGELOG.md"
 Issues = "https://github.com/jacqueskang/ashline/issues"
 
 [tool.setuptools]

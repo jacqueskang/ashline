@@ -4,6 +4,8 @@
 
 **Zero payload** · **Zero proxy** · **Local-first** · **Apache-2.0**
 
+[Interactive Demo](https://jacqueskang.github.io/ashline/) · [PyPI](https://pypi.org/project/ashline/) · [Daily Model Pricing JSON](https://jacqueskang.github.io/ashline/intel/v1/models.json) · [Releases](https://github.com/jacqueskang/ashline/releases)
+
 ```text
 Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z
 Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD
@@ -86,7 +88,7 @@ with ashline.context(feature="refund-triage", session_id="sess_123"):
         input="Classify this refund request.",
     )
 
-# 3. Analyze local JSONL metadata (default: .ashline/events.jsonl)
+# 3. Analyze local JSONL metadata (default: .ashline/events-YYYY-MM-DD.jsonl)
 # $ ashline analyze
 ```
 
@@ -208,6 +210,22 @@ Need a TypeScript/Node SDK, additional providers, or real-bill reconciliation? O
 - **Zero payload:** Strictly excludes prompts, responses, headers, and API keys.
 - **Zero proxy:** LLM calls go directly to your provider; no online proxy sits in the critical path.
 - **Local-first:** No account or outbound telemetry required by default.
+
+## How Ashline Compares
+
+| Category | Strengths | Trade-off |
+| --- | --- | --- |
+| **LLM Proxies / Gateways** (LiteLLM, Helicone, Portkey) | Routing, retries, rate limits, spend caps | Traffic and API keys flow through an online proxy hop |
+| **Full Observability Platforms** (Langfuse, LangSmith, Phoenix) | Prompt debugging, traces, evals, dashboards | Captures prompt/response payloads and requires a backend/database |
+| **Ashline** | Zero proxy, zero payload, local JSONL + single Go CLI, feature-level attribution, deterministic savings rules & FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
+
+## Free Daily LLM Pricing JSON API
+
+Ashline publishes a zero-auth static JSON feed refreshed daily across **124+ active text models** (OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral) with ETag caching, prompt caching rates, Batch API discounts, and dual-source verification:
+
+```bash
+curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
+```
 
 ## Repository Layout
 

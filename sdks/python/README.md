@@ -25,7 +25,7 @@ Thin, metadata-only Python probe for [Ashline](https://github.com/jacqueskang/as
     - Unwraps `CompletionEvent.data` chunks and extracts prompt/completion/cached tokens
   - `ashline.record(...)`: manual fail-open metadata helper for any other native or custom LLM SDK (e.g., internal gateways)
 
-Events strictly conform to [`schema/event.v1.json`](../../schema/event.v1.json).
+Events strictly conform to [`schema/event.v1.json`](https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json).
 
 ## 3-Step Quickstart
 
@@ -153,6 +153,30 @@ with ashline.context(feature="doc-qa", session_id="sess_789"):
         tokens_cached=200,
         latency_ms=310,
     )
+```
+
+## Analyze Locally with the Ashline CLI
+
+The Python SDK captures metadata only; install the standalone Go CLI to attribute spend, surface deterministic Tier 1 / Tier 2 savings rules, and export FOCUS 1.5 CSV locally (interactive demo: [jacqueskang.github.io/ashline](https://jacqueskang.github.io/ashline/)):
+
+```bash
+# Install the Go CLI binary (Linux / macOS, SHA-256 verified)
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
+
+# Analyze your local .ashline/ event logs
+ashline analyze
+```
+
+```text
+FEATURE           CALLS    TOKENS (IN/OUT)   CACHED   EST. COST    SHARE
+------------------------------------------------------------------------
+contract-review     136   15.83M / 840.40K      63%     $172.60    66.6%
+doc-summary         105   18.37M / 887.69K      66%      $36.66    14.1%
+refund-triage       126    11.09M / 13.93K       1%      $27.72    10.7%
+------------------------------------------------------------------------
+  [Tier 1] Consider Batch API for refund-triage / gpt-4o-2024-08-06 (est. save $13.86 / 50.0%)
+  [Tier 1] Enable prompt caching for refund-triage / gpt-4o-2024-08-06 (est. save $6.79 / 24.5%)
+  [Tier 2] Candidate: downgrade gpt-4o-2024-08-06 → gpt-4o-mini (verify quality first) (est. save $26.06 / 94.0%)
 ```
 
 ### Configuration (Optional Environment Variables)
