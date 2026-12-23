@@ -22,7 +22,8 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [intel flags]
+ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [--since <range>] [intel flags]
+ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
 ashline version
 ashline help
 ```
@@ -31,9 +32,13 @@ ashline help
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `[path]` | `.ashline/events.jsonl` | Path to JSONL event log. Pass `-` to read from `stdin`. |
+| `[path]` | `.ashline` | Directory (`events-YYYY-MM-DD.jsonl` + `events.jsonl`), single JSONL file, or `-` for `stdin`. |
 | `--by` | `feature` | Grouping dimension(s): `feature`, `model`, or `feature,model` (ignored for `--format focus`). |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
+| `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). Skips out-of-range daily files. |
+| `--keep <Nd>` | *(unset)* | For `prune`: keep the most recent `N` UTC calendar days (e.g. `30d`). |
+| `--before <YYYY-MM-DD>` | *(unset)* | For `prune`: delete daily files dated strictly before the given UTC date. |
+| `--dry-run` | `false` | For `prune`: preview files that would be removed without deleting them. |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--intel-url <url>` | `https://jacqueskang.github.io/ashline/intel/v1/models.json` | Override pull-only intelligence pack URL (also via `ASHLINE_INTEL_URL`). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
@@ -48,8 +53,15 @@ ashline help
 ### Examples
 
 ```bash
-# Default: read .ashline/events.jsonl grouped by feature
+# Default: scan .ashline/ (daily rotated events-YYYY-MM-DD.jsonl & events.jsonl)
 ./ashline analyze
+
+# Filter to the last 7 days (skips older daily files)
+./ashline analyze --since 7d --by feature,model
+
+# Preview and prune daily files older than 30 UTC days (never deletes undated events.jsonl)
+./ashline prune --keep 30d --dry-run
+./ashline prune --keep 30d
 
 # Analyze offline using cached or embedded intelligence pack
 ./ashline analyze ../schema/examples/valid.jsonl --by model --offline

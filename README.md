@@ -191,7 +191,7 @@ kubectl logs -l app=support-bot --since=24h \
   - `mistralai.Mistral`: `chat.complete` / `stream` and `chat.complete_async` / `stream_async` (`CompletionEvent.data` chunk handling)
   - `ashline.context(...)` (`contextvars`) attribution scopes, `ashline.record(...)` manual metadata helper for native/custom SDKs, and local `file` / `stdout` exporters
 - **Go Core CLI (`ashline`)**:
-  - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`)
+  - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`, `--since 7d|24h|YYYY-MM-DD`) supporting UTC daily rotated `.ashline/events-YYYY-MM-DD.jsonl` directories, legacy single files, and `ashline prune --keep 30d [--dry-run]`
   - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
   - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
   - Pull-only model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — updated daily across active text models from **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (with curated Tier 1/Tier 2 rules), plus `--intel <file>`, `--offline`, `--refresh-intel`, and a compact embedded fallback snapshot (`18` OpenAI & Anthropic core models)

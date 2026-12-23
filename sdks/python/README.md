@@ -164,7 +164,9 @@ Precedence (highest to lowest): `context(...)` > `wrap(...)` > environment varia
 | `ASHLINE_APP_ID` | `default` | Default `app_id` tag |
 | `ASHLINE_ENV` | *(unset)* | Optional `env` tag (omitted if unset) |
 | `ASHLINE_EXPORTER` | `file` | `file` (JSONL append) or `stdout` (single-line JSON) |
-| `ASHLINE_LOG_PATH` | `.ashline/events.jsonl` | Output file path when `exporter="file"` |
+| `ASHLINE_LOG_PATH` | `.ashline/events-YYYY-MM-DD.jsonl` | Output file or directory path when `exporter="file"` (explicit file paths stay single-file unless `ASHLINE_ROTATE=daily`) |
+| `ASHLINE_ROTATE` | `daily` (default/dir) | `daily` (UTC daily rotation `events-YYYY-MM-DD.jsonl`) or `none` (single `events.jsonl`) |
+| `ASHLINE_RETENTION_DAYS` | *(unset)* | Opt-in positive integer (e.g. `30`) to prune expired daily files once per UTC day; never deletes undated `events.jsonl` |
 
 > **Streaming note:** Ashline never mutates request parameters (such as `stream_options`). If a streamed response ends without `usage` data, the event is skipped (and logged at `DEBUG` level) rather than fabricating `0` tokens.
 

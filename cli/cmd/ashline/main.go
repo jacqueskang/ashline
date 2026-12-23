@@ -7,9 +7,9 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
-	"github.com/jacqueskang/ashline/cli/internal/event"
 	"github.com/jacqueskang/ashline/cli/internal/focus"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/render"
@@ -17,19 +17,24 @@ import (
 
 var version = "0.1.4"
 
-const defaultPath = ".ashline/events.jsonl"
-
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [intel flags]
+  ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [--since <range>] [intel flags]
+  ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
   ashline version
   ashline help
 
 Defaults:
-  path     .ashline/events.jsonl (use "-" to read from stdin)
+  path     .ashline directory (scans events-YYYY-MM-DD.jsonl & events.jsonl; use "-" for stdin)
   --by     feature
   --format table
+
+Filtering & retention:
+  --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
+  --keep <Nd>        Prune daily event files older than the most recent N UTC days
+  --before <date>    Prune daily event files dated strictly before YYYY-MM-DD (UTC)
+  --dry-run          Preview files matched by prune without deleting them
 
 Intel flags:
   --intel <file>     Load model intelligence pack strictly from a local JSON file (zero network)
@@ -62,6 +67,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	case "analyze":
 		return runAnalyze(args[1:], stdin, stdout, stderr)
+	case "prune":
+		return runPrune(args[1:], stdout, stderr, time.Now)
 	default:
 		fmt.Fprintf(stderr, "ashline: unknown command %q\n\n%s", args[0], usageText)
 		return 2
@@ -74,6 +81,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension: feature, model, or feature,model")
 	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
+	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
@@ -109,30 +117,22 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	path := defaultPath
+	var since *time.Time
+	if *sinceStr != "" {
+		t, err := parseSince(*sinceStr, time.Now())
+		if err != nil {
+			fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+			return 2
+		}
+		since = &t
+	}
+
+	path := ""
 	if len(posArgs) == 1 {
 		path = posArgs[0]
 	}
 
-	var (
-		reader io.Reader
-		source string
-	)
-	if path == "-" {
-		reader = stdin
-		source = "stdin"
-	} else {
-		f, err := os.Open(path)
-		if err != nil {
-			fmt.Fprintf(stderr, "ashline analyze: failed to open %q: %v\n", path, err)
-			return 1
-		}
-		defer f.Close()
-		reader = f
-		source = path
-	}
-
-	parsed, err := event.ParseJSONL(reader)
+	parsed, source, err := loadEvents(path, stdin, since)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", source, err)
 		return 1
@@ -195,5 +195,10 @@ func splitFlagsAndPositionals(args []string) (flagArgs, posArgs []string, err er
 
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
-	return trimmed == "by" || trimmed == "format" || trimmed == "intel" || trimmed == "intel-url"
+	switch trimmed {
+	case "by", "format", "since", "intel", "intel-url", "keep", "before":
+		return true
+	default:
+		return false
+	}
 }
