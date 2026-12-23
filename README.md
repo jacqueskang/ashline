@@ -113,6 +113,27 @@ with ashline.context(feature="doc-summary", session_id="sess_456"):
             pass
 ```
 
+### OpenAI-Compatible Providers & Native SDKs
+
+`ashline.wrap()` automatically infers `provider` from `base_url` for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, and other OpenAI-compatible hosts. For native SDKs (such as `mistralai` or `google-genai`), use `ashline.record(...)`:
+
+```python
+from openai import OpenAI
+import ashline
+
+# Auto-detected as provider="mistral"
+client = ashline.wrap(OpenAI(api_key="...", base_url="https://api.mistral.ai/v1"))
+
+with ashline.context(feature="fast-triage"):
+    resp = client.chat.completions.create(
+        model="mistral-5-nano",
+        messages=[{"role": "user", "content": "Classify this ticket."}],
+    )
+
+# Or emit metadata manually from any native/custom client
+ashline.record(provider="mistral", model="mistral-5-nano", tokens_in=500, tokens_out=120)
+```
+
 See [`sdks/python/README.md`](sdks/python/README.md) and [`cli/README.md`](cli/README.md) for all flags, environment variables, and streaming/caching notes.
 
 ### Production Containers / Kubernetes
@@ -134,9 +155,9 @@ kubectl logs -l app=support-bot --since=24h \
 **Included in `v0.1.2`:**
 
 - **Python SDK (`ashline`)**:
-  - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways)
+  - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways with automatic `provider` inference for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, etc.)
   - `anthropic.Anthropic` / `anthropic.AsyncAnthropic`: `messages.create` (sync/async, streaming & non-streaming) and `messages.stream` (sync/async context managers) with prompt cache read/write normalization
-  - `ashline.context(...)` (`contextvars`) attribution scopes and local `file` / `stdout` exporters
+  - `ashline.context(...)` (`contextvars`) attribution scopes, `ashline.record(...)` manual metadata helper for native/custom SDKs, and local `file` / `stdout` exporters
 - **Go Core CLI (`ashline`)**:
   - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`)
   - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)

@@ -523,7 +523,7 @@ class AshlineSDKTests(unittest.TestCase):
         self._env_patch.stop()
 
     def test_public_api_surface(self) -> None:
-        self.assertEqual(set(ashline.__all__), {"__version__", "context", "wrap"})
+        self.assertEqual(set(ashline.__all__), {"__version__", "context", "record", "wrap"})
         self.assertEqual(ashline.__version__, "0.1.3")
 
     def test_import_without_openai_installed(self) -> None:
@@ -1569,6 +1569,139 @@ class AshlineSDKTests(unittest.TestCase):
         self.assertEqual(events[2]["outcome_status"], "success")
 
         self.assertEqual(events[3]["outcome_status"], "cancelled")
+
+    def test_wrap_infers_provider_from_base_url(self) -> None:
+        class _URLLike:
+            def __init__(self, value: str) -> None:
+                self._value = value
+
+            def __str__(self) -> str:
+                return self._value
+
+        cases: list[tuple[str | _URLLike, str | None, str, str]] = [
+            ("https://api.mistral.ai/v1", None, "mistral-5-nano", "mistral"),
+            ("https://api.deepseek.com/v1", None, "deepseek-v4-flash", "deepseek"),
+            ("https://api.x.ai/v1", None, "grok-4.5", "xai"),
+            (
+                "https://generativelanguage.googleapis.com/v1beta/openai/",
+                None,
+                "gemini-2.5-flash",
+                "google",
+            ),
+            ("https://openrouter.ai/api/v1", None, "mistral/mistral-5-nano", "openrouter"),
+            (_URLLike("https://api.mistral.ai/v1/"), None, "mistral-5-nano", "mistral"),
+            ("https://llm.internal.corp/v1", None, "gpt-4.1-mini", "openai"),
+            ("https://api.mistral.ai/v1", "custom-gw", "mistral-5-nano", "custom-gw"),
+        ]
+
+        for base_url, explicit_provider, model, _expected_provider in cases:
+            with self.subTest(base_url=str(base_url), explicit_provider=explicit_provider):
+                raw_client = _FakeOpenAI(
+                    lambda *a, m=model, **kw: _make_response(model=m),
+                    base_url=base_url,
+                )
+                client = ashline.wrap(
+                    raw_client,
+                    provider=explicit_provider,
+                    log_path=self.log_path,
+                )
+                client.chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": "hi"}],
+                )
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), len(cases))
+        for ev, (_, _, model, expected_provider) in zip(events, cases, strict=True):
+            _assert_valid_event(self, ev)
+            self.assertEqual(ev["provider"], expected_provider)
+            self.assertEqual(ev["model"], model)
+
+    def test_record_manual_event_and_context_precedence(self) -> None:
+        with ashline.context(
+            feature="doc-qa",
+            team="platform",
+            env="prod",
+            session_id="sess_1",
+            app_id="my-app",
+        ):
+            ashline.record(
+                provider="mistral",
+                model="mistral-5-nano",
+                tokens_in=500,
+                tokens_out=120,
+                tokens_cached=200,
+                latency_ms=310,
+                is_stream=False,
+                log_path=self.log_path,
+            )
+            ashline.record(
+                provider="google",
+                model="gemini-2.5-flash",
+                tokens_in=100,
+                tokens_out=25,
+                feature="override-feat",
+                app_id="override-app",
+                log_path=self.log_path,
+            )
+            # Context must remain unchanged after explicit per-call overrides.
+            ashline.record(
+                provider="deepseek",
+                model="deepseek-v4-flash",
+                tokens_in=80,
+                tokens_out=20,
+                log_path=self.log_path,
+            )
+
+        events = _read_jsonl(self.log_path)
+        self.assertEqual(len(events), 3)
+        for ev in events:
+            _assert_valid_event(self, ev)
+
+        self.assertEqual(events[0]["provider"], "mistral")
+        self.assertEqual(events[0]["model"], "mistral-5-nano")
+        self.assertEqual(events[0]["tokens_in"], 500)
+        self.assertEqual(events[0]["tokens_out"], 120)
+        self.assertEqual(events[0]["tokens_cached"], 200)
+        self.assertEqual(events[0]["latency_ms"], 310)
+        self.assertIs(events[0]["is_stream"], False)
+        self.assertEqual(events[0]["feature"], "doc-qa")
+        self.assertEqual(events[0]["team"], "platform")
+        self.assertEqual(events[0]["env"], "prod")
+        self.assertEqual(events[0]["session_id"], "sess_1")
+        self.assertEqual(events[0]["app_id"], "my-app")
+        self.assertEqual(events[0]["outcome_status"], "success")
+
+        self.assertEqual(events[1]["feature"], "override-feat")
+        self.assertEqual(events[1]["app_id"], "override-app")
+        self.assertEqual(events[1]["team"], "platform")
+
+        self.assertEqual(events[2]["feature"], "doc-qa")
+        self.assertEqual(events[2]["app_id"], "my-app")
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            ashline.record(
+                provider="mistral",
+                model="mistral-5-nano",
+                tokens_in=10,
+                tokens_out=5,
+                exporter="stdout",
+            )
+        stdout_event = json.loads(buf.getvalue().strip())
+        _assert_valid_event(self, stdout_event)
+        self.assertEqual(stdout_event["provider"], "mistral")
+        self.assertEqual(stdout_event["model"], "mistral-5-nano")
+
+        # Fail-open: exporter errors must never propagate.
+        with mock.patch("ashline._record.build_exporter", side_effect=RuntimeError("boom")):
+            ashline.record(
+                provider="mistral",
+                model="mistral-5-nano",
+                tokens_in=1,
+                tokens_out=1,
+                log_path=self.log_path,
+            )
 
 
 if __name__ == "__main__":

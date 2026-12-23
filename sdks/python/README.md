@@ -6,15 +6,16 @@ Thin, metadata-only Python probe for [Ashline](https://github.com/jacqueskang/as
 - **Zero payload capture** (never reads, caches, or emits prompts, responses, headers, or API keys)
 - **Zero outbound network calls by default** (local `file` JSONL or `stdout` exporter only)
 - **Fail-open** (probe errors never block or mask host LLM calls or original exceptions)
-- **Supported clients (`v0.1.0`)**:
+- **Supported clients & APIs**:
   - `openai.OpenAI` and `openai.AsyncOpenAI`:
     - `client.chat.completions.create` (sync/async, non-streaming and streaming)
     - `client.responses.create` (sync/async, non-streaming and streaming)
-    - Compatible with custom OpenAI gateways via `base_url`
+    - OpenAI-compatible providers via `base_url` (Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, Groq, Together, Fireworks, Perplexity) with automatic `provider` inference from `base_url`
   - `anthropic.Anthropic` and `anthropic.AsyncAnthropic`:
     - `client.messages.create` (sync/async, non-streaming and streaming)
     - `client.messages.stream` (sync/async context manager)
     - Normalizes prompt cache tokens into `tokens_in = input_tokens + cache_read_input_tokens + cache_creation_input_tokens`, preserving `tokens_cached` and `tokens_cache_write`
+  - `ashline.record(...)`: manual fail-open metadata helper for any native or custom LLM SDK (e.g., `mistralai`, `google-genai`, internal gateways)
 
 Events strictly conform to [`schema/event.v1.json`](../../schema/event.v1.json).
 
@@ -67,6 +68,43 @@ with ashline.context(feature="doc-summary", session_id="sess_456"):
     ) as stream:
         for text in stream.text_stream:
             pass
+```
+
+### OpenAI-Compatible Providers (Mistral, DeepSeek, xAI, Google Gemini)
+
+`ashline.wrap()` automatically detects the normalized `provider` from `base_url` for known OpenAI-compatible endpoints (you can still pass `provider="..."` to override):
+
+```python
+from openai import OpenAI
+import ashline
+
+client = ashline.wrap(
+    OpenAI(api_key="...", base_url="https://api.mistral.ai/v1"),
+    app_id="support-bot",
+)
+
+with ashline.context(feature="fast-triage"):
+    resp = client.chat.completions.create(
+        model="mistral-5-nano",
+        messages=[{"role": "user", "content": "Classify this ticket."}],
+    )
+```
+
+### Any Native or Custom SDK (`ashline.record`)
+
+```python
+import ashline
+
+with ashline.context(feature="doc-qa", session_id="sess_789"):
+    # After calling mistralai, google-genai, or any custom client:
+    ashline.record(
+        provider="mistral",
+        model="mistral-5-nano",
+        tokens_in=500,
+        tokens_out=120,
+        tokens_cached=200,
+        latency_ms=310,
+    )
 ```
 
 ### Configuration (Optional Environment Variables)

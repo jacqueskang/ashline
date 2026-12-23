@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Any, Literal, Protocol, TypeVar
+from urllib.parse import urlparse
 
 from ._context import get_current_context
 from ._event import (
@@ -35,6 +36,41 @@ T = TypeVar("T")
 _ProviderKind = Literal["openai", "anthropic"]
 _ClientMode = Literal["sync", "async"]
 _UsageTuple = tuple[int, int, int | None, int | None]
+
+_BASE_URL_PROVIDER_HOSTS: tuple[tuple[str, str], ...] = (
+    ("openai.com", "openai"),
+    ("anthropic.com", "anthropic"),
+    ("mistral.ai", "mistral"),
+    ("deepseek.com", "deepseek"),
+    ("x.ai", "xai"),
+    ("generativelanguage.googleapis.com", "google"),
+    ("aiplatform.googleapis.com", "google"),
+    ("openrouter.ai", "openrouter"),
+    ("groq.com", "groq"),
+    ("together.xyz", "together"),
+    ("fireworks.ai", "fireworks"),
+    ("perplexity.ai", "perplexity"),
+)
+
+
+def _infer_provider_from_base_url(client: Any) -> str | None:
+    try:
+        raw = getattr(client, "base_url", None)
+        if raw is None:
+            return None
+        url_str = str(raw).strip()
+        if not url_str:
+            return None
+        host = (urlparse(url_str).hostname or "").lower()
+        if not host:
+            return None
+        for domain, provider_name in _BASE_URL_PROVIDER_HOSTS:
+            if host == domain or host.endswith("." + domain):
+                return provider_name
+        return None
+    except Exception:
+        logger.debug("ashline: failed to infer provider from base_url", exc_info=True)
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1218,12 +1254,19 @@ def wrap(
     """Wrap an official OpenAI or Anthropic client for metadata-only usage tracking.
 
     Supports ``openai.OpenAI``, ``openai.AsyncOpenAI``, ``anthropic.Anthropic``,
-    and ``anthropic.AsyncAnthropic``. Returns a lightweight proxy object that
-    delegates all attributes and request parameters unchanged, emitting
-    metadata-only events conforming to ``schema/event.v1.json``.
+    and ``anthropic.AsyncAnthropic``. Automatically infers ``provider`` from
+    ``client.base_url`` for known OpenAI-compatible hosts (such as Mistral,
+    DeepSeek, xAI, Google Gemini, and OpenRouter) unless ``provider`` is
+    explicitly passed. Returns a lightweight proxy object that delegates all
+    attributes and request parameters unchanged, emitting metadata-only events
+    conforming to ``schema/event.v1.json``.
     """
     provider_kind, client_mode = _detect_client(client)
-    resolved_provider = normalize_provider(provider) if provider is not None else provider_kind
+    if provider is not None:
+        resolved_provider = normalize_provider(provider)
+    else:
+        inferred = _infer_provider_from_base_url(client)
+        resolved_provider = normalize_provider(inferred) if inferred is not None else provider_kind
     resolved_exporter = build_exporter(exporter=exporter, log_path=log_path)
     config = _WrapConfig(
         app_id=app_id,
