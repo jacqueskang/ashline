@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+### Fixed
+
+- Upgrade `pypa/gh-action-pypi-publish` to `v1.14.3` (`twine 7.0.0`) so PEP 639 (`Metadata-Version 2.4+`) Python SDK wheels and sdists publish cleanly to PyPI via OIDC Trusted Publishing.
+
 ## [0.1.0] - 2026-12-23
 
 Initial Phase 1 open-source release of the local-first Ashline cost attribution and optimization suite.
