@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-23
+
+### Added
+
+- **Native `google-genai` Python SDK wrapper**: Support for `google.genai.Client` (`models.generate_content`, `models.generate_content_stream`, `aio.models.generate_content`, `aio.models.generate_content_stream`) with `thoughts_token_count` output normalization, `tool_use_prompt_token_count` input normalization, `cached_content_token_count` preservation, and `APIError.code` status extraction.
+- **Native `mistralai` Python SDK wrapper**: Support for `mistralai.Mistral` (`chat.complete`, `chat.stream`, `chat.complete_async`, `chat.stream_async`) with `CompletionEvent.data` chunk unwrapping, prompt cache token extraction, and `SDKError.raw_response.status_code` extraction.
+- **OpenAI-compatible `base_url` auto-detection & `ashline.record(...)`**: `ashline.wrap()` now infers normalized `provider` from `base_url` for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, Groq, Together, Fireworks, and Perplexity; `ashline.record(...)` provides a fail-open manual metadata helper for any other native or custom SDK.
+- **6-provider automated daily Model Intelligence API**: Expanded `intel/curated.v1.json` and `cli/cmd/intelgen` to auto-ingest active text models from **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (120+ models, LiteLLM Batch enrichment, model-count-drop and price-jump circuit breakers) while keeping curated recommendation rules human-reviewed.
+
+### Changed
+
+- **Modular architecture refactor**: Split monolithic Python SDK (`_wrap.py` / `test_sdk.py`) into `_core.py`, `_stream.py`, `_providers/*`, and per-module test suites with shared zero-payload contract helpers; split Go `cli/cmd/intelgen` and `cli/internal/intel` into single-responsibility files (all source/test files under 500 lines, zero new runtime dependencies).
+- **Landing page (`docs/index.html`)**: Updated version badges/links to `v0.1.4`, expanded Hero/Architecture/Bento copy for 4 native SDKs + 6-provider daily intel API, added `Gemini` and `Mistral` interactive Quickstart tabs, and linked the live daily intel API in the footer.
+
 ## [0.1.3] - 2026-12-23
 
 ### Changed

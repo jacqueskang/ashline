@@ -15,7 +15,7 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
-var version = "0.1.3"
+var version = "0.1.4"
 
 const defaultPath = ".ashline/events.jsonl"
 

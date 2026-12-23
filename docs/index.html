@@ -6,7 +6,7 @@
   <title>Ashline — Local-first AI Cost Attribution &amp; Optimization</title>
   <meta
     name="description"
-    content="See which AI feature burns your OpenAI &amp; Anthropic budget — 100% locally. Zero payload, zero proxy, 13 kB Python SDK + single Go CLI with FOCUS 1.5 export."
+    content="See which AI feature burns your LLM budget — 100% locally. Zero payload, zero proxy, zero-dep Python SDK (OpenAI, Anthropic, Gemini, Mistral) + Go CLI with 6-provider daily pricing and FOCUS 1.5 export."
   />
   <meta property="og:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
   <meta
@@ -836,7 +836,7 @@
           <path d="M11 19.5h10" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
         </svg>
         <span>Ashline</span>
-        <span class="pill-ver">v0.1.3</span>
+        <span class="pill-ver">v0.1.4</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a class="hide-sm" href="#demo">Demo</a>
@@ -856,9 +856,9 @@
   <main id="top" class="container">
     <!-- 1. Hero -->
     <section class="hero">
-      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.3">
+      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.4">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>v0.1.3 live on PyPI &amp; GitHub Releases</span>
+        <span>v0.1.4 live on PyPI &amp; GitHub Releases</span>
         <span aria-hidden="true">→</span>
       </a>
 
@@ -868,9 +868,10 @@
       </h1>
 
       <p class="lead">
-        A <strong>13 kB zero-dependency Python probe</strong> for OpenAI &amp; Anthropic plus a
-        <strong>single Go CLI</strong>. Attribute spend by feature, unlock deterministic Tier 1/Tier 2 savings rules,
-        and export <strong>FOCUS 1.5 CSV</strong> — with zero proxy and zero prompt capture.
+        A <strong>zero-dependency Python probe</strong> for OpenAI, Anthropic, Google Gemini &amp; Mistral
+        (plus any OpenAI-compatible gateway) and a <strong>single Go CLI</strong>. Attribute spend by feature,
+        unlock deterministic Tier 1/Tier 2 savings rules, and export <strong>FOCUS 1.5 CSV</strong> — with
+        zero proxy and zero prompt capture.
       </p>
 
       <div class="cta-row">
@@ -986,11 +987,11 @@
           <!-- Hot path boxes -->
           <rect x="26" y="52" width="248" height="72" rx="12" fill="#0d152a" stroke="rgba(129,140,248,0.45)" stroke-width="1.2" />
           <text x="48" y="83" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">Your Python App</text>
-          <text x="48" y="105" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11.5">ashline.wrap(OpenAI | Anthropic)</text>
+          <text x="48" y="105" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11.5">ashline.wrap(4 SDKs) · record()</text>
 
           <rect x="690" y="52" width="284" height="72" rx="12" fill="#0d152a" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" />
           <text x="712" y="83" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">LLM Provider / Gateway</text>
-          <text x="712" y="105" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11.5">OpenAI · Anthropic · custom base_url</text>
+          <text x="712" y="105" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11.5">OpenAI · Anthropic · Gemini · Mistral</text>
 
           <!-- Hot path line + animated pulse -->
           <path id="hotLine" d="M276 88 H686" stroke="url(#hotGrad)" stroke-width="2" class="dash-flow" />
@@ -1015,7 +1016,7 @@
 
           <rect x="710" y="176" width="264" height="66" rx="12" fill="#0d152a" stroke="rgba(148,163,184,0.28)" stroke-width="1.2" />
           <text x="732" y="204" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">Pull-only Intel Pack</text>
-          <text x="732" y="225" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">18 models · 24h cache · --offline</text>
+          <text x="732" y="225" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">120+ models · daily API · --offline</text>
 
           <!-- Local JSONL -> CLI -->
           <path d="M276 209 H354" stroke="url(#metaGrad)" stroke-width="2" class="dash-flow" />
@@ -1068,9 +1069,9 @@
 
         <article class="bento-card span-4">
           <span class="bento-kicker" style="color: var(--indigo);">Python SDK · PyPI</span>
-          <div class="stat-num">13 kB</div>
+          <div class="stat-num">4 SDKs</div>
           <h3>Zero mandatory deps</h3>
-          <p>Stdlib <code>contextvars</code> works seamlessly across threads and <code>asyncio</code> tasks. Covers OpenAI Chat/Responses and Anthropic Messages/Stream.</p>
+          <p>Native wrappers for OpenAI, Anthropic, Google Gemini &amp; Mistral, automatic <code>base_url</code> detection, <code>ashline.record()</code>, and stdlib <code>contextvars</code>.</p>
         </article>
 
         <article class="bento-card span-4">
@@ -1121,6 +1122,8 @@ pip install ashline</pre>
               <div class="tabs" role="tablist" aria-label="SDK provider example">
                 <button class="tab-btn active" type="button" data-sdk="openai">OpenAI</button>
                 <button class="tab-btn" type="button" data-sdk="anthropic">Anthropic</button>
+                <button class="tab-btn" type="button" data-sdk="gemini">Gemini</button>
+                <button class="tab-btn" type="button" data-sdk="mistral">Mistral</button>
               </div>
               <button class="mini-copy" type="button" id="copySdkBtn">Copy</button>
             </div>
@@ -1157,8 +1160,9 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
           <div class="footer-title">Project</div>
           <ul class="footer-list">
             <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.3">Releases (v0.1.3)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.4">Releases (v0.1.4)</a></li>
             <li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li>
+            <li><a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">Daily Model Intel API</a></li>
             <li><a href="https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json">Event Schema v1</a></li>
           </ul>
         </div>
@@ -1289,7 +1293,7 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
         openai:
           '<span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI\n' +
           '<span class="syn-kw">import</span> ashline\n\n' +
-          '<span class="syn-cm"># Works with direct OpenAI calls or any custom base_url gateway</span>\n' +
+          '<span class="syn-cm"># Auto-detects provider from base_url (DeepSeek, xAI, OpenRouter, etc.)</span>\n' +
           'client = ashline.<span class="syn-fn">wrap</span>(OpenAI(), app_id=<span class="syn-str">"support-bot"</span>)\n\n' +
           '<span class="syn-cm"># Scope attribution with stdlib contextvars (sync `with` / async `async with`)</span>\n' +
           '<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"refund-triage"</span>, session_id=<span class="syn-str">"sess_123"</span>):\n' +
@@ -1304,6 +1308,26 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
           '<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"doc-summary"</span>, team=<span class="syn-str">"knowledge"</span>):\n' +
           '    client.messages.<span class="syn-fn">create</span>(\n' +
           '        model=<span class="syn-str">"claude-sonnet-4-5"</span>, max_tokens=<span class="syn-num">512</span>, messages=[...]\n' +
+          '    )',
+        gemini:
+          '<span class="syn-kw">from</span> google <span class="syn-kw">import</span> genai\n' +
+          '<span class="syn-kw">import</span> ashline\n\n' +
+          '<span class="syn-cm"># Includes thoughts_token_count in output &amp; preserves cached tokens</span>\n' +
+          'client = ashline.<span class="syn-fn">wrap</span>(genai.<span class="syn-fn">Client</span>(), app_id=<span class="syn-str">"support-bot"</span>)\n\n' +
+          '<span class="syn-cm"># Supports sync models.* and async aio.models.* (streaming included)</span>\n' +
+          '<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"gemini-summary"</span>, session_id=<span class="syn-str">"sess_456"</span>):\n' +
+          '    client.models.<span class="syn-fn">generate_content</span>(\n' +
+          '        model=<span class="syn-str">"gemini-2.5-flash"</span>, contents=<span class="syn-str">"Summarize this policy."</span>\n' +
+          '    )',
+        mistral:
+          '<span class="syn-kw">from</span> mistralai <span class="syn-kw">import</span> Mistral\n' +
+          '<span class="syn-kw">import</span> ashline\n\n' +
+          '<span class="syn-cm"># Unwraps CompletionEvent.data chunks &amp; tracks cached prompt tokens</span>\n' +
+          'client = ashline.<span class="syn-fn">wrap</span>(Mistral(api_key=<span class="syn-str">"..."</span>), app_id=<span class="syn-str">"support-bot"</span>)\n\n' +
+          '<span class="syn-cm"># Supports chat.complete / stream &amp; complete_async / stream_async</span>\n' +
+          '<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"fast-triage"</span>, session_id=<span class="syn-str">"sess_789"</span>):\n' +
+          '    client.chat.<span class="syn-fn">complete</span>(\n' +
+          '        model=<span class="syn-str">"mistral-5-nano"</span>, messages=[...]\n' +
           '    )'
       };
 
