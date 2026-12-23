@@ -137,6 +137,47 @@ def extract_anthropic_usage(obj: Any) -> tuple[int, int, int | None, int | None]
     return normalize_anthropic_usage(uncached_in, tokens_out, cache_read, cache_write)
 
 
+def extract_google_genai_usage(obj: Any) -> tuple[int, int, int | None] | None:
+    """Extract (tokens_in, tokens_out, tokens_cached) from a google-genai response/chunk.
+
+    Uses a strict attribute whitelist on ``usage_metadata`` without touching
+    prompt or candidate payloads. Thinking tokens (``thoughts_token_count``)
+    are included in ``tokens_out`` because Gemini bills them at the output rate.
+    """
+    if obj is None:
+        return None
+    usage = getattr(obj, "usage_metadata", None)
+    if usage is None:
+        return None
+
+    prompt_tokens = getattr(usage, "prompt_token_count", None)
+    if not _is_nonneg_int(prompt_tokens):
+        return None
+    tool_prompt = getattr(usage, "tool_use_prompt_token_count", None)
+    tokens_in = prompt_tokens + (tool_prompt if _is_nonneg_int(tool_prompt) else 0)
+
+    cand_tokens = getattr(usage, "candidates_token_count", None)
+    thought_tokens = getattr(usage, "thoughts_token_count", None)
+    if not _is_nonneg_int(cand_tokens) and not _is_nonneg_int(thought_tokens):
+        return None
+    tokens_out = (cand_tokens if _is_nonneg_int(cand_tokens) else 0) + (
+        thought_tokens if _is_nonneg_int(thought_tokens) else 0
+    )
+
+    cached = getattr(usage, "cached_content_token_count", None)
+    tokens_cached = cached if _is_nonneg_int(cached) else None
+    return tokens_in, tokens_out, tokens_cached
+
+
+def extract_google_genai_model(obj: Any) -> str | None:
+    """Extract model identifier from a google-genai response/chunk via whitelist."""
+    if obj is None:
+        return None
+    return _clean_str(getattr(obj, "model_version", None), 128) or _clean_str(
+        getattr(obj, "model", None), 128
+    )
+
+
 def extract_model(obj: Any) -> str | None:
     """Extract response/chunk model name via strict attribute whitelist."""
     if obj is None:
@@ -155,6 +196,10 @@ def extract_status_code(exc: BaseException) -> int | None:
         resp_code = getattr(response, "status_code", None)
         if _is_nonneg_int(resp_code) and resp_code <= 599:
             return resp_code
+
+    err_code = getattr(exc, "code", None)
+    if _is_nonneg_int(err_code) and err_code <= 599:
+        return err_code
 
     return None
 

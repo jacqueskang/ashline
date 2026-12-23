@@ -15,7 +15,11 @@ Thin, metadata-only Python probe for [Ashline](https://github.com/jacqueskang/as
     - `client.messages.create` (sync/async, non-streaming and streaming)
     - `client.messages.stream` (sync/async context manager)
     - Normalizes prompt cache tokens into `tokens_in = input_tokens + cache_read_input_tokens + cache_creation_input_tokens`, preserving `tokens_cached` and `tokens_cache_write`
-  - `ashline.record(...)`: manual fail-open metadata helper for any native or custom LLM SDK (e.g., `mistralai`, `google-genai`, internal gateways)
+  - `google.genai.Client`:
+    - `client.models.generate_content` and `client.models.generate_content_stream` (sync)
+    - `client.aio.models.generate_content` and `client.aio.models.generate_content_stream` (async, including `async with client.aio`)
+    - Normalizes `thoughts_token_count` into `tokens_out`, `tool_use_prompt_token_count` into `tokens_in`, and preserves `cached_content_token_count` as `tokens_cached`
+  - `ashline.record(...)`: manual fail-open metadata helper for any native or custom LLM SDK (e.g., `mistralai`, internal gateways)
 
 Events strictly conform to [`schema/event.v1.json`](../../schema/event.v1.json).
 
@@ -70,6 +74,26 @@ with ashline.context(feature="doc-summary", session_id="sess_456"):
             pass
 ```
 
+### Google Gemini (`google-genai`)
+
+```python
+from google import genai
+import ashline
+
+client = ashline.wrap(genai.Client(), app_id="support-bot")
+
+with ashline.context(feature="gemini-summary", session_id="sess_456"):
+    resp = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents="Summarize this policy.",
+    )
+    for chunk in client.models.generate_content_stream(
+        model="gemini-2.5-flash",
+        contents="List key risks.",
+    ):
+        pass
+```
+
 ### OpenAI-Compatible Providers (Mistral, DeepSeek, xAI, Google Gemini)
 
 `ashline.wrap()` automatically detects the normalized `provider` from `base_url` for known OpenAI-compatible endpoints (you can still pass `provider="..."` to override):
@@ -96,7 +120,7 @@ with ashline.context(feature="fast-triage"):
 import ashline
 
 with ashline.context(feature="doc-qa", session_id="sess_789"):
-    # After calling mistralai, google-genai, or any custom client:
+    # After calling mistralai or any custom client:
     ashline.record(
         provider="mistral",
         model="mistral-5-nano",

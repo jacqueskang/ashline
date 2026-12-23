@@ -20,6 +20,8 @@ from ._event import (
     classify_exception,
     extract_anthropic_usage,
     extract_anthropic_usage_fields,
+    extract_google_genai_model,
+    extract_google_genai_usage,
     extract_model,
     extract_responses_usage,
     extract_status_code,
@@ -33,7 +35,7 @@ logger = logging.getLogger("ashline")
 
 T = TypeVar("T")
 
-_ProviderKind = Literal["openai", "anthropic"]
+_ProviderKind = Literal["openai", "anthropic", "google"]
 _ClientMode = Literal["sync", "async"]
 _UsageTuple = tuple[int, int, int | None, int | None]
 
@@ -109,9 +111,17 @@ def _detect_client(client: Any) -> tuple[_ProviderKind, _ClientMode]:
         if isinstance(sync_cls, type) and isinstance(client, sync_cls):
             return "anthropic", "sync"
 
+    for mod_name in ("google.genai", "google.genai.client"):
+        genai_mod = sys.modules.get(mod_name)
+        if genai_mod is not None:
+            client_cls = getattr(genai_mod, "Client", None)
+            if isinstance(client_cls, type) and isinstance(client, client_cls):
+                return "google", "sync"
+
     raise TypeError(
         "ashline.wrap() only supports openai.OpenAI, openai.AsyncOpenAI, "
-        f"anthropic.Anthropic, and anthropic.AsyncAnthropic clients; got {type(client).__name__}"
+        "anthropic.Anthropic, anthropic.AsyncAnthropic, and google.genai.Client "
+        f"clients; got {type(client).__name__}"
     )
 
 
@@ -133,6 +143,18 @@ def _safe_request_model(kwargs: dict[str, Any]) -> str | None:
         return raw if isinstance(raw, str) and raw else None
     except Exception:
         return None
+
+
+def _safe_google_request_model(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str | None:
+    model = _safe_request_model(kwargs)
+    if model is not None:
+        return model
+    try:
+        if args and isinstance(args[0], str) and args[0]:
+            return args[0]
+    except Exception:
+        return None
+    return None
 
 
 def _safe_emit_event(
@@ -215,7 +237,7 @@ class _StreamState:
         start_ns: int,
         request_model: str | None,
         *,
-        mode: Literal["chat", "responses"] = "chat",
+        mode: Literal["chat", "responses", "google"] = "chat",
     ) -> None:
         self._config = config
         self._ctx = ctx
@@ -227,6 +249,15 @@ class _StreamState:
 
     def observe(self, chunk: Any) -> None:
         try:
+            if self._mode == "google":
+                model = extract_google_genai_model(chunk)
+                if model is not None:
+                    self._model = model
+                usage = extract_google_genai_usage(chunk)
+                if usage is not None:
+                    self._usage = (usage[0], usage[1], usage[2], None)
+                return
+
             if self._mode == "responses":
                 response = getattr(chunk, "response", None)
                 if response is None:
@@ -1241,6 +1272,229 @@ class _AnthropicClientProxy(_BaseClientProxy):
         return self._ashline_messages_proxy
 
 
+class _SyncGoogleGenAIModelsProxy:
+    def __init__(self, models: Any, config: _WrapConfig) -> None:
+        self._ashline_models = models
+        self._ashline_config = config
+
+    def generate_content(self, *args: Any, **kwargs: Any) -> Any:
+        start_ns = time.monotonic_ns()
+        ctx = _safe_get_context()
+        request_model = _safe_google_request_model(args, kwargs)
+        try:
+            response = self._ashline_models.generate_content(*args, **kwargs)
+        except Exception as exc:
+            _safe_emit_exception(
+                self._ashline_config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=request_model,
+                is_stream=False,
+                exc=exc,
+                outcome_status=classify_exception(exc),
+            )
+            raise
+
+        try:
+            usage = extract_google_genai_usage(response)
+            if usage is not None:
+                tokens_in, tokens_out, tokens_cached = usage
+                model = extract_google_genai_model(response) or request_model
+                _safe_emit_event(
+                    self._ashline_config,
+                    ctx=ctx,
+                    start_ns=start_ns,
+                    model=model,
+                    tokens_in=tokens_in,
+                    tokens_out=tokens_out,
+                    tokens_cached=tokens_cached,
+                    is_stream=False,
+                    outcome_status="success",
+                )
+            else:
+                logger.debug("ashline: google-genai response missing usage_metadata; skipping")
+        except Exception:
+            logger.debug("ashline: failed to inspect google-genai response", exc_info=True)
+        return response
+
+    def generate_content_stream(self, *args: Any, **kwargs: Any) -> Any:
+        start_ns = time.monotonic_ns()
+        ctx = _safe_get_context()
+        request_model = _safe_google_request_model(args, kwargs)
+        try:
+            response = self._ashline_models.generate_content_stream(*args, **kwargs)
+        except Exception as exc:
+            _safe_emit_exception(
+                self._ashline_config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=request_model,
+                is_stream=True,
+                exc=exc,
+                outcome_status=classify_exception(exc),
+            )
+            raise
+
+        state = _StreamState(self._ashline_config, ctx, start_ns, request_model, mode="google")
+        return _SyncStreamProxy(response, state)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_models, name)
+
+
+class _AsyncGoogleGenAIModelsProxy:
+    def __init__(self, models: Any, config: _WrapConfig) -> None:
+        self._ashline_models = models
+        self._ashline_config = config
+
+    async def generate_content(self, *args: Any, **kwargs: Any) -> Any:
+        start_ns = time.monotonic_ns()
+        ctx = _safe_get_context()
+        request_model = _safe_google_request_model(args, kwargs)
+        try:
+            response = await self._ashline_models.generate_content(*args, **kwargs)
+        except asyncio.CancelledError as exc:
+            _safe_emit_exception(
+                self._ashline_config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=request_model,
+                is_stream=False,
+                exc=exc,
+                outcome_status="cancelled",
+            )
+            raise
+        except Exception as exc:
+            _safe_emit_exception(
+                self._ashline_config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=request_model,
+                is_stream=False,
+                exc=exc,
+                outcome_status=classify_exception(exc),
+            )
+            raise
+
+        try:
+            usage = extract_google_genai_usage(response)
+            if usage is not None:
+                tokens_in, tokens_out, tokens_cached = usage
+                model = extract_google_genai_model(response) or request_model
+                _safe_emit_event(
+                    self._ashline_config,
+                    ctx=ctx,
+                    start_ns=start_ns,
+                    model=model,
+                    tokens_in=tokens_in,
+                    tokens_out=tokens_out,
+                    tokens_cached=tokens_cached,
+                    is_stream=False,
+                    outcome_status="success",
+                )
+            else:
+                logger.debug("ashline: google-genai response missing usage_metadata; skipping")
+        except Exception:
+            logger.debug("ashline: failed to inspect google-genai response", exc_info=True)
+        return response
+
+    async def generate_content_stream(self, *args: Any, **kwargs: Any) -> Any:
+        start_ns = time.monotonic_ns()
+        ctx = _safe_get_context()
+        request_model = _safe_google_request_model(args, kwargs)
+        try:
+            response = await self._ashline_models.generate_content_stream(*args, **kwargs)
+        except asyncio.CancelledError as exc:
+            _safe_emit_exception(
+                self._ashline_config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=request_model,
+                is_stream=True,
+                exc=exc,
+                outcome_status="cancelled",
+            )
+            raise
+        except Exception as exc:
+            _safe_emit_exception(
+                self._ashline_config,
+                ctx=ctx,
+                start_ns=start_ns,
+                model=request_model,
+                is_stream=True,
+                exc=exc,
+                outcome_status=classify_exception(exc),
+            )
+            raise
+
+        state = _StreamState(self._ashline_config, ctx, start_ns, request_model, mode="google")
+        return _AsyncStreamProxy(response, state)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_models, name)
+
+
+class _GoogleGenAIAioProxy:
+    def __init__(self, aio: Any, config: _WrapConfig) -> None:
+        self._ashline_aio = aio
+        self._ashline_config = config
+        self._ashline_models_proxy: _AsyncGoogleGenAIModelsProxy | None = None
+
+    @property
+    def models(self) -> _AsyncGoogleGenAIModelsProxy:
+        if self._ashline_models_proxy is None:
+            self._ashline_models_proxy = _AsyncGoogleGenAIModelsProxy(
+                self._ashline_aio.models,
+                self._ashline_config,
+            )
+        return self._ashline_models_proxy
+
+    async def __aenter__(self) -> _GoogleGenAIAioProxy:
+        enter = getattr(self._ashline_aio, "__aenter__", None)
+        if callable(enter):
+            await enter()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> Any:
+        exit_fn = getattr(self._ashline_aio, "__aexit__", None)
+        if callable(exit_fn):
+            return await exit_fn(exc_type, exc, tb)
+        return None
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_aio, name)
+
+
+class _GoogleGenAIClientProxy(_BaseClientProxy):
+    def __init__(self, client: Any, config: _WrapConfig, is_async: bool) -> None:
+        super().__init__(client, config, is_async)
+        self._ashline_models_proxy: _SyncGoogleGenAIModelsProxy | None = None
+        self._ashline_aio_proxy: _GoogleGenAIAioProxy | None = None
+
+    @property
+    def models(self) -> _SyncGoogleGenAIModelsProxy:
+        if self._ashline_models_proxy is None:
+            self._ashline_models_proxy = _SyncGoogleGenAIModelsProxy(
+                self._ashline_client.models,
+                self._ashline_config,
+            )
+        return self._ashline_models_proxy
+
+    @property
+    def aio(self) -> _GoogleGenAIAioProxy:
+        if self._ashline_aio_proxy is None:
+            self._ashline_aio_proxy = _GoogleGenAIAioProxy(
+                self._ashline_client.aio,
+                self._ashline_config,
+            )
+        return self._ashline_aio_proxy
+
+
 def wrap(
     client: T,
     *,
@@ -1251,15 +1505,15 @@ def wrap(
     exporter: Literal["file", "stdout"] | None = None,
     log_path: str | os.PathLike[str] | None = None,
 ) -> T:
-    """Wrap an official OpenAI or Anthropic client for metadata-only usage tracking.
+    """Wrap an official OpenAI, Anthropic, or Google GenAI client for metadata-only tracking.
 
     Supports ``openai.OpenAI``, ``openai.AsyncOpenAI``, ``anthropic.Anthropic``,
-    and ``anthropic.AsyncAnthropic``. Automatically infers ``provider`` from
-    ``client.base_url`` for known OpenAI-compatible hosts (such as Mistral,
-    DeepSeek, xAI, Google Gemini, and OpenRouter) unless ``provider`` is
-    explicitly passed. Returns a lightweight proxy object that delegates all
-    attributes and request parameters unchanged, emitting metadata-only events
-    conforming to ``schema/event.v1.json``.
+    ``anthropic.AsyncAnthropic``, and ``google.genai.Client``. Automatically
+    infers ``provider`` from ``client.base_url`` for known OpenAI-compatible
+    hosts (such as Mistral, DeepSeek, xAI, Google Gemini, and OpenRouter) unless
+    ``provider`` is explicitly passed. Returns a lightweight proxy object that
+    delegates all attributes and request parameters unchanged, emitting
+    metadata-only events conforming to ``schema/event.v1.json``.
     """
     provider_kind, client_mode = _detect_client(client)
     if provider is not None:
@@ -1278,4 +1532,6 @@ def wrap(
     is_async = client_mode == "async"
     if provider_kind == "anthropic":
         return _AnthropicClientProxy(client, config, is_async=is_async)  # type: ignore[return-value]
+    if provider_kind == "google":
+        return _GoogleGenAIClientProxy(client, config, is_async=False)  # type: ignore[return-value]
     return _ClientProxy(client, config, is_async=is_async)  # type: ignore[return-value]

@@ -113,9 +113,24 @@ with ashline.context(feature="doc-summary", session_id="sess_456"):
             pass
 ```
 
+### Google Gemini (`google-genai`)
+
+```python
+from google import genai
+import ashline
+
+client = ashline.wrap(genai.Client(), app_id="support-bot")
+
+with ashline.context(feature="gemini-summary", session_id="sess_789"):
+    resp = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents="Summarize this policy.",
+    )
+```
+
 ### OpenAI-Compatible Providers & Native SDKs
 
-`ashline.wrap()` automatically infers `provider` from `base_url` for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, and other OpenAI-compatible hosts. For native SDKs (such as `mistralai` or `google-genai`), use `ashline.record(...)`:
+`ashline.wrap()` automatically infers `provider` from `base_url` for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, and other OpenAI-compatible hosts. For native SDKs without a built-in wrapper (such as `mistralai`), use `ashline.record(...)`:
 
 ```python
 from openai import OpenAI
@@ -157,6 +172,7 @@ kubectl logs -l app=support-bot --since=24h \
 - **Python SDK (`ashline`)**:
   - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways with automatic `provider` inference for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, etc.)
   - `anthropic.Anthropic` / `anthropic.AsyncAnthropic`: `messages.create` (sync/async, streaming & non-streaming) and `messages.stream` (sync/async context managers) with prompt cache read/write normalization
+  - `google.genai.Client`: `models.generate_content` / `generate_content_stream` and `aio.models.generate_content` / `generate_content_stream` (thinking & cached token normalization)
   - `ashline.context(...)` (`contextvars`) attribution scopes, `ashline.record(...)` manual metadata helper for native/custom SDKs, and local `file` / `stdout` exporters
 - **Go Core CLI (`ashline`)**:
   - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`)
