@@ -39,18 +39,16 @@ def main() -> int:
         validation_errors = sorted(validator.iter_errors(record), key=lambda e: list(e.path))
         if validation_errors:
             details = "; ".join(e.message for e in validation_errors)
-            errors.append(
-                f"{VALID_PATH.relative_to(REPO_ROOT)}:{lineno}: expected valid, got error(s): {details}"
-            )
+            rel = VALID_PATH.relative_to(REPO_ROOT)
+            errors.append(f"{rel}:{lineno}: expected valid, got error(s): {details}")
 
     invalid_records = load_jsonl(INVALID_PATH)
     if not invalid_records:
         errors.append(f"{INVALID_PATH.relative_to(REPO_ROOT)}: no example records found")
     for lineno, record in invalid_records:
         if validator.is_valid(record):
-            errors.append(
-                f"{INVALID_PATH.relative_to(REPO_ROOT)}:{lineno}: expected invalid, but passed validation"
-            )
+            rel = INVALID_PATH.relative_to(REPO_ROOT)
+            errors.append(f"{rel}:{lineno}: expected invalid, but passed validation")
 
     if errors:
         for err in errors:
