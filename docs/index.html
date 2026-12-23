@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ashline — Local-first AI Cost Attribution &amp; Optimization</title>
+  <meta
+    name="description"
+    content="Find out which product feature spent what on OpenAI and Anthropic — 100% locally. Zero payload, zero proxy, Python SDK + Go CLI with FOCUS 1.5 export."
+  />
+  <meta property="og:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
+  <meta
+    property="og:description"
+    content="Zero payload, zero proxy — thin Python SDK + single Go CLI with deterministic savings recommendations and FOCUS 1.5 export."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jacqueskang.github.io/ashline/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #0f172a;
+      --surface-header: #141e36;
+      --surface-soft: rgba(30, 41, 59, 0.55);
+      --border: rgba(51, 65, 85, 0.85);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --accent-bg: rgba(14, 116, 144, 0.25);
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --rose: #f87171;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 12% -8%, rgba(14, 165, 233, 0.18), transparent 65%),
+        radial-gradient(760px 480px at 92% 72%, rgba(16, 185, 129, 0.12), transparent 65%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    header {
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 16, 32, 0.86);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .brand:hover { text-decoration: none; }
+
+    .version-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 36px;
+      text-align: center;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+    .badge-green { color: var(--green); border-color: rgba(52, 211, 153, 0.4); background: var(--green-bg); }
+    .badge-accent { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); background: var(--accent-bg); }
+
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 780px;
+      font-size: clamp(2rem, 4.4vw, 3.15rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+
+    .lead {
+      margin: 0 auto 30px;
+      max-width: 640px;
+      font-size: 1.08rem;
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061321;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--muted); }
+
+    /* Terminal Showcase */
+    .section { padding: 36px 0; }
+
+    .terminal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface-header);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-r { background: #ff5f56; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #27c93f; }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .spacer { width: 47px; }
+
+    .terminal-body {
+      margin: 0;
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .t-prompt { color: var(--green); font-weight: 700; }
+    .t-dim { color: var(--dim); }
+    .t-muted { color: var(--muted); font-weight: 600; }
+    .t-bold { font-weight: 700; color: var(--text); }
+    .t-accent { color: var(--accent); font-weight: 700; }
+    .t-green { color: var(--green); font-weight: 600; }
+    .t-amber { color: var(--amber); font-weight: 600; }
+    .t-rose { color: var(--rose); font-weight: 600; }
+
+    .demo-strip {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    .demo-strip code {
+      font-family: var(--font-mono);
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+
+    .demo-note { color: var(--muted); }
+
+    /* Section Headings */
+    .section-head {
+      margin-bottom: 24px;
+    }
+    .section-head h2 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Quickstart Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface-header);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .copy-btn {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .step-code {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+
+    /* Guarantees Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .card .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 44px;
+      padding: 32px 0 48px;
+      border-top: 1px solid rgba(51, 65, 85, 0.55);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .footer-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .footer-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(51, 65, 85, 0.35);
+      color: var(--dim);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 780px) {
+      .grid-3, .footer-grid { grid-template-columns: 1fr; }
+      .nav-links .hide-sm { display: none; }
+      .hero { padding: 48px 0 28px; }
+      .spacer { display: none; }
+      .terminal-bar { justify-content: flex-start; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span>Ashline</span>
+        <span class="version-pill">v0.1.1</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-sm" href="#demo">Demo</a>
+        <a href="#quickstart">Quickstart</a>
+        <a class="hide-sm" href="#guarantees">Guarantees</a>
+        <a href="https://pypi.org/project/ashline/">PyPI</a>
+        <a href="https://github.com/jacqueskang/ashline">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 1. Hero -->
+    <section class="hero">
+      <div class="badges">
+        <span class="badge badge-green">Zero Payload</span>
+        <span class="badge badge-accent">Zero Proxy</span>
+        <span class="badge">Local-first</span>
+        <span class="badge">Apache-2.0</span>
+      </div>
+      <h1>See which AI feature burns your budget — 100% locally.</h1>
+      <p class="lead">
+        A thin Python probe for <strong>OpenAI</strong> &amp; <strong>Anthropic</strong> plus a single-binary Go CLI.
+        Attribute spend by feature, get deterministic Tier 1/Tier 2 savings rules, and export FOCUS 1.5 CSV — without sending prompts or API keys anywhere.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/jacqueskang/ashline">View on GitHub</a>
+        <a class="btn btn-secondary" href="#quickstart">3-Step Quickstart</a>
+      </div>
+    </section>
+
+    <!-- 2. Real Terminal Output -->
+    <section id="demo" class="section" aria-label="Example CLI output">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dots" aria-hidden="true">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </div>
+          <div class="terminal-title">ashline analyze examples/demo.jsonl --offline</div>
+          <div class="spacer" aria-hidden="true"></div>
+        </div>
+        <pre class="terminal-body"><span class="t-prompt">$</span> <span class="t-bold">ashline analyze examples/demo.jsonl --offline</span>
+<span class="t-dim">Ashline Cost Attribution  |  2026-12-23 09:01Z .. 2026-12-23 10:59Z
+Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD
+Intel: 2026-12-23.2 (embedded)</span>
+
+<span class="t-muted">FEATURE          CALLS   TOKENS (IN/OUT)   CACHED   EST. COST    SHARE</span>
+<span class="t-dim">----------------------------------------------------------------------</span>
+doc-summary          8    71.80K / 4.88K      64%       $0.18    48.8%
+refund-triage       14    54.50K / 1.33K       4%       $0.15    40.6%
+<span class="t-amber">(unattributed)       2       7.90K / 800       0%       $0.03     8.8%</span>
+rag-search           6    19.80K / 1.33K      59%     $0.0065     1.8%
+<span class="t-dim">----------------------------------------------------------------------</span>
+<span class="t-bold">TOTAL               30   154.00K / 8.34K      39%       $0.36   100.0%</span>
+
+<span class="t-muted">Summary</span>
+  Calls: 30 (errors: 2, timeouts: 1)  |  Unattributed: 8.8% ($0.03)
+
+<span class="t-accent">Recommendations</span>
+  <span class="t-green">[Tier 1]</span> Enable prompt caching for refund-triage / gpt-4o <span class="t-green">(est. save $0.03 / 21.3%)</span>
+  <span class="t-green">[Tier 1]</span> Switch gpt-4o → gpt-4.1 (lossless upgrade)       <span class="t-green">(est. save $0.03 / 20.8%)</span>
+  <span class="t-green">[Tier 1]</span> Switch gpt-4o → gpt-4.1 (lossless upgrade)       <span class="t-green">(est. save $0.0027 / 20.0%)</span>
+  <span class="t-green">[Tier 1]</span> Investigate failures &amp; retries on refund-triage  <span class="t-rose">(2 err, 1 timeout, 5 retries)</span>
+  <span class="t-amber">[Tier 2]</span> Candidate: downgrade gpt-4o → gpt-4o-mini        <span class="t-amber">(est. save $0.14 / 94.0%)</span></pre>
+      </div>
+
+      <div class="demo-strip">
+        <div>
+          <span class="demo-note">Try in 5 seconds, no API key needed:</span>
+          <code>ashline analyze examples/demo.jsonl --offline</code>
+        </div>
+        <span class="demo-note">Add <code>--format focus</code> for FOCUS 1.5 CSV</span>
+      </div>
+    </section>
+
+    <!-- 3. 3-Step Quickstart -->
+    <section id="quickstart" class="section">
+      <div class="section-head">
+        <h2>3-Step Quickstart</h2>
+        <p>Python SDK has zero mandatory dependencies. Go CLI runs on demand and exits cleanly.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">1</span>Install the Python SDK &amp; Go CLI</div>
+            <button class="copy-btn" type="button" data-copy="step1">Copy</button>
+          </div>
+          <pre id="step1" class="step-code"># Thin Python SDK (Python &gt;= 3.10, zero required dependencies)
+pip install ashline
+
+# Download pre-built CLI binary (Linux / macOS / Windows)
+# https://github.com/jacqueskang/ashline/releases/tag/v0.1.1</pre>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">2</span>Wrap official OpenAI or Anthropic clients &amp; scope features</div>
+            <button class="copy-btn" type="button" data-copy="step2">Copy</button>
+          </div>
+          <pre id="step2" class="step-code">from openai import OpenAI
+from anthropic import Anthropic
+import ashline
+
+# Direct API calls or custom base_url gateways both work untouched
+oa = ashline.wrap(OpenAI(), app_id="support-bot")
+an = ashline.wrap(Anthropic(), app_id="support-bot")
+
+# contextvars-powered scope (sync `with` or async `async with`)
+with ashline.context(feature="refund-triage", session_id="sess_123"):
+    oa.chat.completions.create(model="gpt-4o", messages=[...])
+    oa.responses.create(model="gpt-4.1-mini", input="...")
+
+with ashline.context(feature="doc-summary", team="knowledge"):
+    an.messages.create(model="claude-sonnet-4-5", max_tokens=512, messages=[...])</pre>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title"><span class="step-num">3</span>Analyze locally &amp; export FOCUS 1.5 CSV</div>
+            <button class="copy-btn" type="button" data-copy="step3">Copy</button>
+          </div>
+          <pre id="step3" class="step-code"># Feature-level cost breakdown + deterministic savings rules
+ashline analyze
+
+# Group by feature and model, fully offline
+ashline analyze --by feature,model --offline
+
+# Export FinOps FOCUS 1.5 daily rollup CSV
+ashline analyze --format focus &gt; costs.focus.csv</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Guarantees -->
+    <section id="guarantees" class="section">
+      <div class="section-head">
+        <h2>Why teams choose Ashline</h2>
+        <p>Deliberately small, auditable, and built to stay out of your production critical path.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="kicker" style="color: var(--accent);">Architecture</span>
+          <h3>Zero Proxy</h3>
+          <p>LLM requests go straight to your provider or existing gateway <code>base_url</code>. Ashline never handles API keys and never adds network hops.</p>
+        </div>
+        <div class="card">
+          <span class="kicker" style="color: var(--green);">Privacy</span>
+          <h3>Zero Payload</h3>
+          <p>Strict whitelist emits only metadata conforming to <code>schema/event.v1.json</code>. Prompts, responses, headers, and secrets are never read or stored.</p>
+        </div>
+        <div class="card">
+          <span class="kicker" style="color: var(--amber);">FinOps</span>
+          <h3>Zero Daemon &amp; FOCUS 1.5</h3>
+          <p>On-demand Go binary runs deterministic rules (zero LLM tokens burned) using a pull-only model intel pack (18 OpenAI/Anthropic models) and exports FOCUS 1.5 CSV.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Footer & Feedback Links -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title">Ashline</div>
+          <p style="margin: 0;">Local-first AI cost attribution &amp; optimization toolkit. Open source under Apache-2.0.</p>
+        </div>
+        <div>
+          <div class="footer-title">Project</div>
+          <ul class="footer-list">
+            <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.1">Releases (v0.1.1)</a></li>
+            <li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json">Event Schema v1</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Feedback &amp; Trust</div>
+          <ul class="footer-list">
+            <li><a href="https://github.com/jacqueskang/ashline/issues/1">TypeScript SDK Survey (Issue #1)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/issues/2">Roadmap Feedback (Issue #2)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/blob/main/SECURITY.md">Security Policy</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/blob/main/LICENSE">Apache-2.0 License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>No trackers. No cookies. No external assets.</span>
+        <span>Built for small &amp; mid-size AI product teams.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.getElementById(btn.getAttribute("data-copy"));
+        if (!target || !navigator.clipboard) return;
+        navigator.clipboard.writeText(target.textContent).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = prev; }, 1400);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
