@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-23
+
+### Changed
+
+- Point Go CLI default pull-only model intelligence URL (`DefaultURL`) to the daily auto-updated GitHub Pages static API (`https://jacqueskang.github.io/ashline/intel/v1/models.json`), powered by dual-source (`models.dev` + `LiteLLM`) generation, curated overlay (`intel/curated.v1.json`), and automated anomaly guardrails.
+
 ## [0.1.2] - 2026-12-23
 
 ### Added
