@@ -3,11 +3,16 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
+	"github.com/jacqueskang/ashline/cli/internal/intel"
 )
 
 func TestCLI_VersionAndHelp(t *testing.T) {
@@ -35,18 +40,21 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 
 	// valid.jsonl with table format, path before flags.
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", validPath, "--by", "feature", "--format", "table"}, nil, &stdout, &stderr)
+	code := run([]string{"analyze", validPath, "--by", "feature", "--format", "table", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("analyze valid.jsonl exit=%d stderr=%s", code, stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "(unattributed)") || !strings.Contains(stdout.String(), "rag-answer") {
 		t.Fatalf("unexpected table output:\n%s", stdout.String())
 	}
+	if !strings.Contains(stdout.String(), "Intel: 2026-12-23 (embedded)") {
+		t.Fatalf("expected Intel header in table output:\n%s", stdout.String())
+	}
 
 	// valid.jsonl with flags before path and json format.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", "--by", "model", "--format", "json", validPath}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", "--offline", "--by", "model", "--format", "json", validPath}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("analyze json exit=%d stderr=%s", code, stderr.String())
 	}
@@ -61,7 +69,7 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 	// invalid.jsonl -> 0 valid, 5 skipped, exit 0.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", invalidPath, "--format", "json"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", invalidPath, "--format", "json", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("analyze invalid.jsonl exit=%d stderr=%s", code, stderr.String())
 	}
@@ -77,7 +85,7 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 func TestCLI_StdinAndEmptyInput(t *testing.T) {
 	line := `{"schema_version":"1","event_id":"s1","ts":"2026-12-23T15:30:00Z","app_id":"pipe","provider":"openai","model":"gpt-4.1-mini","tokens_in":1000,"tokens_out":500,"tokens_cached":200,"feature":"chat"}` + "\n"
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", "-", "--by", "feature,model", "--format", "table"}, strings.NewReader(line), &stdout, &stderr)
+	code := run([]string{"analyze", "-", "--by", "feature,model", "--format", "table", "--offline"}, strings.NewReader(line), &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("stdin exit=%d stderr=%s", code, stderr.String())
 	}
@@ -88,7 +96,7 @@ func TestCLI_StdinAndEmptyInput(t *testing.T) {
 	// Empty stdin returns exit code 0 with friendly message.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", "-"}, strings.NewReader(""), &stdout, &stderr)
+	code = run([]string{"analyze", "-", "--offline"}, strings.NewReader(""), &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("empty stdin exit=%d want 0 stderr=%s", code, stderr.String())
 	}
@@ -101,7 +109,7 @@ func TestCLI_ExitCodes(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 
 	// Missing file -> exit 1.
-	code := run([]string{"analyze", "/nonexistent/ashline-missing-file.jsonl"}, nil, &stdout, &stderr)
+	code := run([]string{"analyze", "--offline", "/nonexistent/ashline-missing-file.jsonl"}, nil, &stdout, &stderr)
 	if code != 1 {
 		t.Fatalf("missing file exit=%d, want 1", code)
 	}
@@ -114,6 +122,8 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"analyze", "--by", "invalid"},
 		{"analyze", "--format", "xml"},
 		{"analyze", "--by"},
+		{"analyze", "--intel"},
+		{"analyze", "--intel-url"},
 		{"analyze", "a.jsonl", "b.jsonl"},
 	} {
 		stdout.Reset()
@@ -121,5 +131,75 @@ func TestCLI_ExitCodes(t *testing.T) {
 		if got := run(badArgs, nil, &stdout, &stderr); got != 2 {
 			t.Errorf("run(%v) exit=%d, want 2 (stderr=%q)", badArgs, got, stderr.String())
 		}
+	}
+}
+
+func TestCLI_IntelFlags(t *testing.T) {
+	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
+	intelPath := filepath.Join("..", "..", "..", "intel", "models.v1.json")
+
+	// --intel <file>
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"analyze", "--intel", intelPath, "--format", "json", validPath}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("--intel exit=%d stderr=%s", code, stderr.String())
+	}
+	var rep analyze.Report
+	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	if rep.Intel == nil || rep.Intel.Source != intel.SourceFile {
+		t.Fatalf("expected intel source=file, got %+v", rep.Intel)
+	}
+
+	// --intel missing file -> exit 1
+	stdout.Reset()
+	stderr.Reset()
+	if got := run([]string{"analyze", "--intel", "/nonexistent/intel.json", validPath}, nil, &stdout, &stderr); got != 1 {
+		t.Fatalf("missing --intel exit=%d, want 1", got)
+	}
+
+	// --intel-url + --refresh-intel against httptest.Server
+	var hits atomic.Int32
+	rawIntel, err := os.ReadFile(intelPath)
+	if err != nil {
+		t.Fatalf("read intel fixture: %v", err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.Header().Set("ETag", `"cli-test"`)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(rawIntel)
+	}))
+	defer srv.Close()
+
+	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", "--intel-url", srv.URL, "--refresh-intel", validPath, "--format", "json"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("--intel-url --refresh-intel exit=%d stderr=%s", code, stderr.String())
+	}
+	var pulledRep analyze.Report
+	if err := json.Unmarshal(stdout.Bytes(), &pulledRep); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	if pulledRep.Intel == nil || pulledRep.Intel.Source != intel.SourcePulled || hits.Load() != 1 {
+		t.Fatalf("expected pulled intel with 1 hit, got intel=%+v hits=%d", pulledRep.Intel, hits.Load())
+	}
+
+	// Subsequent run without --refresh-intel uses cache (still 1 hit total).
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", "--intel-url", srv.URL, "--format", "json", validPath}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("cached run exit=%d stderr=%s", code, stderr.String())
+	}
+	var cachedRep analyze.Report
+	if err := json.Unmarshal(stdout.Bytes(), &cachedRep); err != nil {
+		t.Fatalf("invalid json: %v", err)
+	}
+	if cachedRep.Intel == nil || cachedRep.Intel.Source != intel.SourceCached || hits.Load() != 1 {
+		t.Fatalf("expected cached intel with 1 total hit, got intel=%+v hits=%d", cachedRep.Intel, hits.Load())
 	}
 }

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashline:schema:intel:v1",
+  "title": "Ashline Model Intelligence Pack v1",
+  "description": "Versioned, pull-only model pricing, capability, and replacement metadata consumed locally by the Ashline CLI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_version",
+    "generated_at",
+    "currency",
+    "models"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1",
+      "description": "Intelligence pack schema version."
+    },
+    "pack_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Human-readable version identifier for this pack snapshot (e.g., date or SemVer)."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "RFC 3339 timestamp when this intelligence pack was generated."
+    },
+    "currency": {
+      "type": "string",
+      "const": "USD",
+      "description": "ISO currency code for all prices in this pack."
+    },
+    "models": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Map of model_id to pricing, capability, and upgrade/downgrade metadata.",
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/modelSpec"
+      }
+    }
+  },
+  "$defs": {
+    "modelSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "tier",
+        "input_per_1m",
+        "output_per_1m"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Normalized LLM provider name (e.g., openai, anthropic)."
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["flagship", "mid", "mini", "nano", "reasoning"],
+          "description": "Relative model class used by deterministic optimization rules."
+        },
+        "input_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Standard input token price per 1,000,000 tokens."
+        },
+        "output_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Standard output token price per 1,000,000 tokens."
+        },
+        "cached_input_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Prompt cache read (hit) token price per 1,000,000 tokens."
+        },
+        "cache_write_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Prompt cache write/creation token price per 1,000,000 tokens."
+        },
+        "supports_prompt_caching": {
+          "type": "boolean",
+          "description": "Whether the model supports prompt caching discounts."
+        },
+        "supports_batch": {
+          "type": "boolean",
+          "description": "Whether the model supports asynchronous Batch API discounts."
+        },
+        "batch_discount_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage discount applied when using the asynchronous Batch API."
+        },
+        "lossless_replacement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Recommended same-provider drop-in replacement model ID."
+        },
+        "downgrade_candidates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true,
+          "description": "Lower-tier candidate model IDs that require quality verification before switching."
+        }
+      }
+    }
+  }
+}

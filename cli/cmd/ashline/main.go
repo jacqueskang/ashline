@@ -10,6 +10,7 @@ import (
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/event"
+	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
@@ -21,7 +22,7 @@ const (
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path] [--by feature|model|feature,model] [--format table|json]
+  ashline analyze [path] [--by feature|model|feature,model] [--format table|json] [intel flags]
   ashline version
   ashline help
 
@@ -29,6 +30,12 @@ Defaults:
   path     .ashline/events.jsonl (use "-" to read from stdin)
   --by     feature
   --format table
+
+Intel flags:
+  --intel <file>     Load model intelligence pack strictly from a local JSON file (zero network)
+  --intel-url <url>  Override pull-only intel pack URL (env: ASHLINE_INTEL_URL)
+  --offline          Disable network requests; prefer local cache over embedded snapshot
+  --refresh-intel    Bypass 24h cache TTL and check upstream for an updated pack
 
 Exit codes:
   0  success (including empty input)
@@ -67,6 +74,10 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension: feature, model, or feature,model")
 	formatStr := fs.String("format", string(render.FormatTable), "output format: table or json")
+	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
+	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
+	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
+	refreshIntel := fs.Bool("refresh-intel", false, "bypass cache TTL and refresh model intelligence pack")
 
 	flagArgs, posArgs, err := splitFlagsAndPositionals(args)
 	if err != nil {
@@ -127,7 +138,19 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 1
 	}
 
-	report := analyze.Run(source, parsed.Events, parsed.SkippedLines, groupBy)
+	intelRes, err := intel.Load(intel.Options{
+		FilePath: *intelFile,
+		URL:      *intelURL,
+		Offline:  *offline,
+		Refresh:  *refreshIntel,
+		Stderr:   stderr,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+		return 1
+	}
+
+	report := analyze.RunWithIntel(source, parsed.Events, parsed.SkippedLines, groupBy, intelRes.Pack, intelRes.Source)
 	if err := render.Write(stdout, report, format); err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to render output: %v\n", err)
 		return 1
@@ -164,5 +187,5 @@ func splitFlagsAndPositionals(args []string) (flagArgs, posArgs []string, err er
 
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
-	return trimmed == "by" || trimmed == "format"
+	return trimmed == "by" || trimmed == "format" || trimmed == "intel" || trimmed == "intel-url"
 }

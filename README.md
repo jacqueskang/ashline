@@ -14,13 +14,14 @@ Local-first AI cost attribution and optimization — find out which feature spen
 
 | Path | Description |
 | --- | --- |
-| [`schema/`](schema/) | Unified metadata contract (`event.v1.json`) and valid/invalid JSONL fixtures |
-| [`cli/`](cli/) | Go core CLI (WIP) — local analyzer, pricing, optimization rules, and FOCUS export |
-| [`sdks/python/`](sdks/python/) | Python thin SDK (WIP) — context-scoped LLM call metadata probe |
+| [`schema/`](schema/) | Unified metadata contracts (`event.v1.json`, `intel.v1.json`) and valid/invalid JSONL fixtures |
+| [`intel/`](intel/) | Versioned pull-only model intelligence snapshots (`models.v1.json`) |
+| [`cli/`](cli/) | Go core CLI — local analyzer, pull-only intel cache, deterministic Tier 1/2 rules |
+| [`sdks/python/`](sdks/python/) | Python thin SDK — context-scoped LLM call metadata probe |
 | [`scripts/`](scripts/) | Lightweight repository verification scripts |
 | [`.github/`](.github/) | GitHub Actions CI workflows |
 
-## Validate the Event Schema
+## Validate Schemas & Intel Snapshot
 
 Requires Python 3 and [`jsonschema`](https://pypi.org/project/jsonschema/):
 
@@ -29,7 +30,7 @@ pip install jsonschema
 python3 scripts/validate_schema.py
 ```
 
-The script validates `schema/event.v1.json` itself against JSON Schema Draft 2020-12, confirms every line in `schema/examples/valid.jsonl` passes, and confirms every line in `schema/examples/invalid.jsonl` is rejected.
+The script validates `schema/event.v1.json` (and its valid/invalid JSONL fixtures) as well as `schema/intel.v1.json` and `intel/models.v1.json` (including referential integrity for `lossless_replacement` and `downgrade_candidates`).
 
 ## License
 

@@ -82,9 +82,48 @@ func TestWriteTable_MatchesDXSpec(t *testing.T) {
 		"Summary",
 		"Skipped: 2 invalid lines",
 		"Unpriced models: mystery-model",
-		"Recommendations (next iteration: pull-only model intel pack)",
-		"[Tier 1] Lossless upgrades, caching & batching rules — coming soon",
-		"[Tier 2] High-ROI downgrade candidates (verify quality first) — coming soon",
+		"Intel: 2026-12-23 (embedded)",
+		"Recommendations",
+		"No optimization opportunities detected in this dataset.",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("table output missing %q\n---\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "coming soon") {
+		t.Errorf("table output should not contain legacy coming soon placeholder:\n%s", out)
+	}
+}
+
+func TestWriteTable_WithRecommendations(t *testing.T) {
+	ts := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	var events []event.Event
+	for i := 0; i < 12; i++ {
+		events = append(events, event.Event{
+			EventID:       "r",
+			TS:            ts,
+			AppID:         "bot",
+			Provider:      "openai",
+			Model:         "gpt-4o",
+			TokensIn:      2000,
+			TokensOut:     150,
+			TokensCached:  int64Ptr(0),
+			Feature:       strPtr("support-reply"),
+			OutcomeStatus: strPtr("success"),
+		})
+	}
+	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByFeature)
+	var buf bytes.Buffer
+	if err := Write(&buf, rep, FormatTable); err != nil {
+		t.Fatalf("Write(table) error: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		"Intel: 2026-12-23 (embedded)",
+		"[Tier 1] Switch gpt-4o → gpt-4.1 (lossless upgrade)",
+		"[Tier 1] Enable prompt caching for support-reply / gpt-4o",
+		"[Tier 2] Candidate: downgrade gpt-4o → gpt-4o-mini (verify quality first)",
+		"(est. save $",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("table output missing %q\n---\n%s", want, out)
@@ -150,5 +189,11 @@ func TestWriteJSON(t *testing.T) {
 	}
 	if len(decoded.UnpricedModels) != 1 || decoded.UnpricedModels[0] != "mystery-model" {
 		t.Fatalf("unexpected unpriced models in json: %v", decoded.UnpricedModels)
+	}
+	if decoded.Intel == nil || decoded.Intel.Source != "embedded" || decoded.Intel.PackVersion != "2026-12-23" {
+		t.Fatalf("unexpected intel metadata in json: %+v", decoded.Intel)
+	}
+	if decoded.Recommendations == nil {
+		t.Fatalf("expected non-nil recommendations slice in json")
 	}
 }

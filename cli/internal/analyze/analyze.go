@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/event"
+	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/pricing"
+	"github.com/jacqueskang/ashline/cli/internal/recommend"
 )
 
 // UnattributedFeature is the synthetic bucket name for events without a feature tag.
@@ -75,16 +77,18 @@ type UnattributedSummary struct {
 
 // Report is the complete deterministic analysis output.
 type Report struct {
-	Source         string              `json:"source"`
-	GroupBy        GroupBy             `json:"grouped_by"`
-	Currency       string              `json:"currency"`
-	TimeStart      *time.Time          `json:"time_start,omitempty"`
-	TimeEnd        *time.Time          `json:"time_end,omitempty"`
-	Rows           []Row               `json:"rows"`
-	Totals         Totals              `json:"totals"`
-	Unattributed   UnattributedSummary `json:"unattributed"`
-	SkippedLines   int                 `json:"skipped_lines"`
-	UnpricedModels []string            `json:"unpriced_models"`
+	Source          string                     `json:"source"`
+	GroupBy         GroupBy                    `json:"grouped_by"`
+	Currency        string                     `json:"currency"`
+	Intel           *intel.Info                `json:"intel,omitempty"`
+	TimeStart       *time.Time                 `json:"time_start,omitempty"`
+	TimeEnd         *time.Time                 `json:"time_end,omitempty"`
+	Rows            []Row                      `json:"rows"`
+	Totals          Totals                     `json:"totals"`
+	Unattributed    UnattributedSummary        `json:"unattributed"`
+	SkippedLines    int                        `json:"skipped_lines"`
+	UnpricedModels  []string                   `json:"unpriced_models"`
+	Recommendations []recommend.Recommendation `json:"recommendations"`
 }
 
 type groupKey struct {
@@ -105,15 +109,36 @@ type groupAcc struct {
 	unpricedCalls int64
 }
 
-// Run aggregates events according to groupBy and returns a deterministic Report.
+// Run aggregates events using the embedded model intelligence pack.
 func Run(source string, events []event.Event, skippedLines int, groupBy GroupBy) Report {
+	return RunWithIntel(source, events, skippedLines, groupBy, intel.Embedded(), intel.SourceEmbedded)
+}
+
+// RunWithIntel aggregates events according to groupBy using the supplied model
+// intelligence pack and evaluates deterministic Tier 1 / Tier 2 recommendations.
+func RunWithIntel(
+	source string,
+	events []event.Event,
+	skippedLines int,
+	groupBy GroupBy,
+	pack *intel.Pack,
+	intelSource intel.Source,
+) Report {
+	if pack == nil {
+		pack = intel.Embedded()
+		intelSource = intel.SourceEmbedded
+	}
+	info := pack.Info(intelSource)
+
 	report := Report{
-		Source:         source,
-		GroupBy:        groupBy,
-		Currency:       "USD",
-		Rows:           []Row{},
-		SkippedLines:   skippedLines,
-		UnpricedModels: []string{},
+		Source:          source,
+		GroupBy:         groupBy,
+		Currency:        pack.Currency,
+		Intel:           &info,
+		Rows:            []Row{},
+		SkippedLines:    skippedLines,
+		UnpricedModels:  []string{},
+		Recommendations: []recommend.Recommendation{},
 	}
 
 	if len(events) == 0 {
@@ -174,7 +199,7 @@ func Run(source string, events []event.Event, skippedLines int, groupBy GroupBy)
 			effectiveCached = ev.TokensIn
 		}
 
-		cost, priced := pricing.EstimateCost(ev.Model, ev.TokensIn, ev.TokensOut, cached)
+		cost, priced := pricing.EstimateCostWithPack(pack, ev.Model, ev.TokensIn, ev.TokensOut, cached)
 		if !priced {
 			unpricedSet[ev.Model] = struct{}{}
 		}
@@ -306,6 +331,7 @@ func Run(source string, events []event.Event, skippedLines int, groupBy GroupBy)
 	})
 
 	report.Rows = rows
+	report.Recommendations = recommend.Generate(events, pack)
 	return report
 }
 

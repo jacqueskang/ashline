@@ -67,8 +67,12 @@ func writeTable(w io.Writer, report analyze.Report) error {
 	// Header metadata.
 	timeRange := formatTimeRange(report.TimeStart, report.TimeEnd)
 	fmt.Fprintf(&b, "Ashline Cost Attribution  |  %s\n", timeRange)
-	fmt.Fprintf(&b, "Source: %s  |  Grouped by: %s  |  Currency: %s\n\n",
+	fmt.Fprintf(&b, "Source: %s  |  Grouped by: %s  |  Currency: %s\n",
 		report.Source, report.GroupBy, report.Currency)
+	if report.Intel != nil {
+		fmt.Fprintf(&b, "Intel: %s (%s)\n", report.Intel.PackVersion, report.Intel.Source)
+	}
+	b.WriteByte('\n')
 
 	// Column headers and row rendering.
 	headers, rows, totalCells, aligns := buildTableCells(report)
@@ -127,10 +131,24 @@ func writeTable(w io.Writer, report analyze.Report) error {
 		fmt.Fprintf(&b, "  Unpriced models: %s\n", strings.Join(report.UnpricedModels, ", "))
 	}
 
-	// Placeholder recommendations block per Phase 1 DX spec.
-	b.WriteString("\nRecommendations (next iteration: pull-only model intel pack)\n")
-	b.WriteString("  [Tier 1] Lossless upgrades, caching & batching rules — coming soon\n")
-	b.WriteString("  [Tier 2] High-ROI downgrade candidates (verify quality first) — coming soon\n")
+	// Deterministic Tier 1 / Tier 2 recommendations.
+	b.WriteString("\nRecommendations\n")
+	if len(report.Recommendations) == 0 {
+		b.WriteString("  No optimization opportunities detected in this dataset.\n")
+	} else {
+		for _, rec := range report.Recommendations {
+			fmt.Fprintf(&b, "  [Tier %d] %s", rec.Tier, rec.Title)
+			if rec.EstSavingsUSD != nil {
+				if rec.EstSavingsPct != nil {
+					fmt.Fprintf(&b, " (est. save %s / %.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
+				} else {
+					fmt.Fprintf(&b, " (est. save %s)", formatCost(rec.EstSavingsUSD))
+				}
+			}
+			b.WriteByte('\n')
+			fmt.Fprintf(&b, "           %s\n", rec.Detail)
+		}
+	}
 
 	_, err := io.WriteString(w, b.String())
 	return err
