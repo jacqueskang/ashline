@@ -1,0 +1,5 @@
+{"schema_version":"1","event_id":"evt_bad_01","ts":"2026-12-23T15:30:00Z","app_id":"support-bot","provider":"openai","model":"gpt-4o","tokens_in":100,"tokens_out":20,"prompt":"user secret message"}
+{"schema_version":"1","event_id":"evt_bad_02","ts":"2026-12-23T15:30:00Z","app_id":"support-bot","provider":"openai","model":"gpt-4o","tokens_in":100,"tokens_out":20,"response":"assistant secret output"}
+{"schema_version":"1","event_id":"evt_bad_03","ts":"2026-12-23T15:30:00Z","app_id":"support-bot","provider":"openai","model":"gpt-4o","tokens_in":100,"tokens_out":20,"api_key":"sk-live-example"}
+{"schema_version":"2","event_id":"evt_bad_04","ts":"2026-12-23T15:30:00Z","app_id":"support-bot","provider":"openai","tokens_in":100,"tokens_out":20}
+{"schema_version":"1","event_id":"evt_bad_05","ts":"2026-12-23","app_id":"support-bot","provider":"openai","model":"gpt-4o","tokens_in":-10,"tokens_out":20}

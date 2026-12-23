@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ashline:schema:event:v1",
+  "title": "Ashline Usage Event v1",
+  "description": "Metadata-only LLM usage event emitted by Ashline thin SDKs. Strictly excludes prompt/response payloads, API keys, and pricing calculations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "ts",
+    "app_id",
+    "provider",
+    "model",
+    "tokens_in",
+    "tokens_out"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1",
+      "description": "Event schema version."
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Unique identifier for this LLM call event (e.g., ULID or UUID)."
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "RFC 3339 timestamp when the call completed (UTC recommended)."
+    },
+    "app_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Application or service identifier."
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Normalized LLM provider name (e.g., openai, anthropic)."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Model identifier returned or requested (e.g., gpt-4o, claude-sonnet-4-5)."
+    },
+    "tokens_in": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total input/prompt tokens."
+    },
+    "tokens_out": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total output/completion tokens."
+    },
+    "tokens_cached": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Input tokens served from prompt cache."
+    },
+    "tokens_cache_write": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Input tokens written to prompt cache (e.g., Anthropic cache creation)."
+    },
+    "feature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Product feature or workflow attribution tag."
+    },
+    "team": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Owning team attribution tag."
+    },
+    "env": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Deployment environment (e.g., prod, staging, dev)."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Workflow, trace, or anonymized session identifier grouping multi-step calls."
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "End-to-end call latency in milliseconds."
+    },
+    "status_code": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 599,
+      "description": "HTTP status code (0 for client/network errors without HTTP response)."
+    },
+    "retry_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of retries performed before this outcome."
+    },
+    "is_stream": {
+      "type": "boolean",
+      "description": "Whether streaming mode was used."
+    },
+    "outcome_status": {
+      "type": "string",
+      "enum": ["success", "error", "timeout", "cancelled"],
+      "description": "Call execution outcome."
+    },
+    "sdk": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "SDK language and version (e.g., python/0.1.0)."
+    }
+  }
+}
