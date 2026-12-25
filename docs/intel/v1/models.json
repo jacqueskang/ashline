@@ -1,0 +1,1291 @@
+{
+  "schema_version": "1",
+  "pack_version": "2026-12-23",
+  "generated_at": "2026-12-23T20:22:52Z",
+  "currency": "USD",
+  "models": {
+    "claude-3-5-haiku-20241022": {
+      "provider": "anthropic",
+      "tier": "mini",
+      "input_per_1m": 0.8,
+      "output_per_1m": 4,
+      "cached_input_per_1m": 0.08,
+      "cache_write_per_1m": 1,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-3-5-sonnet-20241022": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 3,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "lossless_replacement": "claude-sonnet-4-5",
+      "downgrade_candidates": [
+        "claude-haiku-4-5"
+      ]
+    },
+    "claude-3-7-sonnet-20250219": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 3,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "lossless_replacement": "claude-sonnet-4-5",
+      "downgrade_candidates": [
+        "claude-haiku-4-5"
+      ]
+    },
+    "claude-fable-5": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 10,
+      "output_per_1m": 50,
+      "cached_input_per_1m": 1,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-fable-5-1": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 10,
+      "output_per_1m": 50,
+      "cached_input_per_1m": 0.25,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-fable-5-2": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 8,
+      "output_per_1m": 40,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 10,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-haiku-4-5": {
+      "provider": "anthropic",
+      "tier": "mini",
+      "input_per_1m": 1,
+      "output_per_1m": 5,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-haiku-4-5-20251001": {
+      "provider": "anthropic",
+      "tier": "mini",
+      "input_per_1m": 1,
+      "output_per_1m": 5,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-haiku-5-5": {
+      "provider": "anthropic",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-4-1-20250805": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 15,
+      "output_per_1m": 75,
+      "cached_input_per_1m": 1.5,
+      "cache_write_per_1m": 18.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "claude-sonnet-4-5"
+      ]
+    },
+    "claude-opus-4-5": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 25,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-4-5-20251101": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 25,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-4-6": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 25,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-4-7": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 25,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-4-8": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 25,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-5": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 25,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-5-5": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 4,
+      "output_per_1m": 20,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-opus-5-6": {
+      "provider": "anthropic",
+      "tier": "flagship",
+      "input_per_1m": 4,
+      "output_per_1m": 20,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-sonnet-4-20250514": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 3,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "lossless_replacement": "claude-sonnet-4-5",
+      "downgrade_candidates": [
+        "claude-haiku-4-5"
+      ]
+    },
+    "claude-sonnet-4-5": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 3,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "claude-haiku-4-5"
+      ]
+    },
+    "claude-sonnet-4-6": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 3,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-sonnet-5": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-sonnet-5-5": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "claude-sonnet-5-6": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "codestral-2508": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 0.9,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "codestral-latest": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 0.9,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "deep-research-max-preview-04-2026": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 12,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "deep-research-preview-04-2026": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 12,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "deepseek-flash": {
+      "provider": "deepseek",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.003,
+      "supports_prompt_caching": true
+    },
+    "deepseek-v4-1-flash-1017": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.007,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "deepseek-v4-flash": {
+      "provider": "deepseek",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.003,
+      "supports_prompt_caching": true
+    },
+    "deepseek-v4-flash-vision-exp": {
+      "provider": "deepseek",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.003,
+      "supports_prompt_caching": true
+    },
+    "deepseek-v4-pro": {
+      "provider": "deepseek",
+      "tier": "mini",
+      "input_per_1m": 0.66,
+      "output_per_1m": 1.98,
+      "cached_input_per_1m": 0.022,
+      "supports_prompt_caching": true
+    },
+    "gemini-2.5-flash": {
+      "provider": "google",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-2.5-flash-lite": {
+      "provider": "google",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.01,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-2.5-pro": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3-flash-preview": {
+      "provider": "google",
+      "tier": "mini",
+      "input_per_1m": 0.5,
+      "output_per_1m": 3,
+      "cached_input_per_1m": 0.05,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.1-flash-lite": {
+      "provider": "google",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 1.5,
+      "cached_input_per_1m": 0.025,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.1-pro-preview": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 12,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.1-pro-preview-customtools": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 12,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.5-flash": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.5-flash-lite": {
+      "provider": "google",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.5-live-translate-preview": {
+      "provider": "google",
+      "tier": "flagship",
+      "input_per_1m": 3.5,
+      "output_per_1m": 21,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.6-flash": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.7-flash": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-3.8-flash": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-4-argon": {
+      "provider": "google",
+      "tier": "flagship",
+      "input_per_1m": 4,
+      "output_per_1m": 20,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-4-carbon": {
+      "provider": "google",
+      "tier": "flagship",
+      "input_per_1m": 4,
+      "output_per_1m": 20,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-4-hydrogen": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-4-neon": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 3,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-flash-latest": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-flash-lite-latest": {
+      "provider": "google",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-helium": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gemini-pro-latest": {
+      "provider": "google",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 12,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-4.1": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 2,
+      "output_per_1m": 8,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-4.1-mini"
+      ]
+    },
+    "gpt-4.1-mini": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 0.4,
+      "output_per_1m": 1.6,
+      "cached_input_per_1m": 0.1,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-4.1-nano": {
+      "provider": "openai",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.025,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-4o": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 2.5,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "lossless_replacement": "gpt-4.1",
+      "downgrade_candidates": [
+        "gpt-4.1-mini",
+        "gpt-4o-mini"
+      ]
+    },
+    "gpt-4o-2024-08-06": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2.5,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-4o-2024-11-20": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2.5,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-4o-mini": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5-mini",
+        "gpt-5-nano"
+      ]
+    },
+    "gpt-5-mini": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 2,
+      "cached_input_per_1m": 0.025,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5-nano"
+      ]
+    },
+    "gpt-5-nano": {
+      "provider": "openai",
+      "tier": "nano",
+      "input_per_1m": 0.05,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.005,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.1": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.2": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 1.75,
+      "output_per_1m": 14,
+      "cached_input_per_1m": 0.175,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.2-pro": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 21,
+      "output_per_1m": 168,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.3-codex": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 1.75,
+      "output_per_1m": 14,
+      "cached_input_per_1m": 0.175,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.4": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2.5,
+      "output_per_1m": 15,
+      "cached_input_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.4-mini": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 0.75,
+      "output_per_1m": 4.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.4-nano": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.25,
+      "cached_input_per_1m": 0.02,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.4-pro": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 30,
+      "output_per_1m": 180,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.5": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 30,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.5-pro": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 30,
+      "output_per_1m": 180,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.6": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 30,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.6-luna": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.02,
+      "cache_write_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.6-sol": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 30,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-5.6-terra": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 12,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6-astra": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 10,
+      "output_per_1m": 50,
+      "cached_input_per_1m": 1,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6-astra-healthcare": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 10,
+      "output_per_1m": 50,
+      "cached_input_per_1m": 1,
+      "supports_prompt_caching": true
+    },
+    "gpt-6-luna": {
+      "provider": "openai",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6-luna-healthcare": {
+      "provider": "openai",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true
+    },
+    "gpt-6-sol": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6.1-sol": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6.1-sol-healthcare": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.1,
+      "supports_prompt_caching": true
+    },
+    "gpt-6.1-terra": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 1,
+      "output_per_1m": 5,
+      "cached_input_per_1m": 0.05,
+      "cache_write_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6.1-terra-healthcare": {
+      "provider": "openai",
+      "tier": "mini",
+      "input_per_1m": 1,
+      "output_per_1m": 5,
+      "cached_input_per_1m": 0.05,
+      "cache_write_per_1m": 1.25,
+      "supports_prompt_caching": true
+    },
+    "gpt-6.2-astra": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 8,
+      "output_per_1m": 40,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 10,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6.2-astra-healthcare": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 8,
+      "output_per_1m": 40,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 10,
+      "supports_prompt_caching": true
+    },
+    "gpt-6.2-sol": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6.2-sol-healthcare": {
+      "provider": "openai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 10,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true
+    },
+    "gpt-6.3-astra": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 8,
+      "output_per_1m": 40,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 10,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "gpt-6.3-astra-healthcare": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 8,
+      "output_per_1m": 40,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 10,
+      "supports_prompt_caching": true
+    },
+    "gpt-daybreak-blue-latest": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 5,
+      "output_per_1m": 30,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true
+    },
+    "gpt-daybreak-red-latest": {
+      "provider": "openai",
+      "tier": "flagship",
+      "input_per_1m": 12.5,
+      "output_per_1m": 75,
+      "cached_input_per_1m": 1.25,
+      "cache_write_per_1m": 15.625,
+      "supports_prompt_caching": true
+    },
+    "grok-4.20-0309-non-reasoning": {
+      "provider": "xai",
+      "tier": "mini",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "grok-4.20-0309-reasoning": {
+      "provider": "xai",
+      "tier": "mini",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "grok-4.20-multi-agent-0309": {
+      "provider": "xai",
+      "tier": "mini",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "grok-4.3": {
+      "provider": "xai",
+      "tier": "mini",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "grok-4.5": {
+      "provider": "xai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 6,
+      "cached_input_per_1m": 0.3,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "grok-4.6": {
+      "provider": "xai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 6,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "grok-4.7": {
+      "provider": "xai",
+      "tier": "mid",
+      "input_per_1m": 2,
+      "output_per_1m": 6,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 20
+    },
+    "magistral-medium-latest": {
+      "provider": "mistral",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "ministral-14b-2512": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.2,
+      "output_per_1m": 0.2,
+      "cached_input_per_1m": 0.02,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "ministral-14b-latest": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.2,
+      "output_per_1m": 0.2,
+      "cached_input_per_1m": 0.02,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "ministral-3b-2512": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.1,
+      "cached_input_per_1m": 0.01,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "ministral-3b-latest": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.1,
+      "cached_input_per_1m": 0.01,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "ministral-8b-2512": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.15,
+      "cached_input_per_1m": 0.015,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "ministral-8b-latest": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.15,
+      "cached_input_per_1m": 0.015,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-5-flash": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.21,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.025,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-5-nano": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.105,
+      "output_per_1m": 0.3,
+      "cached_input_per_1m": 0.0125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-large-2512": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 0.5,
+      "output_per_1m": 1.5,
+      "cached_input_per_1m": 0.05,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-large-4": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 0.7,
+      "output_per_1m": 2.1,
+      "cached_input_per_1m": 0.07,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-large-latest": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 0.7,
+      "output_per_1m": 2.1,
+      "cached_input_per_1m": 0.07,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-medium-2604": {
+      "provider": "mistral",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-medium-latest": {
+      "provider": "mistral",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-small-2603": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.015,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "mistral-small-latest": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.015,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "o3": {
+      "provider": "openai",
+      "tier": "reasoning",
+      "input_per_1m": 2,
+      "output_per_1m": 8,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "o3-mini": {
+      "provider": "openai",
+      "tier": "reasoning",
+      "input_per_1m": 1.1,
+      "output_per_1m": 4.4,
+      "cached_input_per_1m": 0.55,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50,
+      "lossless_replacement": "o4-mini"
+    },
+    "o4-mini": {
+      "provider": "openai",
+      "tier": "reasoning",
+      "input_per_1m": 1.1,
+      "output_per_1m": 4.4,
+      "cached_input_per_1m": 0.275,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "zai-glm-5-3": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 1.4,
+      "output_per_1m": 4.4,
+      "cached_input_per_1m": 0.14,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "zai-glm-5-3-flash": {
+      "provider": "mistral",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    },
+    "zai-glm-5-4": {
+      "provider": "mistral",
+      "tier": "mini",
+      "input_per_1m": 1.4,
+      "output_per_1m": 4.4,
+      "cached_input_per_1m": 0.18,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50
+    }
+  }
+}

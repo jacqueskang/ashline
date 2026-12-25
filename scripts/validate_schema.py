@@ -15,7 +15,10 @@ EVENT_SCHEMA_PATH = REPO_ROOT / "schema" / "event.v1.json"
 VALID_PATH = REPO_ROOT / "schema" / "examples" / "valid.jsonl"
 INVALID_PATH = REPO_ROOT / "schema" / "examples" / "invalid.jsonl"
 INTEL_SCHEMA_PATH = REPO_ROOT / "schema" / "intel.v1.json"
-INTEL_PACK_PATH = REPO_ROOT / "intel" / "models.v1.json"
+INTEL_PACK_PATHS = (
+    REPO_ROOT / "intel" / "models.v1.json",
+    REPO_ROOT / "docs" / "intel" / "v1" / "models.json",
+)
 DEMO_PATH = REPO_ROOT / "examples" / "demo.jsonl"
 
 
@@ -78,35 +81,39 @@ def validate_intel_schema() -> tuple[list[str], str]:
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
 
     errors: list[str] = []
-    pack: Any = json.loads(INTEL_PACK_PATH.read_text(encoding="utf-8"))
-    rel_pack = INTEL_PACK_PATH.relative_to(REPO_ROOT)
+    summaries: list[str] = []
 
-    validation_errors = sorted(validator.iter_errors(pack), key=lambda e: list(e.path))
-    for err in validation_errors:
-        path = ".".join(str(part) for part in err.path) or "<root>"
-        errors.append(f"{rel_pack}:{path}: {err.message}")
+    for pack_path in INTEL_PACK_PATHS:
+        pack: Any = json.loads(pack_path.read_text(encoding="utf-8"))
+        rel_pack = pack_path.relative_to(REPO_ROOT)
 
-    model_count = 0
-    if not validation_errors and isinstance(pack, dict):
-        models: dict[str, Any] = pack["models"]
-        model_count = len(models)
-        for model_id, spec in models.items():
-            replacement = spec.get("lossless_replacement")
-            if replacement is not None and replacement not in models:
-                errors.append(
-                    f"{rel_pack}:models.{model_id}.lossless_replacement: "
-                    f"unknown model {replacement!r}"
-                )
-            for candidate in spec.get("downgrade_candidates", []):
-                if candidate not in models:
+        validation_errors = sorted(validator.iter_errors(pack), key=lambda e: list(e.path))
+        for err in validation_errors:
+            path = ".".join(str(part) for part in err.path) or "<root>"
+            errors.append(f"{rel_pack}:{path}: {err.message}")
+
+        model_count = 0
+        if not validation_errors and isinstance(pack, dict):
+            models: dict[str, Any] = pack["models"]
+            model_count = len(models)
+            for model_id, spec in models.items():
+                replacement = spec.get("lossless_replacement")
+                if replacement is not None and replacement not in models:
                     errors.append(
-                        f"{rel_pack}:models.{model_id}.downgrade_candidates: "
-                        f"unknown model {candidate!r}"
+                        f"{rel_pack}:models.{model_id}.lossless_replacement: "
+                        f"unknown model {replacement!r}"
                     )
+                for candidate in spec.get("downgrade_candidates", []):
+                    if candidate not in models:
+                        errors.append(
+                            f"{rel_pack}:models.{model_id}.downgrade_candidates: "
+                            f"unknown model {candidate!r}"
+                        )
+        summaries.append(f"{rel_pack}: {model_count} models validated")
 
     summary = (
         f"OK: {INTEL_SCHEMA_PATH.relative_to(REPO_ROOT)} is valid Draft 2020-12 "
-        f"({rel_pack}: {model_count} models validated)."
+        f"({'; '.join(summaries)})."
     )
     return errors, summary
 
