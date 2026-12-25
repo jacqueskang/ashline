@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "pack_version": "2026-12-23",
-  "generated_at": "2026-12-23T20:22:52Z",
+  "pack_version": "2026-12-25",
+  "generated_at": "2026-12-25T13:10:40Z",
   "currency": "USD",
   "models": {
     "claude-3-5-haiku-20241022": {
@@ -376,7 +376,10 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-2.5-flash-lite": {
       "provider": "google",
@@ -396,7 +399,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-3-flash-preview": {
       "provider": "google",
