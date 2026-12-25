@@ -174,7 +174,15 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				fmt.Fprintf(&b, " %s", tierColor(save))
 			}
 			b.WriteByte('\n')
-			fmt.Fprintf(&b, "           %s\n", rec.Detail)
+			detail := rec.Detail
+			if rec.RuleID == "retry_error_waste" {
+				if prefix, rest, ok := strings.Cut(rec.Detail, "; "); ok {
+					detail = p.red(prefix) + "; " + rest
+				} else {
+					detail = p.red(rec.Detail)
+				}
+			}
+			fmt.Fprintf(&b, "           %s\n", detail)
 		}
 	}
 

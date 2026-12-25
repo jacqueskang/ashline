@@ -10,6 +10,7 @@ import (
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/event"
+	"github.com/jacqueskang/ashline/cli/internal/recommend"
 )
 
 var ansiRegexp = regexp.MustCompile(`\x1b\[[0-9;]*m`)
@@ -158,6 +159,30 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 	}
 	if !strings.Contains(colored, ansiAmber+"(est. save ") {
 		t.Errorf("ColorAlways output missing amber Tier 2 savings tag:\n%q", colored)
+	}
+
+	// Verify retry_error_waste detail highlights failure stats prefix in red.
+	rep.Recommendations = append(rep.Recommendations, recommend.Recommendation{
+		Tier:   1,
+		RuleID: recommend.RuleRetryErrorWaste,
+		Scope:  "refund-triage / gpt-4o",
+		Title:  "Investigate failures & retries on refund-triage / gpt-4o",
+		Detail: "8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls; fixing transient errors eliminates wasted spend with zero quality risk.",
+	})
+	plainBuf.Reset()
+	colorBuf.Reset()
+	if err := WriteWithOptions(&plainBuf, rep, FormatTable, Options{Color: ColorNever}); err != nil {
+		t.Fatalf("WriteWithOptions(never, retry) error: %v", err)
+	}
+	if err := WriteWithOptions(&colorBuf, rep, FormatTable, Options{Color: ColorAlways}); err != nil {
+		t.Fatalf("WriteWithOptions(always, retry) error: %v", err)
+	}
+	if stripped := stripANSI(colorBuf.String()); stripped != plainBuf.String() {
+		t.Fatalf("stripped retry ColorAlways output differs from ColorNever")
+	}
+	wantRedPrefix := ansiRed + "8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls" + ansiReset + "; fixing transient errors"
+	if !strings.Contains(colorBuf.String(), wantRedPrefix) {
+		t.Errorf("ColorAlways output missing red retry_error_waste prefix (%q)\n---\n%q", wantRedPrefix, colorBuf.String())
 	}
 }
 
