@@ -90,12 +90,12 @@ class AshlineCoreTests(SDKTestCase):
 
     def test_public_api_surface(self) -> None:
         self.assertEqual(set(ashline.__all__), {"__version__", "context", "record", "wrap"})
-        self.assertEqual(ashline.__version__, "0.2.2")
+        self.assertEqual(ashline.__version__, "0.2.3")
 
     def test_import_without_optional_sdks_installed(self) -> None:
         with mock.patch.dict(sys.modules, {"openai": None}, clear=False):
             mod = importlib.reload(ashline)
-            self.assertEqual(mod.__version__, "0.2.2")
+            self.assertEqual(mod.__version__, "0.2.3")
             with self.assertRaises(TypeError):
                 mod.wrap(object())
 

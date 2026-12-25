@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-25
+
+### Fixed
+
+- Highlight `retry_error_waste` failure and retry statistics prefix in red in `--format table` ANSI output to match the landing page showcase.
+
+### Changed
+
+- Updated `README.md` and `docs/index.html` messaging to highlight daily-updated LLM market intelligence across 124+ models and 65+ curated upgrade/downgrade paths.
+
 ## [0.2.2] - 2026-12-25
 
 ### Added

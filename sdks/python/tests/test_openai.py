@@ -208,7 +208,7 @@ class AshlineOpenAITests(SDKTestCase):
         self.assertEqual(ev["feature"], "refund-reply")
         self.assertIs(ev["is_stream"], False)
         self.assertEqual(ev["outcome_status"], "success")
-        self.assertEqual(ev["sdk"], "ashline-python/0.2.2")
+        self.assertEqual(ev["sdk"], "ashline-python/0.2.3")
         self.assertTrue(ev["ts"].endswith("Z"))
         self.assertIsInstance(ev["latency_ms"], int)
         self.assertNotIn("status_code", ev)
