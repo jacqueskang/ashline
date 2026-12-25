@@ -26,7 +26,7 @@ Usage:
   ashline help
 
 Defaults:
-  path     .ashline directory (recursive scan; supports .gz & cloud log envelopes; use "-" for stdin)
+  path     .ashline directory (recursive scan; supports .gz, cloud log envelopes & Ashline OTLP JSON; use "-" for stdin)
   --by     feature (comma-separated: feature, model, app_id, team, env)
   --format table
 

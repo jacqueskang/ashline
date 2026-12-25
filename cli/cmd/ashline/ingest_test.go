@@ -230,3 +230,41 @@ func TestCLI_StreamingEquivalenceOnDemo(t *testing.T) {
 		t.Fatalf("streaming mismatch:\ngot=%+v\nwant=%+v", got.Totals, want.Totals)
 	}
 }
+
+func TestCLI_OTLPGzipArchiveAndCrossFormatDedupe(t *testing.T) {
+	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
+	dir := t.TempDir()
+
+	// Regular JSONL file containing shared-1.
+	writeBytes(t, filepath.Join(dir, "events.jsonl"), []byte(makeRichEventLine("shared-1", "2026-12-23T10:00:00Z", "svc-a", "core", "prod", "rag")))
+
+	// Gzipped OTLP NDJSON containing duplicate shared-1, new otlp-2, and a third-party GenAI span (ignored).
+	otlpLine := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-b"}}]},"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"t1","spanId":"1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"ashline.event_id","value":{"stringValue":"shared-1"}},{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4.1-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":1000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":200}},{"key":"ashline.feature","value":{"stringValue":"rag"}}]},{"traceId":"t2","spanId":"2","endTimeUnixNano":"1766484060000000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"ashline.event_id","value":{"stringValue":"otlp-2"}},{"key":"gen_ai.provider.name","value":{"stringValue":"anthropic"}},{"key":"gen_ai.response.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":2000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":400}},{"key":"ashline.feature","value":{"stringValue":"summary"}}]}]},{"scope":{"name":"openllmetry"},"spans":[{"traceId":"t3","spanId":"3","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":9999}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":9999}}]}]}]}]}` + "\n"
+	writeBytes(t, filepath.Join(dir, "otel-export.json.gz"), gzipBytes(t, otlpLine))
+
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"analyze", dir, "--by", "app_id,feature", "--format", "json", "--offline"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("analyze mixed otlp exit=%d stderr=%s", code, stderr.String())
+	}
+	var rep analyze.Report
+	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+		t.Fatalf("decode json: %v", err)
+	}
+	if rep.Totals.Calls != 2 || rep.DuplicatesSkipped != 1 || rep.SkippedLines != 0 || rep.IgnoredLines != 1 {
+		t.Fatalf("unexpected mixed otlp report: calls=%d dupes=%d skipped=%d ignored=%d",
+			rep.Totals.Calls, rep.DuplicatesSkipped, rep.SkippedLines, rep.IgnoredLines)
+	}
+
+	// Verify FOCUS 1.5 CSV export also succeeds cleanly over mixed JSONL + OTLP.
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", dir, "--format", "focus", "--offline"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("analyze mixed otlp focus exit=%d stderr=%s", code, stderr.String())
+	}
+	rows, err := csv.NewReader(strings.NewReader(stdout.String())).ReadAll()
+	if err != nil || len(rows) != 3 {
+		t.Fatalf("expected header + 2 focus rows, got len=%d err=%v", len(rows), err)
+	}
+}

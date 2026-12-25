@@ -8,8 +8,8 @@ import (
 )
 
 // MaxLineBytes bounds memory usage per line when scanning mixed production logs
-// (valid Ashline events are < 2 KiB; CloudWatch batch envelopes are < 256 KiB).
-const MaxLineBytes = 1 << 20 // 1 MiB
+// (valid Ashline events are < 2 KiB; OTel Collector NDJSON batches can reach a few MiB).
+const MaxLineBytes = 4 << 20 // 4 MiB
 
 // ScanStats summarizes line classification while streaming log input.
 type ScanStats struct {
@@ -32,27 +32,39 @@ func ScanEvents(r io.Reader, fn func(Event)) (ScanStats, error) {
 		} else if len(line) > 0 {
 			trimmed := bytes.TrimSpace(line)
 			if len(trimmed) > 0 {
-				cands, looksLike := ExtractCandidates(trimmed)
-				if len(cands) == 0 {
-					if looksLike {
-						stats.SkippedLines++
-					} else {
-						stats.IgnoredLines++
-					}
-				} else {
-					for _, cand := range cands {
-						ev, parseErr := ParseLine(cand)
-						if parseErr != nil {
-							if LooksLikeAshline(cand) {
-								stats.SkippedLines++
-							} else {
-								stats.IgnoredLines++
-							}
-							continue
-						}
+				if isOTLPLine(trimmed) {
+					events, skipped, ignored := ParseOTLPLine(trimmed)
+					stats.SkippedLines += skipped
+					stats.IgnoredLines += ignored
+					for _, ev := range events {
 						stats.ValidEvents++
 						if fn != nil {
 							fn(ev)
+						}
+					}
+				} else {
+					cands, looksLike := ExtractCandidates(trimmed)
+					if len(cands) == 0 {
+						if looksLike {
+							stats.SkippedLines++
+						} else {
+							stats.IgnoredLines++
+						}
+					} else {
+						for _, cand := range cands {
+							ev, parseErr := ParseLine(cand)
+							if parseErr != nil {
+								if LooksLikeAshline(cand) {
+									stats.SkippedLines++
+								} else {
+									stats.IgnoredLines++
+								}
+								continue
+							}
+							stats.ValidEvents++
+							if fn != nil {
+								fn(ev)
+							}
 						}
 					}
 				}
