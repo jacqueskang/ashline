@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-const maxEnvelopeDepth = 2
+const maxEnvelopeDepth = 3
 
 var (
 	// Matches an RFC3339/RFC3339Nano timestamp prefix with optional K8s CRI
@@ -160,8 +160,20 @@ func extractCandidates(line []byte, depth int) ([][]byte, bool) {
 		}
 	}
 
-	// String wrapper fields used by Docker, Fluent Bit, CloudWatch, Vercel, and GCP textPayload.
-	for _, key := range []string{"log", "message", "msg", "textPayload"} {
+	// Azure Container Apps / Diagnostic Settings nested properties object.
+	if propsRaw, ok := env["properties"]; ok {
+		p := bytes.TrimSpace(propsRaw)
+		if len(p) > 0 && p[0] == '{' {
+			cands, l := extractCandidates(p, depth+1)
+			if len(cands) > 0 || l {
+				return cands, l
+			}
+		}
+	}
+
+	// String wrapper fields used by Docker, Fluent Bit, CloudWatch, Vercel,
+	// GCP textPayload, and Azure Monitor / App Service / App Insights logs.
+	for _, key := range []string{"log", "Log", "message", "Message", "msg", "textPayload", "resultDescription", "ResultDescription"} {
 		rawVal, ok := env[key]
 		if !ok {
 			continue

@@ -170,3 +170,48 @@ func TestScanEvents_MarkerAndSchemaVersionDisambiguation(t *testing.T) {
 		t.Fatalf("expected ignored=1 skipped=1, got %+v", stats)
 	}
 }
+
+func TestScanEvents_AzureEnvelopesAndZeroPayload(t *testing.T) {
+	e1 := `{"ashline":"event.v1","schema_version":"1","event_id":"az-app-1","ts":"2026-12-23T10:00:00Z","app_id":"svc","provider":"openai","model":"gpt-4.1-mini","tokens_in":100,"tokens_out":20}`
+	e2 := `{"ashline":"event.v1","schema_version":"1","event_id":"az-ai-2","ts":"2026-12-23T10:01:00Z","app_id":"svc","provider":"openai","model":"gpt-4.1-mini","tokens_in":100,"tokens_out":20}`
+	e3 := `{"ashline":"event.v1","schema_version":"1","event_id":"az-msg-3","ts":"2026-12-23T10:02:00Z","app_id":"svc","provider":"openai","model":"gpt-4.1-mini","tokens_in":100,"tokens_out":20}`
+	e4 := `{"ashline":"event.v1","schema_version":"1","event_id":"az-aca-4","ts":"2026-12-23T10:03:00Z","app_id":"svc","provider":"openai","model":"gpt-4.1-mini","tokens_in":100,"tokens_out":20}`
+	bad := `{"ashline":"event.v1","schema_version":"1","event_id":"az-bad","ts":"2026-12-23T10:04:00Z","app_id":"svc","provider":"openai","model":"gpt-4o","tokens_in":10,"tokens_out":5,"prompt":"TOP_SECRET"}`
+
+	acaLine, err := json.Marshal(map[string]any{
+		"category":   "ContainerAppConsoleLogs",
+		"properties": map[string]string{"Log": e4},
+	})
+	if err != nil {
+		t.Fatalf("marshal aca line: %v", err)
+	}
+
+	lines := []string{
+		`{"category":"AppServiceConsoleLogs","resultDescription":` + quoteJSON(t, e1+"\n") + `}`,
+		`{"ResultDescription":` + quoteJSON(t, e2) + `}`,
+		`{"Message":` + quoteJSON(t, e3) + `}`,
+		string(acaLine),
+		`{"category":"AppServiceConsoleLogs","resultDescription":` + quoteJSON(t, bad) + `}`,
+		`{"category":"AppServiceConsoleLogs","resultDescription":"INFO normal console line"}`,
+	}
+
+	var got []string
+	stats, err := ScanEvents(strings.NewReader(strings.Join(lines, "\n")), func(ev Event) {
+		got = append(got, ev.EventID)
+	})
+	if err != nil {
+		t.Fatalf("ScanEvents error: %v", err)
+	}
+	if len(got) != 4 || stats.SkippedLines != 1 || stats.IgnoredLines != 1 {
+		t.Fatalf("expected 4 valid, 1 skipped, 1 ignored; got ids=%v stats=%+v", got, stats)
+	}
+}
+
+func quoteJSON(t *testing.T, s string) string {
+	t.Helper()
+	b, err := json.Marshal(s)
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	return string(b)
+}

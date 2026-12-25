@@ -126,7 +126,33 @@ ashline analyze ./gcp-logs/ --since 30d --by app_id,env,feature
 
 ---
 
-## 4. Existing OpenTelemetry Pipeline (`ASHLINE_EXPORTER=otel` + OTel Collector)
+## 4. Azure App Service (`stdout` + Diagnostic Settings → Blob Storage)
+
+### App Settings
+
+```bash
+ASHLINE_EXPORTER=stdout
+ASHLINE_APP_ID=support-bot
+ASHLINE_ENV=prod
+```
+
+### Archive logs via Diagnostic Settings
+
+In **App Service → Monitoring → Diagnostic settings**, route **`AppServiceConsoleLogs`** to an **Azure Storage Account** (Blob Storage). The same pattern works for Azure Container Apps (`ContainerAppConsoleLogs`) or Application Insights diagnostic exports.
+
+### Download & analyze locally
+
+```bash
+az storage blob download-batch -d ./azure-logs \
+  -s insights-logs-appserviceconsolelogs --account-name yourstorageacct
+ashline analyze ./azure-logs/ --since 30d --by app_id,feature
+```
+
+> Azure App Service (`resultDescription` / `ResultDescription`), Log Analytics / App Insights (`Message`), and Container Apps (`properties.Log`) envelopes are unwrapped automatically while preserving strict zero-payload validation.
+
+---
+
+## 5. Existing OpenTelemetry Pipeline (`ASHLINE_EXPORTER=otel` + OTel Collector)
 
 If your service already configures an OpenTelemetry `TracerProvider` (with `opentelemetry-api` installed), Ashline can reuse it directly without adding mandatory dependencies or background threads.
 

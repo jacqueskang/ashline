@@ -1223,6 +1223,7 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
               <button class="tab-btn active" type="button" data-prod="k8s">Kubernetes</button>
               <button class="tab-btn" type="button" data-prod="lambda">AWS Lambda</button>
               <button class="tab-btn" type="button" data-prod="cloudrun">GCP Cloud Run</button>
+              <button class="tab-btn" type="button" data-prod="azure">Azure</button>
               <button class="tab-btn" type="button" data-prod="otel">OpenTelemetry</button>
               <button class="tab-btn" type="button" data-prod="hook">Custom Hook</button>
             </div>
@@ -1235,16 +1236,11 @@ ASHLINE_EXPORTER=stdout
 <span class="syn-cm"># 2. Quick check across live pods via kubectl (grep optional; CLI also ignores app logs)</span>
 kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
   | grep -F <span class="syn-str">'"ashline":"event.v1"'</span> \
-  | ashline analyze - --by app_id,feature
-
-<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit filter → S3 / R2 / GCS)</span>
-<span class="syn-cm">#    [FILTER] grep  Regex log "ashline":"event\.v1"  →  S3 / R2 / GCS (.gz)</span>
-aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/
-ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature</pre>
+  | ashline analyze - --by app_id,feature</pre>
         <div class="intel-feed-row" style="padding: 14px 20px; margin-top: 0; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 8, 20, 0.38);">
           <div class="chip-group" style="margin-top: 0;">
             <span class="chip chip-allow">✓ Recursive .gz</span>
-            <span class="chip chip-allow">✓ K8s/Docker/CloudWatch/GCP Envelopes</span>
+            <span class="chip chip-allow">✓ K8s/AWS/GCP/Azure Envelopes</span>
             <span class="chip chip-allow">✓ Ashline OTLP JSON</span>
             <span class="chip chip-allow">✓ event_id Dedupe</span>
             <span class="chip chip-allow">✓ O(groups) Streaming</span>
@@ -1338,7 +1334,7 @@ ashline prune --keep 30d --dry-run</pre>
             <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.2.0">Releases (v0.2.0)</a></li>
             <li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li>
             <li><a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">Daily Model Intel API</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">Production Recipes (K8s / Lambda / OTel)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">Production Recipes (K8s / AWS / GCP / Azure / OTel)</a></li>
             <li><a href="https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json">Event Schema v1</a></li>
           </ul>
         </div>
@@ -1521,11 +1517,7 @@ ashline prune --keep 30d --dry-run</pre>
           '<span class="syn-cm"># 2. Quick check across live pods via kubectl (grep optional; CLI also ignores app logs)</span>\n' +
           'kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \\\n' +
           '  | grep -F <span class="syn-str">\'"ashline":"event.v1"\'</span> \\\n' +
-          '  | ashline analyze - --by app_id,feature\n\n' +
-          '<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit filter → S3 / R2 / GCS)</span>\n' +
-          '<span class="syn-cm">#    [FILTER] grep  Regex log "ashline":"event\\.v1"  →  S3 / R2 / GCS (.gz)</span>\n' +
-          'aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/\n' +
-          'ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature',
+          '  | ashline analyze - --by app_id,feature',
         lambda:
           '<span class="syn-cm"># 1. App env (flushes synchronously before return — immune to Lambda freeze)</span>\n' +
           'ASHLINE_EXPORTER=stdout\n\n' +
@@ -1543,6 +1535,15 @@ ashline prune --keep 30d --dry-run</pre>
           '<span class="syn-cm"># 3. Sync &amp; analyze locally (handles jsonPayload &amp; textPayload)</span>\n' +
           'gcloud storage rsync -r gs://your-bucket/ ./gcp-logs/\n' +
           'ashline analyze ./gcp-logs/ --since 30d --by app_id,env,feature',
+        azure:
+          '<span class="syn-cm"># 1. App Service application settings (zero deps, atomic sync flush)</span>\n' +
+          'ASHLINE_EXPORTER=stdout\n\n' +
+          '<span class="syn-cm"># 2. Enable Diagnostic Settings → AppServiceConsoleLogs → Azure Blob Storage</span>\n' +
+          '<span class="syn-cm">#    (or export Application Insights / Container Apps logs to Blob Storage)</span>\n\n' +
+          '<span class="syn-cm"># 3. Download logs &amp; analyze locally (auto-unwraps Azure resultDescription envelopes)</span>\n' +
+          'az storage blob download-batch -d ./azure-logs \\\n' +
+          '  -s insights-logs-appserviceconsolelogs --account-name yourstorageacct\n' +
+          'ashline analyze ./azure-logs/ --since 30d --by app_id,feature',
         otel:
           '<span class="syn-cm"># 1. Soft-import host opentelemetry-api (zero mandatory deps, no background threads)</span>\n' +
           'pip install <span class="syn-str">"ashline[otel]"</span>\n' +
