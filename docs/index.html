@@ -1229,14 +1229,16 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
             <button class="mini-copy" type="button" id="copyProdBtn">Copy</button>
           </div>
         </div>
-        <pre id="code-prod" class="step-code"><span class="syn-cm"># 1. App env (zero deps, atomic sync flush — immune to pod restarts &amp; OOMKill)</span>
+        <pre id="code-prod" class="step-code"><span class="syn-cm"># 1. App env — emits metadata-only JSON tagged with "ashline":"event.v1"</span>
 ASHLINE_EXPORTER=stdout
 
-<span class="syn-cm"># 2. Quick check across live pods via kubectl (no S3, no grep — app logs ignored)</span>
+<span class="syn-cm"># 2. Quick check across live pods via kubectl (grep optional; CLI also ignores app logs)</span>
 kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
+  | grep -F <span class="syn-str">'"ashline":"event.v1"'</span> \
   | ashline analyze - --by app_id,feature
 
-<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit → S3 / R2 / GCS)</span>
+<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit filter → S3 / R2 / GCS)</span>
+<span class="syn-cm">#    [FILTER] grep  Regex log "ashline":"event\.v1"  →  S3 / R2 / GCS (.gz)</span>
 aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/
 ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature</pre>
         <div class="intel-feed-row" style="padding: 14px 20px; margin-top: 0; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 8, 20, 0.38);">
@@ -1514,12 +1516,14 @@ ashline prune --keep 30d --dry-run</pre>
 
       var PROD_DATA = {
         k8s:
-          '<span class="syn-cm"># 1. App env (zero deps, atomic sync flush — immune to pod restarts &amp; OOMKill)</span>\n' +
+          '<span class="syn-cm"># 1. App env — emits metadata-only JSON tagged with "ashline":"event.v1"</span>\n' +
           'ASHLINE_EXPORTER=stdout\n\n' +
-          '<span class="syn-cm"># 2. Quick check across live pods via kubectl (no S3, no grep — app logs ignored)</span>\n' +
+          '<span class="syn-cm"># 2. Quick check across live pods via kubectl (grep optional; CLI also ignores app logs)</span>\n' +
           'kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \\\n' +
+          '  | grep -F <span class="syn-str">\'"ashline":"event.v1"\'</span> \\\n' +
           '  | ashline analyze - --by app_id,feature\n\n' +
-          '<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit → S3 / R2 / GCS)</span>\n' +
+          '<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit filter → S3 / R2 / GCS)</span>\n' +
+          '<span class="syn-cm">#    [FILTER] grep  Regex log "ashline":"event\\.v1"  →  S3 / R2 / GCS (.gz)</span>\n' +
           'aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/\n' +
           'ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature',
         lambda:
