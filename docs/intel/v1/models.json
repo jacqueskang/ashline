@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-25",
-  "generated_at": "2026-12-25T16:01:09Z",
+  "generated_at": "2026-12-25T16:08:15Z",
   "currency": "USD",
   "models": {
     "claude-3-5-haiku-20241022": {
@@ -316,7 +316,11 @@
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "claude-haiku-4-5",
+        "claude-haiku-5-5"
+      ]
     },
     "claude-sonnet-5": {
       "provider": "anthropic",
@@ -327,7 +331,11 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "claude-haiku-4-5",
+        "claude-haiku-5-5"
+      ]
     },
     "claude-sonnet-5-5": {
       "provider": "anthropic",
@@ -338,7 +346,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "claude-haiku-5-5"
+      ]
     },
     "claude-sonnet-5-6": {
       "provider": "anthropic",
@@ -349,7 +360,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "claude-haiku-5-5"
+      ]
     },
     "codestral-2508": {
       "provider": "mistral",
@@ -431,7 +445,11 @@
       "input_per_1m": 0.66,
       "output_per_1m": 1.98,
       "cached_input_per_1m": 0.022,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "deepseek-v4-flash",
+        "deepseek-flash"
+      ]
     },
     "gemini-2.5-flash": {
       "provider": "google",
@@ -488,7 +506,10 @@
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-3.1-pro-preview": {
       "provider": "google",
@@ -518,7 +539,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-3.5-flash-lite": {
       "provider": "google",
@@ -528,7 +553,10 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-3.5-live-translate-preview": {
       "provider": "google",
@@ -546,7 +574,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-3.7-flash": {
       "provider": "google",
@@ -556,7 +588,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-3.8-flash": {
       "provider": "google",
@@ -566,7 +602,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-4-argon": {
       "provider": "google",
@@ -576,7 +616,11 @@
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-4-hydrogen",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-4-carbon": {
       "provider": "google",
@@ -586,7 +630,11 @@
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-4-hydrogen",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-4-hydrogen": {
       "provider": "google",
@@ -596,7 +644,11 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-4-neon": {
       "provider": "google",
@@ -606,7 +658,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-4-hydrogen",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-flash-latest": {
       "provider": "google",
@@ -636,7 +692,11 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite"
+      ]
     },
     "gemini-pro-latest": {
       "provider": "google",
@@ -771,7 +831,11 @@
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5-mini",
+        "gpt-5-nano"
+      ]
     },
     "gpt-5.2": {
       "provider": "openai",
@@ -781,7 +845,11 @@
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5-mini",
+        "gpt-5-nano"
+      ]
     },
     "gpt-5.2-pro": {
       "provider": "openai",
@@ -789,7 +857,11 @@
       "input_per_1m": 21,
       "output_per_1m": 168,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.2",
+        "gpt-5-mini"
+      ]
     },
     "gpt-5.3-codex": {
       "provider": "openai",
@@ -799,7 +871,11 @@
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5-mini",
+        "gpt-5-nano"
+      ]
     },
     "gpt-5.4": {
       "provider": "openai",
@@ -809,7 +885,11 @@
       "cached_input_per_1m": 0.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.4-mini",
+        "gpt-5.4-nano"
+      ]
     },
     "gpt-5.4-mini": {
       "provider": "openai",
@@ -819,11 +899,14 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.4-nano"
+      ]
     },
     "gpt-5.4-nano": {
       "provider": "openai",
-      "tier": "mini",
+      "tier": "nano",
       "input_per_1m": 0.2,
       "output_per_1m": 1.25,
       "cached_input_per_1m": 0.02,
@@ -837,7 +920,11 @@
       "input_per_1m": 30,
       "output_per_1m": 180,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.4",
+        "gpt-5.4-mini"
+      ]
     },
     "gpt-5.5": {
       "provider": "openai",
@@ -847,7 +934,11 @@
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.4-mini",
+        "gpt-5.6-luna"
+      ]
     },
     "gpt-5.5-pro": {
       "provider": "openai",
@@ -855,7 +946,11 @@
       "input_per_1m": 30,
       "output_per_1m": 180,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.5",
+        "gpt-5.4-mini"
+      ]
     },
     "gpt-5.6": {
       "provider": "openai",
@@ -866,7 +961,11 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.6-terra",
+        "gpt-5.6-luna"
+      ]
     },
     "gpt-5.6-luna": {
       "provider": "openai",
@@ -877,7 +976,10 @@
       "cache_write_per_1m": 0.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6-luna"
+      ]
     },
     "gpt-5.6-sol": {
       "provider": "openai",
@@ -888,7 +990,11 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.6-terra",
+        "gpt-5.6-luna"
+      ]
     },
     "gpt-5.6-terra": {
       "provider": "openai",
@@ -899,7 +1005,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-5.6-luna"
+      ]
     },
     "gpt-6-astra": {
       "provider": "openai",
@@ -910,7 +1019,11 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6-sol",
+        "gpt-6-luna"
+      ]
     },
     "gpt-6-astra-healthcare": {
       "provider": "openai",
@@ -949,7 +1062,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6-luna"
+      ]
     },
     "gpt-6.1-sol": {
       "provider": "openai",
@@ -960,7 +1076,11 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ]
     },
     "gpt-6.1-sol-healthcare": {
       "provider": "openai",
@@ -979,7 +1099,10 @@
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6-luna"
+      ]
     },
     "gpt-6.1-terra-healthcare": {
       "provider": "openai",
@@ -999,7 +1122,11 @@
       "cache_write_per_1m": 10,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6.2-sol",
+        "gpt-6-luna"
+      ]
     },
     "gpt-6.2-astra-healthcare": {
       "provider": "openai",
@@ -1019,7 +1146,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6-luna"
+      ]
     },
     "gpt-6.2-sol-healthcare": {
       "provider": "openai",
@@ -1039,7 +1169,11 @@
       "cache_write_per_1m": 10,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "gpt-6.2-sol",
+        "gpt-6-luna"
+      ]
     },
     "gpt-6.3-astra-healthcare": {
       "provider": "openai",
@@ -1080,7 +1214,7 @@
     },
     "grok-4.20-0309-reasoning": {
       "provider": "xai",
-      "tier": "mini",
+      "tier": "reasoning",
       "input_per_1m": 1.25,
       "output_per_1m": 2.5,
       "cached_input_per_1m": 0.2,
@@ -1090,7 +1224,7 @@
     },
     "grok-4.20-multi-agent-0309": {
       "provider": "xai",
-      "tier": "mini",
+      "tier": "reasoning",
       "input_per_1m": 1.25,
       "output_per_1m": 2.5,
       "cached_input_per_1m": 0.2,
@@ -1116,7 +1250,10 @@
       "cached_input_per_1m": 0.3,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20,
+      "downgrade_candidates": [
+        "grok-4.3"
+      ]
     },
     "grok-4.6": {
       "provider": "xai",
@@ -1126,7 +1263,10 @@
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20,
+      "downgrade_candidates": [
+        "grok-4.3"
+      ]
     },
     "grok-4.7": {
       "provider": "xai",
@@ -1136,7 +1276,10 @@
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20,
+      "downgrade_candidates": [
+        "grok-4.3"
+      ]
     },
     "magistral-medium-latest": {
       "provider": "mistral",
@@ -1216,7 +1359,10 @@
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "mistral-5-nano"
+      ]
     },
     "mistral-5-nano": {
       "provider": "mistral",
@@ -1240,13 +1386,17 @@
     },
     "mistral-large-4": {
       "provider": "mistral",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.7,
       "output_per_1m": 2.1,
       "cached_input_per_1m": 0.07,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "mistral-5-flash",
+        "mistral-5-nano"
+      ]
     },
     "mistral-large-latest": {
       "provider": "mistral",
@@ -1331,13 +1481,17 @@
     },
     "zai-glm-5-3": {
       "provider": "mistral",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 1.4,
       "output_per_1m": 4.4,
       "cached_input_per_1m": 0.14,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "zai-glm-5-3-flash",
+        "mistral-5-nano"
+      ]
     },
     "zai-glm-5-3-flash": {
       "provider": "mistral",
@@ -1351,13 +1505,17 @@
     },
     "zai-glm-5-4": {
       "provider": "mistral",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 1.4,
       "output_per_1m": 4.4,
       "cached_input_per_1m": 0.18,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "downgrade_candidates": [
+        "zai-glm-5-3-flash",
+        "mistral-5-nano"
+      ]
     }
   }
 }
