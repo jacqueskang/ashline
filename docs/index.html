@@ -6,14 +6,14 @@
   <title>Ashline — Local-first AI Cost Attribution &amp; Optimization</title>
   <meta
     name="description"
-    content="See which AI feature burns your LLM budget — 100% locally. Zero payload, zero proxy, zero-dep Python SDK (OpenAI, Anthropic, Gemini, Mistral) + Go CLI with 6-provider daily pricing and FOCUS 1.5 export."
+    content="See which AI feature burns your LLM budget — from laptop JSONL to 30-day K8s &amp; Serverless archives. Zero payload, zero proxy, pluggable Python SDK (file, stdout/stderr, OpenTelemetry, hooks) + streaming Go CLI with FOCUS 1.5 export."
   />
   <link rel="canonical" href="https://jacqueskang.github.io/ashline/" />
   <meta property="og:site_name" content="Ashline" />
   <meta property="og:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
   <meta
     property="og:description"
-    content="Zero payload, zero proxy — thin Python SDK + single Go CLI with deterministic savings rules and FOCUS 1.5 export."
+    content="Zero payload, zero proxy — pluggable Python SDK (JSONL, stdout/stderr, OpenTelemetry, hooks) + streaming Go CLI for 30-day K8s/Serverless archives and FOCUS 1.5 export."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://jacqueskang.github.io/ashline/" />
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="Ashline — Local-first AI cost attribution and optimization CLI and Python SDK" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
-  <meta name="twitter:description" content="Zero payload, zero proxy — thin Python SDK + single Go CLI with deterministic savings rules and FOCUS 1.5 export." />
+  <meta name="twitter:description" content="Zero payload, zero proxy — pluggable Python SDK (JSONL, stdout/stderr, OpenTelemetry, hooks) + streaming Go CLI for 30-day K8s/Serverless archives and FOCUS 1.5 export." />
   <meta name="twitter:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
   <meta name="twitter:image:alt" content="Ashline — Local-first AI cost attribution and optimization CLI and Python SDK" />
   <script type="application/ld+json">
@@ -909,6 +909,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a class="hide-sm" href="#demo">Demo</a>
         <a class="hide-sm" href="#architecture">Architecture</a>
+        <a class="hide-sm" href="#production">Production</a>
         <a href="#quickstart">Quickstart</a>
         <a class="hide-sm" href="https://pypi.org/project/ashline/">PyPI</a>
         <a class="nav-gh" href="https://github.com/jacqueskang/ashline">
@@ -937,9 +938,9 @@
 
       <p class="lead">
         A <strong>zero-dependency Python probe</strong> for OpenAI, Anthropic, Google Gemini &amp; Mistral
-        (plus any OpenAI-compatible gateway) and a <strong>single Go CLI</strong>. Attribute spend by feature,
-        unlock deterministic Tier 1/Tier 2 savings rules, and export <strong>FOCUS 1.5 CSV</strong> — with
-        zero proxy and zero prompt capture.
+        (emit via <strong>JSONL, stdout/stderr, OpenTelemetry, or custom hooks</strong>) and a <strong>streaming Go CLI</strong>.
+        Analyze local logs or <strong>30-day K8s / Serverless archives</strong>, unlock deterministic savings rules,
+        and export <strong>FOCUS 1.5 CSV</strong> — with zero proxy and zero prompt capture.
       </p>
 
       <div class="cta-row">
@@ -962,6 +963,7 @@
       <div class="hero-trust" aria-label="Core properties">
         <span><i></i>Zero Payload</span>
         <span><i></i>Zero Proxy</span>
+        <span><i></i>K8s · Serverless · OTel</span>
         <span><i></i>Zero LLM Tokens Burned</span>
         <span><i></i>Apache-2.0</span>
       </div>
@@ -1200,6 +1202,52 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
             <button class="mini-copy" type="button" data-copy-text="https://jacqueskang.github.io/ashline/intel/v1/models.json">Copy URL</button>
           </div>
         </article>
+      </div>
+    </section>
+
+    <!-- 4b. Production Pipelines (Interactive Multi-Exporter Showcase) -->
+    <section id="production" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">Production Pipelines</span>
+        <h2>From laptop JSONL to 30-day K8s &amp; Serverless archives.</h2>
+        <p>Pick any exporter your stack already uses — no collector to deploy, no sidecar database, no payload ever stored.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <div class="step-left">
+            <span class="step-title">Choose your production sink</span>
+          </div>
+          <div class="step-right">
+            <div class="tabs" role="tablist" aria-label="Production exporter pipeline">
+              <button class="tab-btn active" type="button" data-prod="k8s">Kubernetes</button>
+              <button class="tab-btn" type="button" data-prod="lambda">AWS Lambda</button>
+              <button class="tab-btn" type="button" data-prod="cloudrun">GCP Cloud Run</button>
+              <button class="tab-btn" type="button" data-prod="otel">OpenTelemetry</button>
+              <button class="tab-btn" type="button" data-prod="hook">Custom Hook</button>
+            </div>
+            <button class="mini-copy" type="button" id="copyProdBtn">Copy</button>
+          </div>
+        </div>
+        <pre id="code-prod" class="step-code"><span class="syn-cm"># 1. App env (zero deps, atomic sync flush — immune to pod restarts &amp; OOMKill)</span>
+ASHLINE_EXPORTER=stdout
+
+<span class="syn-cm"># 2. Route only Ashline lines in Fluent Bit (unambiguous marker)</span>
+<span class="syn-cm">#    Regex  log "ashline":"event\.v1"  →  S3 / R2 / GCS (.gz)</span>
+
+<span class="syn-cm"># 3. Sync &amp; analyze a 30-day multi-replica billing window locally</span>
+aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/
+ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature</pre>
+        <div class="intel-feed-row" style="padding: 14px 20px; margin-top: 0; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 8, 20, 0.38);">
+          <div class="chip-group" style="margin-top: 0;">
+            <span class="chip chip-allow">✓ Recursive .gz</span>
+            <span class="chip chip-allow">✓ K8s/Docker/CloudWatch/GCP Envelopes</span>
+            <span class="chip chip-allow">✓ Ashline OTLP JSON</span>
+            <span class="chip chip-allow">✓ event_id Dedupe</span>
+            <span class="chip chip-allow">✓ O(groups) Streaming</span>
+          </div>
+          <a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md" style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;">Full copy-paste recipes →</a>
+        </div>
       </div>
     </section>
 
@@ -1463,6 +1511,54 @@ ashline prune --keep 30d --dry-run</pre>
       var sdkEl = document.getElementById("code-step2");
       var typeTimer = null;
 
+      var PROD_DATA = {
+        k8s:
+          '<span class="syn-cm"># 1. App env (zero deps, atomic sync flush — immune to pod restarts &amp; OOMKill)</span>\n' +
+          'ASHLINE_EXPORTER=stdout\n\n' +
+          '<span class="syn-cm"># 2. Route only Ashline lines in Fluent Bit (unambiguous marker)</span>\n' +
+          '<span class="syn-cm">#    Regex  log "ashline":"event\\.v1"  →  S3 / R2 / GCS (.gz)</span>\n\n' +
+          '<span class="syn-cm"># 3. Sync &amp; analyze a 30-day multi-replica billing window locally</span>\n' +
+          'aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/\n' +
+          'ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature',
+        lambda:
+          '<span class="syn-cm"># 1. App env (flushes synchronously before return — immune to Lambda freeze)</span>\n' +
+          'ASHLINE_EXPORTER=stdout\n\n' +
+          '<span class="syn-cm"># 2. CloudWatch Logs subscription filter → Kinesis Firehose → S3 (.gz)</span>\n' +
+          '<span class="syn-cm">#    Filter pattern: { $.ashline = "event.v1" }</span>\n\n' +
+          '<span class="syn-cm"># 3. Sync &amp; analyze (auto-unwraps Firehose &amp; DATA_MESSAGE batches)</span>\n' +
+          'aws s3 sync s3://your-org-logs/ashline-lambda/ ./lambda-logs/\n' +
+          'ashline analyze ./lambda-logs/ --since 30d --by app_id,feature',
+        cloudrun:
+          '<span class="syn-cm"># 1. App env</span>\n' +
+          'ASHLINE_EXPORTER=stdout\n\n' +
+          '<span class="syn-cm"># 2. Dedicated Cloud Logging sink → Cloud Storage</span>\n' +
+          'gcloud logging sinks create ashline-events storage.googleapis.com/your-bucket \\\n' +
+          '  --log-filter=<span class="syn-str">\'jsonPayload.ashline="event.v1"\'</span>\n\n' +
+          '<span class="syn-cm"># 3. Sync &amp; analyze locally (handles jsonPayload &amp; textPayload)</span>\n' +
+          'gcloud storage rsync -r gs://your-bucket/ ./gcp-logs/\n' +
+          'ashline analyze ./gcp-logs/ --since 30d --by app_id,env,feature',
+        otel:
+          '<span class="syn-cm"># 1. Soft-import host opentelemetry-api (zero mandatory deps, no background threads)</span>\n' +
+          'pip install <span class="syn-str">"ashline[otel]"</span>\n' +
+          'ASHLINE_EXPORTER=otel   <span class="syn-cm"># emits scope.name="ashline", ashline.marker="event.v1"</span>\n\n' +
+          '<span class="syn-cm"># 2. Export unsampled scope="ashline" via OTel Collector file / awss3 exporter (otlp_json)</span>\n' +
+          'aws s3 sync s3://your-org-otel/ashline-otlp/ ./otlp-logs/\n\n' +
+          '<span class="syn-cm"># 3. Analyze Ashline OTLP JSON &amp; export FOCUS 1.5 CSV</span>\n' +
+          'ashline analyze ./otlp-logs/ --since 30d --format focus &gt; costs.focus.csv',
+        hook:
+          '<span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI\n' +
+          '<span class="syn-kw">import</span> ashline\n\n' +
+          '<span class="syn-cm"># Forward events to Kafka, ClickHouse, Datadog, or any internal bus (fail-open)</span>\n' +
+          'client = ashline.<span class="syn-fn">wrap</span>(\n' +
+          '    OpenAI(),\n' +
+          '    app_id=<span class="syn-str">"support-bot"</span>,\n' +
+          '    exporter=<span class="syn-kw">lambda</span> ev: my_queue.<span class="syn-fn">publish</span>(ev),  <span class="syn-cm"># or any object with .emit(ev)</span>\n' +
+          ')'
+      };
+
+      var activeProd = "k8s";
+      var prodEl = document.getElementById("code-prod");
+
       function prefersReducedMotion() {
         return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       }
@@ -1573,6 +1669,25 @@ ashline prune --keep 30d --dry-run</pre>
         copyText(sdkEl.textContent, e.currentTarget);
       });
 
+      // Production pipeline tabs
+      function renderProd(key) {
+        activeProd = key;
+        if (prodEl && PROD_DATA[key]) prodEl.innerHTML = PROD_DATA[key];
+      }
+      document.querySelectorAll("[data-prod]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-prod]").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          renderProd(btn.getAttribute("data-prod"));
+        });
+      });
+
+      document.getElementById("copyProdBtn").addEventListener("click", function (e) {
+        copyText(prodEl.textContent, e.currentTarget);
+      });
+
       // Generic copy buttons
       document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1614,6 +1729,7 @@ ashline prune --keep 30d --dry-run</pre>
       // Initial render
       renderTerminal("feature", false);
       renderSdk(activeSdk);
+      renderProd(activeProd);
     })();
   </script>
 </body>
