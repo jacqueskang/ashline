@@ -908,9 +908,9 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a class="hide-sm" href="#demo">Demo</a>
+        <a href="#quickstart">Quickstart</a>
         <a class="hide-sm" href="#architecture">Architecture</a>
         <a class="hide-sm" href="#production">Production</a>
-        <a href="#quickstart">Quickstart</a>
         <a class="hide-sm" href="https://pypi.org/project/ashline/">PyPI</a>
         <a class="nav-gh" href="https://github.com/jacqueskang/ashline">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -937,10 +937,10 @@
       </h1>
 
       <p class="lead">
-        A <strong>zero-dependency Python probe</strong> for OpenAI, Anthropic, Google Gemini &amp; Mistral
-        (emit via <strong>JSONL, stdout/stderr, OpenTelemetry, or custom hooks</strong>) and a <strong>streaming Go CLI</strong>.
-        Analyze local logs or <strong>30-day K8s / Serverless archives</strong>, unlock deterministic savings rules,
-        and export <strong>FOCUS 1.5 CSV</strong> — with zero proxy and zero prompt capture.
+        Wrap your <strong>OpenAI, Anthropic, Gemini, or Mistral</strong> client in two lines, tag calls by feature,
+        and run a local CLI to see where your LLM budget goes — and how to cut it. Start with a local file on your
+        laptop, then scale to <strong>Kubernetes, Serverless, or OpenTelemetry</strong> with
+        <strong>zero proxy and zero prompt capture</strong>.
       </p>
 
       <div class="cta-row">
@@ -961,10 +961,10 @@
       </div>
 
       <div class="hero-trust" aria-label="Core properties">
-        <span><i></i>Zero Payload</span>
+        <span><i></i>Zero Prompt Capture</span>
         <span><i></i>Zero Proxy</span>
-        <span><i></i>K8s · Serverless · OTel</span>
-        <span><i></i>Zero LLM Tokens Burned</span>
+        <span><i></i>Local to K8s &amp; OTel</span>
+        <span><i></i>Works Offline</span>
         <span><i></i>Apache-2.0</span>
       </div>
     </section>
@@ -1054,7 +1054,70 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
       </div>
     </section>
 
-    <!-- 3. Animated Architecture Diagram -->
+    <!-- 3. Interactive 3-Step Quickstart -->
+    <section id="quickstart" class="section reveal">
+      <div class="section-head">
+        <span class="eyebrow">Quickstart</span>
+        <h2>Up and running in 3 commands.</h2>
+        <p>No account, no API key, no collector to deploy.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-title step-left"><span class="step-num">1</span>Install SDK &amp; download CLI binary</div>
+            <button class="mini-copy" type="button" data-copy-el="code-step1">Copy</button>
+          </div>
+          <pre id="code-step1" class="step-code"><span class="syn-cm"># 1. Install the standalone Go CLI binary (Linux / macOS, SHA-256 verified)</span>
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
+
+<span class="syn-cm"># 2. Install the thin Python SDK in your app (Python &gt;= 3.10, zero required deps)</span>
+pip install ashline</pre>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-left"><span class="step-num">2</span>Wrap your official client &amp; tag features</div>
+            <div class="step-right">
+              <div class="tabs" role="tablist" aria-label="SDK provider example">
+                <button class="tab-btn active" type="button" data-sdk="openai">OpenAI</button>
+                <button class="tab-btn" type="button" data-sdk="anthropic">Anthropic</button>
+                <button class="tab-btn" type="button" data-sdk="gemini">Gemini</button>
+                <button class="tab-btn" type="button" data-sdk="mistral">Mistral</button>
+              </div>
+              <button class="mini-copy" type="button" id="copySdkBtn">Copy</button>
+            </div>
+          </div>
+          <pre id="code-step2" class="step-code"><span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI
+<span class="syn-kw">import</span> ashline
+
+<span class="syn-cm"># Auto-detects provider from base_url (DeepSeek, xAI, OpenRouter, etc.)</span>
+client = ashline.<span class="syn-fn">wrap</span>(OpenAI(), app_id=<span class="syn-str">"support-bot"</span>)
+
+<span class="syn-cm"># Tag any feature (works in both sync "with" and async "async with")</span>
+<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"refund-triage"</span>, session_id=<span class="syn-str">"sess_123"</span>):
+    client.chat.completions.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4o"</span>, messages=[...])
+    client.responses.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4.1-mini"</span>, input=<span class="syn-str">"..."</span>)</pre>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-left"><span class="step-num">3</span>Analyze locally &amp; export FOCUS 1.5</div>
+            <button class="mini-copy" type="button" data-copy-el="code-step3">Copy</button>
+          </div>
+          <pre id="code-step3" class="step-code"><span class="syn-cm"># Try immediately with the hosted 7-day sample (454 events, no clone or API key needed)</span>
+curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
+
+<span class="syn-cm"># Analyze your own local events by feature &amp; model</span>
+ashline analyze --by feature,model
+
+<span class="syn-cm"># Export FinOps FOCUS 1.5 daily rollup CSV</span>
+ashline analyze --format focus &gt; costs.focus.csv</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Animated Architecture Diagram -->
     <section id="architecture" class="section reveal">
       <div class="section-head">
         <span class="eyebrow">Architecture</span>
@@ -1144,7 +1207,7 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
         <article class="bento-card span-7">
           <span class="bento-kicker" style="color: var(--emerald);">Strict Whitelist · event.v1.json</span>
           <h3>Zero Payload Guarantee</h3>
-          <p>Enforced by <code>additionalProperties: false</code> in JSON Schema Draft 2020-12 and sentinel unit tests. Sensitive payloads can never slip into logs.</p>
+          <p>Enforced by a strict whitelist schema and automated leak tests — prompts, responses, headers, and API keys are never read or written.</p>
           <div class="chip-group">
             <span class="chip chip-allow">✓ tokens_in</span>
             <span class="chip chip-allow">✓ tokens_cached</span>
@@ -1170,14 +1233,14 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
           <span class="bento-kicker" style="color: var(--indigo);">Python SDK · PyPI</span>
           <div class="stat-num">4 SDKs</div>
           <h3>Zero mandatory deps</h3>
-          <p>Native wrappers for OpenAI, Anthropic, Google Gemini &amp; Mistral, automatic <code>base_url</code> detection, stdlib <code>contextvars</code>, and pluggable <code>file</code>, <code>stdout</code>/<code>stderr</code>, soft-import <code>otel</code>, and callback exporters.</p>
+          <p>Native wrappers for OpenAI, Anthropic, Gemini &amp; Mistral. Works with custom <code>base_url</code> gateways, sync/async code, and outputs to local files, <code>stdout</code>, OpenTelemetry, or your own callback.</p>
         </article>
 
         <article class="bento-card span-4">
           <span class="bento-kicker" style="color: var(--emerald);">Go Core CLI · 6 Platforms</span>
           <div class="stat-num emerald">0</div>
           <h3>LLM tokens burned</h3>
-          <p>Streaming multi-replica archive ingest (<code>.gz</code>, K8s/CloudWatch/GCP envelopes, Ashline OTLP JSON, <code>event_id</code> dedupe) with deterministic Tier 1/2 rules — even with <code>--offline</code>.</p>
+          <p>Single binary with zero AI cost. Analyzes anything from a local file to 30-day multi-server log archives (<code>.gz</code>, cloud logs, OTel) with built-in savings rules — even <code>--offline</code>.</p>
         </article>
 
         <article class="bento-card span-4">
@@ -1194,7 +1257,7 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
         <article class="bento-card span-12">
           <span class="bento-kicker" style="color: var(--cyan);">Free Pull-Only Pricing Feed · Updated Daily</span>
           <h3>Daily LLM Pricing JSON API (124+ Models)</h3>
-          <p>Zero-auth static JSON refreshed daily across OpenAI, Anthropic, Google Gemini, DeepSeek, xAI &amp; Mistral — with prompt caching, Batch API discounts, and dual-source circuit breakers.</p>
+          <p>Zero-auth static JSON refreshed daily across OpenAI, Anthropic, Google Gemini, DeepSeek, xAI &amp; Mistral — including prompt caching and Batch API discounts, sanity-checked before every daily update.</p>
           <div class="intel-feed-row">
             <div class="endpoint-pill">
               <a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">https://jacqueskang.github.io/ashline/intel/v1/models.json</a>
@@ -1205,12 +1268,12 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
       </div>
     </section>
 
-    <!-- 4b. Production Pipelines (Interactive Multi-Exporter Showcase) -->
+    <!-- 6. Ready When You Scale (Interactive Multi-Exporter Showcase) -->
     <section id="production" class="section reveal">
       <div class="section-head">
-        <span class="eyebrow">Production Pipelines</span>
-        <h2>From laptop JSONL to 30-day K8s &amp; Serverless archives.</h2>
-        <p>Pick any exporter your stack already uses — no collector to deploy, no sidecar database, no payload ever stored.</p>
+        <span class="eyebrow">Ready When You Scale</span>
+        <h2>Start on your laptop. Scale to production with one env var.</h2>
+        <p>No code rewrite required. Set <code>ASHLINE_EXPORTER=stdout</code> (or <code>otel</code>) when you deploy to Kubernetes, Lambda, Cloud Run, or Azure — no collector or sidecar database needed.</p>
       </div>
 
       <div class="step-card">
@@ -1239,82 +1302,13 @@ kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
   | ashline analyze - --by app_id,feature</pre>
         <div class="intel-feed-row" style="padding: 14px 20px; margin-top: 0; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 8, 20, 0.38);">
           <div class="chip-group" style="margin-top: 0;">
-            <span class="chip chip-allow">✓ Recursive .gz</span>
-            <span class="chip chip-allow">✓ K8s/AWS/GCP/Azure Envelopes</span>
-            <span class="chip chip-allow">✓ Ashline OTLP JSON</span>
-            <span class="chip chip-allow">✓ event_id Dedupe</span>
-            <span class="chip chip-allow">✓ O(groups) Streaming</span>
+            <span class="chip chip-allow">✓ .gz Archives</span>
+            <span class="chip chip-allow">✓ K8s &amp; Cloud Logs</span>
+            <span class="chip chip-allow">✓ OpenTelemetry JSON</span>
+            <span class="chip chip-allow">✓ Auto Deduplication</span>
+            <span class="chip chip-allow">✓ Low-Memory Streaming</span>
           </div>
           <a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md" style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;">Full copy-paste recipes →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Interactive 3-Step Quickstart -->
-    <section id="quickstart" class="section reveal">
-      <div class="section-head">
-        <span class="eyebrow">Quickstart</span>
-        <h2>Up and running in 3 commands.</h2>
-        <p>No account, no API key, no collector to deploy.</p>
-      </div>
-
-      <div class="steps">
-        <div class="step-card">
-          <div class="step-head">
-            <div class="step-title step-left"><span class="step-num">1</span>Install SDK &amp; download CLI binary</div>
-            <button class="mini-copy" type="button" data-copy-el="code-step1">Copy</button>
-          </div>
-          <pre id="code-step1" class="step-code"><span class="syn-cm"># 1. Install the standalone Go CLI binary (Linux / macOS, SHA-256 verified)</span>
-curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
-
-<span class="syn-cm"># 2. Install the thin Python SDK in your app (Python &gt;= 3.10, zero required deps)</span>
-pip install ashline</pre>
-        </div>
-
-        <div class="step-card">
-          <div class="step-head">
-            <div class="step-left"><span class="step-num">2</span>Wrap your official client &amp; tag features</div>
-            <div class="step-right">
-              <div class="tabs" role="tablist" aria-label="SDK provider example">
-                <button class="tab-btn active" type="button" data-sdk="openai">OpenAI</button>
-                <button class="tab-btn" type="button" data-sdk="anthropic">Anthropic</button>
-                <button class="tab-btn" type="button" data-sdk="gemini">Gemini</button>
-                <button class="tab-btn" type="button" data-sdk="mistral">Mistral</button>
-              </div>
-              <button class="mini-copy" type="button" id="copySdkBtn">Copy</button>
-            </div>
-          </div>
-          <pre id="code-step2" class="step-code"><span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI
-<span class="syn-kw">import</span> ashline
-
-<span class="syn-cm"># Auto-detects provider from base_url (DeepSeek, xAI, OpenRouter, etc.)</span>
-client = ashline.<span class="syn-fn">wrap</span>(OpenAI(), app_id=<span class="syn-str">"support-bot"</span>)
-
-<span class="syn-cm"># Scope attribution with stdlib contextvars (sync `with` / async `async with`)</span>
-<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"refund-triage"</span>, session_id=<span class="syn-str">"sess_123"</span>):
-    client.chat.completions.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4o"</span>, messages=[...])
-    client.responses.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4.1-mini"</span>, input=<span class="syn-str">"..."</span>)</pre>
-        </div>
-
-        <div class="step-card">
-          <div class="step-head">
-            <div class="step-left"><span class="step-num">3</span>Analyze locally &amp; export FOCUS 1.5</div>
-            <button class="mini-copy" type="button" data-copy-el="code-step3">Copy</button>
-          </div>
-          <pre id="code-step3" class="step-code"><span class="syn-cm"># Try immediately with the hosted 7-day sample (454 events, no clone or API key needed)</span>
-curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
-
-<span class="syn-cm"># Analyze your own local events by feature &amp; model</span>
-ashline analyze --by feature,model
-
-<span class="syn-cm"># Analyze a 30-day multi-replica archive (.gz, cloud envelopes, Ashline OTLP JSON)</span>
-ashline analyze ./prod-logs/ --since 30d --by app_id,feature
-
-<span class="syn-cm"># Export FinOps FOCUS 1.5 daily rollup CSV</span>
-ashline analyze --format focus &gt; costs.focus.csv
-
-<span class="syn-cm"># Prune daily event files older than 30 UTC days</span>
-ashline prune --keep 30d --dry-run</pre>
         </div>
       </div>
     </section>
@@ -1467,7 +1461,7 @@ ashline prune --keep 30d --dry-run</pre>
           '<span class="syn-kw">import</span> ashline\n\n' +
           '<span class="syn-cm"># Auto-detects provider from base_url (DeepSeek, xAI, OpenRouter, etc.)</span>\n' +
           'client = ashline.<span class="syn-fn">wrap</span>(OpenAI(), app_id=<span class="syn-str">"support-bot"</span>)\n\n' +
-          '<span class="syn-cm"># Scope attribution with stdlib contextvars (sync `with` / async `async with`)</span>\n' +
+          '<span class="syn-cm"># Tag any feature (works in both sync "with" and async "async with")</span>\n' +
           '<span class="syn-kw">with</span> ashline.<span class="syn-fn">context</span>(feature=<span class="syn-str">"refund-triage"</span>, session_id=<span class="syn-str">"sess_123"</span>):\n' +
           '    client.chat.completions.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4o"</span>, messages=[...])\n' +
           '    client.responses.<span class="syn-fn">create</span>(model=<span class="syn-str">"gpt-4.1-mini"</span>, input=<span class="syn-str">"..."</span>)',
