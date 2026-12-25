@@ -7,7 +7,7 @@
 - [Interactive Demo & Docs](https://jacqueskang.github.io/ashline/): Browser showcase with live sample output and quickstart
 - [GitHub Repository](https://github.com/jacqueskang/ashline): Source code, releases, and issue tracker (Apache-2.0)
 - [PyPI Package](https://pypi.org/project/ashline/): Thin Python SDK (`pip install ashline`, Python >= 3.10, zero required dependencies)
-- [Daily LLM Model Pricing JSON API](https://jacqueskang.github.io/ashline/intel/v1/models.json): Zero-auth static JSON refreshed daily across 124+ active text models (OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral) with prompt caching and Batch API discounts
+- [Daily LLM Model Pricing JSON API](https://jacqueskang.github.io/ashline/intel/v1/models.json): Zero-auth static JSON synced daily against the latest provider releases and pricing changes (OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral) with curated upgrade/downgrade paths, prompt caching, and Batch API discounts
 - [Event JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json): Strict Draft 2020-12 whitelist schema (`additionalProperties: false`, optional `"ashline": "event.v1"` marker)
 - [Intel JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/intel.v1.json): Model intelligence pack contract
 - [Production Recipes](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md): Copy-paste K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, Azure, and OTel Collector configs
