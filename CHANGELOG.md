@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- **Go CLI streaming archive ingest & cloud log unwrapping**: `ashline analyze` now supports multiple paths, recursive directory scanning, transparent gzip magic-byte decompression (files and `stdin`), bounded per-line scanning, automatic unwrapping of K8s CRI / Docker / CloudWatch (`DATA_MESSAGE` batches) / Firehose concatenated JSON / GCP (`jsonPayload`/`textPayload`) log envelopes, separation of ordinary business log noise (`ignored_lines`) from malformed Ashline events (`skipped_lines`), 128-bit SHA-256 `event_id` deduplication (`--no-dedupe`), half-open `--until` date windows (with +1 day conservative date-path pruning buffer), and multi-dimension `--by` (`feature`, `model`, `app_id`, `team`, `env`).
+- **Go CLI read-only Ashline OTLP JSON ingest**: Automatically detects and whitelist-decodes `resourceSpans` / `resourceLogs` strictly for Ashline-emitted telemetry (`scope.name == "ashline"`, `ashline.marker == "event.v1"`, or `filelog`-wrapped `event.v1` JSON bodies) while ignoring non-Ashline and third-party GenAI spans and rejecting forbidden payload attributes.
+- **Python SDK pluggable exporters**: Added `stderr`, optional soft-import `otel` (`pip install "ashline[otel]"`, reuses host `TracerProvider` with zero mandatory dependencies or background threads), and custom callable / duck-typed `.emit()` exporters across `ashline.wrap()` and `ashline.record()`.
+- **Optional `"ashline": "event.v1"` event marker**: Added to `schema/event.v1.json` (non-required, full backward compatibility with `v0.1.x` logs), emitted automatically by the Python SDK, and prioritized by the Go CLI for unambiguous log routing and error classification.
+- **Production deployment recipes**: Added `docs/production-recipes.md` covering K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, OTel Collector, and custom Python callbacks.
+- **Technical SEO & landing page assets**: Added `docs/og-image.png`, `docs/robots.txt`, `docs/sitemap.xml`, `docs/llms.txt`, canonical/OG/Twitter meta tags, JSON-LD structured data, static pre-rendered CLI/SDK output, README comparison table, and expanded PyPI keywords/URLs.
+
+### Changed
+
+- **Streaming `O(groups)` aggregation**: Converted `analyze`, `recommend`, and `focus` packages to incremental streaming accumulators while preserving existing slice-based helper APIs.
+- **Quickstart & PyPI docs**: Updated 5-second tryout commands to stream `examples/demo.jsonl` over `stdin` without `--offline`, removed obsolete `grep` from `kubectl logs` examples, and fixed the relative `schema/event.v1.json` link in `sdks/python/README.md` to an absolute GitHub URL.
+
 ## [0.1.5] - 2026-12-23
 
 ### Added

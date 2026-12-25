@@ -39,7 +39,7 @@ Recommendations
            126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
 ```
 
-> **Status:** Phase 1 (`v0.1.5`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.2.0`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## Try It in 5 Seconds (No API Key Required)
 
@@ -182,24 +182,24 @@ kubectl logs -l app=support-bot --since=24h | ashline analyze - --by app_id,feat
 
 For multi-replica K8s, AWS Lambda, GCP Cloud Run, and OpenTelemetry Collector 30-day archive setups, see [`docs/production-recipes.md`](docs/production-recipes.md).
 
-## `v0.1.5` Support Scope
+## Support Scope
 
-**Included in `v0.1.5`:**
+**Current capabilities:**
 
 - **Python SDK (`ashline`)**:
   - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways with automatic `provider` inference for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, etc.)
   - `anthropic.Anthropic` / `anthropic.AsyncAnthropic`: `messages.create` (sync/async, streaming & non-streaming) and `messages.stream` (sync/async context managers) with prompt cache read/write normalization
   - `google.genai.Client`: `models.generate_content` / `generate_content_stream` and `aio.models.generate_content` / `generate_content_stream` (thinking & cached token normalization)
   - `mistralai.Mistral`: `chat.complete` / `stream` and `chat.complete_async` / `stream_async` (`CompletionEvent.data` chunk handling)
-  - `ashline.context(...)` (`contextvars`) attribution scopes, `ashline.record(...)` manual metadata helper for native/custom SDKs, and local `file` / `stdout` exporters
+  - `ashline.context(...)` (`contextvars`) attribution scopes, `ashline.record(...)` manual metadata helper, `"ashline": "event.v1"` unambiguous marker, and pluggable exporters (`file` UTC daily rotation, `stdout`/`stderr`, optional soft-import `otel` via `ashline[otel]`, and custom callable/`.emit()` hooks)
 - **Go Core CLI (`ashline`)**:
-  - Zero-daemon local analyzer (`--by feature|model|feature,model`, `--format table|json|focus`, `--since 7d|24h|YYYY-MM-DD`) supporting UTC daily rotated `.ashline/events-YYYY-MM-DD.jsonl` directories, legacy single files, and `ashline prune --keep 30d [--dry-run]`
+  - Zero-daemon streaming `O(groups)` analyzer supporting multi-path recursive archive scanning, transparent gzip magic-byte decompression (files & `stdin`), automatic K8s CRI / Docker / CloudWatch (`DATA_MESSAGE`) / Firehose concatenated JSON / GCP log envelope unwrapping, read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`) ingest, 128-bit `event_id` deduplication (`--no-dedupe`), `--since` / `--until` half-open `[since, until)` windows, multi-dimension `--by` (`feature`, `model`, `app_id`, `team`, `env`), `--format table|json|focus`, and `ashline prune --keep 30d [--dry-run]`
   - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
   - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
   - Pull-only model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — updated daily across active text models from **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (with curated Tier 1/Tier 2 rules), plus `--intel <file>`, `--offline`, `--refresh-intel`, and a compact embedded fallback snapshot (`18` OpenAI & Anthropic core models)
   - Deterministic, zero-token Tier 1 and Tier 2 optimization recommendations
-- **Contracts & Demo**:
-  - `schema/event.v1.json`, `schema/intel.v1.json` (JSON Schema Draft 2020-12), `intel/models.v1.json`, and `examples/demo.jsonl`
+- **Contracts, Recipes & Demo**:
+  - `schema/event.v1.json` (with optional `"ashline": "event.v1"` marker), `schema/intel.v1.json` (JSON Schema Draft 2020-12), `intel/models.v1.json`, `docs/production-recipes.md`, and `examples/demo.jsonl`
 
 **Roadmap & Feedback:**
 
@@ -236,11 +236,13 @@ curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
 | [`examples/`](examples/) | Zero-payload sample event logs (`demo.jsonl`) for instant local tryouts |
 | [`cli/`](cli/) | Go core CLI — local analyzer, pull-only intel cache, deterministic Tier 1/2 rules, FOCUS 1.5 CSV export |
 | [`sdks/python/`](sdks/python/) | Python thin SDK — context-scoped LLM call metadata probe |
+| [`docs/`](docs/) | Static landing page, production deployment recipes (K8s, Lambda, Cloud Run, OTel), and SEO files |
 | [`scripts/`](scripts/) | Lightweight repository verification scripts |
 | [`.github/`](.github/) | GitHub Actions CI and release workflows |
 
 ## Documentation & Verify Locally
 
+- [docs/production-recipes.md](docs/production-recipes.md) — Production deployment recipes (K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, OTel Collector)
 - [CHANGELOG.md](CHANGELOG.md) — Release history (Keep a Changelog + SemVer)
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Local test commands, commit conventions, and PR guidelines
 - [SECURITY.md](SECURITY.md) — Zero-payload security guarantees and private vulnerability reporting

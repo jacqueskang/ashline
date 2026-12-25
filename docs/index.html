@@ -35,7 +35,7 @@
         "name": "Ashline",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
-        "softwareVersion": "0.1.5",
+        "softwareVersion": "0.2.0",
         "description": "Local-first AI cost attribution and optimization. Zero payload, zero proxy — zero-dependency Python SDK (OpenAI, Anthropic, Google Gemini, Mistral) and single-binary Go CLI with deterministic savings rules and FinOps FOCUS 1.5 CSV export.",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://jacqueskang.github.io/ashline/",
@@ -54,7 +54,7 @@
         "codeRepository": "https://github.com/jacqueskang/ashline",
         "programmingLanguage": ["Python", "Go"],
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "version": "0.1.5"
+        "version": "0.2.0"
       }
     ]
   }
@@ -904,7 +904,7 @@
           <path d="M11 19.5h10" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
         </svg>
         <span>Ashline</span>
-        <span class="pill-ver">v0.1.5</span>
+        <span class="pill-ver">v0.2.0</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a class="hide-sm" href="#demo">Demo</a>
@@ -924,9 +924,9 @@
   <main id="top" class="container">
     <!-- 1. Hero -->
     <section class="hero">
-      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.5">
+      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.2.0">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>v0.1.5 live on PyPI &amp; GitHub Releases</span>
+        <span>v0.2.0 live on PyPI &amp; GitHub Releases</span>
         <span aria-hidden="true">→</span>
       </a>
 
@@ -1104,12 +1104,12 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
 
           <!-- Metadata boxes -->
           <rect x="26" y="176" width="248" height="66" rx="12" fill="#0d152a" stroke="rgba(52,211,153,0.4)" stroke-width="1.2" />
-          <text x="48" y="204" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">Local JSONL / stdout</text>
-          <text x="48" y="225" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11">.ashline/events-YYYY-MM-DD.jsonl</text>
+          <text x="48" y="204" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">JSONL / stdout / OTel</text>
+          <text x="48" y="225" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="11">file · stdout/stderr · OTel · hook</text>
 
           <rect x="358" y="176" width="268" height="66" rx="12" fill="#0b1628" stroke="rgba(56,189,248,0.5)" stroke-width="1.4" />
           <text x="380" y="204" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">ashline analyze (Go CLI)</text>
-          <text x="380" y="225" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">Tier 1/2 rules · FOCUS 1.5 CSV</text>
+          <text x="380" y="225" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11">Streaming · .gz · Cloud/OTel · FOCUS</text>
 
           <rect x="710" y="176" width="264" height="66" rx="12" fill="#0d152a" stroke="rgba(148,163,184,0.28)" stroke-width="1.2" />
           <text x="732" y="204" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">Pull-only Intel Pack</text>
@@ -1168,14 +1168,14 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
           <span class="bento-kicker" style="color: var(--indigo);">Python SDK · PyPI</span>
           <div class="stat-num">4 SDKs</div>
           <h3>Zero mandatory deps</h3>
-          <p>Native wrappers for OpenAI, Anthropic, Google Gemini &amp; Mistral, automatic <code>base_url</code> detection, <code>ashline.record()</code>, and stdlib <code>contextvars</code>.</p>
+          <p>Native wrappers for OpenAI, Anthropic, Google Gemini &amp; Mistral, automatic <code>base_url</code> detection, stdlib <code>contextvars</code>, and pluggable <code>file</code>, <code>stdout</code>/<code>stderr</code>, soft-import <code>otel</code>, and callback exporters.</p>
         </article>
 
         <article class="bento-card span-4">
           <span class="bento-kicker" style="color: var(--emerald);">Go Core CLI · 6 Platforms</span>
           <div class="stat-num emerald">0</div>
           <h3>LLM tokens burned</h3>
-          <p>No daemon, no local model, no API bill. Deterministic Tier 1 (lossless) &amp; Tier 2 (verify-first) rules run in milliseconds — even with <code>--offline</code>.</p>
+          <p>Streaming multi-replica archive ingest (<code>.gz</code>, K8s/CloudWatch/GCP envelopes, Ashline OTLP JSON, <code>event_id</code> dedupe) with deterministic Tier 1/2 rules — even with <code>--offline</code>.</p>
         </article>
 
         <article class="bento-card span-4">
@@ -1260,6 +1260,9 @@ curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/d
 <span class="syn-cm"># Analyze your own local events by feature &amp; model</span>
 ashline analyze --by feature,model
 
+<span class="syn-cm"># Analyze a 30-day multi-replica archive (.gz, cloud envelopes, Ashline OTLP JSON)</span>
+ashline analyze ./prod-logs/ --since 30d --by app_id,feature
+
 <span class="syn-cm"># Export FinOps FOCUS 1.5 daily rollup CSV</span>
 ashline analyze --format focus &gt; costs.focus.csv
 
@@ -1281,9 +1284,10 @@ ashline prune --keep 30d --dry-run</pre>
           <div class="footer-title">Project</div>
           <ul class="footer-list">
             <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.1.5">Releases (v0.1.5)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.2.0">Releases (v0.2.0)</a></li>
             <li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li>
             <li><a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">Daily Model Intel API</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">Production Recipes (K8s / Lambda / OTel)</a></li>
             <li><a href="https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json">Event Schema v1</a></li>
           </ul>
         </div>
