@@ -1532,20 +1532,26 @@ kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
         azure:
           '<span class="syn-cm"># 1. App Service application settings (zero deps, atomic sync flush)</span>\n' +
           'ASHLINE_EXPORTER=stdout\n\n' +
-          '<span class="syn-cm"># 2. Enable Diagnostic Settings → AppServiceConsoleLogs → Azure Blob Storage</span>\n' +
-          '<span class="syn-cm">#    (or export Application Insights / Container Apps logs to Blob Storage)</span>\n\n' +
-          '<span class="syn-cm"># 3. Download logs &amp; analyze locally (auto-unwraps Azure resultDescription envelopes)</span>\n' +
-          'az storage blob download-batch -d ./azure-logs \\\n' +
-          '  -s insights-logs-appserviceconsolelogs --account-name yourstorageacct\n' +
-          'ashline analyze ./azure-logs/ --since 30d --by app_id,feature',
+          '<span class="syn-cm"># 2. Filter server-side in Log Analytics (KQL) &amp; pipe directly to CLI</span>\n' +
+          'az monitor log-analytics query -w &lt;workspace-id&gt; --timespan P30D \\\n' +
+          '  --analytics-query <span class="syn-str">\'AppServiceConsoleLogs | where ResultDescription contains "\\"ashline\\":\\"event.v1\\"" | project ResultDescription\'</span> \\\n' +
+          '  -o tsv | ashline analyze - --by app_id,feature',
         otel:
-          '<span class="syn-cm"># 1. Soft-import host opentelemetry-api (zero mandatory deps, no background threads)</span>\n' +
+          '<span class="syn-cm"># 1. Reuse your existing OpenTelemetry TracerProvider (zero mandatory deps)</span>\n' +
           'pip install <span class="syn-str">"ashline[otel]"</span>\n' +
           'ASHLINE_EXPORTER=otel   <span class="syn-cm"># emits scope.name="ashline", ashline.marker="event.v1"</span>\n\n' +
-          '<span class="syn-cm"># 2. Export unsampled scope="ashline" via OTel Collector file / awss3 exporter (otlp_json)</span>\n' +
-          'aws s3 sync s3://your-org-otel/ashline-otlp/ ./otlp-logs/\n\n' +
-          '<span class="syn-cm"># 3. Analyze Ashline OTLP JSON &amp; export FOCUS 1.5 CSV</span>\n' +
-          'ashline analyze ./otlp-logs/ --since 30d --format focus &gt; costs.focus.csv',
+          '<span class="syn-cm"># 2. OTel Collector: keep only Ashline spans &amp; write OTLP JSON locally (no S3)</span>\n' +
+          'processors:\n' +
+          '  filter/ashline:\n' +
+          '    error_mode: ignore\n' +
+          '    traces:\n' +
+          '      span:\n' +
+          '        - <span class="syn-str">\'instrumentation_scope.name != "ashline" and attributes["ashline.marker"] != "event.v1"\'</span>\n' +
+          'exporters:\n' +
+          '  file/ashline:\n' +
+          '    path: /var/log/otel/ashline.json\n\n' +
+          '<span class="syn-cm"># 3. Analyze the exported OTLP JSON &amp; export FOCUS 1.5 CSV</span>\n' +
+          'ashline analyze /var/log/otel/ --since 30d --format focus &gt; costs.focus.csv',
         hook:
           '<span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI\n' +
           '<span class="syn-kw">import</span> ashline\n\n' +

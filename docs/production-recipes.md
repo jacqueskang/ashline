@@ -22,14 +22,15 @@ env:
 
 ### Option A: Quick analysis directly via `kubectl` (no object storage)
 
-For live or recent spend across currently running pods (zero extra infra, no `grep` required):
+For live or recent spend across currently running pods (zero extra infra):
 
 ```bash
 kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
+  | grep -F '"ashline":"event.v1"' \
   | ashline analyze - --by app_id,feature
 ```
 
-> Ordinary app logs are silently ignored, optional `--timestamps` prefixes are stripped automatically, and `--max-log-requests=20` raises `kubectl`'s default 5-pod limit. Because `kubectl logs` only retains logs for living pods (not terminated pods from earlier rollouts), use Option B below for full 30-day billing windows.
+> Filtering upstream on `"ashline":"event.v1"` keeps piped volume tiny and makes the routing contract explicit. As a fallback, `ashline analyze` also safely ignores non-Ashline lines and strips optional `--timestamps` prefixes automatically. `--max-log-requests=20` raises `kubectl`'s default 5-pod limit. Because `kubectl logs` only retains logs for living pods (not terminated pods from earlier rollouts), use Option B below for full 30-day billing windows.
 
 ### Option B: 30-day archive across rollouts & restarts (Fluent Bit → S3 / R2 / GCS)
 
@@ -126,7 +127,7 @@ ashline analyze ./gcp-logs/ --since 30d --by app_id,env,feature
 
 ---
 
-## 4. Azure App Service (`stdout` + Diagnostic Settings → Blob Storage)
+## 4. Azure App Service (`stdout` + Log Analytics KQL or Blob Storage)
 
 ### App Settings
 
@@ -136,11 +137,21 @@ ASHLINE_APP_ID=support-bot
 ASHLINE_ENV=prod
 ```
 
-### Archive logs via Diagnostic Settings
+### Option A (Recommended): Server-side KQL filter via Log Analytics (zero Blob Storage)
+
+Filter on `"ashline":"event.v1"` server-side in Azure Log Analytics and pipe only Ashline lines directly into the CLI:
+
+```bash
+az monitor log-analytics query -w <workspace-id> --timespan P30D \
+  --analytics-query 'AppServiceConsoleLogs | where ResultDescription contains "\"ashline\":\"event.v1\"" | project ResultDescription' \
+  -o tsv | ashline analyze - --by app_id,feature
+```
+
+> Server-side KQL avoids downloading full console log archives. The same pattern works for Azure Container Apps by switching the table/column to `ContainerAppConsoleLogs`.
+
+### Option B: High-volume 30-day archive via Diagnostic Settings → Blob Storage
 
 In **App Service → Monitoring → Diagnostic settings**, route **`AppServiceConsoleLogs`** to an **Azure Storage Account** (Blob Storage). The same pattern works for Azure Container Apps (`ContainerAppConsoleLogs`) or Application Insights diagnostic exports.
-
-### Download & analyze locally
 
 ```bash
 az storage blob download-batch -d ./azure-logs \
@@ -148,7 +159,7 @@ az storage blob download-batch -d ./azure-logs \
 ashline analyze ./azure-logs/ --since 30d --by app_id,feature
 ```
 
-> Azure App Service (`resultDescription` / `ResultDescription`), Log Analytics / App Insights (`Message`), and Container Apps (`properties.Log`) envelopes are unwrapped automatically while preserving strict zero-payload validation.
+> Azure Diagnostic Settings does not support row-level text filtering before writing to Blob Storage. For very high volumes (e.g. exceeding KQL's 30,000-row query limit), archive to Blob Storage and let `ashline` stream-unwrap Azure envelopes (`resultDescription`, `ResultDescription`, `Message`, and `properties.Log`) while ignoring non-Ashline lines and preserving strict zero-payload validation.
 
 ---
 
@@ -168,31 +179,39 @@ Ashline emits a flat, zero-payload span (`scope.name = "ashline"`, `ashline.mark
 
 > **Important (Sampling warning):** Do **not** apply head-based trace sampling (e.g., 1% or 10%) to Ashline spans if you want accurate cost totals. Route `scope.name == "ashline"` through an unsampled pipeline in your Collector (or use `ASHLINE_EXPORTER=stdout` for exact 100% accounting).
 
-### OTel Collector `file` / `awss3` exporter (excerpt)
+### OTel Collector `filter` processor + `file` exporter (no S3 required)
 
 ```yaml
+processors:
+  filter/ashline:
+    error_mode: ignore
+    traces:
+      span:
+        - 'instrumentation_scope.name != "ashline" and attributes["ashline.marker"] != "event.v1"'
+  batch: {}
+
 exporters:
-  awss3/ashline:
-    s3uploader:
-      region: us-east-1
-      s3_bucket: your-org-otel
-      s3_prefix: ashline-otlp
-      s3_partition_format: "year=%Y/month=%m/day=%d"
-    marshaler: otlp_json
+  file/ashline:
+    path: /var/log/otel/ashline.json
+    rotation:
+      max_megabytes: 50
+      max_days: 30
 
 service:
   pipelines:
     traces/ashline:
       receivers: [otlp]
-      processors: [batch]
-      exporters: [awss3/ashline]
+      processors: [filter/ashline, batch]
+      exporters: [file/ashline]
 ```
+
+> The `filter/ashline` processor drops every non-Ashline span upstream before writing OTLP JSON to disk (in OTel Collector's `filterprocessor`, matching conditions specify telemetry to **drop**). For multi-node Collector deployments, swap `file/ashline` for the `awss3`, `googlecloudstorage`, or Azure Blob exporter (with `marshaler: otlp_json`) while keeping the exact same `filter/ashline` processor.
 
 ### Analyze exported OTLP JSON
 
 ```bash
-aws s3 sync s3://your-org-otel/ashline-otlp/ ./otlp-logs/
-ashline analyze ./otlp-logs/ --since 30d --by app_id,feature
+ashline analyze /var/log/otel/ --since 30d --by app_id,feature
+ashline analyze /var/log/otel/ --since 30d --format focus > costs.focus.csv
 ```
 
 > Ashline CLI reads `resourceSpans` and `resourceLogs` strictly for `scope.name == "ashline"` or `ashline.marker == "event.v1"` (plus `filelog`-wrapped `event.v1` JSON bodies). HTTP, DB, and unrelated spans are silently ignored, and any forbidden payload attributes are rejected.
