@@ -20,18 +20,20 @@ var version = "0.1.5"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [--since <range>] [intel flags]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--no-dedupe] [intel flags]
   ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
   ashline version
   ashline help
 
 Defaults:
-  path     .ashline directory (scans events-YYYY-MM-DD.jsonl & events.jsonl; use "-" for stdin)
-  --by     feature
+  path     .ashline directory (recursive scan; supports .gz & cloud log envelopes; use "-" for stdin)
+  --by     feature (comma-separated: feature, model, app_id, team, env)
   --format table
 
 Filtering & retention:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
+  --until <range>    Exclude events on/after range (half-open [since, until))
+  --no-dedupe        Disable event_id deduplication while scanning archives
   --keep <Nd>        Prune daily event files older than the most recent N UTC days
   --before <date>    Prune daily event files dated strictly before YYYY-MM-DD (UTC)
   --dry-run          Preview files matched by prune without deleting them
@@ -79,9 +81,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("analyze", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 
-	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension: feature, model, or feature,model")
+	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension(s): comma-separated feature, model, app_id, team, env")
 	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
+	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
+	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
@@ -101,10 +105,6 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	// Any remaining args after flag parsing (e.g. after `--`) are positional.
 	posArgs = append(posArgs, fs.Args()...)
-	if len(posArgs) > 1 {
-		fmt.Fprintf(stderr, "ashline analyze: expected at most 1 path argument, got %d\n", len(posArgs))
-		return 2
-	}
 
 	groupBy, err := analyze.ParseGroupBy(*byStr)
 	if err != nil {
@@ -117,22 +117,32 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 
+	now := time.Now()
 	var since *time.Time
 	if *sinceStr != "" {
-		t, err := parseSince(*sinceStr, time.Now())
+		t, err := parseSince(*sinceStr, now)
 		if err != nil {
 			fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 			return 2
 		}
 		since = &t
 	}
-
-	path := ""
-	if len(posArgs) == 1 {
-		path = posArgs[0]
+	var until *time.Time
+	if *untilStr != "" {
+		t, err := parseUntil(*untilStr, now)
+		if err != nil {
+			fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+			return 2
+		}
+		until = &t
+	}
+	if since != nil && until != nil && !until.After(*since) {
+		fmt.Fprintf(stderr, "ashline analyze: --until (%s) must be after --since (%s)\n",
+			until.UTC().Format(time.RFC3339), since.UTC().Format(time.RFC3339))
+		return 2
 	}
 
-	parsed, source, err := loadEvents(path, stdin, since)
+	targets, source, err := resolveTargets(posArgs)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", source, err)
 		return 1
@@ -150,15 +160,34 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 1
 	}
 
+	opts := streamOptions{
+		since:    since,
+		until:    until,
+		noDedupe: *noDedupe,
+	}
+
 	if format == render.FormatFocus {
-		if err := focus.WriteCSV(stdout, parsed.Events, intelRes.Pack); err != nil {
+		focusAcc := focus.NewAccumulator(intelRes.Pack)
+		summary, err := streamEvents(targets, source, stdin, opts, focusAcc.Add)
+		if err != nil {
+			fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
+			return 1
+		}
+		if err := focusAcc.WriteCSV(stdout); err != nil {
 			fmt.Fprintf(stderr, "ashline analyze: failed to render focus CSV: %v\n", err)
 			return 1
 		}
 		return 0
 	}
 
-	report := analyze.RunWithIntel(source, parsed.Events, parsed.SkippedLines, groupBy, intelRes.Pack, intelRes.Source)
+	acc := analyze.NewAccumulator(source, groupBy, intelRes.Pack, intelRes.Source)
+	summary, err := streamEvents(targets, source, stdin, opts, acc.Add)
+	if err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
+		return 1
+	}
+	acc.SetScanStats(summary.SkippedLines, summary.IgnoredLines, summary.DuplicatesSkipped)
+	report := acc.Build()
 	if err := render.Write(stdout, report, format); err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to render output: %v\n", err)
 		return 1
@@ -196,7 +225,7 @@ func splitFlagsAndPositionals(args []string) (flagArgs, posArgs []string, err er
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "since", "intel", "intel-url", "keep", "before":
+	case "by", "format", "since", "until", "intel", "intel-url", "keep", "before":
 		return true
 	default:
 		return false

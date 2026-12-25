@@ -131,6 +131,9 @@ func writeTable(w io.Writer, report analyze.Report) error {
 	if report.SkippedLines > 0 {
 		fmt.Fprintf(&b, "  Skipped: %s\n", formatSkipped(report.SkippedLines))
 	}
+	if report.DuplicatesSkipped > 0 {
+		fmt.Fprintf(&b, "  Duplicates skipped: %s\n", formatInt(int64(report.DuplicatesSkipped)))
+	}
 	if len(report.UnpricedModels) > 0 {
 		fmt.Fprintf(&b, "  Unpriced models: %s\n", strings.Join(report.UnpricedModels, ", "))
 	}
@@ -159,77 +162,72 @@ func writeTable(w io.Writer, report analyze.Report) error {
 }
 
 func buildTableCells(report analyze.Report) (headers []string, rows [][]string, totals []string, rightAlign []bool) {
-	switch report.GroupBy {
-	case analyze.GroupByFeature:
-		headers = []string{"FEATURE", "CALLS", "TOKENS (IN/OUT)", "CACHED", "EST. COST", "SHARE"}
-		rightAlign = []bool{false, true, true, true, true, true}
-		for _, r := range report.Rows {
-			rows = append(rows, []string{
-				r.Feature,
-				formatInt(r.Calls),
-				formatTokenPair(r.TokensIn, r.TokensOut),
-				formatCachedPct(r.CachedPct),
-				formatCost(r.EstCostUSD),
-				formatShare(r.SharePct),
-			})
-		}
-		totals = []string{
-			"TOTAL",
-			formatInt(report.Totals.Calls),
-			formatTokenPair(report.Totals.TokensIn, report.Totals.TokensOut),
-			formatCachedPct(report.Totals.CachedPct),
-			formatCost(report.Totals.EstCostUSD),
-			formatTotalShare(report),
-		}
-	case analyze.GroupByModel:
-		headers = []string{"MODEL", "PROVIDER", "CALLS", "TOKENS (IN/OUT)", "CACHED", "EST. COST", "SHARE"}
-		rightAlign = []bool{false, false, true, true, true, true, true}
-		for _, r := range report.Rows {
-			rows = append(rows, []string{
-				r.Model,
-				r.Provider,
-				formatInt(r.Calls),
-				formatTokenPair(r.TokensIn, r.TokensOut),
-				formatCachedPct(r.CachedPct),
-				formatCost(r.EstCostUSD),
-				formatShare(r.SharePct),
-			})
-		}
-		totals = []string{
-			"TOTAL",
-			"",
-			formatInt(report.Totals.Calls),
-			formatTokenPair(report.Totals.TokensIn, report.Totals.TokensOut),
-			formatCachedPct(report.Totals.CachedPct),
-			formatCost(report.Totals.EstCostUSD),
-			formatTotalShare(report),
-		}
-	case analyze.GroupByFeatureModel:
-		headers = []string{"FEATURE", "MODEL", "PROVIDER", "CALLS", "TOKENS (IN/OUT)", "CACHED", "EST. COST", "SHARE"}
-		rightAlign = []bool{false, false, false, true, true, true, true, true}
-		for _, r := range report.Rows {
-			rows = append(rows, []string{
-				r.Feature,
-				r.Model,
-				r.Provider,
-				formatInt(r.Calls),
-				formatTokenPair(r.TokensIn, r.TokensOut),
-				formatCachedPct(r.CachedPct),
-				formatCost(r.EstCostUSD),
-				formatShare(r.SharePct),
-			})
-		}
-		totals = []string{
-			"TOTAL",
-			"",
-			"",
-			formatInt(report.Totals.Calls),
-			formatTokenPair(report.Totals.TokensIn, report.Totals.TokensOut),
-			formatCachedPct(report.Totals.CachedPct),
-			formatCost(report.Totals.EstCostUSD),
-			formatTotalShare(report),
+	dims := report.GroupBy.Dimensions()
+	for _, d := range dims {
+		switch d {
+		case "feature":
+			headers = append(headers, "FEATURE")
+			rightAlign = append(rightAlign, false)
+		case "model":
+			headers = append(headers, "MODEL", "PROVIDER")
+			rightAlign = append(rightAlign, false, false)
+		case "app_id":
+			headers = append(headers, "APP_ID")
+			rightAlign = append(rightAlign, false)
+		case "team":
+			headers = append(headers, "TEAM")
+			rightAlign = append(rightAlign, false)
+		case "env":
+			headers = append(headers, "ENV")
+			rightAlign = append(rightAlign, false)
 		}
 	}
+
+	dimColCount := len(headers)
+	headers = append(headers, "CALLS", "TOKENS (IN/OUT)", "CACHED", "EST. COST", "SHARE")
+	rightAlign = append(rightAlign, true, true, true, true, true)
+
+	for _, r := range report.Rows {
+		row := make([]string, 0, len(headers))
+		for _, d := range dims {
+			switch d {
+			case "feature":
+				row = append(row, r.Feature)
+			case "model":
+				row = append(row, r.Model, r.Provider)
+			case "app_id":
+				row = append(row, r.AppID)
+			case "team":
+				row = append(row, r.Team)
+			case "env":
+				row = append(row, r.Env)
+			}
+		}
+		row = append(row,
+			formatInt(r.Calls),
+			formatTokenPair(r.TokensIn, r.TokensOut),
+			formatCachedPct(r.CachedPct),
+			formatCost(r.EstCostUSD),
+			formatShare(r.SharePct),
+		)
+		rows = append(rows, row)
+	}
+
+	totals = make([]string, 0, len(headers))
+	for i := 0; i < dimColCount; i++ {
+		if i == 0 {
+			totals = append(totals, "TOTAL")
+		} else {
+			totals = append(totals, "")
+		}
+	}
+	totals = append(totals,
+		formatInt(report.Totals.Calls),
+		formatTokenPair(report.Totals.TokensIn, report.Totals.TokensOut),
+		formatCachedPct(report.Totals.CachedPct),
+		formatCost(report.Totals.EstCostUSD),
+		formatTotalShare(report),
+	)
 	return headers, rows, totals, rightAlign
 }
 

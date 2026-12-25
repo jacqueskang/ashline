@@ -297,8 +297,11 @@ func TestSumCost_IncludesCacheWrite(t *testing.T) {
 		TokensCacheWrite: int64Ptr(200_000),
 	}
 	// 0.4*3.00 + 0.4*0.30 + 0.2*3.75 + 0.1*15.00 = 1.20 + 0.12 + 0.75 + 1.50 = 3.57
-	got := sumCost([]event.Event{ev}, spec)
+	acc := NewAccumulator(pack)
+	acc.Add(ev)
+	g := acc.groups[groupKey{feature: unattributedFeature, model: ev.Model}]
+	got := groupCost(g, spec)
 	if !almostEqual(got, 3.57) {
-		t.Fatalf("expected sumCost 3.57, got %.12f", got)
+		t.Fatalf("expected groupCost 3.57, got %.12f", got)
 	}
 }

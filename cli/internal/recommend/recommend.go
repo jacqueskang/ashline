@@ -60,11 +60,99 @@ type groupStats struct {
 	tokensIn       int64
 	tokensOut      int64
 	effectiveCache int64
+	uncachedIn     int64
+	effCached      int64
+	effCacheWrite  int64
 	errors         int64
 	timeouts       int64
 	retries        int64
 	nonStreamCalls int64
-	events         []event.Event
+}
+
+// Accumulator incrementally collects per-(feature, model) statistics in O(groups)
+// memory and evaluates deterministic Tier 1 / Tier 2 recommendations on Build.
+type Accumulator struct {
+	pack   *intel.Pack
+	groups map[groupKey]*groupStats
+}
+
+// NewAccumulator creates a streaming recommendation accumulator.
+func NewAccumulator(pack *intel.Pack) *Accumulator {
+	if pack == nil {
+		pack = intel.Embedded()
+	}
+	return &Accumulator{
+		pack:   pack,
+		groups: make(map[groupKey]*groupStats),
+	}
+}
+
+// Add folds a single event into the accumulator without retaining the event slice.
+func (a *Accumulator) Add(ev event.Event) {
+	feature := unattributedFeature
+	if ev.Feature != nil && *ev.Feature != "" {
+		feature = *ev.Feature
+	}
+	k := groupKey{feature: feature, model: ev.Model}
+	g, ok := a.groups[k]
+	if !ok {
+		g = &groupStats{key: k}
+		a.groups[k] = g
+	}
+	g.calls++
+
+	tokensIn := ev.TokensIn
+	if tokensIn < 0 {
+		tokensIn = 0
+	}
+	tokensOut := ev.TokensOut
+	if tokensOut < 0 {
+		tokensOut = 0
+	}
+	g.tokensIn += ev.TokensIn
+	g.tokensOut += ev.TokensOut
+
+	var cached int64
+	if ev.TokensCached != nil {
+		cached = *ev.TokensCached
+	}
+	if cached < 0 {
+		cached = 0
+	}
+	if cached > tokensIn {
+		cached = tokensIn
+	}
+	g.effectiveCache += cached
+
+	remaining := tokensIn - cached
+	var cacheWrite int64
+	if ev.TokensCacheWrite != nil {
+		cacheWrite = *ev.TokensCacheWrite
+	}
+	if cacheWrite < 0 {
+		cacheWrite = 0
+	}
+	if cacheWrite > remaining {
+		cacheWrite = remaining
+	}
+	g.uncachedIn += remaining - cacheWrite
+	g.effCached += cached
+	g.effCacheWrite += cacheWrite
+
+	if ev.OutcomeStatus != nil {
+		switch *ev.OutcomeStatus {
+		case "error":
+			g.errors++
+		case "timeout":
+			g.timeouts++
+		}
+	}
+	if ev.RetryCount != nil {
+		g.retries += *ev.RetryCount
+	}
+	if ev.IsStream != nil && !*ev.IsStream {
+		g.nonStreamCalls++
+	}
 }
 
 // Generate evaluates all Tier 1 and Tier 2 rules over events grouped by
@@ -73,54 +161,20 @@ func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 	if len(events) == 0 {
 		return []Recommendation{}
 	}
-	if pack == nil {
-		pack = intel.Embedded()
-	}
-
-	groups := make(map[groupKey]*groupStats)
+	acc := NewAccumulator(pack)
 	for _, ev := range events {
-		feature := unattributedFeature
-		if ev.Feature != nil && *ev.Feature != "" {
-			feature = *ev.Feature
-		}
-		k := groupKey{feature: feature, model: ev.Model}
-		g, ok := groups[k]
-		if !ok {
-			g = &groupStats{key: k}
-			groups[k] = g
-		}
-		g.calls++
-		g.tokensIn += ev.TokensIn
-		g.tokensOut += ev.TokensOut
-
-		var cached int64
-		if ev.TokensCached != nil {
-			cached = *ev.TokensCached
-		}
-		if cached < 0 {
-			cached = 0
-		}
-		if cached > ev.TokensIn {
-			cached = ev.TokensIn
-		}
-		g.effectiveCache += cached
-
-		if ev.OutcomeStatus != nil {
-			switch *ev.OutcomeStatus {
-			case "error":
-				g.errors++
-			case "timeout":
-				g.timeouts++
-			}
-		}
-		if ev.RetryCount != nil {
-			g.retries += *ev.RetryCount
-		}
-		if ev.IsStream != nil && !*ev.IsStream {
-			g.nonStreamCalls++
-		}
-		g.events = append(g.events, ev)
+		acc.Add(ev)
 	}
+	return acc.Build()
+}
+
+// Build evaluates all Tier 1 and Tier 2 rules over the accumulated groups.
+func (a *Accumulator) Build() []Recommendation {
+	if len(a.groups) == 0 {
+		return []Recommendation{}
+	}
+	pack := a.pack
+	groups := a.groups
 
 	recs := []Recommendation{}
 	for _, g := range groups {
@@ -147,12 +201,12 @@ func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 			continue
 		}
 
-		currentCost := sumCost(g.events, spec)
+		currentCost := groupCost(g, spec)
 
 		// Rule: Tier 1 lossless_upgrade.
 		if spec.LosslessReplacement != "" && canonicalID != spec.LosslessReplacement {
 			if replSpec, replOK := pack.Lookup(spec.LosslessReplacement); replOK {
-				replCost := sumCost(g.events, replSpec)
+				replCost := groupCost(g, replSpec)
 				savings := currentCost - replCost
 				if savings > 1e-9 && currentCost > 0 {
 					pct := (savings / currentCost) * 100
@@ -241,7 +295,7 @@ func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 					if !candOK {
 						continue
 					}
-					c := sumCost(g.events, candSpec)
+					c := groupCost(g, candSpec)
 					if !found || c < bestCost || (c == bestCost && cand < bestCand) {
 						bestCand = cand
 						bestCost = c
@@ -292,20 +346,14 @@ func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 	return recs
 }
 
-func sumCost(events []event.Event, spec intel.ModelSpec) float64 {
-	var total float64
-	for _, ev := range events {
-		var cached int64
-		if ev.TokensCached != nil {
-			cached = *ev.TokensCached
-		}
-		var cacheWrite int64
-		if ev.TokensCacheWrite != nil {
-			cacheWrite = *ev.TokensCacheWrite
-		}
-		total += intel.EstimateCostForSpecDetailed(spec, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
-	}
-	return total
+func groupCost(g *groupStats, spec intel.ModelSpec) float64 {
+	return intel.EstimateCostForSpecDetailed(
+		spec,
+		g.uncachedIn+g.effCached+g.effCacheWrite,
+		g.tokensOut,
+		g.effCached,
+		g.effCacheWrite,
+	)
 }
 
 func ptrFloat(v float64) *float64 {

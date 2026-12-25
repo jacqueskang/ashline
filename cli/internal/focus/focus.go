@@ -111,13 +111,19 @@ type tagsObject struct {
 
 type priceFunc func(ev event.Event) (cost float64, priced bool)
 
-// BuildRows aggregates events by (UTC Day, app_id, feature, team, env, provider, model)
-// using pack for cost estimation and returns deterministically sorted FOCUS 1.5 rows.
-func BuildRows(events []event.Event, pack *intel.Pack) ([]Row, error) {
+// Accumulator incrementally aggregates events into UTC daily FOCUS 1.5 rollup
+// buckets in O(groups) memory.
+type Accumulator struct {
+	pricer  priceFunc
+	buckets map[rollupKey]*rollupAcc
+}
+
+// NewAccumulator creates a streaming FOCUS 1.5 CSV accumulator using pack.
+func NewAccumulator(pack *intel.Pack) *Accumulator {
 	if pack == nil {
 		pack = intel.Embedded()
 	}
-	return buildRowsWithPricer(events, func(ev event.Event) (float64, bool) {
+	return newAccumulatorWithPricer(func(ev event.Event) (float64, bool) {
 		var cached int64
 		if ev.TokensCached != nil {
 			cached = *ev.TokensCached
@@ -130,54 +136,62 @@ func BuildRows(events []event.Event, pack *intel.Pack) ([]Row, error) {
 	})
 }
 
-func buildRowsWithPricer(events []event.Event, pricer priceFunc) ([]Row, error) {
-	if len(events) == 0 {
+func newAccumulatorWithPricer(pricer priceFunc) *Accumulator {
+	return &Accumulator{
+		pricer:  pricer,
+		buckets: make(map[rollupKey]*rollupAcc),
+	}
+}
+
+// Add folds a single event into its UTC daily rollup bucket.
+func (a *Accumulator) Add(ev event.Event) {
+	ts := ev.TS.UTC()
+	dayStart := time.Date(ts.Year(), ts.Month(), ts.Day(), 0, 0, 0, 0, time.UTC)
+	dayEnd := dayStart.AddDate(0, 0, 1)
+
+	key := rollupKey{
+		dayStart: dayStart.Format(utcTimeLayout),
+		dayEnd:   dayEnd.Format(utcTimeLayout),
+		appID:    ev.AppID,
+		feature:  derefString(ev.Feature),
+		team:     derefString(ev.Team),
+		env:      derefString(ev.Env),
+		provider: normalizeProvider(ev.Provider),
+		model:    ev.Model,
+	}
+
+	acc, ok := a.buckets[key]
+	if !ok {
+		acc = &rollupAcc{key: key}
+		a.buckets[key] = acc
+	}
+
+	var cached int64
+	if ev.TokensCached != nil {
+		cached = *ev.TokensCached
+	}
+
+	cost, priced := a.pricer(ev)
+	acc.calls++
+	acc.tokensIn += ev.TokensIn
+	acc.tokensOut += ev.TokensOut
+	acc.tokensCached += cached
+	if priced {
+		acc.estCost += cost
+		acc.pricedCalls++
+	} else {
+		acc.unpricedCalls++
+	}
+}
+
+// BuildRows materializes deterministically sorted FOCUS 1.5 rollup rows.
+func (a *Accumulator) BuildRows() ([]Row, error) {
+	if len(a.buckets) == 0 {
 		return []Row{}, nil
 	}
 
-	buckets := make(map[rollupKey]*rollupAcc)
-	for _, ev := range events {
-		ts := ev.TS.UTC()
-		dayStart := time.Date(ts.Year(), ts.Month(), ts.Day(), 0, 0, 0, 0, time.UTC)
-		dayEnd := dayStart.AddDate(0, 0, 1)
-
-		key := rollupKey{
-			dayStart: dayStart.Format(utcTimeLayout),
-			dayEnd:   dayEnd.Format(utcTimeLayout),
-			appID:    ev.AppID,
-			feature:  derefString(ev.Feature),
-			team:     derefString(ev.Team),
-			env:      derefString(ev.Env),
-			provider: normalizeProvider(ev.Provider),
-			model:    ev.Model,
-		}
-
-		acc, ok := buckets[key]
-		if !ok {
-			acc = &rollupAcc{key: key}
-			buckets[key] = acc
-		}
-
-		var cached int64
-		if ev.TokensCached != nil {
-			cached = *ev.TokensCached
-		}
-
-		cost, priced := pricer(ev)
-		acc.calls++
-		acc.tokensIn += ev.TokensIn
-		acc.tokensOut += ev.TokensOut
-		acc.tokensCached += cached
-		if priced {
-			acc.estCost += cost
-			acc.pricedCalls++
-		} else {
-			acc.unpricedCalls++
-		}
-	}
-
-	rows := make([]Row, 0, len(buckets))
-	for _, acc := range buckets {
+	rows := make([]Row, 0, len(a.buckets))
+	for _, acc := range a.buckets {
 		tags, err := marshalTags(acc.key.appID, acc.key.feature, acc.key.team, acc.key.env)
 		if err != nil {
 			return nil, err
@@ -228,12 +242,40 @@ func buildRowsWithPricer(events []event.Event, pricer priceFunc) ([]Row, error) 
 
 // WriteCSV writes FOCUS 1.5 daily-rollup CSV (including header row even for
 // empty input) to w.
-func WriteCSV(w io.Writer, events []event.Event, pack *intel.Pack) error {
-	rows, err := BuildRows(events, pack)
+func (a *Accumulator) WriteCSV(w io.Writer) error {
+	rows, err := a.BuildRows()
 	if err != nil {
 		return err
 	}
 	return writeRowsCSV(w, rows)
+}
+
+// BuildRows aggregates events by (UTC Day, app_id, feature, team, env, provider, model)
+// using pack for cost estimation and returns deterministically sorted FOCUS 1.5 rows.
+func BuildRows(events []event.Event, pack *intel.Pack) ([]Row, error) {
+	acc := NewAccumulator(pack)
+	for _, ev := range events {
+		acc.Add(ev)
+	}
+	return acc.BuildRows()
+}
+
+func buildRowsWithPricer(events []event.Event, pricer priceFunc) ([]Row, error) {
+	acc := newAccumulatorWithPricer(pricer)
+	for _, ev := range events {
+		acc.Add(ev)
+	}
+	return acc.BuildRows()
+}
+
+// WriteCSV writes FOCUS 1.5 daily-rollup CSV (including header row even for
+// empty input) to w.
+func WriteCSV(w io.Writer, events []event.Event, pack *intel.Pack) error {
+	acc := NewAccumulator(pack)
+	for _, ev := range events {
+		acc.Add(ev)
+	}
+	return acc.WriteCSV(w)
 }
 
 func writeRowsCSV(w io.Writer, rows []Row) error {

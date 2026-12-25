@@ -127,7 +127,7 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"analyze", "--by"},
 		{"analyze", "--intel"},
 		{"analyze", "--intel-url"},
-		{"analyze", "a.jsonl", "b.jsonl"},
+		{"analyze", "--until"},
 	} {
 		stdout.Reset()
 		stderr.Reset()

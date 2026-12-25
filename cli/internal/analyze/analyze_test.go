@@ -156,13 +156,15 @@ func TestRun_TieBreakByCallsThenKey(t *testing.T) {
 }
 
 func TestParseGroupBy(t *testing.T) {
-	for _, ok := range []string{"feature", "model", "feature,model"} {
+	for _, ok := range []string{"feature", "model", "feature,model", "app_id", "team", "env", "app_id,feature", "team,env,model"} {
 		if _, err := ParseGroupBy(ok); err != nil {
 			t.Errorf("expected %q to be valid: %v", ok, err)
 		}
 	}
-	if _, err := ParseGroupBy("team"); err == nil {
-		t.Errorf("expected invalid --by error")
+	for _, bad := range []string{"", "unknown", "feature,feature", "feature,bogus"} {
+		if _, err := ParseGroupBy(bad); err == nil {
+			t.Errorf("expected invalid --by error for %q", bad)
+		}
 	}
 }
 
