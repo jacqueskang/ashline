@@ -16,6 +16,11 @@
     "tokens_out"
   ],
   "properties": {
+    "ashline": {
+      "type": "string",
+      "const": "event.v1",
+      "description": "Optional Ashline-exclusive event marker for unambiguous detection and log routing in mixed stdout streams."
+    },
     "schema_version": {
       "type": "string",
       "const": "1",

@@ -13,16 +13,39 @@ const maxEnvelopeDepth = 2
 var (
 	// Matches an RFC3339/RFC3339Nano timestamp prefix with optional K8s CRI
 	// stream/flag tokens ("stdout F", "stderr F", "stdout P", "stderr P").
-	criPrefixPattern = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\s+(stdout|stderr)\s+([FP])\s+(.*)$`)
-	tsPrefixPattern  = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\s+(\{.*)$`)
-	schemaVerNeedle  = []byte(`"schema_version"`)
+	criPrefixPattern    = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\s+(stdout|stderr)\s+([FP])\s+(.*)$`)
+	tsPrefixPattern     = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\s+(\{.*)$`)
+	ashlineMarkerNeedle = []byte(`"ashline"`)
+	schemaVerNeedle     = []byte(`"schema_version"`)
+	eventIDNeedle       = []byte(`"event_id"`)
+	tokensInNeedle      = []byte(`"tokens_in"`)
+	tokensOutNeedle     = []byte(`"tokens_out"`)
 )
 
 // LooksLikeAshline reports whether raw appears to be an Ashline usage event
 // (even if malformed or containing forbidden extra fields), allowing callers
 // to distinguish corrupted Ashline events from ordinary business log noise.
+//
+// It prefers the Ashline-exclusive "ashline" marker and falls back to a strict
+// combination fingerprint for legacy v0.1.x events emitted without the marker.
 func LooksLikeAshline(raw []byte) bool {
-	return bytes.Contains(raw, schemaVerNeedle)
+	if bytes.Contains(raw, ashlineMarkerNeedle) {
+		return true
+	}
+	return bytes.Contains(raw, schemaVerNeedle) &&
+		bytes.Contains(raw, eventIDNeedle) &&
+		(bytes.Contains(raw, tokensInNeedle) || bytes.Contains(raw, tokensOutNeedle))
+}
+
+func isAshlineObject(env map[string]json.RawMessage) bool {
+	if _, ok := env["ashline"]; ok {
+		return true
+	}
+	_, hasSchema := env["schema_version"]
+	_, hasEventID := env["event_id"]
+	_, hasTokensIn := env["tokens_in"]
+	_, hasTokensOut := env["tokens_out"]
+	return hasSchema && hasEventID && (hasTokensIn || hasTokensOut)
 }
 
 // ExtractCandidates extracts zero or more inner JSON event byte slices from a
@@ -96,8 +119,8 @@ func extractCandidates(line []byte, depth int) ([][]byte, bool) {
 		return nil, LooksLikeAshline(trimmed)
 	}
 
-	// Fast path: raw Ashline event (contains top-level "schema_version").
-	if _, hasSchema := env["schema_version"]; hasSchema {
+	// Fast path: Ashline event (carries "ashline" marker or legacy v0.1.x fingerprint).
+	if isAshlineObject(env) {
 		return [][]byte{trimmed}, true
 	}
 

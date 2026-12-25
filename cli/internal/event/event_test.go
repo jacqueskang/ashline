@@ -72,6 +72,9 @@ func TestParseLine_ValidationEdges(t *testing.T) {
 		wantErr bool
 	}{
 		{"minimal valid", base + `}`, false},
+		{"valid with ashline marker", base + `,"ashline":"event.v1"}`, false},
+		{"invalid ashline marker version", base + `,"ashline":"event.v2"}`, true},
+		{"null ashline marker", base + `,"ashline":null}`, true},
 		{"provider allowed chars", `{"schema_version":"1","event_id":"e1","ts":"2026-12-23T15:30:00Z","app_id":"app","provider":"aws.bedrock_v2-eu","model":"m","tokens_in":0,"tokens_out":0}`, false},
 		{"provider uppercase rejected", `{"schema_version":"1","event_id":"e1","ts":"2026-12-23T15:30:00Z","app_id":"app","provider":"OpenAI","model":"m","tokens_in":0,"tokens_out":0}`, true},
 		{"provider leading dash rejected", `{"schema_version":"1","event_id":"e1","ts":"2026-12-23T15:30:00Z","app_id":"app","provider":"-openai","model":"m","tokens_in":0,"tokens_out":0}`, true},

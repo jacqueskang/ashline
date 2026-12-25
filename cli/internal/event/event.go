@@ -18,6 +18,9 @@ import (
 const (
 	// SchemaVersionV1 is the only supported event schema version.
 	SchemaVersionV1 = "1"
+	// EventMarkerV1 is the optional Ashline-exclusive marker for unambiguous
+	// detection and log routing in mixed stdout streams.
+	EventMarkerV1 = "event.v1"
 )
 
 var (
@@ -60,6 +63,7 @@ type Event struct {
 // json.Decoder.DisallowUnknownFields rejects any unexpected keys
 // (such as prompt, response, messages, or api_key).
 type rawEvent struct {
+	Ashline          json.RawMessage `json:"ashline"`
 	SchemaVersion    json.RawMessage `json:"schema_version"`
 	EventID          json.RawMessage `json:"event_id"`
 	TS               json.RawMessage `json:"ts"`
@@ -134,6 +138,17 @@ func ParseLine(line []byte) (Event, error) {
 	var extra any
 	if err := dec.Decode(&extra); err != io.EOF {
 		return ev, errors.New("trailing data after json object")
+	}
+
+	// Optional Ashline-exclusive marker.
+	if len(raw.Ashline) > 0 {
+		marker, markerErr := decodeRequiredString("ashline", raw.Ashline, 1, 32)
+		if markerErr != nil {
+			return ev, markerErr
+		}
+		if marker != EventMarkerV1 {
+			return ev, fmt.Errorf("unsupported ashline marker: %q", marker)
+		}
 	}
 
 	// Required fields.

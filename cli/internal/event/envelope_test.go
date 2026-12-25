@@ -132,3 +132,41 @@ func TestScanEvents_OversizedLineDoesNotOOMOrAbort(t *testing.T) {
 		t.Fatalf("expected 1 ignored huge line and 0 skipped, got %+v", stats)
 	}
 }
+
+func TestScanEvents_MarkerAndSchemaVersionDisambiguation(t *testing.T) {
+	marked := `{"ashline":"event.v1","schema_version":"1","event_id":"e-mark","ts":"2026-12-23T10:00:00Z","app_id":"a","provider":"openai","model":"gpt-4.1-mini","tokens_in":100,"tokens_out":20}`
+	legacy := `{"schema_version":"1","event_id":"e-legacy","ts":"2026-12-23T10:01:00Z","app_id":"a","provider":"openai","model":"gpt-4.1-mini","tokens_in":100,"tokens_out":20}`
+	// Business log with schema_version must be ignored, not counted as skipped.
+	business := `{"schema_version":"2","event":"order.paid","order_id":"ord_123"}`
+	// Outer wrapper with its own schema_version must still unwrap inner Ashline event.
+	wrapper, err := json.Marshal(map[string]string{
+		"schema_version": "2",
+		"message":        marked,
+	})
+	if err != nil {
+		t.Fatalf("marshal wrapper: %v", err)
+	}
+	// Corrupted event carrying explicit ashline marker must be counted as skipped.
+	brokenMarked := `{"ashline":"event.v1","schema_version":"1"}`
+
+	lines := []string{
+		business,
+		string(wrapper),
+		legacy,
+		brokenMarked,
+	}
+
+	var got []string
+	stats, err := ScanEvents(strings.NewReader(strings.Join(lines, "\n")), func(ev Event) {
+		got = append(got, ev.EventID)
+	})
+	if err != nil {
+		t.Fatalf("ScanEvents unexpected error: %v", err)
+	}
+	if len(got) != 2 || got[0] != "e-mark" || got[1] != "e-legacy" {
+		t.Fatalf("expected [e-mark e-legacy], got %v (stats=%+v)", got, stats)
+	}
+	if stats.IgnoredLines != 1 || stats.SkippedLines != 1 {
+		t.Fatalf("expected ignored=1 skipped=1, got %+v", stats)
+	}
+}

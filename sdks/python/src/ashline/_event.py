@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Any, TypeGuard
 
 SCHEMA_VERSION = "1"
+EVENT_MARKER = "event.v1"
 SDK_VERSION = "0.1.5"
 SDK_NAME = f"ashline-python/{SDK_VERSION}"
 DEFAULT_APP_ID = "default"
@@ -121,6 +122,7 @@ def build_event(
     )
 
     event: dict[str, Any] = {
+        "ashline": EVENT_MARKER,
         "schema_version": SCHEMA_VERSION,
         "event_id": str(uuid.uuid4()),
         "ts": utc_now_rfc3339(),

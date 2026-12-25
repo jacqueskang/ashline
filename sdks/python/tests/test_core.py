@@ -118,6 +118,7 @@ class AshlineCoreTests(SDKTestCase):
         events = read_jsonl(self.log_path)
         self.assertEqual(len(events), 1)
         assert_valid_event(self, events[0])
+        self.assertEqual(events[0]["ashline"], "event.v1")
         self.assertEqual(events[0]["provider"], "bedrock-claude")
 
     def test_wrap_rejects_unsupported_client(self) -> None:
