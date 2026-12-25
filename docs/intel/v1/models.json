@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-25",
-  "generated_at": "2026-12-25T16:08:15Z",
+  "generated_at": "2026-12-25T16:27:59Z",
   "currency": "USD",
   "models": {
     "claude-3-5-haiku-20241022": {
@@ -165,7 +165,12 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "lossless_replacement": "claude-opus-4-6",
+      "downgrade_candidates": [
+        "claude-sonnet-4-5",
+        "claude-haiku-4-5"
+      ]
     },
     "claude-opus-4-6": {
       "provider": "anthropic",
@@ -758,23 +763,33 @@
     },
     "gpt-4o-2024-08-06": {
       "provider": "openai",
-      "tier": "mid",
+      "tier": "flagship",
       "input_per_1m": 2.5,
       "output_per_1m": 10,
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "lossless_replacement": "gpt-4.1",
+      "downgrade_candidates": [
+        "gpt-4.1-mini",
+        "gpt-4o-mini"
+      ]
     },
     "gpt-4o-2024-11-20": {
       "provider": "openai",
-      "tier": "mid",
+      "tier": "flagship",
       "input_per_1m": 2.5,
       "output_per_1m": 10,
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50,
+      "lossless_replacement": "gpt-4.1",
+      "downgrade_candidates": [
+        "gpt-4.1-mini",
+        "gpt-4o-mini"
+      ]
     },
     "gpt-4o-mini": {
       "provider": "openai",
