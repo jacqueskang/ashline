@@ -1232,10 +1232,11 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
         <pre id="code-prod" class="step-code"><span class="syn-cm"># 1. App env (zero deps, atomic sync flush — immune to pod restarts &amp; OOMKill)</span>
 ASHLINE_EXPORTER=stdout
 
-<span class="syn-cm"># 2. Route only Ashline lines in Fluent Bit (unambiguous marker)</span>
-<span class="syn-cm">#    Regex  log "ashline":"event\.v1"  →  S3 / R2 / GCS (.gz)</span>
+<span class="syn-cm"># 2. Quick check across live pods via kubectl (no S3, no grep — app logs ignored)</span>
+kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
+  | ashline analyze - --by app_id,feature
 
-<span class="syn-cm"># 3. Sync &amp; analyze a 30-day multi-replica billing window locally</span>
+<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit → S3 / R2 / GCS)</span>
 aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/
 ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature</pre>
         <div class="intel-feed-row" style="padding: 14px 20px; margin-top: 0; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 8, 20, 0.38);">
@@ -1515,9 +1516,10 @@ ashline prune --keep 30d --dry-run</pre>
         k8s:
           '<span class="syn-cm"># 1. App env (zero deps, atomic sync flush — immune to pod restarts &amp; OOMKill)</span>\n' +
           'ASHLINE_EXPORTER=stdout\n\n' +
-          '<span class="syn-cm"># 2. Route only Ashline lines in Fluent Bit (unambiguous marker)</span>\n' +
-          '<span class="syn-cm">#    Regex  log "ashline":"event\\.v1"  →  S3 / R2 / GCS (.gz)</span>\n\n' +
-          '<span class="syn-cm"># 3. Sync &amp; analyze a 30-day multi-replica billing window locally</span>\n' +
+          '<span class="syn-cm"># 2. Quick check across live pods via kubectl (no S3, no grep — app logs ignored)</span>\n' +
+          'kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \\\n' +
+          '  | ashline analyze - --by app_id,feature\n\n' +
+          '<span class="syn-cm"># 3. Full 30-day archive across deploys &amp; restarts (Fluent Bit → S3 / R2 / GCS)</span>\n' +
           'aws s3 sync s3://your-org-logs/ashline/ ./prod-logs/\n' +
           'ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature',
         lambda:

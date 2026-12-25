@@ -20,7 +20,18 @@ env:
     value: "prod"
 ```
 
-### Fluent Bit filter & S3 output (excerpt)
+### Option A: Quick analysis directly via `kubectl` (no object storage)
+
+For live or recent spend across currently running pods (zero extra infra, no `grep` required):
+
+```bash
+kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
+  | ashline analyze - --by app_id,feature
+```
+
+> Ordinary app logs are silently ignored, optional `--timestamps` prefixes are stripped automatically, and `--max-log-requests=20` raises `kubectl`'s default 5-pod limit. Because `kubectl logs` only retains logs for living pods (not terminated pods from earlier rollouts), use Option B below for full 30-day billing windows.
+
+### Option B: 30-day archive across rollouts & restarts (Fluent Bit → S3 / R2 / GCS)
 
 Route only Ashline lines to a dedicated object-storage prefix with daily partitioning:
 
