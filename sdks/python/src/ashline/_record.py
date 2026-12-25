@@ -8,7 +8,7 @@ from typing import Literal
 
 from ._context import get_current_context
 from ._event import build_event
-from ._exporter import build_exporter
+from ._exporter import ExporterArg, build_exporter
 
 logger = logging.getLogger("ashline")
 
@@ -31,14 +31,16 @@ def record(
     team: str | None = None,
     feature: str | None = None,
     session_id: str | None = None,
-    exporter: Literal["file", "stdout"] | None = None,
+    exporter: ExporterArg = None,
     log_path: str | os.PathLike[str] | None = None,
 ) -> None:
     """Emit a single metadata-only usage event conforming to ``schema/event.v1.json``.
 
     Intended for native or custom LLM SDKs not yet wrapped by ``ashline.wrap()``.
     Explicit attribution arguments override enclosing ``ashline.context(...)`` values.
-    Fail-open: internal errors are logged at ``DEBUG`` level and never raised.
+    ``exporter`` accepts ``"file"``, ``"stdout"``, ``"stderr"``, ``"otel"``, or a
+    custom callable. Fail-open: internal errors are logged at ``DEBUG`` level
+    and never raised.
     """
     try:
         merged_ctx = dict(get_current_context())

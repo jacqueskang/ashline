@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, Literal, TypeVar
+from typing import Any, TypeVar
 from urllib.parse import urlparse
 
 from ._core import _WrapConfig
 from ._event import normalize_provider
-from ._exporter import build_exporter
+from ._exporter import ExporterArg, build_exporter
 from ._providers import ADAPTERS, ProviderAdapter
 
 logger = logging.getLogger("ashline")
@@ -72,7 +72,7 @@ def wrap(
     env: str | None = None,
     team: str | None = None,
     provider: str | None = None,
-    exporter: Literal["file", "stdout"] | None = None,
+    exporter: ExporterArg = None,
     log_path: str | os.PathLike[str] | None = None,
 ) -> T:
     """Wrap an official LLM SDK client for metadata-only usage tracking.
@@ -82,9 +82,12 @@ def wrap(
     ``mistralai.Mistral``. Automatically infers ``provider`` from
     ``client.base_url`` for known OpenAI-compatible hosts (such as Mistral,
     DeepSeek, xAI, Google Gemini, and OpenRouter) unless ``provider`` is
-    explicitly passed. Returns a lightweight proxy object that delegates all
-    attributes and request parameters unchanged, emitting metadata-only events
-    conforming to ``schema/event.v1.json``.
+    explicitly passed. ``exporter`` accepts ``"file"`` (default), ``"stdout"``,
+    ``"stderr"``, ``"otel"`` (soft-imports host ``opentelemetry-api``), or a
+    custom callable ``(event_dict) -> None`` (or object with ``.emit(event)``).
+    Returns a lightweight proxy object that delegates all attributes and
+    request parameters unchanged, emitting metadata-only events conforming to
+    ``schema/event.v1.json``.
     """
     adapter, provider_kind, is_async = _detect_adapter(client)
     if provider is not None:

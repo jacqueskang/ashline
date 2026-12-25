@@ -1,4 +1,4 @@
-"""Local fail-open exporters (file / daily-rotated file / stdout / no-op) for Ashline."""
+"""Local fail-open exporters (file / stdout / stderr / otel / callback) for Ashline."""
 
 from __future__ import annotations
 
@@ -8,9 +8,10 @@ import os
 import re
 import sys
 import threading
+from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 DEFAULT_EXPORTER = "file"
 DEFAULT_LOG_DIR = ".ashline"
@@ -18,9 +19,16 @@ DEFAULT_FILE_STEM = "events"
 DEFAULT_FILE_SUFFIX = ".jsonl"
 DEFAULT_LOG_PATH = f"{DEFAULT_LOG_DIR}/{DEFAULT_FILE_STEM}{DEFAULT_FILE_SUFFIX}"
 
+EventCallback = Callable[[dict[str, Any]], Any]
+ExporterName = Literal["file", "stdout", "stderr", "otel"]
+ExporterArg = ExporterName | EventCallback | None
+
 logger = logging.getLogger("ashline")
 
-_STDOUT_LOCK = threading.Lock()
+_STREAM_LOCKS: dict[str, threading.Lock] = {
+    "stdout": threading.Lock(),
+    "stderr": threading.Lock(),
+}
 _PATH_LOCKS_GUARD = threading.Lock()
 _PATH_LOCKS: dict[str, threading.Lock] = {}
 
@@ -89,15 +97,43 @@ class _NoopExporter(_BaseExporter):
         return None
 
 
-class _StdoutExporter(_BaseExporter):
+class _StreamExporter(_BaseExporter):
+    def __init__(self, stream_name: Literal["stdout", "stderr"]) -> None:
+        self._stream_name = stream_name
+        self._lock = _STREAM_LOCKS[stream_name]
+
     def emit(self, event: dict[str, Any]) -> None:
         line = _serialize_event(event)
-        with _STDOUT_LOCK:
-            stream = sys.stdout
+        with self._lock:
+            stream = getattr(sys, self._stream_name, None)
             if stream is None:
                 return
             stream.write(line)
             stream.flush()
+
+
+class _CallbackExporter(_BaseExporter):
+    def __init__(self, callback: EventCallback) -> None:
+        self._callback = callback
+
+    def emit(self, event: dict[str, Any]) -> None:
+        self._callback(dict(event))
+
+
+class _OtelExporter(_BaseExporter):
+    """Soft-import OpenTelemetry exporter reusing the host's TracerProvider."""
+
+    def __init__(self) -> None:
+        from ._otel import load_otel_trace_module
+
+        self._trace_mod = load_otel_trace_module()
+
+    def emit(self, event: dict[str, Any]) -> None:
+        if self._trace_mod is None:
+            return
+        from ._otel import emit_otel_span
+
+        emit_otel_span(self._trace_mod, event)
 
 
 class _FileExporter(_BaseExporter):
@@ -178,22 +214,43 @@ class _DailyFileExporter(_BaseExporter):
 
 
 def build_exporter(
-    exporter: str | None = None,
+    exporter: Any = None,
     log_path: str | os.PathLike[str] | None = None,
 ) -> _BaseExporter:
-    """Resolve and construct a local exporter with fail-open fallback."""
+    """Resolve and construct a local or pluggable exporter with fail-open fallback."""
+    if isinstance(exporter, _BaseExporter):
+        return exporter
+    if callable(exporter):
+        return _CallbackExporter(exporter)
     if exporter is not None:
-        selected = exporter
+        emit_fn = getattr(exporter, "emit", None)
+        if not isinstance(exporter, str) and callable(emit_fn):
+            return _CallbackExporter(emit_fn)
+
+    if isinstance(exporter, str):
+        selected = exporter.strip().lower()
+    elif exporter is not None:
+        logger.warning(
+            "ashline: invalid exporter %r (expected 'file', 'stdout', 'stderr', 'otel', "
+            "or callable); disabling export",
+            exporter,
+        )
+        return _NoopExporter()
     else:
         env_exporter = os.environ.get("ASHLINE_EXPORTER")
-        selected = env_exporter if env_exporter else DEFAULT_EXPORTER
+        selected = env_exporter.strip().lower() if env_exporter else DEFAULT_EXPORTER
 
     if selected == "stdout":
-        return _StdoutExporter()
+        return _StreamExporter("stdout")
+    if selected == "stderr":
+        return _StreamExporter("stderr")
+    if selected == "otel":
+        return _OtelExporter()
 
     if selected != "file":
         logger.warning(
-            "ashline: invalid exporter %r (expected 'file' or 'stdout'); disabling export",
+            "ashline: invalid exporter %r (expected 'file', 'stdout', 'stderr', 'otel', "
+            "or callable); disabling export",
             selected,
         )
         return _NoopExporter()

@@ -22,7 +22,7 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze [path] [--by feature|model|feature,model] [--format table|json|focus] [--since <range>] [intel flags]
+ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--no-dedupe] [intel flags]
 ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
 ashline version
 ashline help
@@ -32,10 +32,12 @@ ashline help
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `[path]` | `.ashline` | Directory (`events-YYYY-MM-DD.jsonl` + `events.jsonl`), single JSONL file, or `-` for `stdin`. |
-| `--by` | `feature` | Grouping dimension(s): `feature`, `model`, or `feature,model` (ignored for `--format focus`). |
+| `[path...]` | `.ashline` | One or more files, directories (scanned recursively; transparent gzip by magic bytes, cloud log envelopes & Ashline OTLP JSON), or `-` for `stdin`. |
+| `--by` | `feature` | Comma-separated grouping dimension(s): `feature`, `model`, `app_id`, `team`, `env` (ignored for `--format focus`). |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
-| `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). Skips out-of-range daily files. |
+| `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
+| `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window with +1 day conservative date-path pruning buffer). |
+| `--no-dedupe` | `false` | Disable `event_id` deduplication (enabled by default using 128-bit SHA-256 digests). |
 | `--keep <Nd>` | *(unset)* | For `prune`: keep the most recent `N` UTC calendar days (e.g. `30d`). |
 | `--before <YYYY-MM-DD>` | *(unset)* | For `prune`: delete daily files dated strictly before the given UTC date. |
 | `--dry-run` | `false` | For `prune`: preview files that would be removed without deleting them. |
@@ -76,8 +78,13 @@ ashline help
 cat events.jsonl | ./ashline analyze - --by feature,model --offline
 
 # Production Containers / Kubernetes (with ASHLINE_EXPORTER=stdout in your app)
-kubectl logs -l app=support-bot --since=24h | grep '"schema_version":"1"' | ashline analyze - --by feature,model
+kubectl logs -l app=support-bot --since=24h | ashline analyze - --by app_id,feature,model
+
+# Multi-replica archive directory (recursive .gz, cloud envelopes, Ashline OTLP JSON, deduped)
+ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature
 ```
+
+See [`docs/production-recipes.md`](../docs/production-recipes.md) for K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, and OTel Collector configs.
 
 ## FOCUS 1.5 CSV Export (`--format focus`)
 

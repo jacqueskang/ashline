@@ -170,17 +170,17 @@ See [`sdks/python/README.md`](sdks/python/README.md) and [`cli/README.md`](cli/R
 
 ### Production Containers / Kubernetes
 
-Emit metadata-only JSONL lines to container `stdout` and pipe them straight into the CLI:
+Emit metadata-only JSONL lines (tagged with `"ashline":"event.v1"`) to container `stdout` and pipe them straight into the CLI — no `grep` required:
 
 ```bash
 # In your deployment env
 ASHLINE_EXPORTER=stdout
 
-# Analyze live or historical pod logs without writing sidecar files
-kubectl logs -l app=support-bot --since=24h \
-  | grep '"schema_version":"1"' \
-  | ashline analyze - --by feature,model
+# Analyze live or historical pod logs directly (ordinary app logs are ignored)
+kubectl logs -l app=support-bot --since=24h | ashline analyze - --by app_id,feature,model
 ```
+
+For multi-replica K8s, AWS Lambda, GCP Cloud Run, and OpenTelemetry Collector 30-day archive setups, see [`docs/production-recipes.md`](docs/production-recipes.md).
 
 ## `v0.1.5` Support Scope
 

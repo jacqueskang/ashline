@@ -4,7 +4,7 @@ Thin, metadata-only Python probe for [Ashline](https://github.com/jacqueskang/as
 
 - **Zero mandatory runtime dependencies** (stdlib only; Python `>= 3.10`)
 - **Zero payload capture** (never reads, caches, or emits prompts, responses, headers, or API keys)
-- **Zero outbound network calls by default** (local `file` JSONL or `stdout` exporter only)
+- **Zero outbound network calls by default** (pluggable `file`, `stdout`, `stderr`, soft-import `otel`, or custom callable exporters)
 - **Fail-open** (probe errors never block or mask host LLM calls or original exceptions)
 - **Supported clients & APIs**:
   - `openai.OpenAI` and `openai.AsyncOpenAI`:
@@ -187,11 +187,15 @@ Precedence (highest to lowest): `context(...)` > `wrap(...)` > environment varia
 | --- | --- | --- |
 | `ASHLINE_APP_ID` | `default` | Default `app_id` tag |
 | `ASHLINE_ENV` | *(unset)* | Optional `env` tag (omitted if unset) |
-| `ASHLINE_EXPORTER` | `file` | `file` (JSONL append) or `stdout` (single-line JSON) |
+| `ASHLINE_EXPORTER` | `file` | `file` (JSONL append), `stdout`, `stderr`, or `otel` (soft-imports host `opentelemetry-api`). You can also pass a callable `(event_dict) -> None` (or object with `.emit(event)`) directly via `exporter=...`. |
 | `ASHLINE_LOG_PATH` | `.ashline/events-YYYY-MM-DD.jsonl` | Output file or directory path when `exporter="file"` (explicit file paths stay single-file unless `ASHLINE_ROTATE=daily`) |
 | `ASHLINE_ROTATE` | `daily` (default/dir) | `daily` (UTC daily rotation `events-YYYY-MM-DD.jsonl`) or `none` (single `events.jsonl`) |
 | `ASHLINE_RETENTION_DAYS` | *(unset)* | Opt-in positive integer (e.g. `30`) to prune expired daily files once per UTC day; never deletes undated `events.jsonl` |
 
+> **Production marker & recipes:** Emitted JSONL events include `"ashline":"event.v1"` for unambiguous log routing (optional in `schema/event.v1.json`). For K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, and OTel Collector setups, see [`docs/production-recipes.md`](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md).
+>
+> **OpenTelemetry note:** `pip install "ashline[otel]"` installs only `opentelemetry-api>=1.20`. Ashline never creates a `TracerProvider` or background threads; avoid head-based sampling on `scope.name == "ashline"` spans if you need exact cost totals.
+>
 > **Streaming note:** Ashline never mutates request parameters (such as `stream_options`). If a streamed response ends without `usage` data, the event is skipped (and logged at `DEBUG` level) rather than fabricating `0` tokens.
 
 ## Running Static Analysis & Unit Tests
