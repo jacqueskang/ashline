@@ -1,6 +1,6 @@
 # Ashline
 
-**Local-first AI cost attribution and optimization — see which feature spent what, and which model or strategy saves money.**
+**Local-first AI cost attribution and optimization — see which feature burns your budget, and get savings advice backed by daily-updated LLM market pricing and upgrade paths.**
 
 **Zero payload** · **Zero proxy** · **Local-first** · **Apache-2.0**
 
@@ -196,7 +196,7 @@ For multi-replica K8s, AWS Lambda, GCP Cloud Run, and OpenTelemetry Collector 30
   - Zero-daemon streaming `O(groups)` analyzer supporting multi-path recursive archive scanning, transparent gzip magic-byte decompression (files & `stdin`), automatic K8s CRI / Docker / CloudWatch (`DATA_MESSAGE`) / Firehose concatenated JSON / GCP log envelope unwrapping, read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`) ingest, 128-bit `event_id` deduplication (`--no-dedupe`), `--since` / `--until` half-open `[since, until)` windows, multi-dimension `--by` (`feature`, `model`, `app_id`, `team`, `env`), `--format table|json|focus`, and `ashline prune --keep 30d [--dry-run]`
   - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
   - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
-  - Pull-only model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — updated daily across active text models from **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (with curated Tier 1/Tier 2 rules), plus `--intel <file>`, `--offline`, `--refresh-intel`, and a compact embedded fallback snapshot (`18` OpenAI & Anthropic core models)
+  - Pull-only daily model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — **124+ active text models** and **65+ curated upgrade/downgrade paths** across **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral**, keeping pricing and savings rules current without upgrading the CLI; also supports `--intel <file>`, `--offline`, `--refresh-intel`, and a compact embedded fallback snapshot (`18` OpenAI & Anthropic core models)
   - Deterministic, zero-token Tier 1 and Tier 2 optimization recommendations
 - **Contracts, Recipes & Demo**:
   - `schema/event.v1.json` (with optional `"ashline": "event.v1"` marker), `schema/intel.v1.json` (JSON Schema Draft 2020-12), `intel/models.v1.json`, `docs/production-recipes.md`, and `examples/demo.jsonl`
@@ -217,11 +217,13 @@ Need a TypeScript/Node SDK, additional providers, or real-bill reconciliation? O
 | --- | --- | --- |
 | **LLM Proxies / Gateways** (LiteLLM, Helicone, Portkey) | Routing, retries, rate limits, spend caps | Traffic and API keys flow through an online proxy hop |
 | **Full Observability Platforms** (Langfuse, LangSmith, Phoenix) | Prompt debugging, traces, evals, dashboards | Captures prompt/response payloads and requires a backend/database |
-| **Ashline** | Zero proxy, zero payload, local JSONL + single Go CLI, feature-level attribution, deterministic savings rules & FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
+| **Ashline** | Zero proxy, zero payload, local JSONL + single Go CLI, feature-level attribution, daily-updated market intel (124+ models) & savings rules, FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
 
-## Free Daily LLM Pricing JSON API
+## Daily LLM Market Intelligence & Free Pricing API
 
-Ashline publishes a zero-auth static JSON feed refreshed daily across **124+ active text models** (OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral) with ETag caching, prompt caching rates, Batch API discounts, and dual-source verification:
+LLM pricing and model lineups change every week. Ashline's CLI automatically pulls a lightweight, read-only daily intelligence pack covering **124+ active text models** and **65+ curated upgrade/downgrade paths** across OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral (including prompt caching rates and Batch API discounts) — so your cost breakdown and savings advice stay current **without upgrading the CLI** (or pass `--offline` for strict zero-egress runs).
+
+The same zero-auth static JSON feed is free to consume directly:
 
 ```bash
 curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
