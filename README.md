@@ -39,7 +39,7 @@ Recommendations
            126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
 ```
 
-> **Status:** Phase 1 (`v0.2.0`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.2.1`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## Try It in 5 Seconds (No API Key Required)
 
@@ -236,13 +236,13 @@ curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
 | [`examples/`](examples/) | Zero-payload sample event logs (`demo.jsonl`) for instant local tryouts |
 | [`cli/`](cli/) | Go core CLI — local analyzer, pull-only intel cache, deterministic Tier 1/2 rules, FOCUS 1.5 CSV export |
 | [`sdks/python/`](sdks/python/) | Python thin SDK — context-scoped LLM call metadata probe |
-| [`docs/`](docs/) | Static landing page, production deployment recipes (K8s, Lambda, Cloud Run, OTel), and SEO files |
+| [`docs/`](docs/) | Static landing page, production deployment recipes (K8s, Lambda, Cloud Run, Azure, OTel), and SEO files |
 | [`scripts/`](scripts/) | Lightweight repository verification scripts |
 | [`.github/`](.github/) | GitHub Actions CI and release workflows |
 
 ## Documentation & Verify Locally
 
-- [docs/production-recipes.md](docs/production-recipes.md) — Production deployment recipes (K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, OTel Collector)
+- [docs/production-recipes.md](docs/production-recipes.md) — Production deployment recipes (K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, Azure, OTel Collector)
 - [CHANGELOG.md](CHANGELOG.md) — Release history (Keep a Changelog + SemVer)
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Local test commands, commit conventions, and PR guidelines
 - [SECURITY.md](SECURITY.md) — Zero-payload security guarantees and private vulnerability reporting

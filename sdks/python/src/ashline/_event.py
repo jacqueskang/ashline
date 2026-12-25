@@ -13,7 +13,7 @@ from typing import Any, TypeGuard
 
 SCHEMA_VERSION = "1"
 EVENT_MARKER = "event.v1"
-SDK_VERSION = "0.2.0"
+SDK_VERSION = "0.2.1"
 SDK_NAME = f"ashline-python/{SDK_VERSION}"
 DEFAULT_APP_ID = "default"
 DEFAULT_PROVIDER = "openai"

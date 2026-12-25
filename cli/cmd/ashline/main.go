@@ -15,7 +15,7 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
-var version = "0.2.0"
+var version = "0.2.1"
 
 const usageText = `Ashline CLI — local LLM cost attribution
 

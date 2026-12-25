@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-25
+
+### Added
+
+- **Go CLI Azure log envelope unwrapping**: Added support for unwrapping `resultDescription`, `ResultDescription`, `Message`, `Log`, and nested `properties` envelopes for Azure App Service, Container Apps, and Log Analytics / Application Insights.
+
+### Changed
+
+- **Progressive-disclosure landing page & explicit upstream filtering**: Reordered and simplified `docs/index.html`, and updated `docs/production-recipes.md` with explicit upstream `"ashline":"event.v1"` / `instrumentation_scope.name` filtering across Kubernetes, AWS Lambda, GCP Cloud Run, Azure (server-side Log Analytics KQL + Blob Storage), and OpenTelemetry (Collector `filter` processor + built-in `file` exporter without S3 dependency).
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
