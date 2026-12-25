@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -32,14 +33,20 @@ func ParseFormat(s string) (Format, error) {
 	}
 }
 
-// Write renders report to w in the selected format.
+// Write renders report to w in the selected format without ANSI colors.
 // FormatFocus requires per-event granularity and must be rendered via internal/focus.
 func Write(w io.Writer, report analyze.Report, format Format) error {
+	return WriteWithOptions(w, report, format, Options{Color: ColorNever})
+}
+
+// WriteWithOptions renders report to w in the selected format with optional rendering settings.
+// FormatJSON and FormatFocus never emit ANSI escape sequences even when ColorAlways is set.
+func WriteWithOptions(w io.Writer, report analyze.Report, format Format, opts Options) error {
 	switch format {
 	case FormatJSON:
 		return writeJSON(w, report)
 	case FormatTable:
-		return writeTable(w, report)
+		return writeTable(w, report, newPalette(resolveColor(w, opts.Color, os.Getenv)))
 	case FormatFocus:
 		return fmt.Errorf("format %q requires event-level input and must be rendered via focus.WriteCSV", format)
 	default:
@@ -53,7 +60,7 @@ func writeJSON(w io.Writer, report analyze.Report) error {
 	return enc.Encode(report)
 }
 
-func writeTable(w io.Writer, report analyze.Report) error {
+func writeTable(w io.Writer, report analyze.Report, p palette) error {
 	if report.Totals.Calls == 0 {
 		if _, err := fmt.Fprintf(w, "No valid usage events found in %s.\n", report.Source); err != nil {
 			return err
@@ -70,11 +77,11 @@ func writeTable(w io.Writer, report analyze.Report) error {
 
 	// Header metadata.
 	timeRange := formatTimeRange(report.TimeStart, report.TimeEnd)
-	fmt.Fprintf(&b, "Ashline Cost Attribution  |  %s\n", timeRange)
-	fmt.Fprintf(&b, "Source: %s  |  Grouped by: %s  |  Currency: %s\n",
-		report.Source, report.GroupBy, report.Currency)
+	fmt.Fprintf(&b, "%s\n", p.dim(fmt.Sprintf("Ashline Cost Attribution  |  %s", timeRange)))
+	fmt.Fprintf(&b, "%s\n", p.dim(fmt.Sprintf("Source: %s  |  Grouped by: %s  |  Currency: %s",
+		report.Source, report.GroupBy, report.Currency)))
 	if report.Intel != nil {
-		fmt.Fprintf(&b, "Intel: %s (%s)\n", report.Intel.PackVersion, report.Intel.Source)
+		fmt.Fprintf(&b, "%s\n", p.dim(fmt.Sprintf("Intel: %s (%s)", report.Intel.PackVersion, report.Intel.Source)))
 	}
 	b.WriteByte('\n')
 
@@ -99,29 +106,36 @@ func writeTable(w io.Writer, report analyze.Report) error {
 
 	// Render header line.
 	headerLine := formatTableRow(headers, widths, aligns)
-	b.WriteString(headerLine)
+	b.WriteString(p.bold(headerLine))
 	b.WriteByte('\n')
 
 	sep := strings.Repeat("-", len(headerLine))
-	b.WriteString(sep)
+	b.WriteString(p.dim(sep))
 	b.WriteByte('\n')
 
 	for _, row := range rows {
-		b.WriteString(formatTableRow(row, widths, aligns))
+		line := formatTableRow(row, widths, aligns)
+		if strings.Contains(line, "(unattributed)") {
+			line = p.amber(line)
+		}
+		b.WriteString(line)
 		b.WriteByte('\n')
 	}
 
-	b.WriteString(sep)
+	b.WriteString(p.dim(sep))
 	b.WriteByte('\n')
-	b.WriteString(formatTableRow(totalCells, widths, aligns))
+	b.WriteString(p.bold(formatTableRow(totalCells, widths, aligns)))
 	b.WriteByte('\n')
 
 	// Summary section.
-	b.WriteString("\nSummary\n")
+	b.WriteString("\n" + p.bold("Summary") + "\n")
 	outcomeSummary := fmt.Sprintf("errors: %s, timeouts: %s",
 		formatInt(report.Totals.Errors), formatInt(report.Totals.Timeouts))
 	if report.Totals.Cancelled > 0 {
 		outcomeSummary += fmt.Sprintf(", cancelled: %s", formatInt(report.Totals.Cancelled))
+	}
+	if report.Totals.Errors > 0 || report.Totals.Timeouts > 0 {
+		outcomeSummary = p.red(outcomeSummary)
 	}
 
 	unattrStr := formatUnattributed(report)
@@ -139,18 +153,25 @@ func writeTable(w io.Writer, report analyze.Report) error {
 	}
 
 	// Deterministic Tier 1 / Tier 2 recommendations.
-	b.WriteString("\nRecommendations\n")
+	b.WriteString("\n" + p.cyan("Recommendations") + "\n")
 	if len(report.Recommendations) == 0 {
 		b.WriteString("  No optimization opportunities detected in this dataset.\n")
 	} else {
 		for _, rec := range report.Recommendations {
-			fmt.Fprintf(&b, "  [Tier %d] %s", rec.Tier, rec.Title)
+			tierColor := p.green
+			if rec.Tier == 2 {
+				tierColor = p.amber
+			}
+			tierLabel := fmt.Sprintf("[Tier %d]", rec.Tier)
+			fmt.Fprintf(&b, "  %s %s", tierColor(tierLabel), rec.Title)
 			if rec.EstSavingsUSD != nil {
+				var save string
 				if rec.EstSavingsPct != nil {
-					fmt.Fprintf(&b, " (est. save %s / %.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
+					save = fmt.Sprintf("(est. save %s / %.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
 				} else {
-					fmt.Fprintf(&b, " (est. save %s)", formatCost(rec.EstSavingsUSD))
+					save = fmt.Sprintf("(est. save %s)", formatCost(rec.EstSavingsUSD))
 				}
+				fmt.Fprintf(&b, " %s", tierColor(save))
 			}
 			b.WriteByte('\n')
 			fmt.Fprintf(&b, "           %s\n", rec.Detail)

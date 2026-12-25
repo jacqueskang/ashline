@@ -106,6 +106,17 @@ func TestCLI_StdinAndEmptyInput(t *testing.T) {
 	if !strings.Contains(stdout.String(), "No valid usage events found in stdin.") {
 		t.Fatalf("unexpected empty output:\n%s", stdout.String())
 	}
+
+	// --color always placed after `-` must be accepted and emit ANSI escape codes.
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", "-", "--color", "always", "--offline"}, strings.NewReader(line), &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("stdin --color always exit=%d stderr=%s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "\x1b[") {
+		t.Fatalf("expected ANSI escape sequences with --color always:\n%q", stdout.String())
+	}
 }
 
 func TestCLI_ExitCodes(t *testing.T) {
@@ -124,6 +135,8 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"analyze", "--unknown"},
 		{"analyze", "--by", "invalid"},
 		{"analyze", "--format", "xml"},
+		{"analyze", "--color", "invalid"},
+		{"analyze", "--color"},
 		{"analyze", "--by"},
 		{"analyze", "--intel"},
 		{"analyze", "--intel-url"},

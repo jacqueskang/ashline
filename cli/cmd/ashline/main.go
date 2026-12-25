@@ -20,7 +20,7 @@ var version = "0.2.1"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--no-dedupe] [intel flags]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [intel flags]
   ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
   ashline version
   ashline help
@@ -29,6 +29,7 @@ Defaults:
   path     .ashline directory (recursive scan; supports .gz, cloud log envelopes & Ashline OTLP JSON; use "-" for stdin)
   --by     feature (comma-separated: feature, model, app_id, team, env)
   --format table
+  --color  auto (auto-detects TTY; respects NO_COLOR, CLICOLOR_FORCE, TERM=dumb)
 
 Filtering & retention:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
@@ -83,6 +84,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension(s): comma-separated feature, model, app_id, team, env")
 	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
+	colorStr := fs.String("color", string(render.ColorAuto), "color mode for table output: auto, always, or never")
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
@@ -112,6 +114,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 	format, err := render.ParseFormat(*formatStr)
+	if err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+		return 2
+	}
+	colorMode, err := render.ParseColorMode(*colorStr)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 2
@@ -188,7 +195,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	acc.SetScanStats(summary.SkippedLines, summary.IgnoredLines, summary.DuplicatesSkipped)
 	report := acc.Build()
-	if err := render.Write(stdout, report, format); err != nil {
+	if err := render.WriteWithOptions(stdout, report, format, render.Options{Color: colorMode}); err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to render output: %v\n", err)
 		return 1
 	}
@@ -225,7 +232,7 @@ func splitFlagsAndPositionals(args []string) (flagArgs, posArgs []string, err er
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "since", "until", "intel", "intel-url", "keep", "before":
+	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before":
 		return true
 	default:
 		return false
