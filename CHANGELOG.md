@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-25
+
+### Added
+
+- Zero-dependency ANSI terminal colors for `ashline analyze --format table` with automatic TTY detection, `NO_COLOR` / `CLICOLOR_FORCE` / `TERM=dumb` support, and `--color auto|always|never` flag.
+
+### Changed
+
+- Serve the daily model intelligence pack statically from `docs/intel/v1/models.json` via a pure-static GitHub Pages workflow (`pages.yml`), validated alongside `intel/models.v1.json` in `scripts/validate_schema.py`.
+
 ## [0.2.1] - 2026-12-25
 
 ### Added
