@@ -9,7 +9,7 @@
     avgOut: { sliderId: 'avgOutSlider', steps: [0, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000, 16000] },
   };
   const presets = {
-    coding: { models: ['claude-opus-5-6', 'claude-opus-5-5', 'gpt-5.4'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 50, reasoningPct: 85, reasoningEffort: 'high' },
+    coding: { models: ['claude-opus-4-5', 'claude-opus-4-6', 'claude-opus-5-6'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 50, reasoningPct: 85, reasoningEffort: 'high' },
     support: { models: ['claude-sonnet-4-6', 'gpt-5.4', 'claude-sonnet-5'], calls: 100000, avgIn: 4000, avgOut: 250, cache: 0, reasoningPct: 0, reasoningEffort: '' },
     rag: { models: ['gpt-4o-2024-08-06', 'gpt-4o', 'claude-opus-4-6'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 50, reasoningPct: 0, reasoningEffort: '' },
   };
@@ -323,13 +323,13 @@
     renderProviderComparison(result.provider_comparison || []);
     const tierOne = result.tier_one || [];
     const tierTwo = result.tier_two || [];
-    renderSavingsHighlight(tierOne, tierTwo, breakdown);
+    renderSavingsHighlight(tierOne, tierTwo);
     drawActionList(elements.tierOne, tierOne, 'No lower-risk savings rule is available for this workload.');
     drawActionList(elements.tierTwo, tierTwo, 'No cheaper downgrade candidate is listed for this model.');
     syncUrl();
   }
 
-  function renderSavingsHighlight(tierOne, tierTwo, breakdown) {
+  function renderSavingsHighlight(tierOne, tierTwo) {
     const pickBest = (list) => list
       .filter((rec) => Number.isFinite(rec.est_savings_usd) && rec.est_savings_usd > 0)
       .sort((a, b) => b.est_savings_usd - a.est_savings_usd)[0] || null;
@@ -344,22 +344,27 @@
       elements.savingsHighlight.classList.remove('is-effort');
       text(elements.savingsHighlightLabel, 'Potential savings discovered by Ashline');
       text(elements.savingsHighlightValue, `Up to ${money(bestOverall.est_savings_usd)} / mo (${money(bestOverall.est_savings_usd * 12)} / yr${pct})`);
+      let sub = '';
       if (bestT1 && bestT1 !== bestOverall) {
-        text(elements.savingsHighlightSub, `Top move: ${bestOverall.title}. Lower-risk Tier 1 alone saves ${money(bestT1.est_savings_usd)} / mo (${money(bestT1.est_savings_usd * 12)} / yr).`);
+        sub = `Top move: ${bestOverall.title}. Lower-risk Tier 1 alone saves ${money(bestT1.est_savings_usd)} / mo (${money(bestT1.est_savings_usd * 12)} / yr).`;
       } else if (bestT1) {
-        text(elements.savingsHighlightSub, `Lower-risk Tier 1 win: ${bestT1.title}.`);
+        sub = `Lower-risk Tier 1 win: ${bestT1.title}.`;
       } else {
-        text(elements.savingsHighlightSub, `Top candidate: ${bestOverall.title}.`);
+        sub = `Top candidate: ${bestOverall.title}.`;
       }
+      if (overthinkingRec) {
+        sub += ' Plus: evaluate lower reasoning effort to trim hidden thinking spend.';
+      }
+      text(elements.savingsHighlightSub, sub);
       return;
     }
 
-    if (overthinkingRec && breakdown.reasoning_output_usd > 0) {
+    if (overthinkingRec) {
       elements.savingsHighlight.hidden = false;
       elements.savingsHighlight.classList.add('is-effort');
       text(elements.savingsHighlightLabel, 'Optimization opportunity discovered by Ashline');
-      text(elements.savingsHighlightValue, `${money(breakdown.reasoning_output_usd)} / mo (${money(breakdown.reasoning_output_usd * 12)} / yr) in hidden thinking`);
-      text(elements.savingsHighlightSub, 'Ashline flagged high reasoning effort on this workload — lowering effort can cut this thinking spend.');
+      text(elements.savingsHighlightValue, 'Evaluate lower reasoning effort');
+      text(elements.savingsHighlightSub, 'High hidden thinking share detected — stepping down effort can reduce output spend after quality checks.');
       return;
     }
 
