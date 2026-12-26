@@ -3,6 +3,11 @@
 
   const DATA_URL = '../intel/v1/models.json';
   const MAX_SAFE_TOKENS = 100_000_000_000_000;
+  const VOLUME_SLIDERS = {
+    calls: { sliderId: 'callsSlider', steps: [0, 1000, 2000, 5000, 10000, 15000, 20000, 30000, 40000, 50000, 75000, 100000, 150000, 200000, 300000, 500000, 750000, 1000000, 1500000, 2000000, 3000000, 5000000, 10000000] },
+    avgIn: { sliderId: 'avgInSlider', steps: [0, 250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000, 12000, 16000, 20000, 32000, 50000, 64000, 100000, 128000, 200000] },
+    avgOut: { sliderId: 'avgOutSlider', steps: [0, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000, 16000] },
+  };
   const presets = {
     support: { models: ['gpt-4.1-mini', 'gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0, reasoningPct: 0, reasoningEffort: '' },
     rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-6', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10, reasoningPct: 0, reasoningEffort: '' },
@@ -31,7 +36,7 @@
   function initElements() {
     [
       'packMeta', 'loadError', 'retryLoad', 'calculatorForm', 'providerFilter', 'modelSelect',
-      'modelPriceHint', 'calls', 'avgIn', 'avgOut', 'cachePct', 'cacheValue',
+      'modelPriceHint', 'calls', 'callsSlider', 'avgIn', 'avgInSlider', 'avgOut', 'avgOutSlider', 'cachePct', 'cacheValue',
       'reasoningControls', 'reasoningPct', 'reasoningValue', 'reasoningEffortWrap', 'reasoningEffort',
       'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'annualCost',
       'uncachedCost', 'cachedCost', 'outputCost', 'reasoningCostRow', 'reasoningCost',
@@ -259,10 +264,32 @@
     elements.providerComparison.hidden = rows.length < 2;
   }
 
+  function nearestStepIndex(steps, value) {
+    let bestIdx = 0;
+    let bestDiff = Math.abs(steps[0] - value);
+    for (let i = 1; i < steps.length; i++) {
+      const diff = Math.abs(steps[i] - value);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  function syncVolumeSliders() {
+    for (const [inputId, cfg] of Object.entries(VOLUME_SLIDERS)) {
+      const slider = elements[cfg.sliderId];
+      slider.max = String(cfg.steps.length - 1);
+      slider.value = String(nearestStepIndex(cfg.steps, safeNumber(elements[inputId])));
+    }
+  }
+
   function updateCalculator(preferredEffort) {
     const model = elements.modelSelect.value;
     const spec = currentSpec();
     if (!spec || !hasPrices(spec)) return;
+    syncVolumeSliders();
     syncReasoningControls(spec, preferredEffort);
     const { calls, averageInput, averageOutput, cachePct, reasoningPct, reasoningEffort } = getInputs();
     const req = {
@@ -503,6 +530,12 @@
   function bindEvents() {
     document.querySelectorAll('[data-preset]').forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
     ['calls', 'avgIn', 'avgOut', 'cachePct', 'reasoningPct'].forEach((id) => elements[id].addEventListener('input', () => updateCalculator()));
+    for (const [inputId, cfg] of Object.entries(VOLUME_SLIDERS)) {
+      elements[cfg.sliderId].addEventListener('input', () => {
+        elements[inputId].value = String(cfg.steps[Number(elements[cfg.sliderId].value)] ?? 0);
+        updateCalculator();
+      });
+    }
     elements.reasoningEffort.addEventListener('change', () => updateCalculator());
     elements.providerFilter.addEventListener('change', () => populateModelSelect());
     elements.modelSelect.addEventListener('change', () => updateCalculator());

@@ -274,10 +274,10 @@ func TestEvaluateOmitsUnattributedScope(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var hasBatch, hasCache bool
+	var hasCache bool
 	for _, rec := range append(append([]recommend.Recommendation{}, got.TierOne...), got.TierTwo...) {
 		if rec.RuleID == recommend.RuleBatchAPI {
-			hasBatch = true
+			t.Fatalf("simulator must not emit batch_api for interactive default workload: %+v", rec)
 		}
 		if rec.RuleID == recommend.RulePromptCaching {
 			hasCache = true
@@ -286,8 +286,8 @@ func TestEvaluateOmitsUnattributedScope(t *testing.T) {
 			t.Fatalf("calculator recommendation leaked (unattributed) scope: %+v", rec)
 		}
 	}
-	if !hasBatch || !hasCache {
-		t.Fatalf("expected both batch and caching recommendations, got tier_one=%+v tier_two=%+v", got.TierOne, got.TierTwo)
+	if !hasCache {
+		t.Fatalf("expected caching recommendation, got tier_one=%+v tier_two=%+v", got.TierOne, got.TierTwo)
 	}
 }
 

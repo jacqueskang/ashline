@@ -146,7 +146,8 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 	}
 	breakdown.TotalUSD = breakdown.UncachedUSD + breakdown.CachedUSD + breakdown.OutputUSD
 
-	stream := false
+	// Simulator models interactive traffic; Batch API advice is reserved for real non-streaming CLI logs.
+	stream := true
 	ev := event.Event{
 		Provider: spec.Provider, Model: modelID, TokensIn: req.AvgIn, TokensOut: req.AvgOut,
 		TokensCached: &avgCached, IsStream: &stream,

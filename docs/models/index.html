@@ -109,12 +109,29 @@
         <select id="modelSelect" class="control" required disabled><option>Loading models…</option></select>
         <div id="modelPriceHint" class="field-hint"></div>
 
-        <div class="form-two-col">
-          <div><label class="field-label" for="calls">Monthly calls</label><input id="calls" class="control" type="number" min="0" step="1" inputmode="numeric" value="100000" /></div>
-          <div><label class="field-label" for="avgIn">Avg input tokens / call</label><input id="avgIn" class="control" type="number" min="0" step="1" inputmode="numeric" value="4000" /></div>
+        <div class="slider-field">
+          <div class="cache-label-row">
+            <label class="field-label" for="calls">Monthly calls</label>
+            <input id="calls" class="slider-num-input" type="number" min="0" step="1" inputmode="numeric" value="100000" />
+          </div>
+          <input id="callsSlider" class="range-control" type="range" min="0" max="22" step="1" value="11" aria-label="Monthly calls slider" />
         </div>
-        <label class="field-label" for="avgOut">Avg output tokens / call</label>
-        <input id="avgOut" class="control" type="number" min="0" step="1" inputmode="numeric" value="400" />
+
+        <div class="slider-field">
+          <div class="cache-label-row">
+            <label class="field-label" for="avgIn">Avg input tokens / call</label>
+            <input id="avgIn" class="slider-num-input" type="number" min="0" step="1" inputmode="numeric" value="4000" />
+          </div>
+          <input id="avgInSlider" class="range-control" type="range" min="0" max="19" step="1" value="7" aria-label="Average input tokens per call slider" />
+        </div>
+
+        <div class="slider-field">
+          <div class="cache-label-row">
+            <label class="field-label" for="avgOut">Avg output tokens / call</label>
+            <input id="avgOut" class="slider-num-input" type="number" min="0" step="1" inputmode="numeric" value="400" />
+          </div>
+          <input id="avgOutSlider" class="range-control" type="range" min="0" max="18" step="1" value="6" aria-label="Average output tokens per call slider" />
+        </div>
 
         <div class="cache-label-row"><label class="field-label" for="cachePct">Current prompt cache hit rate</label><output id="cacheValue" for="cachePct">0%</output></div>
         <input id="cachePct" class="range-control" type="range" min="0" max="90" step="1" value="0" />

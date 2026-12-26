@@ -38,6 +38,21 @@
 .form-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .cache-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .cache-label-row output { color: var(--cyan); font: 600 0.82rem var(--font-mono); }
+.slider-field { margin-top: 12px; }
+.slider-field .cache-label-row { align-items: center; margin-bottom: 4px; }
+.slider-field .field-label { margin: 0; }
+.slider-num-input {
+  width: 112px;
+  padding: 4px 8px;
+  text-align: right;
+  color: var(--cyan);
+  font: 600 0.8rem var(--font-mono);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 7px;
+  background: rgba(5, 8, 20, 0.72);
+  outline: none;
+}
+.slider-num-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12); }
 .range-control { display: block; width: 100%; accent-color: var(--cyan); }
 .token-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: rgba(5, 8, 20, 0.45); }
 .token-summary span { display: grid; gap: 4px; color: var(--dim); font-size: 0.72rem; }
