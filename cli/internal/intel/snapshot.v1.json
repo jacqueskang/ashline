@@ -1,9 +1,55 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T17:14:27Z",
+  "generated_at": "2026-12-26T17:58:31Z",
   "currency": "USD",
   "models": {
+    "azure/claude-haiku-4-5": {
+      "provider": "azure",
+      "tier": "mini",
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-haiku-4-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction",
+        "general"
+      ]
+    },
+    "azure/claude-opus-4-5": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-opus-4-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "best_for_tags": [
+        "reasoning",
+        "coding",
+        "long_context"
+      ]
+    },
     "azure/deepseek-v3.2": {
       "provider": "azure",
       "tier": "mini",
@@ -48,6 +94,74 @@
         "general",
         "multimodal",
         "coding"
+      ]
+    },
+    "azure/gpt-4.1": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 2.0,
+      "output_per_1m": 8.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4.1",
+      "region_scope": "global",
+      "supports_reasoning": false,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "coding",
+        "long_context",
+        "general"
+      ]
+    },
+    "azure/gpt-4.1-mini": {
+      "provider": "azure",
+      "tier": "mini",
+      "input_per_1m": 0.4,
+      "output_per_1m": 1.6,
+      "cached_input_per_1m": 0.1,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4.1-mini",
+      "region_scope": "global",
+      "supports_reasoning": false,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "extraction",
+        "coding",
+        "general"
+      ]
+    },
+    "azure/gpt-4.1-nano": {
+      "provider": "azure",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.025,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4.1-nano",
+      "region_scope": "global",
+      "supports_reasoning": false,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "classification",
+        "extraction"
       ]
     },
     "azure/gpt-4o": {
