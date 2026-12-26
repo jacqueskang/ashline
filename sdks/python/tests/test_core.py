@@ -489,6 +489,46 @@ class AshlineCoreTests(SDKTestCase):
         assert_valid_event(self, stdout_event)
         self.assertEqual(stdout_event["provider"], "mistral")
 
+    def test_record_reasoning_metadata_is_optional_and_zero_payload(self) -> None:
+        sentinel = "SCHEMA_SECRET_MUST_NEVER_BE_LOGGED_911"
+        ashline.record(
+            provider="openai",
+            model="o4-mini",
+            tokens_in=42,
+            tokens_out=12,
+            tokens_reasoning=8,
+            reasoning_effort="high",
+            uses_tools=True,
+            uses_structured_output=False,
+            log_path=self.log_path,
+        )
+        ashline.record(
+            provider="openai",
+            model="o4-mini",
+            tokens_in=42,
+            tokens_out=12,
+            uses_tools=False,
+            uses_structured_output=True,
+            log_path=self.log_path,
+        )
+        events = read_jsonl(self.log_path)
+        self.assertEqual(events[0]["tokens_reasoning"], 8)
+        self.assertEqual(events[0]["reasoning_effort"], "high")
+        self.assertIs(events[0]["uses_tools"], True)
+        self.assertIs(events[0]["uses_structured_output"], False)
+        self.assertNotIn("tokens_reasoning", events[1])
+        for event in events:
+            assert_valid_event(self, event)
+        self.assertNotIn(sentinel, self.log_path.read_text(encoding="utf-8"))
+        with self.assertRaises(TypeError):
+            ashline.record(
+                provider="openai",
+                model="o4-mini",
+                tokens_in=1,
+                tokens_out=1,
+                prompt=sentinel,
+            )
+
         with mock.patch("ashline._record.build_exporter", side_effect=RuntimeError("boom")):
             ashline.record(
                 provider="mistral",

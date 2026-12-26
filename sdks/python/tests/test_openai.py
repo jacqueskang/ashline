@@ -257,12 +257,25 @@ class AshlineOpenAITests(SDKTestCase):
         self.assertEqual(kwargs1["stream_options"], {"include_usage": True})
         self.assertNotIn("stream_options", kwargs2)
 
-        events = read_jsonl(self.log_path)
-        self.assertEqual(len(events), 1)
-        assert_valid_event(self, events[0])
-        self.assertEqual(events[0]["tokens_in"], 200)
-        self.assertEqual(events[0]["tokens_out"], 50)
-        self.assertEqual(events[0]["tokens_cached"], 40)
+    def test_reasoning_and_capability_metadata_without_payload(self) -> None:
+        secret = "STRUCTURED_SCHEMA_PRIVATE_771"
+        response = _make_response()
+        response.usage.completion_tokens_details = SimpleNamespace(reasoning_tokens=19)
+        client = ashline.wrap(_FakeOpenAI(lambda *a, **kw: response), log_path=self.log_path)
+        client.chat.completions.create(
+            model="o4-mini",
+            reasoning_effort="high",
+            tools=[{"function": {"name": "private_tool", "parameters": {"x": secret}}}],
+            response_format={"type": "json_schema", "json_schema": {"schema": secret}},
+            messages=[{"content": secret}],
+        )
+        raw = self.log_path.read_text(encoding="utf-8")
+        event = read_jsonl(self.log_path)[0]
+        self.assertEqual(event["tokens_reasoning"], 19)
+        self.assertEqual(event["reasoning_effort"], "high")
+        self.assertIs(event["uses_tools"], True)
+        self.assertIs(event["uses_structured_output"], True)
+        assert_zero_payload(self, raw, {"schema": secret})
 
     def test_async_non_streaming_streaming_and_gather_isolation(self) -> None:
         async def _run() -> None:

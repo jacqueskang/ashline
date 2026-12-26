@@ -41,6 +41,29 @@ def extract_chat_usage(obj: Any) -> UsageTuple | None:
     return prompt_tokens, completion_tokens, tokens_cached, None
 
 
+def _reasoning_details(usage: Any, *names: str) -> int | None:
+    for name in names:
+        details = getattr(usage, name, None)
+        value = getattr(details, "reasoning_tokens", None) if details is not None else None
+        if is_nonneg_int(value):
+            return value
+    return None
+
+
+def extract_chat_reasoning_tokens(obj: Any) -> int | None:
+    usage = getattr(obj, "usage", None) if obj is not None else None
+    return _reasoning_details(usage, "completion_tokens_details") if usage is not None else None
+
+
+def extract_responses_reasoning_tokens(obj: Any) -> int | None:
+    usage = getattr(obj, "usage", None) if obj is not None else None
+    return _reasoning_details(usage, "output_tokens_details") if usage is not None else None
+
+
+def extract_chat_chunk_reasoning_tokens(chunk: Any) -> int | None:
+    return extract_chat_reasoning_tokens(chunk)
+
+
 def extract_responses_usage(obj: Any) -> UsageTuple | None:
     """Extract (tokens_in, tokens_out, tokens_cached, None) from an OpenAI Responses object."""
     if obj is None:
@@ -72,6 +95,10 @@ def _extract_responses_chunk_usage(chunk: Any) -> UsageTuple | None:
     return extract_responses_usage(getattr(chunk, "response", None))
 
 
+def _extract_responses_chunk_reasoning_tokens(chunk: Any) -> int | None:
+    return extract_responses_reasoning_tokens(getattr(chunk, "response", None))
+
+
 class _SyncCompletionsProxy:
     def __init__(self, completions: Any, config: _WrapConfig) -> None:
         self._ashline_completions = completions
@@ -81,6 +108,7 @@ class _SyncCompletionsProxy:
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
             is_async=False,
+            reasoning_extractor=extract_chat_reasoning_tokens,
         )
 
     def create(self, *args: Any, **kwargs: Any) -> Any:
@@ -96,6 +124,8 @@ class _SyncCompletionsProxy:
             wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion response",
+            reasoning_extractor=extract_chat_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -108,8 +138,11 @@ class _SyncCompletionsProxy:
             is_stream=False,
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion parse response",
+            reasoning_extractor=extract_chat_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     def __getattr__(self, name: str) -> Any:
@@ -125,6 +158,7 @@ class _AsyncCompletionsProxy:
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
             is_async=True,
+            reasoning_extractor=extract_chat_reasoning_tokens,
         )
 
     async def create(self, *args: Any, **kwargs: Any) -> Any:
@@ -140,6 +174,8 @@ class _AsyncCompletionsProxy:
             wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion response",
+            reasoning_extractor=extract_chat_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     async def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -152,8 +188,11 @@ class _AsyncCompletionsProxy:
             is_stream=False,
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion parse response",
+            reasoning_extractor=extract_chat_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     def __getattr__(self, name: str) -> Any:
@@ -169,6 +208,7 @@ class _SyncResponsesProxy:
             extract_usage=_extract_responses_chunk_usage,
             extract_model=_extract_responses_chunk_model,
             is_async=False,
+            reasoning_extractor=_extract_responses_chunk_reasoning_tokens,
         )
 
     def create(self, *args: Any, **kwargs: Any) -> Any:
@@ -184,6 +224,8 @@ class _SyncResponsesProxy:
             wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses API response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses API response",
+            reasoning_extractor=extract_responses_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -196,8 +238,11 @@ class _SyncResponsesProxy:
             is_stream=False,
             extract_usage=extract_responses_usage,
             extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses parse response",
+            reasoning_extractor=extract_responses_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     def stream(self, *args: Any, **kwargs: Any) -> Any:
@@ -209,6 +254,8 @@ class _SyncResponsesProxy:
             is_async=False,
             final_attr="get_final_response",
             extract_usage=extract_responses_usage,
+            request_metadata=kwargs,
+            reasoning_extractor=extract_responses_reasoning_tokens,
             label="openai responses",
         )
 
@@ -225,6 +272,7 @@ class _AsyncResponsesProxy:
             extract_usage=_extract_responses_chunk_usage,
             extract_model=_extract_responses_chunk_model,
             is_async=True,
+            reasoning_extractor=_extract_responses_chunk_reasoning_tokens,
         )
 
     async def create(self, *args: Any, **kwargs: Any) -> Any:
@@ -240,6 +288,8 @@ class _AsyncResponsesProxy:
             wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses API response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses API response",
+            reasoning_extractor=extract_responses_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     async def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -252,8 +302,11 @@ class _AsyncResponsesProxy:
             is_stream=False,
             extract_usage=extract_responses_usage,
             extract_model=extract_model,
+            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses parse response",
+            reasoning_extractor=extract_responses_reasoning_tokens,
+            request_metadata=kwargs,
         )
 
     def stream(self, *args: Any, **kwargs: Any) -> Any:
@@ -266,6 +319,8 @@ class _AsyncResponsesProxy:
             final_attr="get_final_response",
             extract_usage=extract_responses_usage,
             label="openai responses",
+            request_metadata=kwargs,
+            reasoning_extractor=extract_responses_reasoning_tokens,
         )
 
     def __getattr__(self, name: str) -> Any:

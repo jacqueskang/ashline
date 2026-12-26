@@ -41,6 +41,19 @@ var (
 	}
 )
 
+var eventOTLPKeys = map[string]struct{}{
+	"ashline": {}, "ashline.event_id": {}, "ashline.app_id": {}, "ashline.provider": {}, "ashline.model": {},
+	"ashline.feature": {}, "ashline.team": {}, "ashline.env": {}, "ashline.session_id": {},
+	"ashline.latency_ms": {}, "ashline.status_code": {}, "ashline.retry_count": {}, "ashline.is_stream": {},
+	"ashline.outcome_status": {}, "ashline.sdk": {}, "ashline.tokens_reasoning": {}, "ashline.reasoning_effort": {},
+	"ashline.uses_tools": {}, "ashline.uses_structured_output": {},
+	"ashline.marker":       {},
+	"gen_ai.provider.name": {}, "gen_ai.response.model": {}, "gen_ai.usage.input_tokens": {},
+	"gen_ai.usage.output_tokens": {}, "gen_ai.usage.cache_read.input_tokens": {},
+	"gen_ai.usage.cache_creation.input_tokens": {}, "gen_ai.usage.reasoning_tokens": {},
+	"gen_ai.request.reasoning_effort": {},
+}
+
 type otlpPayload struct {
 	ResourceSpans []otlpResourceSpans `json:"resourceSpans"`
 	ResourceLogs  []otlpResourceLogs  `json:"resourceLogs"`
@@ -199,7 +212,7 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 					ignored++
 					continue
 				}
-				if hasForbidden {
+				if hasForbidden || hasUnknownOTLPAttrs(attrs) {
 					skipped++
 					continue
 				}
@@ -236,7 +249,7 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 					ignored++
 					continue
 				}
-				if hasForbidden {
+				if hasForbidden || hasUnknownOTLPAttrs(attrs) {
 					skipped++
 					continue
 				}
@@ -255,6 +268,15 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 	}
 
 	return events, skipped, ignored
+}
+
+func hasUnknownOTLPAttrs(attrs map[string]otlpAnyVal) bool {
+	for key := range attrs {
+		if _, ok := eventOTLPKeys[key]; !ok {
+			return true
+		}
+	}
+	return false
 }
 
 func isAshlineOTLP(scopeName string, attrs map[string]otlpAnyVal) bool {
@@ -366,6 +388,19 @@ func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID s
 	if ev.TokensCacheWrite, err = optOTLPNonNegInt(attrs, "gen_ai.usage.cache_creation.input_tokens"); err != nil {
 		return ev, err
 	}
+	ev.TokensReasoning, err = firstOTLPNonNegInt(attrs, "gen_ai.usage.reasoning_tokens", "ashline.tokens_reasoning")
+	if err != nil {
+		return ev, err
+	}
+	ev.ReasoningEffort = firstOTLPStringOpt(attrs, 32, "gen_ai.request.reasoning_effort", "ashline.reasoning_effort")
+	ev.UsesTools, err = optOTLPBool(attrs, "ashline.uses_tools")
+	if err != nil {
+		return ev, err
+	}
+	ev.UsesStructuredOutput, err = optOTLPBool(attrs, "ashline.uses_structured_output")
+	if err != nil {
+		return ev, err
+	}
 
 	ev.Feature = optOTLPString(attrs, "ashline.feature", 128)
 	ev.Team = optOTLPString(attrs, "ashline.team", 128)
@@ -464,6 +499,36 @@ func optOTLPNonNegInt(attrs map[string]otlpAnyVal, key string) (*int64, error) {
 		return nil, fmt.Errorf("negative %s", key)
 	}
 	return &n, nil
+}
+
+func firstOTLPNonNegInt(attrs map[string]otlpAnyVal, keys ...string) (*int64, error) {
+	for _, key := range keys {
+		if _, ok := attrs[key]; ok {
+			return optOTLPNonNegInt(attrs, key)
+		}
+	}
+	return nil, nil
+}
+
+func firstOTLPStringOpt(attrs map[string]otlpAnyVal, maxLen int, keys ...string) *string {
+	for _, key := range keys {
+		if value := optOTLPString(attrs, key, maxLen); value != nil {
+			return value
+		}
+	}
+	return nil
+}
+
+func optOTLPBool(attrs map[string]otlpAnyVal, key string) (*bool, error) {
+	value, ok := attrs[key]
+	if !ok {
+		return nil, nil
+	}
+	if value.BoolValue == nil {
+		return nil, fmt.Errorf("invalid %s", key)
+	}
+	b := *value.BoolValue
+	return &b, nil
 }
 
 func validLen(s string, minLen, maxLen int) bool {

@@ -77,6 +77,25 @@
       "minimum": 0,
       "description": "Input tokens written to prompt cache (e.g., Anthropic cache creation)."
     },
+    "tokens_reasoning": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Reasoning/thinking tokens reported by the provider."
+    },
+    "reasoning_effort": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "Requested reasoning effort level, if provided."
+    },
+    "uses_tools": {
+      "type": "boolean",
+      "description": "Whether the request included one or more tool/function definitions (definition content is never recorded)."
+    },
+    "uses_structured_output": {
+      "type": "boolean",
+      "description": "Whether the request enabled a structured output constraint (schema/content is never recorded)."
+    },
     "feature": {
       "type": "string",
       "minLength": 1,

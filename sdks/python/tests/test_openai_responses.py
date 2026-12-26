@@ -133,3 +133,22 @@ class AshlineOpenAIResponsesTests(SDKTestCase):
         self.assertEqual(events[2]["model"], "gpt-5")
         self.assertEqual(events[3]["model"], "gpt-5-nano")
         self.assertEqual(events[4]["status_code"], 503)
+
+    def test_responses_reasoning_metadata_and_structured_output_detection(self) -> None:
+        response = _make_responses_object()
+        response.usage.output_tokens_details = SimpleNamespace(reasoning_tokens=23)
+        client = ashline.wrap(
+            _FakeOpenAI(responses_handler=lambda *a, **kw: response), log_path=self.log_path
+        )
+        client.responses.create(
+            model="o3-mini",
+            reasoning={"effort": "xhigh"},
+            text={"format": {"type": "json_schema", "schema": {"secret": "do-not-log"}}},
+            input="private input",
+        )
+        raw = self.log_path.read_text(encoding="utf-8")
+        event = read_jsonl(self.log_path)[0]
+        self.assertEqual(event["tokens_reasoning"], 23)
+        self.assertEqual(event["reasoning_effort"], "xhigh")
+        self.assertIs(event["uses_structured_output"], True)
+        assert_zero_payload(self, raw, {"schema": "do-not-log", "input": "private input"})

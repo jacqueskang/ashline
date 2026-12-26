@@ -1,6 +1,7 @@
 package event
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -82,6 +83,11 @@ func TestParseLine_ValidationEdges(t *testing.T) {
 		{"unknown field response", base + `,"response":"secret"}`, true},
 		{"unknown field api_key", base + `,"api_key":"sk-123"}`, true},
 		{"null optional feature", base + `,"feature":null}`, true},
+		{"new metadata valid", base + `,"tokens_reasoning":7,"reasoning_effort":"high","uses_tools":true,"uses_structured_output":false}`, false},
+		{"negative reasoning tokens", base + `,"tokens_reasoning":-1}`, true},
+		{"reasoning effort too long", base + `,"reasoning_effort":"` + strings.Repeat("h", 33) + `"}`, true},
+		{"tools must be boolean", base + `,"uses_tools":"true"}`, true},
+		{"structured output must be boolean", base + `,"uses_structured_output":null}`, true},
 		{"empty optional feature", base + `,"feature":""}`, true},
 		{"max length feature ok", base + `,"feature":"` + strings.Repeat("a", 128) + `"}`, false},
 		{"too long feature", base + `,"feature":"` + strings.Repeat("a", 129) + `"}`, true},
@@ -118,6 +124,37 @@ func TestParseLine_ValidationEdges(t *testing.T) {
 				t.Fatalf("unexpected error for %s: %v", tc.name, err)
 			}
 		})
+	}
+
+	parsed, err := ParseLine([]byte(base + `,"tokens_reasoning":7,"reasoning_effort":"high","uses_tools":true,"uses_structured_output":false}`))
+	if err != nil {
+		t.Fatalf("parse new metadata: %v", err)
+	}
+	if parsed.TokensReasoning == nil || *parsed.TokensReasoning != 7 || parsed.ReasoningEffort == nil || *parsed.ReasoningEffort != "high" || parsed.UsesTools == nil || !*parsed.UsesTools || parsed.UsesStructuredOutput == nil || *parsed.UsesStructuredOutput {
+		t.Fatalf("new metadata not mapped: %+v", parsed)
+	}
+	encoded, err := json.Marshal(parsed)
+	if err != nil || strings.Contains(string(encoded), "prompt") {
+		t.Fatalf("event serialization exposed unexpected data: %s (%v)", encoded, err)
+	}
+}
+
+func TestParseLine_OptionalReasoningMetadata(t *testing.T) {
+	base := `{"schema_version":"1","event_id":"reasoning","ts":"2026-12-23T15:30:00Z","app_id":"app","provider":"openai","model":"o4-mini","tokens_in":4,"tokens_out":3}`
+	minimal, err := ParseLine([]byte(base))
+	if err != nil {
+		t.Fatalf("minimal event should still parse: %v", err)
+	}
+	if minimal.TokensReasoning != nil || minimal.ReasoningEffort != nil || minimal.UsesTools != nil || minimal.UsesStructuredOutput != nil {
+		t.Fatalf("new fields should be optional: %+v", minimal)
+	}
+	base = strings.TrimSuffix(base, "}")
+	full, err := ParseLine([]byte(base + `,"tokens_reasoning":2,"reasoning_effort":"high","uses_tools":true,"uses_structured_output":false}`))
+	if err != nil {
+		t.Fatalf("new fields should parse: %v", err)
+	}
+	if full.TokensReasoning == nil || *full.TokensReasoning != 2 || full.ReasoningEffort == nil || *full.ReasoningEffort != "high" || full.UsesTools == nil || !*full.UsesTools || full.UsesStructuredOutput == nil || *full.UsesStructuredOutput {
+		t.Fatalf("new fields were not mapped correctly: %+v", full)
 	}
 }
 

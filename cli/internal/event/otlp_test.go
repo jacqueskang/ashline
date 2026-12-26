@@ -100,3 +100,23 @@ func TestScanEvents_OTLPZeroPayloadAndValidation(t *testing.T) {
 		t.Fatalf("expected 1 valid (ok1:s1) and 3 skipped, got len=%d stats=%+v", len(got), stats)
 	}
 }
+
+func TestParseOTLPLine_ReasoningMetadata(t *testing.T) {
+	line := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r1","spanId":"s1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"gen_ai.usage.reasoning_tokens","value":{"intValue":12}},{"key":"gen_ai.request.reasoning_effort","value":{"stringValue":"high"}},{"key":"ashline.uses_tools","value":{"boolValue":true}},{"key":"ashline.uses_structured_output","value":{"boolValue":false}}]}]}]}]}`
+	events, skipped, ignored := ParseOTLPLine([]byte(line))
+	if skipped != 0 || ignored != 0 || len(events) != 1 {
+		t.Fatalf("unexpected parse result: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	}
+	ev := events[0]
+	if ev.TokensReasoning == nil || *ev.TokensReasoning != 12 || ev.ReasoningEffort == nil || *ev.ReasoningEffort != "high" || ev.UsesTools == nil || !*ev.UsesTools || ev.UsesStructuredOutput == nil || *ev.UsesStructuredOutput {
+		t.Fatalf("unexpected reasoning metadata: %+v", ev)
+	}
+}
+
+func TestParseOTLPLine_UnknownAttributeIgnoredSafely(t *testing.T) {
+	line := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r2","spanId":"s2","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"ashline.uses_tools","value":{"stringValue":"not-bool"}}]}]}]}]}`
+	events, skipped, ignored := ParseOTLPLine([]byte(line))
+	if len(events) != 0 || skipped != 1 || ignored != 0 {
+		t.Fatalf("invalid optional attribute should reject Ashline event: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	}
+}

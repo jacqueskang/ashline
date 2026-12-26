@@ -198,6 +198,10 @@ class PluggableExporterTests(SDKTestCase):
                 tokens_out=200,
                 tokens_cached=400,
                 tokens_cache_write=150,
+                tokens_reasoning=120,
+                reasoning_effort="high",
+                uses_tools=True,
+                uses_structured_output=False,
                 latency_ms=250,
                 status_code=200,
                 retry_count=1,
@@ -234,6 +238,10 @@ class PluggableExporterTests(SDKTestCase):
 
         s1 = spans[1]
         self.assertEqual(s1.attributes["gen_ai.usage.cache_creation.input_tokens"], 150)
+        self.assertEqual(s1.attributes["gen_ai.usage.reasoning_tokens"], 120)
+        self.assertEqual(s1.attributes["gen_ai.request.reasoning_effort"], "high")
+        self.assertIs(s1.attributes["ashline.uses_tools"], True)
+        self.assertIs(s1.attributes["ashline.uses_structured_output"], False)
         self.assertEqual(s1.attributes["ashline.latency_ms"], 250)
         self.assertEqual(s1.attributes["ashline.status_code"], 200)
         self.assertEqual(s1.attributes["ashline.retry_count"], 1)

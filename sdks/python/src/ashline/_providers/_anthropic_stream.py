@@ -68,6 +68,7 @@ class _AnthropicStreamState:
         "_cache_read",
         "_cache_write",
         "_finalized",
+        "_request_metadata",
     )
 
     def __init__(
@@ -86,6 +87,7 @@ class _AnthropicStreamState:
         self._cache_read: int | None = None
         self._cache_write: int | None = None
         self._finalized = False
+        self._request_metadata: Mapping[str, Any] | None = None
 
     def _merge_usage(self, usage: Any) -> None:
         uncached_in, output_tokens, cache_read, cache_write = extract_anthropic_usage_fields(usage)
@@ -147,6 +149,7 @@ class _AnthropicStreamState:
             tokens_cache_write=tokens_cache_write,
             is_stream=True,
             outcome_status="success",
+            request_metadata=self._request_metadata,
         )
 
     def finalize_error(self, exc: BaseException, outcome_status: str) -> None:

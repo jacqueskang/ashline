@@ -33,6 +33,58 @@ def clean_str(value: Any, max_len: int) -> str | None:
     return None
 
 
+def extract_reasoning_effort(request: Mapping[str, Any]) -> str | None:
+    """Read only the reasoning effort scalar, never traversing arbitrary request payloads."""
+    value: Any = request.get("reasoning_effort")
+    if value is None:
+        reasoning = request.get("reasoning")
+        if isinstance(reasoning, Mapping):
+            value = reasoning.get("effort")
+    if value is None:
+        text = request.get("text")
+        if isinstance(text, Mapping):
+            fmt = text.get("format")
+            if isinstance(fmt, Mapping):
+                value = fmt.get("reasoning_effort")
+    return clean_str(value, 32)
+
+
+def request_uses_tools(request: Mapping[str, Any]) -> bool | None:
+    """Return tool presence using container truthiness only; never inspect definitions."""
+    for key in ("tools", "functions"):
+        try:
+            if key in request:
+                value = request[key]
+                if isinstance(value, (list, tuple, dict, str)):
+                    return len(value) > 0
+                return bool(value)
+        except Exception:
+            return None
+    return None
+
+
+def request_uses_structured_output(request: Mapping[str, Any]) -> bool | None:
+    """Detect structured-output mode without reading schemas or their contents."""
+    for key in ("response_format", "response_schema"):
+        try:
+            if key not in request:
+                continue
+            value = request[key]
+            if key == "response_format" and isinstance(value, Mapping):
+                fmt_type = value.get("type")
+                return isinstance(fmt_type, str) and fmt_type not in ("text", "plain_text")
+            return bool(value)
+        except Exception:
+            return None
+    text = request.get("text")
+    if isinstance(text, Mapping):
+        fmt = text.get("format")
+        if isinstance(fmt, Mapping):
+            fmt_type = fmt.get("type")
+            return isinstance(fmt_type, str) and fmt_type not in ("text", "plain_text")
+    return None
+
+
 def normalize_provider(value: str | None) -> str:
     """Return a schema-compliant normalized provider identifier."""
     if isinstance(value, str):
@@ -109,6 +161,10 @@ def build_event(
     tokens_out: int,
     tokens_cached: int | None = None,
     tokens_cache_write: int | None = None,
+    tokens_reasoning: int | None = None,
+    reasoning_effort: str | None = None,
+    uses_tools: bool | None = None,
+    uses_structured_output: bool | None = None,
     latency_ms: int | None = None,
     status_code: int | None = None,
     retry_count: int | None = None,
@@ -141,6 +197,15 @@ def build_event(
         event["tokens_cached"] = tokens_cached
     if is_nonneg_int(tokens_cache_write):
         event["tokens_cache_write"] = tokens_cache_write
+    if is_nonneg_int(tokens_reasoning):
+        event["tokens_reasoning"] = tokens_reasoning
+    effort = clean_str(reasoning_effort, 32)
+    if effort is not None:
+        event["reasoning_effort"] = effort
+    if isinstance(uses_tools, bool):
+        event["uses_tools"] = uses_tools
+    if isinstance(uses_structured_output, bool):
+        event["uses_structured_output"] = uses_structured_output
 
     feature = clean_str(ctx.get("feature"), 128)
     if feature is not None:

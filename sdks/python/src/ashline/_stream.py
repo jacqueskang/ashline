@@ -13,6 +13,9 @@ from ._core import (
     ModelExtractor,
     UsageExtractor,
     UsageTuple,
+    _request_reasoning_effort,
+    _request_uses_structured_output,
+    _request_uses_tools,
     _WrapConfig,
     safe_emit_event,
     safe_emit_exception,
@@ -39,10 +42,14 @@ class _UsageStreamState:
         "_start_ns",
         "_model",
         "_usage",
+        "_tokens_reasoning",
         "_finalized",
         "_extract_usage",
         "_extract_model",
         "_missing_msg",
+        "_reasoning_extractor",
+        "_last_chunk",
+        "_request_metadata",
     )
 
     def __init__(
@@ -54,6 +61,8 @@ class _UsageStreamState:
         *,
         extract_usage: UsageExtractor,
         extract_model: ModelExtractor,
+        reasoning_extractor: Callable[[Any], int | None] | None = None,
+        request_metadata: Mapping[str, Any] | None = None,
         missing_msg: str = "ashline: streaming response ended without usage; skipping event",
     ) -> None:
         self._config = config
@@ -61,10 +70,14 @@ class _UsageStreamState:
         self._start_ns = start_ns
         self._model = request_model
         self._usage: UsageTuple | None = None
+        self._tokens_reasoning: int | None = None
         self._finalized = False
         self._extract_usage = extract_usage
         self._extract_model = extract_model
         self._missing_msg = missing_msg
+        self._reasoning_extractor = reasoning_extractor
+        self._last_chunk = None
+        self._request_metadata = request_metadata
 
     def observe(self, chunk: Any) -> None:
         try:
@@ -74,6 +87,11 @@ class _UsageStreamState:
             usage = self._extract_usage(chunk)
             if usage is not None:
                 self._usage = usage
+            if self._reasoning_extractor is not None:
+                reasoning = self._reasoning_extractor(chunk)
+                if reasoning is not None:
+                    self._tokens_reasoning = reasoning
+            self._last_chunk = chunk
         except Exception:
             logger.debug("ashline: failed to inspect stream chunk", exc_info=True)
 
@@ -96,6 +114,11 @@ class _UsageStreamState:
             tokens_cache_write=tokens_cache_write,
             is_stream=True,
             outcome_status="success",
+            tokens_reasoning=self._tokens_reasoning,
+            request_metadata=self._request_metadata,
+            reasoning_effort=_request_reasoning_effort(self._request_metadata),
+            uses_tools=_request_uses_tools(self._request_metadata),
+            uses_structured_output=_request_uses_structured_output(self._request_metadata),
         )
 
     def finalize_error(self, exc: BaseException, outcome_status: str) -> None:
@@ -111,6 +134,7 @@ class _UsageStreamState:
             exc=exc,
             outcome_status=outcome_status,
             usage=self._usage,
+            tokens_reasoning=self._tokens_reasoning,
         )
 
 
@@ -251,24 +275,45 @@ def make_stream_wrapper(
     is_async: bool,
     state_factory: Callable[[_WrapConfig, Mapping[str, str], int, str | None], _StreamObserver]
     | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
+    request_metadata: Mapping[str, Any] | None = None,
 ) -> Callable[[Any, Mapping[str, str], int, str | None], Any]:
     """Return a stream-wrapping callback compatible with ``invoke_sync`` / ``invoke_async``."""
 
     def _wrap(
         response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
     ) -> Any:
-        state: _StreamObserver = (
-            state_factory(config, ctx, start_ns, request_model)
-            if state_factory is not None
-            else _UsageStreamState(
+        if state_factory is not None:
+            state = state_factory(config, ctx, start_ns, request_model)
+            if hasattr(state, "_request_metadata"):
+                state._request_metadata = request_metadata
+        else:
+            state = _UsageStreamState(
                 config,
                 ctx,
                 start_ns,
                 request_model,
                 extract_usage=extract_usage,
                 extract_model=extract_model,
+                request_metadata=request_metadata,
+                reasoning_extractor=reasoning_extractor,
             )
-        )
         return _AsyncStreamProxy(response, state) if is_async else _SyncStreamProxy(response, state)
 
     return _wrap
+
+
+def attach_stream_metadata(
+    stream_proxy: Any,
+    *,
+    request_metadata: Mapping[str, Any] | None,
+    reasoning_extractor: Callable[[Any], int | None] | None,
+) -> None:
+    """Attach whitelisted request selectors to the usage observer after proxy creation."""
+    state = getattr(stream_proxy, "_ashline_state", None)
+    if state is not None and hasattr(state, "_request_metadata"):
+        state._request_metadata = request_metadata
+    if isinstance(state, _UsageStreamState):
+        state._reasoning_extractor = reasoning_extractor
+    elif state is not None and hasattr(state, "_reasoning_extractor"):
+        state._reasoning_extractor = reasoning_extractor

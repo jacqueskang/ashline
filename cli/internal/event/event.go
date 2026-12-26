@@ -37,53 +37,61 @@ var (
 
 // Event represents a validated metadata-only Ashline usage event (v1).
 type Event struct {
-	SchemaVersion    string
-	EventID          string
-	TS               time.Time
-	AppID            string
-	Provider         string
-	Model            string
-	TokensIn         int64
-	TokensOut        int64
-	TokensCached     *int64
-	TokensCacheWrite *int64
-	Feature          *string
-	Team             *string
-	Env              *string
-	SessionID        *string
-	LatencyMS        *int64
-	StatusCode       *int
-	RetryCount       *int64
-	IsStream         *bool
-	OutcomeStatus    *string
-	SDK              *string
+	SchemaVersion        string
+	EventID              string
+	TS                   time.Time
+	AppID                string
+	Provider             string
+	Model                string
+	TokensIn             int64
+	TokensOut            int64
+	TokensCached         *int64
+	TokensCacheWrite     *int64
+	TokensReasoning      *int64
+	ReasoningEffort      *string
+	UsesTools            *bool
+	UsesStructuredOutput *bool
+	Feature              *string
+	Team                 *string
+	Env                  *string
+	SessionID            *string
+	LatencyMS            *int64
+	StatusCode           *int
+	RetryCount           *int64
+	IsStream             *bool
+	OutcomeStatus        *string
+	SDK                  *string
 }
 
 // rawEvent mirrors schema/event.v1.json properties exactly so
 // json.Decoder.DisallowUnknownFields rejects any unexpected keys
 // (such as prompt, response, messages, or api_key).
 type rawEvent struct {
-	Ashline          json.RawMessage `json:"ashline"`
-	SchemaVersion    json.RawMessage `json:"schema_version"`
-	EventID          json.RawMessage `json:"event_id"`
-	TS               json.RawMessage `json:"ts"`
-	AppID            json.RawMessage `json:"app_id"`
-	Provider         json.RawMessage `json:"provider"`
-	Model            json.RawMessage `json:"model"`
-	TokensIn         json.RawMessage `json:"tokens_in"`
-	TokensOut        json.RawMessage `json:"tokens_out"`
-	TokensCached     json.RawMessage `json:"tokens_cached"`
-	TokensCacheWrite json.RawMessage `json:"tokens_cache_write"`
-	Feature          json.RawMessage `json:"feature"`
-	Team             json.RawMessage `json:"team"`
-	Env              json.RawMessage `json:"env"`
-	SessionID        json.RawMessage `json:"session_id"`
-	LatencyMS        json.RawMessage `json:"latency_ms"`
-	StatusCode       json.RawMessage `json:"status_code"`
-	RetryCount       json.RawMessage `json:"retry_count"`
-	IsStream         json.RawMessage `json:"is_stream"`
-	OutcomeStatus    json.RawMessage `json:"outcome_status"`
-	SDK              json.RawMessage `json:"sdk"`
+	Ashline              json.RawMessage `json:"ashline"`
+	SchemaVersion        json.RawMessage `json:"schema_version"`
+	EventID              json.RawMessage `json:"event_id"`
+	TS                   json.RawMessage `json:"ts"`
+	AppID                json.RawMessage `json:"app_id"`
+	Provider             json.RawMessage `json:"provider"`
+	Model                json.RawMessage `json:"model"`
+	TokensIn             json.RawMessage `json:"tokens_in"`
+	TokensOut            json.RawMessage `json:"tokens_out"`
+	TokensCached         json.RawMessage `json:"tokens_cached"`
+	TokensCacheWrite     json.RawMessage `json:"tokens_cache_write"`
+	TokensReasoning      json.RawMessage `json:"tokens_reasoning"`
+	ReasoningEffort      json.RawMessage `json:"reasoning_effort"`
+	UsesTools            json.RawMessage `json:"uses_tools"`
+	UsesStructuredOutput json.RawMessage `json:"uses_structured_output"`
+	Feature              json.RawMessage `json:"feature"`
+	Team                 json.RawMessage `json:"team"`
+	Env                  json.RawMessage `json:"env"`
+	SessionID            json.RawMessage `json:"session_id"`
+	LatencyMS            json.RawMessage `json:"latency_ms"`
+	StatusCode           json.RawMessage `json:"status_code"`
+	RetryCount           json.RawMessage `json:"retry_count"`
+	IsStream             json.RawMessage `json:"is_stream"`
+	OutcomeStatus        json.RawMessage `json:"outcome_status"`
+	SDK                  json.RawMessage `json:"sdk"`
 }
 
 // ParseResult holds validated events and the count of skipped invalid lines.
@@ -213,6 +221,22 @@ func ParseLine(line []byte) (Event, error) {
 		return ev, err
 	}
 	ev.TokensCacheWrite, err = decodeOptionalInt("tokens_cache_write", raw.TokensCacheWrite, 0)
+	if err != nil {
+		return ev, err
+	}
+	ev.TokensReasoning, err = decodeOptionalInt("tokens_reasoning", raw.TokensReasoning, 0)
+	if err != nil {
+		return ev, err
+	}
+	ev.ReasoningEffort, err = decodeOptionalString("reasoning_effort", raw.ReasoningEffort, 1, 32)
+	if err != nil {
+		return ev, err
+	}
+	ev.UsesTools, err = decodeOptionalBool("uses_tools", raw.UsesTools)
+	if err != nil {
+		return ev, err
+	}
+	ev.UsesStructuredOutput, err = decodeOptionalBool("uses_structured_output", raw.UsesStructuredOutput)
 	if err != nil {
 		return ev, err
 	}

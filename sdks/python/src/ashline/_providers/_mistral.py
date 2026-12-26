@@ -86,6 +86,7 @@ class _MistralChatProxy:
             extract_model=extract_model,
             missing_usage_msg="ashline: mistral response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect mistral response",
+            request_metadata=kwargs,
         )
 
     def stream(self, *args: Any, **kwargs: Any) -> Any:
@@ -99,6 +100,7 @@ class _MistralChatProxy:
             extract_usage=extract_mistral_usage,
             extract_model=extract_model,
             wrap_stream=self._wrap_sync_stream,
+            request_metadata=kwargs,
         )
 
     async def complete_async(self, *args: Any, **kwargs: Any) -> Any:
@@ -113,6 +115,7 @@ class _MistralChatProxy:
             extract_model=extract_model,
             missing_usage_msg="ashline: mistral response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect mistral response",
+            request_metadata=kwargs,
         )
 
     async def stream_async(self, *args: Any, **kwargs: Any) -> Any:
@@ -126,6 +129,7 @@ class _MistralChatProxy:
             extract_usage=extract_mistral_usage,
             extract_model=extract_model,
             wrap_stream=self._wrap_async_stream,
+            request_metadata=kwargs,
         )
 
     def __getattr__(self, name: str) -> Any:

@@ -12,7 +12,14 @@ from types import TracebackType
 from typing import Any
 
 from ._context import get_current_context
-from ._event import build_event, classify_exception, extract_status_code
+from ._event import (
+    build_event,
+    classify_exception,
+    extract_reasoning_effort,
+    extract_status_code,
+    request_uses_structured_output,
+    request_uses_tools,
+)
 from ._exporter import _BaseExporter
 
 logger = logging.getLogger("ashline")
@@ -22,6 +29,52 @@ _in_flight: ContextVar[bool] = ContextVar("ashline_in_flight", default=False)
 UsageTuple = tuple[int, int, int | None, int | None]
 UsageExtractor = Callable[[Any], UsageTuple | None]
 ModelExtractor = Callable[[Any], str | None]
+
+
+def _extract_reasoning_tokens(response: Any) -> int | None:
+    """Read known provider usage counters only; response content is never inspected."""
+    try:
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            for details_name in ("completion_tokens_details", "output_tokens_details"):
+                details = getattr(usage, details_name, None)
+                value = getattr(details, "reasoning_tokens", None) if details is not None else None
+                if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+                    return value
+        metadata = getattr(response, "usage_metadata", None)
+        value = getattr(metadata, "thoughts_token_count", None) if metadata is not None else None
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return value
+    except Exception:
+        return None
+    return None
+
+
+def _request_reasoning_effort(request: Mapping[str, Any] | None) -> str | None:
+    if request is None:
+        return None
+    try:
+        return extract_reasoning_effort(request)
+    except Exception:
+        return None
+
+
+def _request_uses_tools(request: Mapping[str, Any] | None) -> bool | None:
+    if request is None:
+        return None
+    try:
+        return request_uses_tools(request)
+    except Exception:
+        return None
+
+
+def _request_uses_structured_output(request: Mapping[str, Any] | None) -> bool | None:
+    if request is None:
+        return None
+    try:
+        return request_uses_structured_output(request)
+    except Exception:
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +136,11 @@ def safe_emit_event(
     is_stream: bool,
     outcome_status: str,
     status_code: int | None = None,
+    tokens_reasoning: int | None = None,
+    reasoning_effort: str | None = None,
+    uses_tools: bool | None = None,
+    uses_structured_output: bool | None = None,
+    request_metadata: Mapping[str, Any] | None = None,
 ) -> None:
     """Build and emit a metadata-only usage event, swallowing exporter errors."""
     try:
@@ -112,6 +170,16 @@ def safe_emit_event(
             status_code=status_code,
             is_stream=is_stream,
             outcome_status=outcome_status,
+            tokens_reasoning=tokens_reasoning,
+            reasoning_effort=reasoning_effort or _request_reasoning_effort(request_metadata),
+            uses_tools=(
+                uses_tools if uses_tools is not None else _request_uses_tools(request_metadata)
+            ),
+            uses_structured_output=(
+                uses_structured_output
+                if uses_structured_output is not None
+                else _request_uses_structured_output(request_metadata)
+            ),
         )
         config.exporter.emit(event)
     except Exception:
@@ -128,6 +196,7 @@ def safe_emit_exception(
     exc: BaseException,
     outcome_status: str,
     usage: UsageTuple | None = None,
+    tokens_reasoning: int | None = None,
 ) -> None:
     """Record a failed/timeout/cancelled call event without masking the exception."""
     try:
@@ -148,6 +217,7 @@ def safe_emit_exception(
             is_stream=is_stream,
             outcome_status=outcome_status,
             status_code=status_code,
+            tokens_reasoning=tokens_reasoning,
         )
     except Exception:
         logger.debug("ashline: failed to record exception event", exc_info=True)
@@ -164,6 +234,8 @@ def _emit_response_usage(
     extract_model: ModelExtractor,
     missing_usage_msg: str,
     inspect_error_msg: str,
+    request_metadata: Mapping[str, Any] | None = None,
+    tokens_reasoning: int | None = None,
 ) -> None:
     try:
         usage = extract_usage(response)
@@ -181,6 +253,17 @@ def _emit_response_usage(
                 tokens_cache_write=tokens_cache_write,
                 is_stream=False,
                 outcome_status="success",
+                tokens_reasoning=tokens_reasoning,
+                reasoning_effort=_request_reasoning_effort(request_metadata),
+                uses_tools=(
+                    request_uses_tools(request_metadata) if request_metadata is not None else None
+                ),
+                uses_structured_output=(
+                    request_uses_structured_output(request_metadata)
+                    if request_metadata is not None
+                    else None
+                ),
+                request_metadata=request_metadata,
             )
         else:
             logger.debug(missing_usage_msg)
@@ -201,6 +284,8 @@ def invoke_sync(
     wrap_stream: Callable[[Any, Mapping[str, str], int, str | None], Any] | None = None,
     missing_usage_msg: str = "ashline: response missing usage; skipping event",
     inspect_error_msg: str = "ashline: failed to inspect response",
+    request_metadata: Mapping[str, Any] | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
 ) -> Any:
     """Invoke a sync provider call with uniform timing, fail-open capture, and streaming wrap."""
     if _in_flight.get():
@@ -226,7 +311,13 @@ def invoke_sync(
 
     if is_stream and wrap_stream is not None:
         try:
-            return wrap_stream(response, ctx, start_ns, request_model)
+            wrapped = wrap_stream(response, ctx, start_ns, request_model)
+            state = getattr(wrapped, "_ashline_state", None)
+            if state is not None and hasattr(state, "_request_metadata"):
+                state._request_metadata = (
+                    request_metadata if request_metadata is not None else kwargs
+                )
+            return wrapped
         except Exception:
             logger.debug("ashline: failed to wrap sync stream", exc_info=True)
             return response
@@ -241,6 +332,12 @@ def invoke_sync(
         extract_model=extract_model,
         missing_usage_msg=missing_usage_msg,
         inspect_error_msg=inspect_error_msg,
+        request_metadata=request_metadata if request_metadata is not None else kwargs,
+        tokens_reasoning=(
+            reasoning_extractor(response)
+            if reasoning_extractor is not None
+            else _extract_reasoning_tokens(response)
+        ),
     )
     return response
 
@@ -258,6 +355,8 @@ async def invoke_async(
     wrap_stream: Callable[[Any, Mapping[str, str], int, str | None], Any] | None = None,
     missing_usage_msg: str = "ashline: response missing usage; skipping event",
     inspect_error_msg: str = "ashline: failed to inspect response",
+    request_metadata: Mapping[str, Any] | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
 ) -> Any:
     """Invoke an async provider call with uniform timing, cancellation, and streaming wrap."""
     if _in_flight.get():
@@ -294,7 +393,13 @@ async def invoke_async(
 
     if is_stream and wrap_stream is not None:
         try:
-            return wrap_stream(response, ctx, start_ns, request_model)
+            wrapped = wrap_stream(response, ctx, start_ns, request_model)
+            state = getattr(wrapped, "_ashline_state", None)
+            if state is not None and hasattr(state, "_request_metadata"):
+                state._request_metadata = (
+                    request_metadata if request_metadata is not None else kwargs
+                )
+            return wrapped
         except Exception:
             logger.debug("ashline: failed to wrap async stream", exc_info=True)
             return response
@@ -309,6 +414,12 @@ async def invoke_async(
         extract_model=extract_model,
         missing_usage_msg=missing_usage_msg,
         inspect_error_msg=inspect_error_msg,
+        request_metadata=request_metadata if request_metadata is not None else kwargs,
+        tokens_reasoning=(
+            reasoning_extractor(response)
+            if reasoning_extractor is not None
+            else _extract_reasoning_tokens(response)
+        ),
     )
     return response
 

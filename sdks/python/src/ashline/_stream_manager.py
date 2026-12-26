@@ -5,7 +5,7 @@ from __future__ import annotations
 import inspect
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from types import TracebackType
 from typing import Any
 
@@ -18,7 +18,13 @@ from ._core import (
     safe_get_context,
     safe_request_model,
 )
-from ._event import classify_exception, extract_model
+from ._event import (
+    classify_exception,
+    extract_model,
+    extract_reasoning_effort,
+    request_uses_structured_output,
+    request_uses_tools,
+)
 
 logger = logging.getLogger("ashline")
 
@@ -32,6 +38,8 @@ def _emit_final_stream_event(
     final_obj: Any,
     extract_usage: UsageExtractor,
     label: str,
+    request_metadata: Mapping[str, Any] | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
 ) -> None:
     usage = extract_usage(final_obj)
     if usage is None:
@@ -50,6 +58,18 @@ def _emit_final_stream_event(
         tokens_cache_write=tokens_cache_write,
         is_stream=True,
         outcome_status="success",
+        tokens_reasoning=(
+            reasoning_extractor(final_obj) if reasoning_extractor is not None else None
+        ),
+        reasoning_effort=(
+            extract_reasoning_effort(request_metadata) if request_metadata is not None else None
+        ),
+        uses_tools=request_uses_tools(request_metadata) if request_metadata is not None else None,
+        uses_structured_output=(
+            request_uses_structured_output(request_metadata)
+            if request_metadata is not None
+            else None
+        ),
     )
 
 
@@ -65,6 +85,8 @@ class _SyncFinalStreamManagerProxy:
         final_attr: str,
         extract_usage: UsageExtractor,
         label: str,
+        request_metadata: Mapping[str, Any] | None = None,
+        reasoning_extractor: Callable[[Any], int | None] | None = None,
     ) -> None:
         self._ashline_manager = manager
         self._ashline_config = config
@@ -74,6 +96,8 @@ class _SyncFinalStreamManagerProxy:
         self._ashline_final_attr = final_attr
         self._ashline_extract_usage = extract_usage
         self._ashline_label = label
+        self._ashline_request_metadata = request_metadata
+        self._ashline_reasoning_extractor = reasoning_extractor
         self._ashline_stream: Any = None
 
     def __enter__(self) -> Any:
@@ -130,6 +154,8 @@ class _SyncFinalStreamManagerProxy:
                             final_obj=get_final(),
                             extract_usage=self._ashline_extract_usage,
                             label=self._ashline_label,
+                            request_metadata=self._ashline_request_metadata,
+                            reasoning_extractor=self._ashline_reasoning_extractor,
                         )
                     else:
                         logger.debug(
@@ -160,6 +186,8 @@ class _AsyncFinalStreamManagerProxy:
         final_attr: str,
         extract_usage: UsageExtractor,
         label: str,
+        request_metadata: Mapping[str, Any] | None = None,
+        reasoning_extractor: Callable[[Any], int | None] | None = None,
     ) -> None:
         self._ashline_manager = manager
         self._ashline_config = config
@@ -169,6 +197,8 @@ class _AsyncFinalStreamManagerProxy:
         self._ashline_final_attr = final_attr
         self._ashline_extract_usage = extract_usage
         self._ashline_label = label
+        self._ashline_request_metadata = request_metadata
+        self._ashline_reasoning_extractor = reasoning_extractor
         self._ashline_stream: Any = None
 
     async def __aenter__(self) -> Any:
@@ -228,6 +258,8 @@ class _AsyncFinalStreamManagerProxy:
                             final_obj=final_obj,
                             extract_usage=self._ashline_extract_usage,
                             label=self._ashline_label,
+                            request_metadata=self._ashline_request_metadata,
+                            reasoning_extractor=self._ashline_reasoning_extractor,
                         )
                     else:
                         logger.debug(
@@ -256,6 +288,8 @@ def open_stream_manager(
     final_attr: str,
     extract_usage: UsageExtractor,
     label: str,
+    request_metadata: Mapping[str, Any] | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
 ) -> Any:
     """Wrap a sync/async context-manager ``stream()`` call with reentrancy and fail-open guards."""
     stream_fn = target_or_fn if callable(target_or_fn) else target_or_fn.stream
@@ -290,4 +324,6 @@ def open_stream_manager(
         final_attr=final_attr,
         extract_usage=extract_usage,
         label=label,
+        request_metadata=request_metadata,
+        reasoning_extractor=reasoning_extractor,
     )

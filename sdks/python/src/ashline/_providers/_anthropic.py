@@ -22,6 +22,7 @@ class _SyncAnthropicMessagesProxy:
             extract_model=extract_model,
             is_async=False,
             state_factory=_AnthropicStreamState,
+            reasoning_extractor=None,
         )
 
     def create(self, *args: Any, **kwargs: Any) -> Any:
@@ -65,6 +66,7 @@ class _AsyncAnthropicMessagesProxy:
             extract_model=extract_model,
             is_async=True,
             state_factory=_AnthropicStreamState,
+            reasoning_extractor=None,
         )
 
     async def create(self, *args: Any, **kwargs: Any) -> Any:

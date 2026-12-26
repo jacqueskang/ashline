@@ -31,6 +31,7 @@ def event_to_otel_attributes(event: dict[str, Any]) -> dict[str, str | int | boo
     int_mappings = (
         ("tokens_cached", "gen_ai.usage.cache_read.input_tokens"),
         ("tokens_cache_write", "gen_ai.usage.cache_creation.input_tokens"),
+        ("tokens_reasoning", "gen_ai.usage.reasoning_tokens"),
         ("latency_ms", "ashline.latency_ms"),
         ("status_code", "ashline.status_code"),
         ("retry_count", "ashline.retry_count"),
@@ -41,6 +42,7 @@ def event_to_otel_attributes(event: dict[str, Any]) -> dict[str, str | int | boo
             attrs[dst] = val
 
     str_mappings = (
+        ("reasoning_effort", "gen_ai.request.reasoning_effort"),
         ("feature", "ashline.feature"),
         ("team", "ashline.team"),
         ("env", "ashline.env"),
@@ -53,9 +55,14 @@ def event_to_otel_attributes(event: dict[str, Any]) -> dict[str, str | int | boo
         if isinstance(val, str) and val:
             attrs[dst] = val
 
-    is_stream = event.get("is_stream")
-    if isinstance(is_stream, bool):
-        attrs["ashline.is_stream"] = is_stream
+    for bool_src, bool_dst in (
+        ("uses_tools", "ashline.uses_tools"),
+        ("uses_structured_output", "ashline.uses_structured_output"),
+        ("is_stream", "ashline.is_stream"),
+    ):
+        bool_val = event.get(bool_src)
+        if isinstance(bool_val, bool):
+            attrs[bool_dst] = bool_val
 
     return attrs
 

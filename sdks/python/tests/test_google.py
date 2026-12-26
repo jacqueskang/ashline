@@ -197,6 +197,8 @@ class AshlineGoogleGenAITests(SDKTestCase):
         for ev in events:
             assert_valid_event(self, ev)
             self.assertEqual(ev["provider"], "google")
+        self.assertEqual(events[0]["tokens_reasoning"], 40)
+        self.assertEqual(events[0]["tokens_out"], 100)
 
         self.assertEqual(events[0]["tokens_in"], 230)
         self.assertEqual(events[0]["tokens_out"], 100)
