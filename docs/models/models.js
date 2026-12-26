@@ -30,12 +30,13 @@
 
   function initElements() {
     [
-      'packMeta', 'loadError', 'retryLoad', 'calculatorForm', 'providerFilter', 'modelSearch', 'modelSelect',
+      'packMeta', 'loadError', 'retryLoad', 'calculatorForm', 'providerFilter', 'modelSelect',
       'modelPriceHint', 'calls', 'avgIn', 'avgOut', 'cachePct', 'cacheValue',
       'reasoningControls', 'reasoningPct', 'reasoningValue', 'reasoningEffortWrap', 'reasoningEffort',
-      'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost',
+      'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'annualCost',
       'uncachedCost', 'cachedCost', 'outputCost', 'reasoningCostRow', 'reasoningCost',
       'modelCapabilities', 'providerComparison', 'providerComparisonRows', 'tierOne', 'tierTwo',
+      'engineShareBtn', 'ctaShareBtn', 'pricingModelCount',
       'tableProvider', 'tableSearch', 'tableSort', 'sortDirection', 'filterCaching', 'filterTools',
       'filterStructured', 'filterReasoning', 'pricingRows', 'tableCount',
     ].forEach((id) => { elements[id] = byId(id); });
@@ -92,16 +93,13 @@
     elements.tableProvider.value = providers.includes(selectedTableProvider) ? selectedTableProvider : 'all';
   }
 
-  function filteredModels(provider, query) {
-    const needle = query.trim().toLowerCase();
-    return modelEntries.filter(([model, spec]) =>
-      (provider === 'all' || spec.provider === provider) &&
-      (!needle || `${model} ${spec.provider}`.toLowerCase().includes(needle)));
+  function filteredModels(provider) {
+    return modelEntries.filter(([, spec]) => provider === 'all' || spec.provider === provider);
   }
 
   function populateModelSelect(preferredModel) {
     const current = preferredModel || elements.modelSelect.value;
-    const results = filteredModels(elements.providerFilter.value, elements.modelSearch.value);
+    const results = filteredModels(elements.providerFilter.value);
     elements.modelSelect.replaceChildren();
     for (const [model, spec] of results) {
       addOption(elements.modelSelect, model, `${model} · ${providerNames[spec.provider] || spec.provider}`);
@@ -209,7 +207,7 @@
         const savings = document.createElement('span');
         savings.className = 'action-savings';
         const pct = Number.isFinite(rec.est_savings_pct) ? ` · ${rec.est_savings_pct.toFixed(1)}%` : '';
-        savings.textContent = `${money(rec.est_savings_usd)} / mo${pct}`;
+        savings.textContent = `${money(rec.est_savings_usd)} / mo · ${money(rec.est_savings_usd * 12)} / yr${pct}`;
         top.append(savings);
       } else if (rec.rule_id === 'deprecated_model') {
         const badge = document.createElement('span');
@@ -285,6 +283,7 @@
     text(elements.totalIn, `${formatCompact(breakdown.total_in)} tokens`);
     text(elements.totalOut, `${formatCompact(breakdown.total_out)} tokens`);
     text(elements.baselineCost, money(breakdown.total_usd));
+    text(elements.annualCost, `≈ ${money(breakdown.total_usd * 12)} / year`);
     text(elements.uncachedCost, money(breakdown.uncached_usd));
     text(elements.cachedCost, money(breakdown.cached_usd));
     text(elements.outputCost, money(breakdown.output_usd));
@@ -328,7 +327,6 @@
     const model = params.get('model');
     if (model && pack.models[model]) {
       elements.providerFilter.value = 'all';
-      elements.modelSearch.value = '';
       populateModelSelect(model);
     }
     const hasUsageParams = ['calls', 'in', 'out', 'cache', 'reasoning', 'effort'].some((key) => params.has(key));
@@ -365,7 +363,6 @@
     model = model || modelEntries[0]?.[0];
     if (!model) return;
     elements.providerFilter.value = 'all';
-    elements.modelSearch.value = '';
     elements.calls.value = String(preset.calls);
     elements.avgIn.value = String(preset.avgIn);
     elements.avgOut.value = String(preset.avgOut);
@@ -385,11 +382,9 @@
     const provider = elements.tableProvider.value;
     const needle = elements.tableSearch.value.trim().toLowerCase();
     const sortBy = elements.tableSort.value;
-    const modelFilter = elements.modelSearch.value.trim().toLowerCase();
     const rows = modelEntries.filter(([model, spec]) =>
       (provider === 'all' || spec.provider === provider) &&
       (!needle || `${model} ${spec.provider}`.toLowerCase().includes(needle)) &&
-      (!modelFilter || `${model} ${spec.provider}`.toLowerCase().includes(modelFilter)) &&
       (!elements.filterCaching.checked || spec.supports_prompt_caching === true) &&
       (!elements.filterTools.checked || spec.supports_tool_calling === true) &&
       (!elements.filterStructured.checked || spec.supports_structured_outputs === true) &&
@@ -441,7 +436,7 @@
       }
       elements.pricingRows.append(fragment);
     }
-    text(elements.tableCount, `Showing ${rows.length.toLocaleString()} of ${modelEntries.length.toLocaleString()} models · Prices per 1M tokens in ${pack.currency || 'USD'}.`);
+    text(elements.tableCount, `Showing ${rows.length.toLocaleString('en-US')} of ${modelEntries.length.toLocaleString('en-US')} models · Prices per 1M tokens in ${pack.currency || 'USD'}.`);
   }
 
   function renderPricingTableHeader() {
@@ -461,7 +456,6 @@
 
   function selectTableModel(model) {
     elements.providerFilter.value = 'all';
-    elements.modelSearch.value = '';
     populateModelSelect(model);
     document.getElementById('calculatorForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -483,13 +477,26 @@
     if (!copied) throw new Error('Clipboard access is unavailable');
   }
 
-  async function copyShareLink() {
+  async function copyShareLink(triggerButton) {
     syncUrl();
+    const isSecondaryButton = triggerButton && triggerButton !== elements.copyShare;
     try {
       await copyText(window.location.href);
-      text(elements.copyStatus, 'Link copied');
+      if (isSecondaryButton) {
+        const original = triggerButton.textContent;
+        text(triggerButton, 'Link copied');
+        window.setTimeout(() => text(triggerButton, original), 1600);
+      } else {
+        text(elements.copyStatus, 'Link copied — ready to share with engineering');
+      }
     } catch {
-      text(elements.copyStatus, 'Could not copy. Copy the URL from your address bar.');
+      if (isSecondaryButton) {
+        const original = triggerButton.textContent;
+        text(triggerButton, 'Copy failed');
+        window.setTimeout(() => text(triggerButton, original), 1600);
+      } else {
+        text(elements.copyStatus, 'Could not copy. Copy the URL from your address bar.');
+      }
     }
   }
 
@@ -498,9 +505,10 @@
     ['calls', 'avgIn', 'avgOut', 'cachePct', 'reasoningPct'].forEach((id) => elements[id].addEventListener('input', () => updateCalculator()));
     elements.reasoningEffort.addEventListener('change', () => updateCalculator());
     elements.providerFilter.addEventListener('change', () => populateModelSelect());
-    elements.modelSearch.addEventListener('input', () => populateModelSelect());
     elements.modelSelect.addEventListener('change', () => updateCalculator());
-    elements.copyShare.addEventListener('click', copyShareLink);
+    elements.copyShare.addEventListener('click', () => copyShareLink(elements.copyShare));
+    elements.engineShareBtn.addEventListener('click', () => copyShareLink(elements.engineShareBtn));
+    elements.ctaShareBtn.addEventListener('click', () => copyShareLink(elements.ctaShareBtn));
     elements.tableProvider.addEventListener('change', renderPricingTable);
     elements.tableSearch.addEventListener('input', renderPricingTable);
     elements.tableSort.addEventListener('change', renderPricingTable);
@@ -512,6 +520,7 @@
       text(elements.sortDirection, sortAscending ? 'Ascending ↑' : 'Descending ↓');
       elements.sortDirection.setAttribute('aria-label', sortAscending ? 'Toggle sort direction (ascending)' : 'Toggle sort direction (descending)');
       renderPricingTable();
+      text(elements.pricingModelCount, modelEntries.length.toLocaleString('en-US'));
     });
     elements.pricingRows.addEventListener('click', (event) => {
       const row = event.target.closest('tr[data-model]');
@@ -570,6 +579,7 @@
         applyPreset('support');
       }
       renderPricingTable();
+      text(elements.pricingModelCount, modelEntries.length.toLocaleString('en-US'));
       const generated = pack.generated_at ? new Date(pack.generated_at) : null;
       const updated = generated && !Number.isNaN(generated.getTime()) ? generated.toLocaleString() : 'date unavailable';
       text(elements.packMeta, `Pricing pack ${pack.pack_version || 'unknown'} · ${modelEntries.length} models · Updated ${updated} · ${pack.currency || 'USD'}`);
