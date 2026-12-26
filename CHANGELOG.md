@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-26
+
+### Added
+
+- Moonshot AI / Kimi (`moonshot.ai`, `moonshot.cn`) automatic `provider="moonshotai"` inference from `base_url`.
+- `ashline.wrap(OpenAI())` coverage for `chat.completions.parse`, `beta.chat.completions.parse`, `responses.parse`, and `with_options()` / `copy()` derived clients (via dynamic `__getattr__` re-wrapping that preserves `hasattr`).
+- `_EmitProtocol` in `ExporterArg` for duck-typed `.emit(event)` sinks (removing `# type: ignore` from typed callers).
+- Versioned `.githooks/pre-commit` hook mirroring CI checks.
+
+### Fixed
+
+- Module-level per-UTC-day prune throttling for `_DailyFileExporter` (preventing repeated directory scans on `ashline.record()`), directory-level write locking, and fail-open guards around stream wrapping and instrumentation preparation.
+
+### Changed
+
+- Unified Anthropic & OpenAI Responses streaming context-manager proxies into `_stream_manager.py`, split `docs/index.html` into `docs/styles.css` and `docs/app.js` with dedicated `LangChain` & `MAF` tabs, and excluded `docs/**/*.md` from GitHub Pages.
+
 ## [0.2.4] - 2026-12-26
 
 ### Added
