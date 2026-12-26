@@ -9,9 +9,9 @@
     avgOut: { sliderId: 'avgOutSlider', steps: [0, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000, 16000] },
   };
   const presets = {
-    coding: { models: ['claude-opus-4-6', 'claude-opus-4-5', 'claude-sonnet-4-5'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 10, reasoningPct: 85, reasoningEffort: 'high' },
-    support: { models: ['gpt-4.1-mini', 'gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0, reasoningPct: 0, reasoningEffort: '' },
-    rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-6', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10, reasoningPct: 0, reasoningEffort: '' },
+    coding: { models: ['claude-opus-5-6', 'claude-opus-5-5', 'gpt-5.4'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 50, reasoningPct: 85, reasoningEffort: 'high' },
+    support: { models: ['claude-sonnet-4-6', 'gpt-5.4', 'claude-sonnet-5'], calls: 100000, avgIn: 4000, avgOut: 250, cache: 0, reasoningPct: 0, reasoningEffort: '' },
+    rag: { models: ['gpt-4o-2024-08-06', 'gpt-4o', 'claude-opus-4-6'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 50, reasoningPct: 0, reasoningEffort: '' },
   };
   const providerNames = {
     anthropic: 'Anthropic', azure: 'Microsoft Foundry', bedrock: 'Amazon Bedrock',
