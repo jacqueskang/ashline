@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [[ -d "$ROOT/.venv/bin" ]]; then
+  export PATH="$ROOT/.venv/bin:$PATH"
+fi
+if [[ -d "$HOME/.local/bin" ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi
+
+RUN_ALL="${ASHLINE_PRECOMMIT_ALL:-0}"
+if [[ "$RUN_ALL" == "1" ]]; then
+  run_python=1
+  run_schema=1
+  run_go=1
+else
+  STAGED="$(git diff --cached --name-only --diff-filter=ACMR)"
+  if [[ -z "$STAGED" ]]; then
+    exit 0
+  fi
+
+  run_python=0
+  run_schema=0
+  run_go=0
+
+  if grep -Eq '^(sdks/python/|scripts/validate_schema\.py$)' <<< "$STAGED"; then
+    run_python=1
+  fi
+  if grep -Eq '^(schema/|examples/|docs/intel/|cli/internal/intel/|scripts/validate_schema\.py$)' <<< "$STAGED"; then
+    run_schema=1
+  fi
+  if grep -Eq '^cli/' <<< "$STAGED"; then
+    run_go=1
+  fi
+fi
+
+if [[ "$run_python" -eq 1 ]]; then
+  for tool in ruff mypy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      echo "pre-commit: missing '$tool'. Run:" >&2
+      echo "  python3 -m venv .venv && .venv/bin/pip install jsonschema ruff mypy" >&2
+      exit 1
+    fi
+  done
+
+  echo "pre-commit: [python] ruff check"
+  ruff check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
+
+  echo "pre-commit: [python] ruff format --check"
+  ruff format --check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
+
+  echo "pre-commit: [python] mypy"
+  mypy --config-file sdks/python/pyproject.toml sdks/python/src
+
+  echo "pre-commit: [python] unit tests"
+  PYTHONPATH=sdks/python/src python3 -m unittest discover -s sdks/python/tests -q
+fi
+
+if [[ "$run_schema" -eq 1 ]]; then
+  echo "pre-commit: [schema] validate_schema.py"
+  python3 scripts/validate_schema.py
+fi
+
+if [[ "$run_go" -eq 1 ]]; then
+  echo "pre-commit: [go] gofmt, go vet, go test"
+  unformatted="$(cd cli && gofmt -l .)"
+  if [[ -n "$unformatted" ]]; then
+    echo "pre-commit: unformatted Go files (run gofmt -w):" >&2
+    echo "$unformatted" >&2
+    exit 1
+  fi
+  (cd cli && go vet ./... && go test ./...)
+fi

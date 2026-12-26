@@ -15,6 +15,21 @@ Please keep these invariants intact in all contributions:
 
 Run these checks before opening a pull request. They mirror `.github/workflows/ci.yml`.
 
+### Pre-commit Hook (Recommended)
+
+Install the Python dev tools into `.venv` and enable the repository's versioned pre-commit hook (`.githooks/pre-commit`):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install jsonschema ruff mypy
+git config core.hooksPath .githooks
+```
+
+The hook runs only the relevant checks for staged files (Python `ruff` / `mypy` / unit tests, schema validation, and Go `gofmt` / `go vet` / `go test`). To run all checks manually at any time:
+
+```bash
+ASHLINE_PRECOMMIT_ALL=1 .githooks/pre-commit
+```
+
 ### 1. Schemas & Model Intelligence Snapshot
 
 Requires Python 3.10+ and `jsonschema`:
