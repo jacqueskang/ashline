@@ -15,13 +15,14 @@ import (
 const (
 	unattributedFeature = "(unattributed)"
 
-	RuleLosslessUpgrade    = "lossless_upgrade"
-	RulePromptCaching      = "prompt_caching"
-	RuleRetryErrorWaste    = "retry_error_waste"
-	RuleBatchAPI           = "batch_api"
-	RuleDowngradeCandidate = "downgrade_candidate"
-	RuleOverthinkingEffort = "overthinking_effort"
-	RuleDeprecatedModel    = "deprecated_model"
+	RuleLosslessUpgrade     = "lossless_upgrade"
+	RulePromptCaching       = "prompt_caching"
+	RuleRetryErrorWaste     = "retry_error_waste"
+	RuleBatchAPI            = "batch_api"
+	RuleDowngradeCandidate  = "downgrade_candidate"
+	RuleOverthinkingEffort  = "overthinking_effort"
+	RuleDeprecatedModel     = "deprecated_model"
+	RuleCrossProviderSwitch = "cross_provider_switch"
 
 	// Rule thresholds.
 	cachingMinCalls        = 10
@@ -44,7 +45,16 @@ const (
 	overthinkingMinShare         = 0.50
 	overthinkingFallbackMinCalls = 20
 	overthinkingFallbackMaxOut   = 80.0
+	crossProviderMinCalls        = 10
+	crossProviderMinSavingsUSD   = 1.0
+	crossProviderMinSavingsPct   = 0.15
 )
+
+// Options configures optional constraints for recommendation evaluation.
+type Options struct {
+	ExcludeProviders []string
+	StayInCloud      bool
+}
 
 // Recommendation represents a single deterministic optimization suggestion.
 type Recommendation struct {
@@ -88,18 +98,35 @@ type groupStats struct {
 // Accumulator incrementally collects per-(feature, model) statistics in O(groups)
 // memory and evaluates deterministic Tier 1 / Tier 2 recommendations on Build.
 type Accumulator struct {
-	pack   *intel.Pack
-	groups map[groupKey]*groupStats
+	pack             *intel.Pack
+	groups           map[groupKey]*groupStats
+	excludeProviders map[string]struct{}
+	stayInCloud      bool
 }
 
 // NewAccumulator creates a streaming recommendation accumulator.
 func NewAccumulator(pack *intel.Pack) *Accumulator {
+	return NewAccumulatorWithOptions(pack, Options{})
+}
+
+// NewAccumulatorWithOptions creates a streaming accumulator with recommendation
+// provider constraints.
+func NewAccumulatorWithOptions(pack *intel.Pack, options Options) *Accumulator {
 	if pack == nil {
 		pack = intel.Embedded()
 	}
+	excluded := make(map[string]struct{}, len(options.ExcludeProviders))
+	for _, provider := range options.ExcludeProviders {
+		provider = normalizeProvider(provider)
+		if provider != "" {
+			excluded[provider] = struct{}{}
+		}
+	}
 	return &Accumulator{
-		pack:   pack,
-		groups: make(map[groupKey]*groupStats),
+		pack:             pack,
+		groups:           make(map[groupKey]*groupStats),
+		excludeProviders: excluded,
+		stayInCloud:      options.StayInCloud,
 	}
 }
 
@@ -240,7 +267,7 @@ func (a *Accumulator) Build() []Recommendation {
 
 		// Rule: Tier 1 deprecated_model. When a lossless replacement exists,
 		// the lossless-upgrade rule below is the actionable migration prompt.
-		if spec.Status == "deprecated" && g.calls >= downgradeMinCalls && spec.LosslessReplacement == "" {
+		if spec.Status == "deprecated" && g.calls >= downgradeMinCalls && !hasCompatibleReplacement(a.pack, g, spec) {
 			destination := spec.LosslessReplacement
 			if destination == "" {
 				destination = "a supported replacement model"
@@ -412,6 +439,12 @@ func (a *Accumulator) Build() []Recommendation {
 				})
 			}
 		}
+
+		if g.calls >= crossProviderMinCalls {
+			if rec := a.crossProviderRecommendation(g, canonicalID, spec, currentCost); rec != nil {
+				recs = append(recs, *rec)
+			}
+		}
 	}
 
 	sort.Slice(recs, func(i, j int) bool {
@@ -433,6 +466,75 @@ func (a *Accumulator) Build() []Recommendation {
 	})
 
 	return recs
+}
+
+func (a *Accumulator) crossProviderRecommendation(g *groupStats, currentID string, currentSpec intel.ModelSpec, currentCost float64) *Recommendation {
+	canonicalModel := currentSpec.CanonicalModel
+	if canonicalModel == "" {
+		canonicalModel = currentID
+	}
+	if currentCost <= 0 || canonicalModel == "" {
+		return nil
+	}
+	if _, excluded := a.excludeProviders[normalizeProvider(g.provider)]; excluded {
+		return nil
+	}
+	var best intel.IndexedModel
+	var bestCost float64
+	found := false
+	for _, candidate := range a.pack.CandidatesByCanonical(canonicalModel) {
+		provider := normalizeProvider(candidate.Spec.Provider)
+		if provider == "" || provider == normalizeProvider(g.provider) {
+			continue
+		}
+		if _, excluded := a.excludeProviders[provider]; excluded {
+			continue
+		}
+		if a.stayInCloud && !isCloudProvider(provider) {
+			continue
+		}
+		if candidate.Spec.Status == "deprecated" {
+			continue
+		}
+		if !candidateCompatible(g, candidate.Spec) {
+			continue
+		}
+		cost := groupCost(g, candidate.Spec)
+		if !found || cost < bestCost || (cost == bestCost && candidate.ID < best.ID) {
+			best, bestCost, found = candidate, cost, true
+		}
+	}
+	if !found {
+		return nil
+	}
+	savings := currentCost - bestCost
+	savingsPct := savings / currentCost
+	if savings+1e-9 < crossProviderMinSavingsUSD || savingsPct+1e-12 < crossProviderMinSavingsPct {
+		return nil
+	}
+	return &Recommendation{
+		Tier:   2,
+		RuleID: RuleCrossProviderSwitch,
+		Scope:  fmt.Sprintf("%s / %s", g.key.feature, g.key.model),
+		Title:  fmt.Sprintf("Consider moving %s from %s to %s", g.key.model, g.provider, best.Spec.Provider),
+		Detail: fmt.Sprintf("%d calls on %s/%s are estimated at %s. Hosting the same canonical model (%s) with %s is estimated at %s, saving %s (%.1f%%). Same canonical model weights; verify quantization, latency, compliance, and cloud commit constraints before switching.",
+			g.calls, g.provider, g.key.model, fmtUSD(currentCost), canonicalModel, best.Spec.Provider, fmtUSD(bestCost), fmtUSD(savings), savingsPct*100),
+		EstSavingsUSD: ptrFloat(savings),
+		EstSavingsPct: ptrFloat(savingsPct * 100),
+	}
+}
+
+func normalizeProvider(provider string) string {
+	return strings.ToLower(strings.TrimSpace(provider))
+}
+
+func isCloudProvider(provider string) bool {
+	switch normalizeProvider(provider) {
+	case "bedrock", "vertex", "azure_openai":
+		return true
+	default:
+		return false
+	}
 }
 
 func groupCost(g *groupStats, spec intel.ModelSpec) float64 {
@@ -466,6 +568,14 @@ func candidateCompatible(g *groupStats, candidate intel.ModelSpec) bool {
 		return false
 	}
 	return true
+}
+
+func hasCompatibleReplacement(pack *intel.Pack, g *groupStats, source intel.ModelSpec) bool {
+	if source.LosslessReplacement == "" {
+		return false
+	}
+	candidate, _, ok := lookupCandidate(pack, source.LosslessReplacement, source.Provider)
+	return ok && candidateCompatible(g, candidate)
 }
 
 func summarizeEfforts(counts map[string]int64) string {

@@ -466,4 +466,125 @@ func TestUS4_ProviderSpecificRecommendationGrouping(t *testing.T) {
 	}
 }
 
+func TestUS5_CrossProviderSwitchSavingsAndCachingFallback(t *testing.T) {
+	withCache := 0.25
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"expensive":           {Provider: "openai", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20, CachedInputPer1M: floatPtr(1), SupportsPromptCaching: true, CanonicalModel: "same-weights"},
+		"together/economical": {Provider: "together", Tier: "flagship", InputPer1M: 1, OutputPer1M: 2, CanonicalModel: "same-weights"},
+		"vertex/economical":   {Provider: "vertex", Tier: "flagship", InputPer1M: 3, OutputPer1M: 6, CachedInputPer1M: &withCache, SupportsPromptCaching: true, CanonicalModel: "same-weights"},
+	}}
+	events := makeEvents(10, "batch", "expensive", 1_000_000, 100_000, 500_000, false, "success", 0)
+	for i := range events {
+		events[i].Provider = "openai"
+	}
+	recs := NewAccumulatorWithOptions(pack, Options{})
+	for _, ev := range events {
+		recs.Add(ev)
+	}
+	built := recs.Build()
+	switchRec, ok := findRule(built, RuleCrossProviderSwitch, "batch / expensive")
+	if !ok || switchRec.Tier != 2 || !strings.Contains(switchRec.Title, "together") || !strings.Contains(switchRec.Detail, "Same canonical model weights") {
+		t.Fatalf("expected Tier 2 switch to cheaper uncached provider, got %+v", built)
+	}
+	if switchRec.EstSavingsUSD == nil || *switchRec.EstSavingsUSD < 1 || switchRec.EstSavingsPct == nil || *switchRec.EstSavingsPct < 15 {
+		t.Fatalf("switch must meet absolute and percentage thresholds: %+v", switchRec)
+	}
+
+	// A very cheap uncached candidate can still be more expensive than the
+	// current cached workload. Cached input must be charged at candidate input price.
+	noSavingsPack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"cached-current":   {Provider: "openai", Tier: "mid", InputPer1M: 2, OutputPer1M: 8, CachedInputPer1M: floatPtr(0.1), SupportsPromptCaching: true, CanonicalModel: "cache-case"},
+		"cheap-list-price": {Provider: "together", Tier: "mid", InputPer1M: 0.5, OutputPer1M: 8, CanonicalModel: "cache-case"},
+	}}
+	cachedEvents := makeEvents(10, "rag", "cached-current", 1_000_000, 0, 900_000, false, "success", 0)
+	for i := range cachedEvents {
+		cachedEvents[i].Provider = "openai"
+	}
+	if _, ok := findRule(Generate(cachedEvents, noSavingsPack), RuleCrossProviderSwitch, "rag / cached-current"); ok {
+		t.Fatal("uncached cheaper list price must not produce false savings for cached traffic")
+	}
+}
+
+func TestUS5_CrossProviderFilters(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"bedrock/current": {Provider: "bedrock", Tier: "mid", InputPer1M: 10, OutputPer1M: 20, CanonicalModel: "cloud-weights"},
+		"vertex/alt":      {Provider: "vertex", Tier: "mid", InputPer1M: 1, OutputPer1M: 2, CanonicalModel: "cloud-weights"},
+		"together/alt":    {Provider: "together", Tier: "mid", InputPer1M: 0.5, OutputPer1M: 1, CanonicalModel: "cloud-weights"},
+		"openrouter/alt":  {Provider: "openrouter", Tier: "mid", InputPer1M: 0.25, OutputPer1M: 1, CanonicalModel: "cloud-weights"},
+	}}
+	events := makeEvents(10, "task", "current", 1_000_000, 100_000, 0, false, "success", 0)
+	for i := range events {
+		events[i].Provider = "bedrock"
+	}
+
+	stay := NewAccumulatorWithOptions(pack, Options{StayInCloud: true})
+	for _, ev := range events {
+		stay.Add(ev)
+	}
+	rec, ok := findRule(stay.Build(), RuleCrossProviderSwitch, "task / current")
+	if !ok || !strings.Contains(rec.Title, "vertex") || strings.Contains(rec.Title, "together") {
+		t.Fatalf("--stay-in-cloud should select a cloud candidate only: %+v", stay.Build())
+	}
+
+	excluded := NewAccumulatorWithOptions(pack, Options{ExcludeProviders: []string{"VERTEX", " together "}})
+	for _, ev := range events {
+		excluded.Add(ev)
+	}
+	rec, ok = findRule(excluded.Build(), RuleCrossProviderSwitch, "task / current")
+	if !ok || !strings.Contains(rec.Title, "openrouter") {
+		t.Fatalf("excluded providers should not be selected: %+v", excluded.Build())
+	}
+
+	blocked := NewAccumulatorWithOptions(pack, Options{StayInCloud: true, ExcludeProviders: []string{"vertex"}})
+	for _, ev := range events {
+		blocked.Add(ev)
+	}
+	if _, ok := findRule(blocked.Build(), RuleCrossProviderSwitch, "task / current"); ok {
+		t.Fatal("no eligible cloud candidates should mean no recommendation")
+	}
+
+	filteredSource := NewAccumulatorWithOptions(pack, Options{ExcludeProviders: []string{"bedrock"}})
+	for _, ev := range events {
+		filteredSource.Add(ev)
+	}
+	if _, ok := findRule(filteredSource.Build(), RuleCrossProviderSwitch, "task / current"); ok {
+		t.Fatal("excluded source providers should not emit cross-provider recommendations")
+	}
+}
+
+func TestUS5_CrossProviderSkipsDeprecatedTarget(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"current": {Provider: "openai", Tier: "mid", InputPer1M: 10, OutputPer1M: 20, CanonicalModel: "weights"},
+		"retired": {Provider: "together", Tier: "mid", InputPer1M: 0.1, OutputPer1M: 0.2, CanonicalModel: "weights", Status: "deprecated"},
+	}}
+	events := makeEvents(10, "feature", "current", 1_000_000, 100_000, 0, false, "success", 0)
+	for i := range events {
+		events[i].Provider = "openai"
+	}
+	if _, ok := findRule(Generate(events, pack), RuleCrossProviderSwitch, "feature / current"); ok {
+		t.Fatal("do not recommend switching to a deprecated provider/model entry")
+	}
+}
+
+func TestUS5_CrossProviderThresholdBoundaries(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"from": {Provider: "openai", Tier: "mid", InputPer1M: 10, OutputPer1M: 10, CanonicalModel: "same"},
+		"to":   {Provider: "together", Tier: "mid", InputPer1M: 9, OutputPer1M: 9, CanonicalModel: "same"},
+	}}
+	tooFew := makeEvents(9, "task", "from", 1_000_000, 0, 0, false, "success", 0)
+	for i := range tooFew {
+		tooFew[i].Provider = "openai"
+	}
+	if _, ok := findRule(Generate(tooFew, pack), RuleCrossProviderSwitch, "task / from"); ok {
+		t.Fatal("9 calls must not reach cross-provider recommendation threshold")
+	}
+	lowSavings := makeEvents(10, "task", "from", 100_000, 0, 0, false, "success", 0)
+	for i := range lowSavings {
+		lowSavings[i].Provider = "openai"
+	}
+	if _, ok := findRule(Generate(lowSavings, pack), RuleCrossProviderSwitch, "task / from"); ok {
+		t.Fatal("savings below $1 must not trigger cross-provider suggestion")
+	}
+}
+
 func floatPtr(v float64) *float64 { return &v }

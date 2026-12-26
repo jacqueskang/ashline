@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -142,6 +143,9 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"analyze", "--intel"},
 		{"analyze", "--intel-url"},
 		{"analyze", "--until"},
+		{"analyze", "--exclude-providers", ",openrouter"},
+		{"analyze", "--exclude-providers", "openrouter,,together"},
+		{"analyze", "--exclude-providers", "openrouter, openrouter"},
 	} {
 		stdout.Reset()
 		stderr.Reset()
@@ -149,6 +153,58 @@ func TestCLI_ExitCodes(t *testing.T) {
 			t.Errorf("run(%v) exit=%d, want 2 (stderr=%q)", badArgs, got, stderr.String())
 		}
 	}
+}
+
+func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
+	pack := `{"schema_version":"1","pack_version":"test","generated_at":"2026-12-26T00:00:00Z","currency":"USD","models":{"openai/current":{"provider":"openai","tier":"mid","input_per_1m":10,"output_per_1m":20,"canonical_model":"same"},"together/alternative":{"provider":"together","tier":"mid","input_per_1m":0.1,"output_per_1m":0.2,"canonical_model":"same"},"vertex/alternative":{"provider":"vertex","tier":"mid","input_per_1m":0.2,"output_per_1m":0.4,"canonical_model":"same"}}}`
+	intelPath := filepath.Join(t.TempDir(), "models.json")
+	if err := os.WriteFile(intelPath, []byte(pack), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var input strings.Builder
+	for i := 0; i < 10; i++ {
+		input.WriteString(fmt.Sprintf(`{"schema_version":"1","event_id":"x-%d","ts":"2026-12-23T15:30:00Z","app_id":"app","provider":"openai","model":"current","tokens_in":1000000,"tokens_out":100000,"feature":"api"}`+"\n", i))
+	}
+
+	runJSON := func(extra ...string) analyze.Report {
+		t.Helper()
+		args := []string{"analyze", "-", "--intel", intelPath, "--offline", "--format", "json"}
+		args = append(args, extra...)
+		var stdout, stderr bytes.Buffer
+		if code := run(args, strings.NewReader(input.String()), &stdout, &stderr); code != 0 {
+			t.Fatalf("CLI exit %d: %s", code, stderr.String())
+		}
+		var report analyze.Report
+		if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
+			t.Fatal(err)
+		}
+		return report
+	}
+
+	defaultReport := runJSON()
+	if len(defaultReport.Recommendations) == 0 || defaultReport.Recommendations[0].RuleID != "cross_provider_switch" {
+		t.Fatalf("expected default cross-provider recommendation: %+v (skipped=%d, calls=%d)", defaultReport.Recommendations, defaultReport.SkippedLines, defaultReport.Totals.Calls)
+	}
+	cloudReport := runJSON("--stay-in-cloud")
+	if !hasRecommendationTarget(cloudReport, "vertex") {
+		t.Fatalf("--stay-in-cloud should route only to vertex candidate: %+v", cloudReport.Recommendations)
+	}
+	excludedReport := runJSON("--exclude-providers", " together ")
+	if !hasRecommendationTarget(excludedReport, "vertex") {
+		t.Fatalf("--exclude-providers should remove together candidate: %+v", excludedReport.Recommendations)
+	}
+	if !strings.Contains(usageText, "--exclude-providers") || !strings.Contains(usageText, "--stay-in-cloud") {
+		t.Fatal("usage must document both provider filter flags")
+	}
+}
+
+func hasRecommendationTarget(report analyze.Report, provider string) bool {
+	for _, rec := range report.Recommendations {
+		if rec.RuleID == "cross_provider_switch" && strings.Contains(rec.Title, provider) {
+			return true
+		}
+	}
+	return false
 }
 
 func TestCLI_IntelFlags(t *testing.T) {

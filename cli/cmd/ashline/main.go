@@ -12,6 +12,7 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/focus"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
+	"github.com/jacqueskang/ashline/cli/internal/recommend"
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
@@ -20,7 +21,7 @@ var version = "0.2.5"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [intel flags]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [--exclude-providers <list>] [--stay-in-cloud] [intel flags]
   ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
   ashline version
   ashline help
@@ -35,6 +36,8 @@ Filtering & retention:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
   --until <range>    Exclude events on/after range (half-open [since, until))
   --no-dedupe        Disable event_id deduplication while scanning archives
+  --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
+  --stay-in-cloud    Only consider Bedrock, Vertex, and Azure OpenAI alternatives
   --keep <Nd>        Prune daily event files older than the most recent N UTC days
   --before <date>    Prune daily event files dated strictly before YYYY-MM-DD (UTC)
   --dry-run          Preview files matched by prune without deleting them
@@ -88,6 +91,8 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
+	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
+	stayInCloud := fs.Bool("stay-in-cloud", false, "only consider Bedrock, Vertex, and Azure OpenAI switch targets")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
@@ -119,6 +124,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 	colorMode, err := render.ParseColorMode(*colorStr)
+	if err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+		return 2
+	}
+	excludedProviders, err := parseProviderList(*excludeProviders)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 2
@@ -187,7 +197,10 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	}
 
-	acc := analyze.NewAccumulator(source, groupBy, intelRes.Pack, intelRes.Source)
+	acc := analyze.NewAccumulatorWithOptions(source, groupBy, intelRes.Pack, intelRes.Source, recommend.Options{
+		ExcludeProviders: excludedProviders,
+		StayInCloud:      *stayInCloud,
+	})
 	summary, err := streamEvents(targets, source, stdin, opts, acc.Add)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
@@ -229,10 +242,30 @@ func splitFlagsAndPositionals(args []string) (flagArgs, posArgs []string, err er
 	return flagArgs, posArgs, nil
 }
 
+func parseProviderList(value string) ([]string, error) {
+	if strings.TrimSpace(value) == "" {
+		return nil, nil
+	}
+	providers := strings.Split(value, ",")
+	seen := make(map[string]struct{}, len(providers))
+	for i, provider := range providers {
+		provider = strings.ToLower(strings.TrimSpace(provider))
+		if provider == "" {
+			return nil, fmt.Errorf("--exclude-providers contains an empty provider")
+		}
+		if _, ok := seen[provider]; ok {
+			return nil, fmt.Errorf("--exclude-providers contains duplicate provider %q", provider)
+		}
+		seen[provider] = struct{}{}
+		providers[i] = provider
+	}
+	return providers, nil
+}
+
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before":
+	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before", "exclude-providers":
 		return true
 	default:
 		return false

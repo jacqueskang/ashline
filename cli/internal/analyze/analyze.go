@@ -188,6 +188,11 @@ type Accumulator struct {
 
 // NewAccumulator creates a streaming cost attribution accumulator.
 func NewAccumulator(source string, groupBy GroupBy, pack *intel.Pack, intelSource intel.Source) *Accumulator {
+	return NewAccumulatorWithOptions(source, groupBy, pack, intelSource, recommend.Options{})
+}
+
+// NewAccumulatorWithOptions creates an attribution accumulator with recommendation options.
+func NewAccumulatorWithOptions(source string, groupBy GroupBy, pack *intel.Pack, intelSource intel.Source, recommendationOptions recommend.Options) *Accumulator {
 	if pack == nil {
 		pack = intel.Embedded()
 		intelSource = intel.SourceEmbedded
@@ -202,7 +207,7 @@ func NewAccumulator(source string, groupBy GroupBy, pack *intel.Pack, intelSourc
 		dims:        dims,
 		pack:        pack,
 		intelSource: intelSource,
-		recAcc:      recommend.NewAccumulator(pack),
+		recAcc:      recommend.NewAccumulatorWithOptions(pack, recommendationOptions),
 		buckets:     make(map[groupKey]*groupAcc),
 		unpricedSet: make(map[string]struct{}),
 	}
