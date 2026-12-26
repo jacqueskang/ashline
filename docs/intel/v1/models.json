@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T20:35:37Z",
+  "generated_at": "2026-12-26T20:38:55Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -627,6 +627,190 @@
       "cached_input_per_1m": 0.25,
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.4",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.4-mini": {
+      "provider": "azure",
+      "tier": "mini",
+      "input_per_1m": 0.75,
+      "output_per_1m": 4.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.4-mini",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.4-nano": {
+      "provider": "azure",
+      "tier": "nano",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.25,
+      "cached_input_per_1m": 0.02,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.4-nano",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.4-pro": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 30.0,
+      "output_per_1m": 180.0,
+      "canonical_model": "gpt-5.4-pro",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.5": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.6-luna": {
+      "provider": "azure",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.02,
+      "cache_write_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6-luna",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.6-sol": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 5.0,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6-sol",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.6-terra": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6-terra",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-6-astra": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-astra",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-6-luna": {
+      "provider": "azure",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-luna",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-6-sol": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
