@@ -28,7 +28,9 @@ SENTINELS = {
 def _chat_resp(model: str = "gpt-4.1-mini", tin: int = 100, tout: int = 40) -> SimpleNamespace:
     return SimpleNamespace(
         model=model,
-        usage=SimpleNamespace(prompt_tokens=tin, completion_tokens=tout, prompt_tokens_details=None),
+        usage=SimpleNamespace(
+            prompt_tokens=tin, completion_tokens=tout, prompt_tokens_details=None
+        ),
         choices=[SimpleNamespace(message=SimpleNamespace(content=SENTINELS["response"]))],
     )
 
@@ -391,7 +393,7 @@ class InstrumentTests(SDKTestCase):
 
         asyncio.run(_run_async())
 
-        # Nested SDK calls: beta.parse -> chat.completions.create, messages.stream -> messages.create
+        # Nested calls: beta.parse -> chat.completions.create, messages.stream -> messages.create
         beta = self.cls["BetaCompletions"](raw_sync.chat.completions)
         beta.parse(model="gpt-4.1-mini", messages=[])
         with self.cls["Anthropic"]().messages.stream(model="claude-sonnet-4-5", messages=[]):
@@ -411,7 +413,10 @@ class InstrumentTests(SDKTestCase):
 
         # OpenAI-compatible base_url inference + no request mutation
         ds_client = self.cls["OpenAI"](base_url="https://api.deepseek.com/v1")
-        req_kwargs = {"model": "deepseek-chat", "messages": [{"role": "user", "content": SENTINELS["prompt"]}]}
+        req_kwargs = {
+            "model": "deepseek-chat",
+            "messages": [{"role": "user", "content": SENTINELS["prompt"]}],
+        }
         ds_client.chat.completions.create(**req_kwargs)
         self.assertNotIn("stream_options", req_kwargs)
 
@@ -432,15 +437,21 @@ class InstrumentTests(SDKTestCase):
             self.cls["Completions"].create = orig_create
 
         # Google & Mistral sync + async + stream
-        self.cls["Models"]().generate_content(model="gemini-2.5-flash", contents=SENTINELS["prompt"])
+        self.cls["Models"]().generate_content(
+            model="gemini-2.5-flash", contents=SENTINELS["prompt"]
+        )
         list(self.cls["Models"]().generate_content_stream(model="gemini-2.5-flash", contents="hi"))
         self.cls["Chat"]().complete(model="mistral-5-nano", messages=[])
         list(self.cls["Chat"]().stream(model="mistral-5-nano", messages=[]))
 
         async def _run_gm_async() -> None:
-            await self.cls["AsyncModels"]().generate_content(model="gemini-2.5-flash", contents="hi")
+            await self.cls["AsyncModels"]().generate_content(
+                model="gemini-2.5-flash", contents="hi"
+            )
             await self.cls["Chat"]().complete_async(model="mistral-5-nano", messages=[])
-            async for _ in await self.cls["Chat"]().stream_async(model="mistral-5-nano", messages=[]):
+            async for _ in await self.cls["Chat"]().stream_async(
+                model="mistral-5-nano", messages=[]
+            ):
                 pass
 
         asyncio.run(_run_gm_async())
@@ -480,9 +491,18 @@ class InstrumentTests(SDKTestCase):
         raw.chat.completions.create(model="gpt-4.1-mini", messages=[])
 
         events = read_jsonl(self.log_path)
-        self.assertEqual([e["app_id"] for e in events], ["ctx-app", "wrap-app", "inst-app", "env-app", "default"])
-        self.assertEqual([e.get("env") for e in events], ["ctx-env", "wrap-env", "inst-env", "env-env", None])
-        self.assertEqual([e.get("team") for e in events], ["ctx-team", "wrap-team", "inst-team", None, None])
+        self.assertEqual(
+            [e["app_id"] for e in events],
+            ["ctx-app", "wrap-app", "inst-app", "env-app", "default"],
+        )
+        self.assertEqual(
+            [e.get("env") for e in events],
+            ["ctx-env", "wrap-env", "inst-env", "env-env", None],
+        )
+        self.assertEqual(
+            [e.get("team") for e in events],
+            ["ctx-team", "wrap-team", "inst-team", None, None],
+        )
 
         # Fail-open: exporter & extractor errors never break host call; LLM errors propagate
         def _boom(_event):

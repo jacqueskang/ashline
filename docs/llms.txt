@@ -10,6 +10,7 @@
 - [Daily LLM Model Pricing JSON API](https://jacqueskang.github.io/ashline/intel/v1/models.json): Zero-auth static JSON synced daily against the latest provider releases and pricing changes (OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral) with curated upgrade/downgrade paths, prompt caching, and Batch API discounts
 - [Event JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json): Strict Draft 2020-12 whitelist schema (`additionalProperties: false`, optional `"ashline": "event.v1"` marker)
 - [Intel JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/intel.v1.json): Model intelligence pack contract
+- [Framework Recipes](https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md): Explicit `ashline.instrument()` / `uninstrument()` and `ashline.record()` recipes for LangChain, Microsoft Agent Framework (MAF), and raw `httpx`
 - [Production Recipes](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md): Copy-paste K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, Azure, and OTel Collector configs
 
 ## Quickstart
@@ -35,4 +36,4 @@ ashline analyze --format focus > costs.focus.csv
 - **Zero LLM tokens burned**: Deterministic Tier 1 (lossless) and Tier 2 (verify-first) rules run locally in milliseconds.
 - **Local-first & auditable**: No account, no outbound telemetry, Apache-2.0 licensed.
 - **FOCUS 1.5 compliant**: UTC daily rollups with `BilledCost` left blank until invoice reconciliation.
-- **Production-ready without daemons**: Pluggable Python SDK exporters (`file`, `stdout`, `stderr`, soft-import `otel`, custom callbacks) and a streaming Go CLI that recursively scans `.gz` archives, unwraps K8s/Docker/CloudWatch/Firehose/GCP/Azure envelopes and Ashline OTLP JSON (`resourceSpans`/`resourceLogs`), deduplicates by `event_id`, and supports `--since`/`--until` and `--by app_id,team,env`.
+- **Production-ready without daemons**: `wrap(client)`, explicit reversible `instrument()` / `uninstrument()` (reentrancy-safe for LangChain/MAF/multi-client apps), `record()`, pluggable Python SDK exporters (`file`, `stdout`, `stderr`, soft-import `otel`, custom callbacks), and a streaming Go CLI that recursively scans `.gz` archives, unwraps K8s/Docker/CloudWatch/Firehose/GCP/Azure envelopes and Ashline OTLP JSON (`resourceSpans`/`resourceLogs`), deduplicates by `event_id`, and supports `--since`/`--until` and `--by app_id,team,env`.

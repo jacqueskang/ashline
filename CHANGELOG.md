@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-26
+
+### Added
+
+- Explicit, idempotent, and reversible `ashline.instrument(...)` / `ashline.uninstrument()` class-method instrumentation for OpenAI, Anthropic, Google Gemini, and Mistral with `ContextVar` (`_in_flight`) reentrancy protection and 5-tier config precedence (`context > wrap > instrument > env > default`).
+- OpenAI `responses.stream()` sync/async context-manager support across both `wrap()` and `instrument()`.
+- Framework integration recipes in `docs/framework-recipes.md` (LangChain, Microsoft Agent Framework, and custom `ashline.record(...)` hooks).
+
+### Changed
+
+- Simplified `README.md` for faster onboarding and updated `docs/index.html` with a Frameworks (`ashline.instrument`) Quickstart tab.
+
 ## [0.2.3] - 2026-12-25
 
 ### Fixed

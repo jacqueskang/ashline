@@ -23,11 +23,9 @@ from ._providers._google import (
 )
 from ._providers._mistral import (
     _extract_chunk_model as _extract_mistral_chunk_model,
-)
-from ._providers._mistral import (
     _extract_chunk_usage as _extract_mistral_chunk_usage,
+    extract_mistral_usage,
 )
-from ._providers._mistral import extract_mistral_usage
 from ._providers._openai import (
     _extract_responses_chunk_model,
     _extract_responses_chunk_usage,

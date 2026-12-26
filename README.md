@@ -39,7 +39,7 @@ Recommendations
            126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
 ```
 
-> **Status:** Phase 1 (`v0.2.3`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.2.4`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## How It Works (in 10 Seconds)
 
