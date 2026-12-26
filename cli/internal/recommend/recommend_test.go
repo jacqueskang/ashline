@@ -460,16 +460,16 @@ func TestUS4_ProviderSpecificRecommendationGrouping(t *testing.T) {
 	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
 		"openai/shared": {Provider: "openai", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20, DowngradeCandidates: []string{"openai/cheap"}},
 		"openai/cheap":  {Provider: "openai", Tier: "mini", InputPer1M: 1, OutputPer1M: 2},
-		"azure_openai/shared": {Provider: "azure_openai", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20,
-			DowngradeCandidates: []string{"azure_openai/cheap"}},
-		"azure_openai/cheap": {Provider: "azure_openai", Tier: "mini", InputPer1M: 1, OutputPer1M: 2},
+		"azure/shared": {Provider: "azure", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20,
+			DowngradeCandidates: []string{"azure/cheap"}},
+		"azure/cheap": {Provider: "azure", Tier: "mini", InputPer1M: 1, OutputPer1M: 2},
 	}}
 	events := makeEvents(10, "task", "shared", 1000, 100, 0, false, "success", 0)
 	for i := range events {
 		if i%2 == 0 {
 			events[i].Provider = "openai"
 		} else {
-			events[i].Provider = "azure_openai"
+			events[i].Provider = "azure"
 		}
 	}
 	recs := Generate(events, pack)

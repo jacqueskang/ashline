@@ -1,11 +1,11 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T15:43:21Z",
+  "generated_at": "2026-12-26T17:02:28Z",
   "currency": "USD",
   "models": {
-    "azure_openai/deepseek-v3.2": {
-      "provider": "azure_openai",
+    "azure/deepseek-v3.2": {
+      "provider": "azure",
       "tier": "mini",
       "input_per_1m": 0.58,
       "output_per_1m": 1.68,
@@ -21,8 +21,8 @@
         "general"
       ]
     },
-    "azure_openai/eu.gpt-4o": {
-      "provider": "azure_openai",
+    "azure/eu.gpt-4o": {
+      "provider": "azure",
       "tier": "flagship",
       "input_per_1m": 2.75,
       "output_per_1m": 11.0,
@@ -50,8 +50,8 @@
         "coding"
       ]
     },
-    "azure_openai/gpt-4o": {
-      "provider": "azure_openai",
+    "azure/gpt-4o": {
+      "provider": "azure",
       "tier": "flagship",
       "input_per_1m": 2.5,
       "output_per_1m": 10.0,
@@ -77,8 +77,8 @@
         "coding"
       ]
     },
-    "azure_openai/llama-3.3-70b-instruct": {
-      "provider": "azure_openai",
+    "azure/llama-3.3-70b-instruct": {
+      "provider": "azure",
       "tier": "mini",
       "input_per_1m": 0.71,
       "output_per_1m": 0.71,

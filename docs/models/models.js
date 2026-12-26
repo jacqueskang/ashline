@@ -10,7 +10,7 @@
     coding: { models: ['claude-opus-4-1-20250805', 'claude-fable-5'], calls: 30000, avgIn: 20000, avgOut: 1500, cache: 20 },
   };
   const providerNames = {
-    anthropic: 'Anthropic', azure_openai: 'Azure OpenAI', bedrock: 'Amazon Bedrock',
+    anthropic: 'Anthropic', azure: 'Microsoft Foundry', bedrock: 'Amazon Bedrock',
     deepinfra: 'DeepInfra', deepseek: 'DeepSeek', fireworks: 'Fireworks', google: 'Google',
     groq: 'Groq', mistral: 'Mistral', moonshotai: 'Moonshot AI', openai: 'OpenAI',
     openrouter: 'OpenRouter', together: 'Together AI', vertex: 'Google Vertex AI', xai: 'xAI',

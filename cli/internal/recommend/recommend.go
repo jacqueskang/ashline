@@ -532,7 +532,7 @@ func normalizeProvider(provider string) string {
 
 func isCloudProvider(provider string) bool {
 	switch normalizeProvider(provider) {
-	case "bedrock", "vertex", "azure_openai":
+	case "bedrock", "vertex", "azure":
 		return true
 	default:
 		return false

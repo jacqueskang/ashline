@@ -37,7 +37,7 @@ Filtering & retention:
   --until <range>    Exclude events on/after range (half-open [since, until))
   --no-dedupe        Disable event_id deduplication while scanning archives
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
-  --stay-in-cloud    Only consider Bedrock, Vertex, and Azure OpenAI alternatives
+  --stay-in-cloud    Only consider Bedrock, Vertex, and Microsoft Foundry (Azure) alternatives
   --keep <Nd>        Prune daily event files older than the most recent N UTC days
   --before <date>    Prune daily event files dated strictly before YYYY-MM-DD (UTC)
   --dry-run          Preview files matched by prune without deleting them
@@ -92,7 +92,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
-	stayInCloud := fs.Bool("stay-in-cloud", false, "only consider Bedrock, Vertex, and Azure OpenAI switch targets")
+	stayInCloud := fs.Bool("stay-in-cloud", false, "only consider Bedrock, Vertex, and Microsoft Foundry (Azure) switch targets")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")

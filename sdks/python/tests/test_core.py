@@ -284,6 +284,9 @@ class AshlineCoreTests(SDKTestCase):
             ("https://api.moonshot.ai/v1", None, "kimi-k3", "moonshotai"),
             ("https://api.moonshot.cn/v1", None, "kimi-k3.1-pro", "moonshotai"),
             ("https://api.x.ai/v1", None, "grok-4.5", "xai"),
+            ("https://my-resource.services.ai.azure.com/models", None, "deepseek-v3.2", "azure"),
+            ("https://my-resource.openai.azure.com/openai/v1/", None, "gpt-4o", "azure"),
+            ("https://api.deepinfra.com/v1/openai", None, "deepseek-r1-0528", "deepinfra"),
             (
                 "https://generativelanguage.googleapis.com/v1beta/openai/",
                 None,

@@ -138,7 +138,7 @@ async function main() {
   api.setTestData({ schema_version: '1', currency: 'USD', models: {
     'cloud/current': { provider: 'bedrock', input_per_1m: 10, output_per_1m: 20, canonical_model: 'cloud-model', supports_prompt_caching: false },
     'vertex/cloud-model': { provider: 'vertex', input_per_1m: 5, output_per_1m: 10, canonical_model: 'cloud-model', supports_prompt_caching: false },
-    'azure_openai/cloud-model': { provider: 'azure_openai', input_per_1m: 6, output_per_1m: 12, canonical_model: 'cloud-model', supports_prompt_caching: false },
+    'azure/cloud-model': { provider: 'azure', input_per_1m: 6, output_per_1m: 12, canonical_model: 'cloud-model', supports_prompt_caching: false },
   } });
   getElement('modelSelect').value = 'cloud/current';
   api.updateCalculator();
@@ -162,7 +162,7 @@ async function main() {
   api.setTestData({ schema_version: '1', currency: 'USD', models: {
     'openai/gpt-4o': { provider: 'openai', input_per_1m: 3, output_per_1m: 6, canonical_model: 'deprecated-family', status: 'deprecated' },
     'vertex/gpt-4o': { provider: 'vertex', input_per_1m: 2, output_per_1m: 4, canonical_model: 'deprecated-family', status: 'active' },
-    'azure_openai/gpt-4o': { provider: 'azure_openai', input_per_1m: 2.5, output_per_1m: 5, canonical_model: 'deprecated-family', status: 'active' },
+    'azure/gpt-4o': { provider: 'azure', input_per_1m: 2.5, output_per_1m: 5, canonical_model: 'deprecated-family', status: 'active' },
   } });
   getElement('modelSelect').value = 'openai/gpt-4o';
   getElement('calls').value = '1';
@@ -240,8 +240,8 @@ async function main() {
     'gpt-4o': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
     'gpt-4o-2024-08-06': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
     'gpt-4o-2024-11-20': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
-    'azure_openai/gpt-4o': { provider: 'azure_openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o', region_scope: 'global' },
-    'azure_openai/eu.gpt-4o': { provider: 'azure_openai', input_per_1m: 2.75, output_per_1m: 11, canonical_model: 'gpt-4o', region_scope: 'regional' },
+    'azure/gpt-4o': { provider: 'azure', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o', region_scope: 'global' },
+    'azure/eu.gpt-4o': { provider: 'azure', input_per_1m: 2.75, output_per_1m: 11, canonical_model: 'gpt-4o', region_scope: 'regional' },
   } });
   getElement('modelSelect').value = 'gpt-4o';
   api.updateCalculator();
