@@ -262,16 +262,48 @@
     return card;
   }
 
+  function makeNoticeAction(title, badgeText, detail) {
+    const card = document.createElement('article');
+    card.className = 'action-card tier-one-card warning-card';
+    const top = document.createElement('div');
+    top.className = 'action-topline';
+    const name = document.createElement('span');
+    name.className = 'action-name';
+    name.textContent = title;
+    const badge = document.createElement('span');
+    badge.className = 'action-savings action-warning';
+    badge.textContent = badgeText;
+    const description = document.createElement('p');
+    description.className = 'action-detail';
+    description.textContent = detail;
+    top.append(name, badge);
+    card.append(top, description);
+    return card;
+  }
+
   function renderActions(spec, model, totalIn, totalOut, cacheRate, baseline) {
     const tierOne = [];
     const replacementId = spec.lossless_replacement;
     const replacement = replacementId ? pack.models[replacementId] : null;
+    let addedLosslessUpgrade = false;
     if (replacement && hasPrices(replacement)) {
       const cost = estimateMonthlyCost(replacement, totalIn, totalOut, replacement.supports_prompt_caching === true ? cacheRate : 0);
       if (cost !== null && baseline - cost > 0) {
         tierOne.push(makeAction(1, `Lossless replacement · ${replacementId}`, baseline - cost, baseline,
           `Estimated replacement spend ${money(cost)} / month at the same token volume and cache-hit assumption. Verify provider/model compatibility.`));
+        addedLosslessUpgrade = true;
       }
+    }
+
+    if (spec.status === 'deprecated' && !addedLosslessUpgrade) {
+      const when = spec.deprecated_at ? ` (${spec.deprecated_at})` : '';
+      const badge = spec.deprecated_at ? `Deprecated · ${spec.deprecated_at}` : 'Deprecated';
+      const dest = replacementId || 'a supported replacement model';
+      tierOne.unshift(makeNoticeAction(
+        `Migrate deprecated model · ${model}`,
+        badge,
+        `${model} is marked deprecated${when}. Migrate to ${dest} and verify behavior before the provider removes access.`,
+      ));
     }
 
     const cachedRate = spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? spec.cached_input_per_1m : spec.input_per_1m;

@@ -247,6 +247,15 @@ async function main() {
   api.updateCalculator();
   assert.equal(getElement('providerComparisonRows').children.length, 3, 'same-provider dated snapshots are deduplicated while distinct regions stay separate');
 
+  api.setTestData({ schema_version: '1', currency: 'USD', models: {
+    'gpt-4o-mini': { provider: 'openai', input_per_1m: 0.15, output_per_1m: 0.6, canonical_model: 'gpt-4o-mini', status: 'deprecated', deprecated_at: '2027-01-14' },
+  } });
+  getElement('modelSelect').value = 'gpt-4o-mini';
+  api.updateCalculator();
+  assert.equal(getElement('tierOne').children.length, 1, 'deprecated model renders a Tier 1 migration notice card');
+  assert.ok(getElement('tierOne').children[0].children[0].children[0].textContent.includes('Migrate deprecated model · gpt-4o-mini'));
+  assert.ok(getElement('tierOne').children[0].children[0].children[1].textContent.includes('2027-01-14'));
+
   console.log('models calculator tests passed');
 }
 

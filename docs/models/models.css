@@ -60,10 +60,12 @@
 .action-list { display: grid; gap: 9px; }
 .action-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(5, 8, 20, 0.42); }
 .action-card.tier-one-card { border-left: 3px solid var(--emerald); }
+.action-card.warning-card { border-left: 3px solid var(--amber); }
 .action-card.tier-two-card { border-left: 3px solid var(--amber); }
 .action-topline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; align-items: baseline; }
 .action-name { color: #f8fafc; font-size: 0.82rem; font-weight: 650; overflow-wrap: anywhere; }
 .action-savings { color: var(--emerald); font: 700 0.82rem var(--font-mono); white-space: nowrap; }
+.action-savings.action-warning { color: #fde68a; }
 .tier-two-card .action-savings { color: var(--amber); }
 .action-detail { margin: 5px 0 0; color: var(--muted); font-size: 0.74rem; line-height: 1.5; overflow-wrap: anywhere; }
 .empty-state { margin: 0; padding: 10px; color: var(--dim); font-size: 0.8rem; line-height: 1.5; }
