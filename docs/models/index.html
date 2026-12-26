@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Savings Calculator — Ashline</title>
+  <meta name="description" content="Estimate monthly LLM savings from model upgrades, prompt caching, Batch API, and lower-cost model candidates using Ashline's daily public pricing data." />
+  <link rel="canonical" href="https://jacqueskang.github.io/ashline/models/" />
+  <meta property="og:site_name" content="Ashline" />
+  <meta property="og:title" content="LLM Savings Calculator — Ashline" />
+  <meta property="og:description" content="Estimate monthly savings from LLM model and usage choices. Runs locally in your browser using public pricing data." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jacqueskang.github.io/ashline/models/" />
+  <meta property="og:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LLM Savings Calculator — Ashline" />
+  <meta name="twitter:description" content="Estimate monthly savings from model upgrades, prompt caching, Batch API, and lower-cost model candidates." />
+  <meta name="twitter:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23050814'/%3E%3Cpath d='M7 23L16 7l9 16' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M10.5 19.5h11' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="models.css" />
+  <script src="models.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="grid-layer"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../" aria-label="Ashline home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#34d399" /></linearGradient></defs>
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#0b1224" stroke="rgba(56,189,248,0.35)" />
+          <path d="M8 23L16 8l8 15" stroke="url(#logoGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M11 19.5h10" stroke="#34d399" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>Ashline</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../">Home</a>
+        <a class="active" href="./" aria-current="page">Calculator</a>
+        <a class="nav-gh" href="https://github.com/jacqueskang/ashline"><span>GitHub</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container models-main">
+    <section class="hero models-hero">
+      <span class="status-chip"><span class="pulse-dot" aria-hidden="true"></span>Daily public pricing · calculated in your browser</span>
+      <h1>Find your next <span class="grad-accent">LLM savings move.</span></h1>
+      <p class="lead">Estimate monthly costs from your model and token usage. Compare lower-risk optimizations first, then review higher-savings candidates that need quality testing.</p>
+      <div class="models-meta" id="packMeta" aria-live="polite">Loading current model pricing…</div>
+    </section>
+
+    <section class="section models-section" aria-labelledby="presetsTitle">
+      <div class="section-head">
+        <span class="eyebrow">Quick start</span>
+        <h2 id="presetsTitle">Start with a common workload</h2>
+        <p>Presets are editable examples. Select a model and tune the usage assumptions to match your own traffic.</p>
+      </div>
+      <div class="preset-row" role="group" aria-label="Usage presets">
+        <button class="preset-button" type="button" data-preset="support">Support Bot</button>
+        <button class="preset-button" type="button" data-preset="rag">Doc Summary / RAG</button>
+        <button class="preset-button" type="button" data-preset="coding">Coding Agent</button>
+      </div>
+    </section>
+
+    <div id="loadError" class="notice notice-error" role="alert" hidden>
+      <span>Could not load the public model pricing pack. Check your connection and try again.</span>
+      <button class="btn btn-secondary" id="retryLoad" type="button">Retry</button>
+    </div>
+
+    <section class="calculator-grid" aria-label="LLM savings calculator">
+      <form id="calculatorForm" class="panel input-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">Your workload</span><h2>Usage inputs</h2></div>
+        </div>
+
+        <label class="field-label" for="providerFilter">Provider</label>
+        <select id="providerFilter" class="control"><option value="all">All providers</option></select>
+
+        <label class="field-label" for="modelSearch">Find model</label>
+        <input id="modelSearch" class="control" type="search" placeholder="Search model name…" autocomplete="off" />
+        <label class="field-label" for="modelSelect">Current model</label>
+        <select id="modelSelect" class="control" required disabled><option>Loading models…</option></select>
+        <div id="modelPriceHint" class="field-hint"></div>
+
+        <div class="form-two-col">
+          <div><label class="field-label" for="calls">Monthly calls</label><input id="calls" class="control" type="number" min="0" step="1" inputmode="numeric" value="100000" /></div>
+          <div><label class="field-label" for="avgIn">Avg input tokens / call</label><input id="avgIn" class="control" type="number" min="0" step="1" inputmode="numeric" value="4000" /></div>
+        </div>
+        <label class="field-label" for="avgOut">Avg output tokens / call</label>
+        <input id="avgOut" class="control" type="number" min="0" step="1" inputmode="numeric" value="400" />
+
+        <div class="cache-label-row"><label class="field-label" for="cachePct">Current prompt cache hit rate</label><output id="cacheValue" for="cachePct">0%</output></div>
+        <input id="cachePct" class="range-control" type="range" min="0" max="90" step="1" value="0" />
+        <p class="field-hint">Applied to input tokens. Cache-write costs are excluded, so the estimate may be optimistic when cache creation is billed.</p>
+
+        <div class="token-summary" aria-live="polite">
+          <span>Monthly input <strong id="totalIn">—</strong></span>
+          <span>Monthly output <strong id="totalOut">—</strong></span>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="copyShare" type="button">Copy Share Link</button>
+          <span id="copyStatus" class="field-hint" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <section class="panel results-panel" aria-labelledby="resultsTitle" aria-live="polite">
+        <div class="panel-heading result-title-row">
+          <div><span class="eyebrow">Estimated monthly spend</span><h2 id="resultsTitle">Your cost &amp; savings</h2></div>
+          <span class="currency-badge" id="currencyBadge">USD</span>
+        </div>
+        <div class="baseline-cost" id="baselineCost">—</div>
+        <div class="cost-breakdown">
+          <span>Uncached input <strong id="uncachedCost">—</strong></span>
+          <span>Cached input <strong id="cachedCost">—</strong></span>
+          <span>Output <strong id="outputCost">—</strong></span>
+        </div>
+        <div class="result-section">
+          <div class="result-section-heading"><h3>Tier 1 · Lossless / Low-risk</h3><span class="tier-label tier-one">Lower risk</span></div>
+          <div id="tierOne" class="action-list"><p class="empty-state">Load the pricing pack to see available actions.</p></div>
+        </div>
+        <div class="result-section">
+          <div class="result-section-heading"><h3>Tier 2 · Downgrade candidates</h3><span class="tier-label tier-two">Verify quality first</span></div>
+          <div id="tierTwo" class="action-list"><p class="empty-state">Candidate switches need evaluation on your own samples.</p></div>
+        </div>
+        <p class="estimate-note">Estimates use public list prices and your inputs. Provider contracts, taxes, cache-write charges, tokenization, retries, and actual quality are not included. A “lossless replacement” is a curated compatibility suggestion, not a guarantee of equal output quality.</p>
+      </section>
+    </section>
+
+    <section class="section pricing-section" aria-labelledby="pricingTitle">
+      <div class="section-head">
+        <span class="eyebrow">Reference</span>
+        <h2 id="pricingTitle">All models pricing</h2>
+        <p>Public USD list prices per 1 million tokens. Choose a row to load it into the calculator.</p>
+      </div>
+      <div class="table-controls">
+        <label class="sr-only" for="tableProvider">Filter pricing table by provider</label>
+        <select id="tableProvider" class="control"><option value="all">All providers</option></select>
+        <label class="sr-only" for="tableSearch">Search pricing table</label>
+        <input id="tableSearch" class="control" type="search" placeholder="Search models…" autocomplete="off" />
+        <label class="sr-only" for="tableSort">Sort models</label>
+        <select id="tableSort" class="control">
+          <option value="input">Sort: input price</option><option value="output">Sort: output price</option><option value="name">Sort: model name</option>
+        </select>
+        <button id="sortDirection" class="btn btn-secondary sort-direction" type="button" aria-label="Toggle sort direction">Ascending ↑</button>
+      </div>
+      <div class="table-wrap">
+        <table class="pricing-table">
+          <thead><tr><th scope="col">Model</th><th scope="col">Provider</th><th scope="col">Input / 1M</th><th scope="col">Cached input / 1M</th><th scope="col">Output / 1M</th></tr></thead>
+          <tbody id="pricingRows"><tr><td colspan="5" class="empty-state">Loading model pricing…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="table-footnote" id="tableCount"></p>
+    </section>
+
+    <section class="section cli-cta">
+      <div class="cli-cta-content">
+        <span class="eyebrow">Estimate here. Analyze locally.</span>
+        <h2>See what your real logs can save.</h2>
+        <p>This calculator uses example usage and public prices. Ashline groups your local metadata by feature and model, then reports practical savings opportunities without capturing prompts or API keys.</p>
+        <div class="cli-install-list">
+          <div class="install-line"><code>curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh</code><button class="mini-copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh">Copy</button></div>
+          <div class="install-line"><code>pip install ashline</code><button class="mini-copy" type="button" data-copy="pip install ashline">Copy</button></div>
+        </div>
+        <div class="cta-links"><a class="btn btn-primary" href="../#quickstart">Get started with Ashline</a><a class="btn btn-secondary" href="https://github.com/jacqueskang/ashline">View on GitHub</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div><div class="footer-title">Ashline</div><p class="footer-description">Local-first AI cost attribution &amp; optimization for small and mid-size AI product teams. Open source under Apache-2.0.</p></div>
+        <div><div class="footer-title">Project</div><ul class="footer-list"><li><a href="../">Home</a></li><li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li><li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li><li><a href="../intel/v1/models.json">Daily Model Intel API</a></li></ul></div>
+        <div><div class="footer-title">Calculator</div><ul class="footer-list"><li><a href="#top">Back to calculator</a></li><li><a href="https://github.com/jacqueskang/ashline/blob/main/SECURITY.md">Security Policy</a></li><li><a href="https://github.com/jacqueskang/ashline/blob/main/LICENSE">Apache-2.0 License</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>0 trackers · 0 cookies · 0 external requests</span><span>All calculator inputs stay in this browser</span></div>
+    </div>
+  </footer>
+</body>
+</html>
