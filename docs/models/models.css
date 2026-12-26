@@ -12,6 +12,7 @@
 .preset-button:hover, .preset-button:focus-visible { border-color: var(--border-hi); background: var(--surface-elev); }
 .preset-button[aria-pressed="true"] { color: #04101c; border-color: transparent; background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28), 0 6px 20px rgba(56, 189, 248, 0.14); }
 .notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; margin: 0 0 18px; border-radius: 12px; }
+.notice[hidden] { display: none; }
 .notice-error { color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.42); background: rgba(127, 29, 29, 0.18); }
 .calculator-grid { display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); align-items: start; gap: 18px; }
 .panel { min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); backdrop-filter: blur(12px); }
