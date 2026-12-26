@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T18:52:48Z",
+  "generated_at": "2026-12-26T19:03:15Z",
   "currency": "USD",
   "models": {
     "azure/claude-haiku-4-5": {
@@ -3555,6 +3555,160 @@
         "general"
       ]
     },
+    "openrouter/gemini-2.5-flash-lite": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.083333,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-2.5-flash-lite",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction"
+      ]
+    },
+    "openrouter/gpt-4.1": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 2.0,
+      "output_per_1m": 8.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4.1",
+      "supports_reasoning": false,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "best_for_tags": [
+        "coding",
+        "long_context",
+        "general"
+      ]
+    },
+    "openrouter/gpt-4.1-mini": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.4,
+      "output_per_1m": 1.6,
+      "cached_input_per_1m": 0.1,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4.1-mini",
+      "supports_reasoning": false,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "extraction",
+        "coding",
+        "general"
+      ]
+    },
+    "openrouter/gpt-4.1-nano": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4.1-nano",
+      "supports_reasoning": false,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction"
+      ]
+    },
+    "openrouter/gpt-4o": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 2.5,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4o",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "best_for_tags": [
+        "general",
+        "multimodal",
+        "coding"
+      ]
+    },
+    "openrouter/gpt-4o-mini": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.6,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-4o-mini",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction",
+        "general"
+      ]
+    },
+    "openrouter/gpt-5": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "reasoning",
+        "coding",
+        "general"
+      ]
+    },
     "openrouter/llama-3.3-70b-instruct": {
       "provider": "openrouter",
       "tier": "mini",
@@ -3635,6 +3789,30 @@
         "general"
       ]
     },
+    "vertex/claude-opus-4-5": {
+      "provider": "vertex",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-opus-4-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "reasoning",
+        "coding",
+        "long_context"
+      ]
+    },
     "vertex/claude-sonnet-4-5": {
       "provider": "vertex",
       "tier": "mid",
@@ -3688,6 +3866,51 @@
       "best_for_tags": [
         "reasoning",
         "coding"
+      ]
+    },
+    "vertex/deepseek-v3.2": {
+      "provider": "vertex",
+      "tier": "mini",
+      "input_per_1m": 0.56,
+      "output_per_1m": 1.68,
+      "cached_input_per_1m": 0.056,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "deepseek-v3.2",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-21",
+      "best_for_tags": [
+        "coding",
+        "general"
+      ]
+    },
+    "vertex/llama-3.3-70b-instruct": {
+      "provider": "vertex",
+      "tier": "mini",
+      "input_per_1m": 0.72,
+      "output_per_1m": 0.72,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "region_scope": "global",
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-21",
+      "best_for_tags": [
+        "general",
+        "extraction"
       ]
     },
     "zai-glm-5-3": {
