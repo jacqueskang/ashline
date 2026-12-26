@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "!docs/**/*.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -31,6 +32,7 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp -r docs/. _site/
+          find _site -type f -name "*.md" -delete
           test -s _site/intel/v1/models.json
 
       - name: Upload Pages artifact
