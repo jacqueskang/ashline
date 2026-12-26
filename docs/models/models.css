@@ -1,4 +1,5 @@
 .models-main { max-width: 1120px; }
+.models-main [hidden] { display: none !important; }
 .models-hero { padding-top: 58px; padding-bottom: 26px; }
 .models-hero .lead { margin-bottom: 14px; }
 .models-meta { color: var(--dim); font: 0.76rem var(--font-mono); }
@@ -62,6 +63,37 @@
 .currency-badge { flex: none; padding: 5px 9px; color: var(--cyan); font: 600 0.72rem var(--font-mono); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 999px; background: rgba(56, 189, 248, 0.08); }
 .baseline-cost { margin: 8px 0 4px; font-size: clamp(2.4rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.055em; line-height: 1.05; background: linear-gradient(120deg, #fff 20%, #7dd3fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; overflow-wrap: anywhere; }
 .annual-cost { margin: 0 0 14px; color: var(--emerald); font: 600 0.84rem var(--font-mono); }
+.savings-highlight {
+  margin: 0 0 16px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(56, 189, 248, 0.08) 100%);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.12);
+}
+.savings-highlight.is-effort {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(16, 185, 129, 0.06) 100%);
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.1);
+}
+.savings-highlight-label {
+  color: #a7f3d0;
+  font: 700 0.66rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.savings-highlight.is-effort .savings-highlight-label { color: #fde68a; }
+.savings-highlight-value {
+  margin: 4px 0 3px;
+  color: #f8fafc;
+  font: 800 1.25rem var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.savings-highlight-sub {
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
 .cost-breakdown { display: grid; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .cost-breakdown span { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 0.8rem; }
 .cost-breakdown strong { color: #e2e8f0; font-family: var(--font-mono); font-weight: 600; }
