@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T20:33:31Z",
+  "generated_at": "2026-12-26T20:35:37Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -230,6 +230,78 @@
         "messages"
       ]
     },
+    "azure/claude-sonnet-4-6": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-sonnet-4-6",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "azure/claude-sonnet-5": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-sonnet-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "azure/claude-sonnet-5-5": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-sonnet-5-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "azure/claude-sonnet-5-6": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-sonnet-5-6",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
     "azure/deepseek-v3.2": {
       "provider": "azure",
       "tier": "mini",
@@ -245,6 +317,40 @@
       "best_for_tags": [
         "coding",
         "general"
+      ]
+    },
+    "azure/deepseek-v4-flash": {
+      "provider": "azure",
+      "tier": "nano",
+      "input_per_1m": 0.19,
+      "output_per_1m": 0.51,
+      "cached_input_per_1m": 0.028,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "azure/deepseek-v4-pro": {
+      "provider": "azure",
+      "tier": "mini",
+      "input_per_1m": 1.74,
+      "output_per_1m": 3.48,
+      "cached_input_per_1m": 0.145,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-pro",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
       ]
     },
     "azure/eu.gpt-4o": {
@@ -457,6 +563,78 @@
       "best_for_tags": [
         "classification",
         "extraction"
+      ]
+    },
+    "azure/gpt-5.1": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.1",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.2": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 1.75,
+      "output_per_1m": 14.0,
+      "cached_input_per_1m": 0.175,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.2",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.3-codex": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 1.75,
+      "output_per_1m": 14.0,
+      "cached_input_per_1m": 0.175,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.3-codex",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.4": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.5,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.4",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
       ]
     },
     "azure/llama-3.3-70b-instruct": {
