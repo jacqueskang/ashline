@@ -111,8 +111,8 @@ When a framework like LangChain creates the OpenAI/Anthropic client inside its o
 import ashline
 from langchain_openai import ChatOpenAI
 
-# Explicit, idempotent, and reversible (call ashline.uninstrument() to undo)
-ashline.instrument("openai", "anthropic", app_id="support-agent")
+# Auto-instruments installed SDKs (or pass "openai" to scope); undo with uninstrument()
+ashline.instrument(app_id="support-agent")
 
 # Set stream_usage=True so OpenAI streaming responses include final token counts
 llm = ChatOpenAI(model="gpt-4.1-mini", stream_usage=True)
