@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T08:36:30Z",
+  "generated_at": "2026-12-26T08:47:49Z",
   "currency": "USD",
   "models": {
     "claude-3-5-haiku-20241022": {
@@ -1318,7 +1318,11 @@
       "input_per_1m": 1.9,
       "output_per_1m": 8,
       "cached_input_per_1m": 0.38,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "kimi-k2.7-code",
+        "kimi-k2.6"
+      ]
     },
     "kimi-k3": {
       "provider": "moonshotai",
@@ -1327,7 +1331,12 @@
       "output_per_1m": 15,
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "lossless_replacement": "kimi-k3.1-pro",
+      "downgrade_candidates": [
+        "kimi-k2.7-code",
+        "kimi-k2.6"
+      ]
     },
     "kimi-k3.1-pro": {
       "provider": "moonshotai",
@@ -1336,7 +1345,11 @@
       "output_per_1m": 10,
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "kimi-k2.7-code",
+        "kimi-k2.6"
+      ]
     },
     "kimi-k3.1-pro-highspeed": {
       "provider": "moonshotai",
@@ -1345,7 +1358,14 @@
       "output_per_1m": 20,
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 4,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "kimi-k3.1-pro",
+        "kimi-k3",
+        "kimi-k2.7-code-highspeed",
+        "kimi-k2.7-code",
+        "kimi-k2.6"
+      ]
     },
     "magistral-medium-latest": {
       "provider": "mistral",
