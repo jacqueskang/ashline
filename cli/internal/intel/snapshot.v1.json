@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T20:40:54Z",
+  "generated_at": "2026-12-26T20:43:51Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -228,6 +228,31 @@
       "supports_structured_outputs": true,
       "supported_apis": [
         "messages"
+      ]
+    },
+    "azure/claude-sonnet-4-5": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-sonnet-4-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-12-01",
+      "best_for_tags": [
+        "coding",
+        "general",
+        "long_context"
       ]
     },
     "azure/claude-sonnet-4-6": {
@@ -601,6 +626,24 @@
         "responses"
       ]
     },
+    "azure/gpt-5.2-pro": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 21.0,
+      "output_per_1m": 168.0,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-5.2-pro",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 272000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
     "azure/gpt-5.3-codex": {
       "provider": "azure",
       "tier": "mid",
@@ -700,6 +743,43 @@
       "region_scope": "global",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.5-pro": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 30.0,
+      "output_per_1m": 180.0,
+      "cached_input_per_1m": 3.0,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.5-pro",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "azure/gpt-5.6": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 5.0,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 922000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
@@ -1000,6 +1080,23 @@
         "chat.completions"
       ]
     },
+    "azure/kimi-k3.1-pro": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 2.3,
+      "output_per_1m": 11.5,
+      "cached_input_per_1m": 0.23,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3.1-pro",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
     "azure/llama-3.3-70b-instruct": {
       "provider": "azure",
       "tier": "mini",
@@ -1094,6 +1191,60 @@
         "coding"
       ]
     },
+    "bedrock/claude-fable-5": {
+      "provider": "bedrock",
+      "tier": "reasoning",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-fable-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "bedrock/claude-fable-5-1": {
+      "provider": "bedrock",
+      "tier": "reasoning",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 0.25,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-fable-5-1",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "bedrock/claude-fable-5-2": {
+      "provider": "bedrock",
+      "tier": "reasoning",
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 10.0,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-fable-5-2",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
     "bedrock/claude-haiku-4-5": {
       "provider": "bedrock",
       "tier": "mini",
@@ -1115,6 +1266,24 @@
         "classification",
         "extraction",
         "general"
+      ]
+    },
+    "bedrock/claude-haiku-5-5": {
+      "provider": "bedrock",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-haiku-5-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
       ]
     },
     "bedrock/claude-opus-4-5": {
@@ -1139,6 +1308,24 @@
         "reasoning",
         "coding",
         "long_context"
+      ]
+    },
+    "bedrock/claude-opus-4-7": {
+      "provider": "bedrock",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-opus-4-7",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
       ]
     },
     "bedrock/claude-sonnet-4-5": {
