@@ -69,7 +69,7 @@ ashline help
 ./ashline analyze ../schema/examples/valid.jsonl --by model --offline
 
 # Load an explicit local intel pack and output structured JSON
-./ashline analyze ../schema/examples/valid.jsonl --intel ../intel/models.v1.json --format json
+./ashline analyze ../schema/examples/valid.jsonl --intel ../docs/intel/v1/models.json --format json
 
 # Export deterministic FOCUS 1.5 daily-rollup CSV
 ./ashline analyze ../schema/examples/valid.jsonl --format focus --offline > focus.csv
@@ -114,7 +114,7 @@ Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, mode
 
 ## Pull-Only Model Intelligence Pack
 
-The CLI loads pricing, caching, batching, and model replacement metadata from a versioned JSON pack conforming to [`schema/intel.v1.json`](../schema/intel.v1.json). The hosted read-only static endpoint is `https://jacqueskang.github.io/ashline/intel/v1/models.json` (updated daily across active text models from **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral**, with human-curated Tier 1/Tier 2 rules, cross-source checks, and circuit breakers); the compact offline baseline snapshot lives at [`intel/models.v1.json`](../intel/models.v1.json) (`18` OpenAI & Anthropic core models) and is embedded in the binary as `cli/internal/intel/snapshot.v1.json`.
+The CLI loads pricing, caching, batching, and model replacement metadata from a versioned JSON pack conforming to [`schema/intel.v1.json`](../schema/intel.v1.json). The hosted read-only static endpoint is `https://jacqueskang.github.io/ashline/intel/v1/models.json` (updated daily across active text models from **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral**, with human-curated Tier 1/Tier 2 rules, cross-source checks, and circuit breakers); the embedded offline fallback snapshot lives at `cli/internal/intel/snapshot.v1.json` and is compiled into the binary.
 
 Load priority and fail-open behavior:
 

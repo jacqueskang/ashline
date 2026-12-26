@@ -56,16 +56,7 @@ func makePackJSON(t *testing.T, packVersion string, gpt41Input float64) []byte {
 	return b
 }
 
-func TestEmbeddedSnapshotMatchesRepoFile(t *testing.T) {
-	repoPath := filepath.Join("..", "..", "..", "intel", "models.v1.json")
-	repoBytes, err := os.ReadFile(repoPath)
-	if err != nil {
-		t.Fatalf("read repo intel snapshot %q: %v", repoPath, err)
-	}
-	if !bytes.Equal(embeddedSnapshot, repoBytes) {
-		t.Fatalf("cli/internal/intel/snapshot.v1.json has drifted from intel/models.v1.json")
-	}
-
+func TestEmbeddedSnapshotIsValid(t *testing.T) {
 	pack := Embedded()
 	for _, m := range []string{
 		"gpt-4o",
@@ -424,7 +415,16 @@ func TestLoad_FileOverrideStrict(t *testing.T) {
 }
 
 func TestLookupCanonical_Normalization(t *testing.T) {
-	pack := Embedded()
+	pack := &Pack{
+		Models: map[string]ModelSpec{
+			"gpt-4o":                     {Provider: "openai", Tier: "flagship", InputPer1M: 2.5, OutputPer1M: 10.0},
+			"gpt-4.1-mini":               {Provider: "openai", Tier: "mini", InputPer1M: 0.4, OutputPer1M: 1.6},
+			"gpt-5":                      {Provider: "openai", Tier: "flagship", InputPer1M: 1.25, OutputPer1M: 10.0},
+			"claude-sonnet-4-5":          {Provider: "anthropic", Tier: "mid", InputPer1M: 3.0, OutputPer1M: 15.0},
+			"claude-haiku-4-5":           {Provider: "anthropic", Tier: "mini", InputPer1M: 1.0, OutputPer1M: 5.0},
+			"claude-3-5-sonnet-20241022": {Provider: "anthropic", Tier: "mid", InputPer1M: 3.0, OutputPer1M: 15.0},
+		},
+	}
 	cases := []struct {
 		input     string
 		wantID    string

@@ -196,10 +196,10 @@ For multi-replica K8s, AWS Lambda, GCP Cloud Run, and OpenTelemetry Collector 30
   - Zero-daemon streaming `O(groups)` analyzer supporting multi-path recursive archive scanning, transparent gzip magic-byte decompression (files & `stdin`), automatic K8s CRI / Docker / CloudWatch (`DATA_MESSAGE`) / Firehose concatenated JSON / GCP log envelope unwrapping, read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`) ingest, 128-bit `event_id` deduplication (`--no-dedupe`), `--since` / `--until` half-open `[since, until)` windows, multi-dimension `--by` (`feature`, `model`, `app_id`, `team`, `env`), `--format table|json|focus`, and `ashline prune --keep 30d [--dry-run]`
   - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
   - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
-  - Pull-only daily model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — synced daily against the latest provider releases and pricing changes across **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (active text models and curated upgrade/downgrade paths), keeping pricing and savings rules current without upgrading the CLI; also supports `--intel <file>`, `--offline`, `--refresh-intel`, and a compact embedded fallback snapshot (`18` OpenAI & Anthropic core models)
+  - Pull-only daily model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — synced daily against the latest provider releases and pricing changes across **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (active text models and curated upgrade/downgrade paths), keeping pricing and savings rules current without upgrading the CLI; also supports `--intel <file>`, `--offline`, `--refresh-intel`, and an embedded offline fallback snapshot
   - Deterministic, zero-token Tier 1 and Tier 2 optimization recommendations
 - **Contracts, Recipes & Demo**:
-  - `schema/event.v1.json` (with optional `"ashline": "event.v1"` marker), `schema/intel.v1.json` (JSON Schema Draft 2020-12), `intel/models.v1.json`, `docs/production-recipes.md`, and `examples/demo.jsonl`
+  - `schema/event.v1.json` (with optional `"ashline": "event.v1"` marker), `schema/intel.v1.json` (JSON Schema Draft 2020-12), `docs/intel/v1/models.json`, `docs/production-recipes.md`, and `examples/demo.jsonl`
 
 **Roadmap & Feedback:**
 
@@ -234,11 +234,10 @@ curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
 | Path | Description |
 | --- | --- |
 | [`schema/`](schema/) | Unified metadata contracts (`event.v1.json`, `intel.v1.json`) and valid/invalid JSONL fixtures |
-| [`intel/`](intel/) | Versioned pull-only model intelligence snapshots (`models.v1.json`) |
 | [`examples/`](examples/) | Zero-payload sample event logs (`demo.jsonl`) for instant local tryouts |
 | [`cli/`](cli/) | Go core CLI — local analyzer, pull-only intel cache, deterministic Tier 1/2 rules, FOCUS 1.5 CSV export |
 | [`sdks/python/`](sdks/python/) | Python thin SDK — context-scoped LLM call metadata probe |
-| [`docs/`](docs/) | Static landing page, production deployment recipes (K8s, Lambda, Cloud Run, Azure, OTel), and SEO files |
+| [`docs/`](docs/) | Static landing page, daily-updated `intel/v1/models.json` feed, production deployment recipes (K8s, Lambda, Cloud Run, Azure, OTel), and SEO files |
 | [`scripts/`](scripts/) | Lightweight repository verification scripts |
 | [`.github/`](.github/) | GitHub Actions CI and release workflows |
 
@@ -254,7 +253,7 @@ pip install jsonschema
 python3 scripts/validate_schema.py
 ```
 
-The script validates `schema/event.v1.json` (fixtures + `examples/demo.jsonl`), `schema/intel.v1.json`, and `intel/models.v1.json` (including referential integrity for `lossless_replacement` and `downgrade_candidates`).
+The script validates `schema/event.v1.json` (fixtures + `examples/demo.jsonl`), `schema/intel.v1.json`, `docs/intel/v1/models.json`, and `cli/internal/intel/snapshot.v1.json` (including referential integrity for `lossless_replacement` and `downgrade_candidates`).
 
 ## License
 

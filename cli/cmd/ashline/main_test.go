@@ -38,6 +38,7 @@ func TestCLI_VersionAndHelp(t *testing.T) {
 }
 
 func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
+	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
 	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
 	invalidPath := filepath.Join("..", "..", "..", "schema", "examples", "invalid.jsonl")
 
@@ -152,7 +153,7 @@ func TestCLI_ExitCodes(t *testing.T) {
 
 func TestCLI_IntelFlags(t *testing.T) {
 	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
-	intelPath := filepath.Join("..", "..", "..", "intel", "models.v1.json")
+	intelPath := filepath.Join("..", "..", "..", "docs", "intel", "v1", "models.json")
 
 	// --intel <file>
 	var stdout, stderr bytes.Buffer

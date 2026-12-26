@@ -16,7 +16,7 @@ VALID_PATH = REPO_ROOT / "schema" / "examples" / "valid.jsonl"
 INVALID_PATH = REPO_ROOT / "schema" / "examples" / "invalid.jsonl"
 INTEL_SCHEMA_PATH = REPO_ROOT / "schema" / "intel.v1.json"
 INTEL_PACK_PATHS = (
-    REPO_ROOT / "intel" / "models.v1.json",
+    REPO_ROOT / "cli" / "internal" / "intel" / "snapshot.v1.json",
     REPO_ROOT / "docs" / "intel" / "v1" / "models.json",
 )
 DEMO_PATH = REPO_ROOT / "examples" / "demo.jsonl"
