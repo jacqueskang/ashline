@@ -163,31 +163,3 @@ class _AnthropicStreamState:
             outcome_status=outcome_status,
             usage=self._current_usage(),
         )
-
-
-def _emit_final_message(
-    config: _WrapConfig,
-    *,
-    ctx: Mapping[str, str],
-    start_ns: int,
-    request_model: str | None,
-    final_message: Any,
-) -> None:
-    usage = extract_anthropic_usage(final_message)
-    if usage is None:
-        logger.debug("ashline: anthropic stream final message missing usage; skipping event")
-        return
-    tokens_in, tokens_out, tokens_cached, tokens_cache_write = usage
-    model = extract_model(final_message) or request_model
-    safe_emit_event(
-        config,
-        ctx=ctx,
-        start_ns=start_ns,
-        model=model,
-        tokens_in=tokens_in,
-        tokens_out=tokens_out,
-        tokens_cached=tokens_cached,
-        tokens_cache_write=tokens_cache_write,
-        is_stream=True,
-        outcome_status="success",
-    )

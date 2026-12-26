@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Mapping
 from typing import Any
 
 from .._core import (
@@ -15,8 +14,8 @@ from .._core import (
     safe_request_model,
 )
 from .._event import extract_model, is_nonneg_int
-from .._stream import _AsyncStreamProxy, _SyncStreamProxy, _UsageStreamState
-from ._openai_stream import _open_openai_responses_stream, extract_responses_usage
+from .._stream import make_stream_wrapper
+from .._stream_manager import open_stream_manager
 
 
 def extract_chat_usage(obj: Any) -> UsageTuple | None:
@@ -42,6 +41,29 @@ def extract_chat_usage(obj: Any) -> UsageTuple | None:
     return prompt_tokens, completion_tokens, tokens_cached, None
 
 
+def extract_responses_usage(obj: Any) -> UsageTuple | None:
+    """Extract (tokens_in, tokens_out, tokens_cached, None) from an OpenAI Responses object."""
+    if obj is None:
+        return None
+    usage = getattr(obj, "usage", None)
+    if usage is None:
+        return None
+
+    input_tokens = getattr(usage, "input_tokens", None)
+    output_tokens = getattr(usage, "output_tokens", None)
+    if not is_nonneg_int(input_tokens) or not is_nonneg_int(output_tokens):
+        return None
+
+    tokens_cached: int | None = None
+    input_details = getattr(usage, "input_tokens_details", None)
+    if input_details is not None:
+        cached = getattr(input_details, "cached_tokens", None)
+        if is_nonneg_int(cached):
+            tokens_cached = cached
+
+    return input_tokens, output_tokens, tokens_cached, None
+
+
 def _extract_responses_chunk_model(chunk: Any) -> str | None:
     return extract_model(getattr(chunk, "response", None))
 
@@ -54,19 +76,12 @@ class _SyncCompletionsProxy:
     def __init__(self, completions: Any, config: _WrapConfig) -> None:
         self._ashline_completions = completions
         self._ashline_config = config
-
-    def _wrap_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _SyncStreamProxy:
-        state = _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_stream = make_stream_wrapper(
+            config,
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
+            is_async=False,
         )
-        return _SyncStreamProxy(response, state)
 
     def create(self, *args: Any, **kwargs: Any) -> Any:
         return invoke_sync(
@@ -81,6 +96,20 @@ class _SyncCompletionsProxy:
             wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion response",
+        )
+
+    def parse(self, *args: Any, **kwargs: Any) -> Any:
+        return invoke_sync(
+            self._ashline_config,
+            self._ashline_completions.parse,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=False,
+            extract_usage=extract_chat_usage,
+            extract_model=extract_model,
+            missing_usage_msg="ashline: completion parse response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect completion parse response",
         )
 
     def __getattr__(self, name: str) -> Any:
@@ -91,19 +120,12 @@ class _AsyncCompletionsProxy:
     def __init__(self, completions: Any, config: _WrapConfig) -> None:
         self._ashline_completions = completions
         self._ashline_config = config
-
-    def _wrap_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _AsyncStreamProxy:
-        state = _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_stream = make_stream_wrapper(
+            config,
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
+            is_async=True,
         )
-        return _AsyncStreamProxy(response, state)
 
     async def create(self, *args: Any, **kwargs: Any) -> Any:
         return await invoke_async(
@@ -120,6 +142,20 @@ class _AsyncCompletionsProxy:
             inspect_error_msg="ashline: failed to inspect completion response",
         )
 
+    async def parse(self, *args: Any, **kwargs: Any) -> Any:
+        return await invoke_async(
+            self._ashline_config,
+            self._ashline_completions.parse,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=False,
+            extract_usage=extract_chat_usage,
+            extract_model=extract_model,
+            missing_usage_msg="ashline: completion parse response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect completion parse response",
+        )
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self._ashline_completions, name)
 
@@ -128,19 +164,12 @@ class _SyncResponsesProxy:
     def __init__(self, responses: Any, config: _WrapConfig) -> None:
         self._ashline_responses = responses
         self._ashline_config = config
-
-    def _wrap_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _SyncStreamProxy:
-        state = _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_stream = make_stream_wrapper(
+            config,
             extract_usage=_extract_responses_chunk_usage,
             extract_model=_extract_responses_chunk_model,
+            is_async=False,
         )
-        return _SyncStreamProxy(response, state)
 
     def create(self, *args: Any, **kwargs: Any) -> Any:
         return invoke_sync(
@@ -157,9 +186,30 @@ class _SyncResponsesProxy:
             inspect_error_msg="ashline: failed to inspect responses API response",
         )
 
+    def parse(self, *args: Any, **kwargs: Any) -> Any:
+        return invoke_sync(
+            self._ashline_config,
+            self._ashline_responses.parse,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=False,
+            extract_usage=extract_responses_usage,
+            extract_model=extract_model,
+            missing_usage_msg="ashline: responses parse response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect responses parse response",
+        )
+
     def stream(self, *args: Any, **kwargs: Any) -> Any:
-        return _open_openai_responses_stream(
-            self._ashline_responses, self._ashline_config, args, kwargs, is_async=False
+        return open_stream_manager(
+            self._ashline_responses,
+            self._ashline_config,
+            args,
+            kwargs,
+            is_async=False,
+            final_attr="get_final_response",
+            extract_usage=extract_responses_usage,
+            label="openai responses",
         )
 
     def __getattr__(self, name: str) -> Any:
@@ -170,19 +220,12 @@ class _AsyncResponsesProxy:
     def __init__(self, responses: Any, config: _WrapConfig) -> None:
         self._ashline_responses = responses
         self._ashline_config = config
-
-    def _wrap_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _AsyncStreamProxy:
-        state = _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_stream = make_stream_wrapper(
+            config,
             extract_usage=_extract_responses_chunk_usage,
             extract_model=_extract_responses_chunk_model,
+            is_async=True,
         )
-        return _AsyncStreamProxy(response, state)
 
     async def create(self, *args: Any, **kwargs: Any) -> Any:
         return await invoke_async(
@@ -199,9 +242,30 @@ class _AsyncResponsesProxy:
             inspect_error_msg="ashline: failed to inspect responses API response",
         )
 
+    async def parse(self, *args: Any, **kwargs: Any) -> Any:
+        return await invoke_async(
+            self._ashline_config,
+            self._ashline_responses.parse,
+            args,
+            kwargs,
+            request_model=safe_request_model(kwargs),
+            is_stream=False,
+            extract_usage=extract_responses_usage,
+            extract_model=extract_model,
+            missing_usage_msg="ashline: responses parse response missing usage; skipping event",
+            inspect_error_msg="ashline: failed to inspect responses parse response",
+        )
+
     def stream(self, *args: Any, **kwargs: Any) -> Any:
-        return _open_openai_responses_stream(
-            self._ashline_responses, self._ashline_config, args, kwargs, is_async=True
+        return open_stream_manager(
+            self._ashline_responses,
+            self._ashline_config,
+            args,
+            kwargs,
+            is_async=True,
+            final_attr="get_final_response",
+            extract_usage=extract_responses_usage,
+            label="openai responses",
         )
 
     def __getattr__(self, name: str) -> Any:

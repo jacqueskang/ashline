@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from types import TracebackType
 from typing import Any, Protocol
 
@@ -241,3 +241,34 @@ class _AsyncStreamProxy:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._ashline_stream, name)
+
+
+def make_stream_wrapper(
+    config: _WrapConfig,
+    *,
+    extract_usage: UsageExtractor,
+    extract_model: ModelExtractor,
+    is_async: bool,
+    state_factory: Callable[[_WrapConfig, Mapping[str, str], int, str | None], _StreamObserver]
+    | None = None,
+) -> Callable[[Any, Mapping[str, str], int, str | None], Any]:
+    """Return a stream-wrapping callback compatible with ``invoke_sync`` / ``invoke_async``."""
+
+    def _wrap(
+        response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
+    ) -> Any:
+        state: _StreamObserver = (
+            state_factory(config, ctx, start_ns, request_model)
+            if state_factory is not None
+            else _UsageStreamState(
+                config,
+                ctx,
+                start_ns,
+                request_model,
+                extract_usage=extract_usage,
+                extract_model=extract_model,
+            )
+        )
+        return _AsyncStreamProxy(response, state) if is_async else _SyncStreamProxy(response, state)
+
+    return _wrap

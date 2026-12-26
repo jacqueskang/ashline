@@ -348,7 +348,17 @@ class _BaseClientProxy:
         return None
 
     def __getattr__(self, name: str) -> Any:
-        return getattr(self._ashline_client, name)
+        attr = getattr(self._ashline_client, name)
+        if name in ("with_options", "copy") and callable(attr):
+
+            def _rewrap(*args: Any, **kwargs: Any) -> Any:
+                derived = attr(*args, **kwargs)
+                if derived is None or isinstance(derived, _BaseClientProxy):
+                    return derived
+                return self.__class__(derived, self._ashline_config, self._ashline_is_async)
+
+            return _rewrap
+        return attr
 
     def __repr__(self) -> str:
         return f"<ashline wrapped {self._ashline_client!r}>"

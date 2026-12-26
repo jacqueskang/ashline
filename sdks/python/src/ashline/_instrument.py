@@ -19,7 +19,7 @@ from ._core import (
     safe_request_model,
 )
 from ._exporter import ExporterArg, build_exporter
-from ._stream import _AsyncStreamProxy, _SyncStreamProxy, _UsageStreamState
+from ._stream import _StreamObserver, make_stream_wrapper
 
 logger = logging.getLogger("ashline")
 
@@ -65,6 +65,29 @@ def _patch_attr(cls: type[Any], method_name: str, provider_name: str, wrapper: A
     return True
 
 
+def _prepare_call(
+    self_obj: Any,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+    *,
+    provider_name: str,
+    is_stream_fn: IsStreamFn | None,
+    request_model_fn: RequestModelFn | None,
+    config_resolver: ConfigResolver | None,
+) -> tuple[_WrapConfig, bool, str | None] | None:
+    base_cfg = _ACTIVE_CONFIGS.get(provider_name)
+    if base_cfg is None:
+        return None
+    cfg = config_resolver(self_obj, base_cfg) if config_resolver is not None else base_cfg
+    is_stream = is_stream_fn(kwargs) if is_stream_fn is not None else False
+    req_model = (
+        request_model_fn(args, kwargs)
+        if request_model_fn is not None
+        else safe_request_model(kwargs)
+    )
+    return cfg, is_stream, req_model
+
+
 def _make_sync_wrapper(
     original: Callable[..., Any],
     *,
@@ -76,38 +99,34 @@ def _make_sync_wrapper(
     is_stream_fn: IsStreamFn | None = None,
     request_model_fn: RequestModelFn | None = None,
     config_resolver: ConfigResolver | None = None,
-    state_factory: Callable[[_WrapConfig, Mapping[str, str], int, str | None], Any] | None = None,
+    state_factory: Callable[[_WrapConfig, Mapping[str, str], int, str | None], _StreamObserver]
+    | None = None,
 ) -> Callable[..., Any]:
     @functools.wraps(original)
     def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-        base_cfg = _ACTIVE_CONFIGS.get(provider_name)
-        if base_cfg is None:
-            return original(self, *args, **kwargs)
-        cfg = config_resolver(self, base_cfg) if config_resolver is not None else base_cfg
-        is_stream = is_stream_fn(kwargs) if is_stream_fn is not None else False
-        req_model = (
-            request_model_fn(args, kwargs)
-            if request_model_fn is not None
-            else safe_request_model(kwargs)
+        prepared = _prepare_call(
+            self,
+            args,
+            kwargs,
+            provider_name=provider_name,
+            is_stream_fn=is_stream_fn,
+            request_model_fn=request_model_fn,
+            config_resolver=config_resolver,
         )
-
-        def _wrap_stream(
-            response: Any, ctx: Mapping[str, str], start_ns: int, model: str | None
-        ) -> _SyncStreamProxy:
-            state = (
-                state_factory(cfg, ctx, start_ns, model)
-                if state_factory is not None
-                else _UsageStreamState(
-                    cfg,
-                    ctx,
-                    start_ns,
-                    model,
-                    extract_usage=stream_extract_usage or extract_usage,
-                    extract_model=stream_extract_model or extract_model_fn,
-                )
+        if prepared is None:
+            return original(self, *args, **kwargs)
+        cfg, is_stream, req_model = prepared
+        wrap_stream = (
+            make_stream_wrapper(
+                cfg,
+                extract_usage=stream_extract_usage or extract_usage,
+                extract_model=stream_extract_model or extract_model_fn,
+                is_async=False,
+                state_factory=state_factory,
             )
-            return _SyncStreamProxy(response, state)
-
+            if is_stream
+            else None
+        )
         return invoke_sync(
             cfg,
             original,
@@ -117,7 +136,7 @@ def _make_sync_wrapper(
             is_stream=is_stream,
             extract_usage=extract_usage,
             extract_model=extract_model_fn,
-            wrap_stream=_wrap_stream if is_stream else None,
+            wrap_stream=wrap_stream,
         )
 
     return wrapper
@@ -134,38 +153,34 @@ def _make_async_wrapper(
     is_stream_fn: IsStreamFn | None = None,
     request_model_fn: RequestModelFn | None = None,
     config_resolver: ConfigResolver | None = None,
-    state_factory: Callable[[_WrapConfig, Mapping[str, str], int, str | None], Any] | None = None,
+    state_factory: Callable[[_WrapConfig, Mapping[str, str], int, str | None], _StreamObserver]
+    | None = None,
 ) -> Callable[..., Any]:
     @functools.wraps(original)
     async def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-        base_cfg = _ACTIVE_CONFIGS.get(provider_name)
-        if base_cfg is None:
-            return await original(self, *args, **kwargs)
-        cfg = config_resolver(self, base_cfg) if config_resolver is not None else base_cfg
-        is_stream = is_stream_fn(kwargs) if is_stream_fn is not None else False
-        req_model = (
-            request_model_fn(args, kwargs)
-            if request_model_fn is not None
-            else safe_request_model(kwargs)
+        prepared = _prepare_call(
+            self,
+            args,
+            kwargs,
+            provider_name=provider_name,
+            is_stream_fn=is_stream_fn,
+            request_model_fn=request_model_fn,
+            config_resolver=config_resolver,
         )
-
-        def _wrap_stream(
-            response: Any, ctx: Mapping[str, str], start_ns: int, model: str | None
-        ) -> _AsyncStreamProxy:
-            state = (
-                state_factory(cfg, ctx, start_ns, model)
-                if state_factory is not None
-                else _UsageStreamState(
-                    cfg,
-                    ctx,
-                    start_ns,
-                    model,
-                    extract_usage=stream_extract_usage or extract_usage,
-                    extract_model=stream_extract_model or extract_model_fn,
-                )
+        if prepared is None:
+            return await original(self, *args, **kwargs)
+        cfg, is_stream, req_model = prepared
+        wrap_stream = (
+            make_stream_wrapper(
+                cfg,
+                extract_usage=stream_extract_usage or extract_usage,
+                extract_model=stream_extract_model or extract_model_fn,
+                is_async=True,
+                state_factory=state_factory,
             )
-            return _AsyncStreamProxy(response, state)
-
+            if is_stream
+            else None
+        )
         return await invoke_async(
             cfg,
             original,
@@ -175,7 +190,7 @@ def _make_async_wrapper(
             is_stream=is_stream,
             extract_usage=extract_usage,
             extract_model=extract_model_fn,
-            wrap_stream=_wrap_stream if is_stream else None,
+            wrap_stream=wrap_stream,
         )
 
     return wrapper

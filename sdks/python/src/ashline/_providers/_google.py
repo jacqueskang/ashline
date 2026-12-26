@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Mapping
 from types import TracebackType
 from typing import Any
 
@@ -16,7 +15,7 @@ from .._core import (
     safe_request_model,
 )
 from .._event import clean_str, is_nonneg_int
-from .._stream import _AsyncStreamProxy, _SyncStreamProxy, _UsageStreamState
+from .._stream import make_stream_wrapper
 
 
 def extract_google_genai_usage(obj: Any) -> UsageTuple | None:
@@ -71,19 +70,12 @@ class _SyncGoogleGenAIModelsProxy:
     def __init__(self, models: Any, config: _WrapConfig) -> None:
         self._ashline_models = models
         self._ashline_config = config
-
-    def _wrap_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _SyncStreamProxy:
-        state = _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_stream = make_stream_wrapper(
+            config,
             extract_usage=extract_google_genai_usage,
             extract_model=extract_google_genai_model,
+            is_async=False,
         )
-        return _SyncStreamProxy(response, state)
 
     def generate_content(self, *args: Any, **kwargs: Any) -> Any:
         return invoke_sync(
@@ -120,19 +112,12 @@ class _AsyncGoogleGenAIModelsProxy:
     def __init__(self, models: Any, config: _WrapConfig) -> None:
         self._ashline_models = models
         self._ashline_config = config
-
-    def _wrap_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _AsyncStreamProxy:
-        state = _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_stream = make_stream_wrapper(
+            config,
             extract_usage=extract_google_genai_usage,
             extract_model=extract_google_genai_model,
+            is_async=True,
         )
-        return _AsyncStreamProxy(response, state)
 
     async def generate_content(self, *args: Any, **kwargs: Any) -> Any:
         return await invoke_async(

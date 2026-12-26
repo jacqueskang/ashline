@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Mapping
 from typing import Any
 
 from .._core import (
@@ -15,7 +14,7 @@ from .._core import (
     safe_request_model,
 )
 from .._event import extract_model, is_nonneg_int
-from .._stream import _AsyncStreamProxy, _SyncStreamProxy, _UsageStreamState
+from .._stream import make_stream_wrapper
 
 
 def extract_mistral_usage(obj: Any) -> UsageTuple | None:
@@ -62,28 +61,18 @@ class _MistralChatProxy:
     def __init__(self, chat: Any, config: _WrapConfig) -> None:
         self._ashline_chat = chat
         self._ashline_config = config
-
-    def _make_state(
-        self, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _UsageStreamState:
-        return _UsageStreamState(
-            self._ashline_config,
-            ctx,
-            start_ns,
-            request_model,
+        self._wrap_sync_stream = make_stream_wrapper(
+            config,
             extract_usage=_extract_chunk_usage,
             extract_model=_extract_chunk_model,
+            is_async=False,
         )
-
-    def _wrap_sync_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _SyncStreamProxy:
-        return _SyncStreamProxy(response, self._make_state(ctx, start_ns, request_model))
-
-    def _wrap_async_stream(
-        self, response: Any, ctx: Mapping[str, str], start_ns: int, request_model: str | None
-    ) -> _AsyncStreamProxy:
-        return _AsyncStreamProxy(response, self._make_state(ctx, start_ns, request_model))
+        self._wrap_async_stream = make_stream_wrapper(
+            config,
+            extract_usage=_extract_chunk_usage,
+            extract_model=_extract_chunk_model,
+            is_async=True,
+        )
 
     def complete(self, *args: Any, **kwargs: Any) -> Any:
         return invoke_sync(

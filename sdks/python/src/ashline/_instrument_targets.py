@@ -14,7 +14,6 @@ from ._instrument import (
     _patch_stream_manager,
     _stream_kwarg,
 )
-from ._providers._anthropic import _open_anthropic_stream
 from ._providers._anthropic_stream import _AnthropicStreamState, extract_anthropic_usage
 from ._providers._google import (
     _safe_google_request_model,
@@ -28,8 +27,9 @@ from ._providers._openai import (
     _extract_responses_chunk_model,
     _extract_responses_chunk_usage,
     extract_chat_usage,
+    extract_responses_usage,
 )
-from ._providers._openai_stream import _open_openai_responses_stream, extract_responses_usage
+from ._stream_manager import open_stream_manager
 from ._wrap import _infer_provider_from_base_url
 
 
@@ -116,8 +116,15 @@ def _instrument_openai() -> bool:
                 cls,
                 "stream",
                 "openai",
-                opener=lambda target, cfg, a, kw, ia: _open_openai_responses_stream(
-                    target, cfg, a, kw, is_async=ia
+                opener=lambda target, cfg, a, kw, ia: open_stream_manager(
+                    target,
+                    cfg,
+                    a,
+                    kw,
+                    is_async=ia,
+                    final_attr="get_final_response",
+                    extract_usage=extract_responses_usage,
+                    label="openai responses",
                 ),
                 is_async=is_async,
                 config_resolver=_resolve_openai_config,
@@ -148,8 +155,15 @@ def _instrument_anthropic() -> bool:
             cls,
             "stream",
             "anthropic",
-            opener=lambda target, cfg, a, kw, ia: _open_anthropic_stream(
-                target, cfg, a, kw, is_async=ia
+            opener=lambda target, cfg, a, kw, ia: open_stream_manager(
+                target,
+                cfg,
+                a,
+                kw,
+                is_async=ia,
+                final_attr="get_final_message",
+                extract_usage=extract_anthropic_usage,
+                label="anthropic",
             ),
             is_async=is_async,
         ):

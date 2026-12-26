@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import io
 import json
@@ -25,6 +26,9 @@ class _MinCompletions:
     def create(self, *args, **kwargs):
         return self._handler(*args, **kwargs)
 
+    def parse(self, *args, **kwargs):
+        return self._handler(*args, **kwargs)
+
 
 def _min_response(model: str = "gpt-4.1-mini") -> SimpleNamespace:
     return SimpleNamespace(
@@ -37,10 +41,15 @@ def _min_response(model: str = "gpt-4.1-mini") -> SimpleNamespace:
 class _MinOpenAI:
     def __init__(self, handler=None, *, base_url: object = "https://api.openai.com/v1") -> None:
         self.base_url = base_url
-        self.chat = SimpleNamespace(
-            completions=_MinCompletions(handler or (lambda *a, **kw: _min_response()))
-        )
-        self.responses = _MinCompletions(lambda *a, **kw: _min_response())
+        self._handler = handler or (lambda *a, **kw: _min_response())
+        self.chat = SimpleNamespace(completions=_MinCompletions(self._handler))
+        self.responses = _MinCompletions(self._handler)
+
+    def with_options(self, **kwargs):
+        return _MinOpenAI(self._handler, base_url=self.base_url)
+
+    def copy(self, **kwargs):
+        return _MinOpenAI(self._handler, base_url=self.base_url)
 
 
 class _MinAnthropic:
@@ -272,6 +281,8 @@ class AshlineCoreTests(SDKTestCase):
         cases: list[tuple[str | _URLLike, str | None, str, str]] = [
             ("https://api.mistral.ai/v1", None, "mistral-5-nano", "mistral"),
             ("https://api.deepseek.com/v1", None, "deepseek-v4-flash", "deepseek"),
+            ("https://api.moonshot.ai/v1", None, "kimi-k3", "moonshotai"),
+            ("https://api.moonshot.cn/v1", None, "kimi-k3.1-pro", "moonshotai"),
             ("https://api.x.ai/v1", None, "grok-4.5", "xai"),
             (
                 "https://generativelanguage.googleapis.com/v1beta/openai/",
@@ -303,6 +314,54 @@ class AshlineCoreTests(SDKTestCase):
             assert_valid_event(self, ev)
             self.assertEqual(ev["provider"], expected_provider)
             self.assertEqual(ev["model"], model)
+
+    def test_wrap_rewraps_derived_clients_and_tracks_parse(self) -> None:
+        wrapped_ant = ashline.wrap(_MinAnthropic(), log_path=self.log_path)
+        self.assertFalse(hasattr(wrapped_ant, "with_options"))
+        self.assertFalse(hasattr(wrapped_ant, "copy"))
+
+        raw = _MinOpenAI()
+        raw.responses = _MinCompletions(
+            lambda *a, **kw: SimpleNamespace(
+                model="gpt-4.1-mini",
+                usage=SimpleNamespace(input_tokens=80, output_tokens=20, input_tokens_details=None),
+            )
+        )
+        client = ashline.wrap(raw, app_id="derived-app", log_path=self.log_path)
+        opt_client = client.with_options(timeout=5.0)
+        copy_client = client.copy()
+        self.assertIsNot(opt_client, raw)
+        self.assertIsNot(copy_client, raw)
+
+        opt_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
+        copy_client.chat.completions.parse(model="gpt-4.1-mini", messages=[])
+        client.responses.parse(model="gpt-4.1-mini", input="hi")
+
+        async def _async_chat_resp(*args, **kwargs):
+            return _min_response()
+
+        async def _async_resp_resp(*args, **kwargs):
+            return SimpleNamespace(
+                model="gpt-4.1-mini",
+                usage=SimpleNamespace(input_tokens=60, output_tokens=15, input_tokens_details=None),
+            )
+
+        raw_async = sys.modules["openai"].AsyncOpenAI()
+        raw_async.chat = SimpleNamespace(completions=_MinCompletions(_async_chat_resp))
+        raw_async.responses = _MinCompletions(_async_resp_resp)
+        async_client = ashline.wrap(raw_async, app_id="derived-app", log_path=self.log_path)
+
+        async def _run_async() -> None:
+            await async_client.chat.completions.parse(model="gpt-4.1-mini", messages=[])
+            await async_client.responses.parse(model="gpt-4.1-mini", input="hi")
+
+        asyncio.run(_run_async())
+
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), 5)
+        for ev in events:
+            assert_valid_event(self, ev)
+            self.assertEqual(ev["app_id"], "derived-app")
 
     def test_record_manual_event_and_context_precedence(self) -> None:
         with ashline.context(

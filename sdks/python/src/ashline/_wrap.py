@@ -21,6 +21,8 @@ _BASE_URL_PROVIDER_HOSTS: tuple[tuple[str, str], ...] = (
     ("anthropic.com", "anthropic"),
     ("mistral.ai", "mistral"),
     ("deepseek.com", "deepseek"),
+    ("moonshot.ai", "moonshotai"),
+    ("moonshot.cn", "moonshotai"),
     ("x.ai", "xai"),
     ("generativelanguage.googleapis.com", "google"),
     ("aiplatform.googleapis.com", "google"),
