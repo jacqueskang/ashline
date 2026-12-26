@@ -3,14 +3,17 @@
 
   const DATA_URL = '../intel/v1/models.json';
   const MAX_SAFE_TOKENS = Number.MAX_SAFE_INTEGER;
+  const CACHE_ELIGIBILITY_EPSILON = 1e-9;
   const presets = {
-    support: { models: ['gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0 },
-    rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10 },
+    support: { models: ['gpt-4.1-mini', 'gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0 },
+    rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-6', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10 },
     coding: { models: ['claude-opus-4-1-20250805', 'claude-fable-5'], calls: 30000, avgIn: 20000, avgOut: 1500, cache: 20 },
   };
   const providerNames = {
-    anthropic: 'Anthropic', deepseek: 'DeepSeek', google: 'Google', mistral: 'Mistral',
-    moonshotai: 'Moonshot AI', openai: 'OpenAI', xai: 'xAI',
+    anthropic: 'Anthropic', azure_openai: 'Azure OpenAI', bedrock: 'Amazon Bedrock',
+    deepinfra: 'DeepInfra', deepseek: 'DeepSeek', fireworks: 'Fireworks', google: 'Google',
+    groq: 'Groq', mistral: 'Mistral', moonshotai: 'Moonshot AI', openai: 'OpenAI',
+    openrouter: 'OpenRouter', together: 'Together AI', vertex: 'Google Vertex AI', xai: 'xAI',
   };
   const elements = {};
   let pack = null;
@@ -28,7 +31,9 @@
       'packMeta', 'loadError', 'retryLoad', 'calculatorForm', 'providerFilter', 'modelSearch', 'modelSelect',
       'modelPriceHint', 'calls', 'avgIn', 'avgOut', 'cachePct', 'cacheValue', 'totalIn', 'totalOut',
       'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'uncachedCost', 'cachedCost', 'outputCost',
-      'tierOne', 'tierTwo', 'tableProvider', 'tableSearch', 'tableSort', 'sortDirection', 'pricingRows', 'tableCount',
+      'modelCapabilities', 'providerComparison', 'providerComparisonRows', 'tierOne', 'tierTwo',
+      'tableProvider', 'tableSearch', 'tableSort', 'sortDirection', 'filterCaching', 'filterTools',
+      'filterStructured', 'filterReasoning', 'pricingRows', 'tableCount',
     ].forEach((id) => { elements[id] = byId(id); });
   }
 
@@ -68,7 +73,7 @@
     if (!hasPrices(spec)) return null;
     const cachedIn = totalIn * cacheRate;
     const uncachedIn = totalIn - cachedIn;
-    const cachedRate = Number.isFinite(spec.cached_input_per_1m) && spec.cached_input_per_1m >= 0
+    const cachedRate = spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) && spec.cached_input_per_1m >= 0
       ? spec.cached_input_per_1m
       : spec.input_per_1m;
     const cost = (uncachedIn * spec.input_per_1m + cachedIn * cachedRate + totalOut * spec.output_per_1m) / 1e6;
@@ -142,6 +147,88 @@
     return pack?.models?.[elements.modelSelect.value] || null;
   }
 
+  function canonicalModelId(spec, modelId) {
+    return typeof spec.canonical_model === 'string' && spec.canonical_model.trim()
+      ? spec.canonical_model.trim().toLowerCase()
+      : modelId.toLowerCase();
+  }
+
+  function entryCanonicalId([modelId, spec]) {
+    return canonicalModelId(spec, modelId);
+  }
+
+  function providerLabel(provider) {
+    return providerNames[provider] || provider;
+  }
+
+  function createBadge(label, extraClass = '') {
+    const badge = document.createElement('span');
+    badge.className = `capability-badge${extraClass ? ` ${extraClass}` : ''}`;
+    badge.textContent = label;
+    return badge;
+  }
+
+  function renderCapabilities(spec) {
+    const badges = [];
+    if (Number.isFinite(spec.max_context_tokens) && spec.max_context_tokens > 0) badges.push(`Context: ${formatCompact(spec.max_context_tokens)}`);
+    if (Number.isFinite(spec.min_cache_tokens) && spec.min_cache_tokens > 0) badges.push(`Min cache: ${spec.min_cache_tokens.toLocaleString()} tok`);
+    if (spec.supports_prompt_caching === true) badges.push('Caching');
+    if (spec.supports_tool_calling === true) badges.push('Tools');
+    if (spec.supports_structured_outputs === true) badges.push('JSON Schema');
+    if (spec.supports_reasoning === true) {
+      const levels = Array.isArray(spec.reasoning_effort_levels) ? spec.reasoning_effort_levels : [];
+      badges.push(levels.length ? `Reasoning: ${levels.join('/')}` : 'Reasoning');
+    }
+    if (spec.supports_batch === true) badges.push('Batch');
+    if (spec.region_scope) badges.push(`Region: ${spec.region_scope}`);
+    if (spec.status === 'deprecated') badges.push('Deprecated');
+    elements.modelCapabilities.replaceChildren(...badges.map((label) => createBadge(label, label === 'Deprecated' ? 'badge-warning' : '')));
+  }
+
+  function renderProviderComparison(spec, model, inputs, currentCost) {
+    const canonicalId = canonicalModelId(spec, model);
+    const candidates = modelEntries
+      .filter((entry) => entryCanonicalId(entry) === canonicalId &&
+        (typeof spec.canonical_model !== 'string' || !spec.canonical_model.trim() || entry[1].canonical_model === spec.canonical_model))
+      .filter((entry) => hasPrices(entry[1]))
+      .sort((a, b) => a[1].provider.localeCompare(b[1].provider) || a[0].localeCompare(b[0]));
+    const eligible = candidates.filter(([, candidate]) => candidate.status !== 'deprecated');
+    if (!spec.canonical_model || new Set(eligible.map(([, candidate]) => candidate.provider)).size < 2) {
+      elements.providerComparison.hidden = true;
+      elements.providerComparisonRows.replaceChildren();
+      return;
+    }
+    const baselineIsUsable = spec.status !== 'deprecated' && candidates.some(([id]) => id === model);
+    const rows = eligible.map(([id, candidate]) => {
+      const candidateCacheRate = candidate.supports_prompt_caching === true ? inputs.cachePct / 100 : 0;
+      const cost = estimateMonthlyCost(candidate, inputs.totalIn, inputs.totalOut, candidateCacheRate);
+      if (cost === null) return null;
+      const averageInput = inputs.calls > 0 ? inputs.totalIn / inputs.calls : 0;
+      const cacheWarning = candidate.supports_prompt_caching === true && Number.isFinite(candidate.min_cache_tokens) && averageInput + CACHE_ELIGIBILITY_EPSILON < candidate.min_cache_tokens;
+      const difference = baselineIsUsable ? cost - currentCost : null;
+      const row = document.createElement('tr');
+      const provider = document.createElement('td');
+      provider.textContent = `${providerLabel(candidate.provider)}${id === model ? ' · selected' : ''}`;
+      const monthly = document.createElement('td');
+      monthly.textContent = money(cost);
+      const diff = document.createElement('td');
+      if (difference === null) diff.textContent = 'No baseline (deprecated)';
+      else if (Math.abs(difference) < 0.0000001) diff.textContent = 'Current';
+      else diff.textContent = `${difference < 0 ? '−' : '+'}${money(Math.abs(difference))} (${difference < 0 ? '−' : '+'}${(Math.abs(difference) / (currentCost || 1) * 100).toFixed(1)}%)`;
+      diff.className = difference === null ? '' : difference < -0.0000001 ? 'cost-lower' : difference > 0.0000001 ? 'cost-higher' : '';
+      const features = document.createElement('td');
+      const featureBadges = [];
+      featureBadges.push(createBadge(candidate.supports_prompt_caching !== true ? 'No caching' : cacheWarning ? `Min cache ${candidate.min_cache_tokens.toLocaleString()} tok` : 'Caching', candidate.supports_prompt_caching !== true || cacheWarning ? 'badge-warning' : ''));
+      if (candidate.supports_batch === true) featureBadges.push(createBadge('Batch'));
+      if (candidate.region_scope) featureBadges.push(createBadge(candidate.region_scope));
+      features.append(...featureBadges);
+      row.append(provider, monthly, diff, features);
+      return row;
+    }).filter(Boolean);
+    elements.providerComparisonRows.replaceChildren(...rows);
+    elements.providerComparison.hidden = rows.length < 2;
+  }
+
   function makeAction(tier, title, savings, baseline, detail) {
     if (!Number.isFinite(savings) || savings <= 0) return null;
     const card = document.createElement('article');
@@ -167,15 +254,17 @@
     const replacementId = spec.lossless_replacement;
     const replacement = replacementId ? pack.models[replacementId] : null;
     if (replacement && hasPrices(replacement)) {
-      const cost = estimateMonthlyCost(replacement, totalIn, totalOut, cacheRate);
+      const cost = estimateMonthlyCost(replacement, totalIn, totalOut, replacement.supports_prompt_caching === true ? cacheRate : 0);
       if (cost !== null && baseline - cost > 0) {
         tierOne.push(makeAction(1, `Lossless replacement · ${replacementId}`, baseline - cost, baseline,
           `Estimated replacement spend ${money(cost)} / month at the same token volume and cache-hit assumption. Verify provider/model compatibility.`));
       }
     }
 
-    const cachedRate = Number.isFinite(spec.cached_input_per_1m) ? spec.cached_input_per_1m : spec.input_per_1m;
-    if (spec.supports_prompt_caching === true && cachedRate < spec.input_per_1m && cacheRate < 0.5) {
+    const cachedRate = spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? spec.cached_input_per_1m : spec.input_per_1m;
+    const averageInput = safeNumber(elements.avgIn);
+    const cacheMinimumMet = !Number.isFinite(spec.min_cache_tokens) || averageInput + CACHE_ELIGIBILITY_EPSILON >= spec.min_cache_tokens;
+    if (spec.supports_prompt_caching === true && cachedRate < spec.input_per_1m && cacheRate < 0.5 && cacheMinimumMet) {
       const targetRate = 0.5;
       const targetCost = estimateMonthlyCost(spec, totalIn, totalOut, targetRate);
       if (targetCost !== null && baseline - targetCost > 0) {
@@ -195,7 +284,10 @@
       .map((candidateId) => {
         const candidate = pack.models[candidateId];
         if (!candidate || !hasPrices(candidate)) return null;
-        const cost = estimateMonthlyCost(candidate, totalIn, totalOut, cacheRate);
+        if (Number.isFinite(candidate.max_context_tokens) && safeNumber(elements.avgIn) > candidate.max_context_tokens) return null;
+        if (spec.supports_tool_calling === true && candidate.supports_tool_calling !== true) return null;
+        if (spec.supports_structured_outputs === true && candidate.supports_structured_outputs !== true) return null;
+        const cost = estimateMonthlyCost(candidate, totalIn, totalOut, candidate.supports_prompt_caching === true ? cacheRate : 0);
         if (cost === null || baseline - cost <= 0) return null;
         return { id: candidateId, cost, savings: baseline - cost };
       })
@@ -228,7 +320,7 @@
     const cacheRate = cachePct / 100;
     const uncachedTokens = totalIn * (1 - cacheRate);
     const cachedTokens = totalIn * cacheRate;
-    const cachedRate = Number.isFinite(spec.cached_input_per_1m) ? spec.cached_input_per_1m : spec.input_per_1m;
+    const cachedRate = spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? spec.cached_input_per_1m : spec.input_per_1m;
     const uncachedCost = uncachedTokens * spec.input_per_1m / 1e6;
     const cachedCost = cachedTokens * cachedRate / 1e6;
     const outputCost = totalOut * spec.output_per_1m / 1e6;
@@ -242,7 +334,9 @@
     text(elements.cachedCost, money(cachedCost));
     text(elements.outputCost, money(outputCost));
     text(elements.currencyBadge, pack.currency || 'USD');
-    text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
+    text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
+    renderCapabilities(spec);
+    renderProviderComparison(spec, model, getInputs(), baseline);
     renderActions(spec, model, totalIn, totalOut, cacheRate, baseline);
     syncUrl();
   }
@@ -303,19 +397,26 @@
     const provider = elements.tableProvider.value;
     const needle = elements.tableSearch.value.trim().toLowerCase();
     const sortBy = elements.tableSort.value;
+    const modelFilter = elements.modelSearch.value.trim().toLowerCase();
     const rows = modelEntries.filter(([model, spec]) =>
       (provider === 'all' || spec.provider === provider) &&
-      (!needle || `${model} ${spec.provider}`.toLowerCase().includes(needle)));
+      (!needle || `${model} ${spec.provider}`.toLowerCase().includes(needle)) &&
+      (!modelFilter || `${model} ${spec.provider}`.toLowerCase().includes(modelFilter)) &&
+      (!elements.filterCaching.checked || spec.supports_prompt_caching === true) &&
+      (!elements.filterTools.checked || spec.supports_tool_calling === true) &&
+      (!elements.filterStructured.checked || spec.supports_structured_outputs === true) &&
+      (!elements.filterReasoning.checked || spec.supports_reasoning === true));
     rows.sort((a, b) => {
       let result = sortBy === 'name' ? a[0].localeCompare(b[0]) : (a[1][sortBy === 'output' ? 'output_per_1m' : 'input_per_1m'] - b[1][sortBy === 'output' ? 'output_per_1m' : 'input_per_1m']);
       if (!sortAscending) result *= -1;
       return result || a[0].localeCompare(b[0]);
     });
     elements.pricingRows.replaceChildren();
+    renderPricingTableHeader();
     if (!rows.length) {
       const row = document.createElement('tr');
       const cell = document.createElement('td');
-      cell.colSpan = 5;
+      cell.colSpan = 6;
       cell.className = 'empty-state';
       cell.textContent = 'No models match these filters.';
       row.append(cell);
@@ -328,7 +429,7 @@
         row.dataset.model = model;
         const values = [
           [model, 'model-name'],
-          [providerNames[spec.provider] || spec.provider, 'provider-name'],
+          [providerLabel(spec.provider), 'provider-name'],
           [money(spec.input_per_1m), ''],
           [Number.isFinite(spec.cached_input_per_1m) ? money(spec.cached_input_per_1m) : '—', ''],
           [money(spec.output_per_1m), ''],
@@ -339,11 +440,35 @@
           if (className) cell.className = className;
           row.append(cell);
         }
+        const capabilityCell = document.createElement('td');
+        const badges = [];
+        if (spec.supports_prompt_caching === true) badges.push(createBadge('Caching'));
+        if (spec.supports_tool_calling === true) badges.push(createBadge('Tools'));
+        if (spec.supports_structured_outputs === true) badges.push(createBadge('JSON Schema'));
+        if (spec.supports_reasoning === true) badges.push(createBadge('Reasoning'));
+        if (spec.status === 'deprecated') badges.push(createBadge('Deprecated', 'badge-warning'));
+        capabilityCell.append(...badges);
+        row.append(capabilityCell);
         fragment.append(row);
       }
       elements.pricingRows.append(fragment);
     }
     text(elements.tableCount, `Showing ${rows.length.toLocaleString()} of ${modelEntries.length.toLocaleString()} models · Prices per 1M tokens in ${pack.currency || 'USD'}.`);
+  }
+
+  function renderPricingTableHeader() {
+    const thead = document.querySelector('.pricing-section .pricing-table thead');
+    if (!thead) return;
+    const headers = ['Model', 'Provider', 'Input / 1M', 'Cached input / 1M', 'Output / 1M', 'Capabilities'];
+    thead.replaceChildren();
+    const row = document.createElement('tr');
+    headers.forEach((label) => {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      row.append(cell);
+    });
+    thead.append(row);
   }
 
   function selectTableModel(model) {
@@ -385,11 +510,16 @@
     ['calls', 'avgIn', 'avgOut', 'cachePct'].forEach((id) => elements[id].addEventListener('input', updateCalculator));
     elements.providerFilter.addEventListener('change', () => populateModelSelect());
     elements.modelSearch.addEventListener('input', () => populateModelSelect());
+    elements.modelSearch.addEventListener('input', renderPricingTable);
+    elements.providerFilter.addEventListener('change', renderPricingTable);
     elements.modelSelect.addEventListener('change', updateCalculator);
     elements.copyShare.addEventListener('click', copyShareLink);
     elements.tableProvider.addEventListener('change', renderPricingTable);
     elements.tableSearch.addEventListener('input', renderPricingTable);
     elements.tableSort.addEventListener('change', renderPricingTable);
+    ['filterCaching', 'filterTools', 'filterStructured', 'filterReasoning'].forEach((id) => {
+      elements[id].addEventListener('change', renderPricingTable);
+    });
     elements.sortDirection.addEventListener('click', () => {
       sortAscending = !sortAscending;
       text(elements.sortDirection, sortAscending ? 'Ascending ↑' : 'Descending ↓');
@@ -452,7 +582,6 @@
       text(elements.packMeta, `Pricing pack ${pack.pack_version || 'unknown'} · ${modelEntries.length} models · Updated ${updated} · ${pack.currency || 'USD'}`);
       elements.loadError.hidden = true;
     } catch (error) {
-      console.error('Unable to initialize Ashline model calculator:', error);
       if (pack) {
         elements.loadError.hidden = true;
         text(elements.packMeta, 'Pricing loaded, but the calculator could not be initialized. See the browser console for details.');
@@ -477,6 +606,23 @@
     }
   }
 
+  if (typeof module !== 'undefined' && module.exports && typeof process !== 'undefined' && process.env.ASHLINE_MODELS_TEST === '1') {
+    module.exports = {
+      estimateMonthlyCost,
+      canonicalModelId,
+      entryCanonicalId,
+      renderProviderComparison,
+      renderCapabilities,
+      renderPricingTable,
+      start,
+      initElements,
+      updateCalculator,
+      setTestData(data) {
+        pack = data;
+        modelEntries = Object.entries(data.models).filter(([, spec]) => spec && typeof spec.provider === 'string' && hasPrices(spec));
+      },
+    };
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

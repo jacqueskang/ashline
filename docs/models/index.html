@@ -125,6 +125,19 @@
           <span>Cached input <strong id="cachedCost">—</strong></span>
           <span>Output <strong id="outputCost">—</strong></span>
         </div>
+        <div id="modelCapabilities" class="capability-badges" aria-label="Selected model capabilities"></div>
+        <section id="providerComparison" class="provider-comparison" aria-labelledby="providerComparisonTitle" hidden>
+          <div class="result-section-heading">
+            <div><span class="eyebrow">Same model · different hosting</span><h3 id="providerComparisonTitle">Compare hosting providers for this workload</h3></div>
+          </div>
+          <p class="field-hint">Estimated monthly spend uses your current calls, token volumes, and cache hit rate. Public list prices only.</p>
+          <div class="table-wrap comparison-table-wrap">
+            <table class="pricing-table comparison-table">
+              <thead><tr><th scope="col">Provider</th><th scope="col">Est. / month</th><th scope="col">Difference</th><th scope="col">Features</th></tr></thead>
+              <tbody id="providerComparisonRows"></tbody>
+            </table>
+          </div>
+        </section>
         <div class="result-section">
           <div class="result-section-heading"><h3>Tier 1 · Lossless / Low-risk</h3><span class="tier-label tier-one">Lower risk</span></div>
           <div id="tierOne" class="action-list"><p class="empty-state">Load the pricing pack to see available actions.</p></div>
@@ -154,10 +167,16 @@
         </select>
         <button id="sortDirection" class="btn btn-secondary sort-direction" type="button" aria-label="Toggle sort direction">Ascending ↑</button>
       </div>
+      <div class="capability-filters" role="group" aria-label="Filter models by capabilities">
+        <label><input id="filterCaching" type="checkbox" /> Supports caching</label>
+        <label><input id="filterTools" type="checkbox" /> Supports tool calling</label>
+        <label><input id="filterStructured" type="checkbox" /> Supports structured outputs</label>
+        <label><input id="filterReasoning" type="checkbox" /> Supports reasoning</label>
+      </div>
       <div class="table-wrap">
         <table class="pricing-table">
-          <thead><tr><th scope="col">Model</th><th scope="col">Provider</th><th scope="col">Input / 1M</th><th scope="col">Cached input / 1M</th><th scope="col">Output / 1M</th></tr></thead>
-          <tbody id="pricingRows"><tr><td colspan="5" class="empty-state">Loading model pricing…</td></tr></tbody>
+          <thead><tr><th scope="col">Model</th><th scope="col">Provider</th><th scope="col">Input / 1M</th><th scope="col">Cached input / 1M</th><th scope="col">Output / 1M</th><th scope="col">Capabilities</th></tr></thead>
+          <tbody id="pricingRows"><tr><td colspan="6" class="empty-state">Loading model pricing…</td></tr></tbody>
         </table>
       </div>
       <p class="table-footnote" id="tableCount"></p>
