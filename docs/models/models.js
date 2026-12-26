@@ -9,10 +9,9 @@
     avgOut: { sliderId: 'avgOutSlider', steps: [0, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000, 16000] },
   };
   const presets = {
+    coding: { models: ['claude-opus-4-6', 'claude-opus-4-5', 'claude-sonnet-4-5'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 10, reasoningPct: 85, reasoningEffort: 'high' },
     support: { models: ['gpt-4.1-mini', 'gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0, reasoningPct: 0, reasoningEffort: '' },
     rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-6', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10, reasoningPct: 0, reasoningEffort: '' },
-    coding: { models: ['claude-opus-4-1-20250805', 'claude-fable-5'], calls: 30000, avgIn: 20000, avgOut: 1500, cache: 20, reasoningPct: 0, reasoningEffort: '' },
-    reasoning: { models: ['claude-opus-4-6', 'claude-opus-4-5', 'claude-sonnet-4-5'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 10, reasoningPct: 85, reasoningEffort: 'high' },
   };
   const providerNames = {
     anthropic: 'Anthropic', azure: 'Microsoft Foundry', bedrock: 'Amazon Bedrock',
@@ -383,7 +382,7 @@
     const preset = presets[name];
     if (!preset) return;
     let model = preset.models.find((candidate) => pack.models[candidate]);
-    if (!model && name === 'reasoning') {
+    if (!model && preset.reasoningPct > 0) {
       model = modelEntries.find(([, spec]) =>
         spec.supports_reasoning === true && Array.isArray(spec.reasoning_effort_levels) && spec.reasoning_effort_levels.length >= 2)?.[0];
     }
@@ -609,7 +608,7 @@
         restoreUrlState();
         updateCalculator();
       } else {
-        applyPreset('support');
+        applyPreset('coding');
       }
       renderPricingTable();
       text(elements.pricingModelCount, modelEntries.length.toLocaleString('en-US'));

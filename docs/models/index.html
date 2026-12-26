@@ -68,6 +68,11 @@
         <p>Select an example scenario to see how Ashline identifies savings, then adjust the numbers to match your bill.</p>
       </div>
       <div class="preset-row" role="group" aria-label="Example workload presets">
+        <button class="preset-button preset-card" type="button" data-preset="coding">
+          <span class="preset-title">Coding Agent</span>
+          <span class="preset-desc">Reasoning model with hidden thinking overhead</span>
+          <span class="preset-meta">50K calls/mo · 85% thinking</span>
+        </button>
         <button class="preset-button preset-card" type="button" data-preset="support">
           <span class="preset-title">Support Bot</span>
           <span class="preset-desc">High-volume chat, short replies</span>
@@ -77,16 +82,6 @@
           <span class="preset-title">Doc Summary / RAG</span>
           <span class="preset-desc">Long context, low cache reuse</span>
           <span class="preset-meta">50K calls/mo · 12K in</span>
-        </button>
-        <button class="preset-button preset-card" type="button" data-preset="coding">
-          <span class="preset-title">Coding Agent</span>
-          <span class="preset-desc">Heavy context on flagship models</span>
-          <span class="preset-meta">30K calls/mo · 20K in</span>
-        </button>
-        <button class="preset-button preset-card" type="button" data-preset="reasoning">
-          <span class="preset-title">Reasoning / Triage</span>
-          <span class="preset-desc">Hidden thinking tokens inflate output</span>
-          <span class="preset-meta">50K calls/mo · 85% thinking</span>
         </button>
       </div>
     </section>

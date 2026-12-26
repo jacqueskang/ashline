@@ -3,7 +3,7 @@
 .models-hero .lead { margin-bottom: 14px; }
 .models-meta { color: var(--dim); font: 0.76rem var(--font-mono); }
 .models-section { padding-top: 18px; padding-bottom: 28px; }
-.preset-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.preset-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .form-actions, .cta-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .preset-button {
   padding: 10px 14px; color: var(--text); font: 600 0.84rem var(--font-sans); cursor: pointer;
@@ -194,7 +194,7 @@
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 860px) {
-  .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .preset-row { grid-template-columns: minmax(0, 1fr); }
   .calculator-grid { grid-template-columns: minmax(0, 1fr); }
   .table-controls { grid-template-columns: 1fr 1fr; }
 }
