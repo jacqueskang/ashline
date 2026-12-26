@@ -120,6 +120,91 @@
           },
           "uniqueItems": true,
           "description": "Lower-tier candidate model IDs that require quality verification before switching."
+        },
+        "canonical_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Canonical underlying model ID shared across hosting providers for cross-provider comparison."
+        },
+        "region_scope": {
+          "type": "string",
+          "enum": ["global", "regional"],
+          "description": "Cloud endpoint pricing scope (e.g., global vs regional premium on Bedrock/Vertex)."
+        },
+        "supports_reasoning": {
+          "type": "boolean",
+          "description": "Whether the model supports extended reasoning / thinking tokens."
+        },
+        "reasoning_effort_levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Supported reasoning effort control levels (e.g., none, low, medium, high)."
+        },
+        "min_cache_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Minimum prompt token threshold required before prompt caching activates."
+        },
+        "max_context_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum supported context window size in tokens."
+        },
+        "supports_tool_calling": {
+          "type": "boolean",
+          "description": "Whether the model supports native tool / function calling."
+        },
+        "supports_structured_outputs": {
+          "type": "boolean",
+          "description": "Whether the model supports strict structured output / JSON Schema constraints."
+        },
+        "supported_apis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["chat.completions", "responses", "messages", "batch"]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Supported API shapes for this model entry."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "deprecated"],
+          "description": "Model lifecycle status."
+        },
+        "deprecated_at": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2}))?$",
+          "description": "Deprecation or retirement date/timestamp (YYYY-MM-DD or RFC 3339)."
+        },
+        "best_for_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "classification",
+              "extraction",
+              "coding",
+              "reasoning",
+              "long_context",
+              "multimodal",
+              "general"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "description": "Controlled display tags indicating typical workloads (informational only, not used by hard CLI rules)."
         }
       }
     }
