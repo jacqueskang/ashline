@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/event"
+	"github.com/jacqueskang/ashline/cli/internal/intel"
 )
 
 func strPtr(s string) *string { return &s }
@@ -191,5 +192,33 @@ func TestRun_AccountsForTokensCacheWrite(t *testing.T) {
 	want := 3.30
 	if rep.Totals.EstCostUSD == nil || math.Abs(*rep.Totals.EstCostUSD-want) > 1e-12 {
 		t.Fatalf("expected EstCostUSD=%.12f, got %v", want, rep.Totals.EstCostUSD)
+	}
+}
+
+func TestRun_PrefersProviderSpecificIntelPricing(t *testing.T) {
+	ts := time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)
+	pack := &intel.Pack{Currency: intel.CurrencyUSD, Models: map[string]intel.ModelSpec{
+		"openai/shared":       {Provider: "openai", InputPer1M: 2, OutputPer1M: 8},
+		"azure_openai/shared": {Provider: "azure_openai", InputPer1M: 3, OutputPer1M: 12},
+	}}
+	events := []event.Event{
+		{EventID: "openai", TS: ts, Provider: "openai", Model: "shared", TokensIn: 1_000_000, TokensOut: 100_000},
+		{EventID: "azure", TS: ts, Provider: "azure_openai", Model: "shared", TokensIn: 1_000_000, TokensOut: 100_000},
+	}
+	report := RunWithIntel("test.jsonl", events, 0, GroupByModel, pack, intel.SourceFile)
+	if len(report.Rows) != 2 {
+		t.Fatalf("expected two provider/model rows, got %+v", report.Rows)
+	}
+	for _, row := range report.Rows {
+		if row.EstCostUSD == nil {
+			t.Fatalf("expected priced row: %+v", row)
+		}
+		want := 2.8
+		if row.Provider == "azure_openai" {
+			want = 4.2
+		}
+		if math.Abs(*row.EstCostUSD-want) > 1e-12 {
+			t.Errorf("provider %q cost = %v, want %v", row.Provider, *row.EstCostUSD, want)
+		}
 	}
 }

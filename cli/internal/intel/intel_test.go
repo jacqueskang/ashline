@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -462,6 +463,62 @@ func TestLookupCanonical_Normalization(t *testing.T) {
 	}
 }
 
+func TestLookupByProvider_PreciseMatchAndFallback(t *testing.T) {
+	pack := &Pack{Models: map[string]ModelSpec{
+		"deepseek-r1":          {Provider: "deepseek", InputPer1M: 2, OutputPer1M: 8, CanonicalModel: "deepseek-r1"},
+		"together/deepseek-r1": {Provider: "together", InputPer1M: 3, OutputPer1M: 12, CanonicalModel: "deepseek-r1"},
+		"openrouter/gpt-4o":    {Provider: "openrouter", InputPer1M: 1, OutputPer1M: 4, CanonicalModel: "gpt-4o"},
+		"gpt-4o":               {Provider: "openai", InputPer1M: 2.5, OutputPer1M: 10, CanonicalModel: "gpt-4o"},
+	}}
+	tests := []struct {
+		name, provider, model, wantID string
+		wantInput                     float64
+	}{
+		{"provider-prefixed ID", "together", "deepseek-r1", "together/deepseek-r1", 3},
+		{"provider normalized", " TOGETHER ", " DeepSeek-R1-2025-05-28 ", "together/deepseek-r1", 3},
+		{"gateway prefix fallback", "openrouter", "openrouter/deepseek-r1-2025-05-28", "deepseek-r1", 2},
+		{"single provider match", "openai", "gpt-4o-latest", "gpt-4o", 2.5},
+		{"canonical fallback", "unknown", "gpt-4o", "gpt-4o", 2.5},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			id, spec, ok := pack.LookupByProvider(tc.provider, tc.model)
+			if !ok {
+				t.Fatal("expected lookup to succeed")
+			}
+			if id != tc.wantID || spec.InputPer1M != tc.wantInput {
+				t.Fatalf("lookup = (%q, input=%v), want (%q, input=%v)", id, spec.InputPer1M, tc.wantID, tc.wantInput)
+			}
+		})
+	}
+}
+
+func TestCandidatesByCanonical_IsDeterministic(t *testing.T) {
+	pack := &Pack{Models: map[string]ModelSpec{
+		"z-provider/model": {Provider: "z-provider", CanonicalModel: "base-model"},
+		"model":            {Provider: "first", CanonicalModel: "base-model"},
+		"alias":            {Provider: "first", CanonicalModel: "base-model"},
+		"other":            {Provider: "other", CanonicalModel: "different"},
+	}}
+	candidates := pack.CandidatesByCanonical(" BASE-MODEL ")
+	wantIDs := []string{"alias", "model", "z-provider/model"}
+	if len(candidates) != len(wantIDs) {
+		t.Fatalf("got %d candidates, want %d", len(candidates), len(wantIDs))
+	}
+	for i, want := range wantIDs {
+		if candidates[i].ID != want {
+			t.Errorf("candidate %d ID = %q, want %q", i, candidates[i].ID, want)
+		}
+	}
+	gotIDs := make([]string, len(candidates))
+	for i := range candidates {
+		gotIDs[i] = candidates[i].ID
+	}
+	if !sort.StringsAreSorted(gotIDs) {
+		t.Fatalf("candidate IDs are not sorted: %v", gotIDs)
+	}
+}
+
 func TestParse_ValidationErrors(t *testing.T) {
 	cases := []struct {
 		name string
@@ -480,6 +537,50 @@ func TestParse_ValidationErrors(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := Parse([]byte(tc.body)); err == nil {
 				t.Fatalf("expected Parse error for %s", tc.name)
+			}
+		})
+	}
+}
+
+func TestParse_NewIntelFieldsAndValidation(t *testing.T) {
+	body := `{"schema_version":"1","pack_version":"new-fields","generated_at":"2026-12-26T00:00:00Z","currency":"USD","models":{"m":{"provider":"openai","tier":"reasoning","input_per_1m":1,"output_per_1m":2,"canonical_model":"base-m","region_scope":"regional","supports_reasoning":true,"reasoning_effort_levels":["low","high"],"min_cache_tokens":1024,"max_context_tokens":200000,"supports_tool_calling":true,"supports_structured_outputs":false,"supported_apis":["chat.completions","responses"],"status":"active","deprecated_at":"2027-01-01","best_for_tags":["coding","reasoning"]}}}`
+	pack, err := Parse([]byte(body))
+	if err != nil {
+		t.Fatalf("Parse new fields: %v", err)
+	}
+	spec := pack.Models["m"]
+	if spec.CanonicalModel != "base-m" || spec.RegionScope != "regional" || !spec.SupportsReasoning || *spec.MinCacheTokens != 1024 || *spec.MaxContextTokens != 200000 {
+		t.Fatalf("new scalar fields not parsed: %+v", spec)
+	}
+	if len(spec.ReasoningEffortLevels) != 2 || len(spec.SupportedAPIs) != 2 || len(spec.BestForTags) != 2 || spec.DeprecatedAt != "2027-01-01" {
+		t.Fatalf("new array/date fields not parsed: %+v", spec)
+	}
+
+	invalid := []string{
+		`"min_cache_tokens":-1`,
+		`"min_cache_tokens":1.5`,
+		`"max_context_tokens":0`,
+		`"region_scope":"planetary"`,
+		`"supported_apis":["unknown"]`,
+		`"best_for_tags":["coding","reasoning","general","classification"]`,
+		`"deprecated_at":"tomorrow"`,
+	}
+	for _, field := range invalid {
+		t.Run(field, func(t *testing.T) {
+			mutated := body
+			if strings.HasPrefix(field, `"best_for_tags"`) {
+				mutated = strings.Replace(mutated, `"best_for_tags":["coding","reasoning"]`, field, 1)
+			} else if strings.HasPrefix(field, `"deprecated_at"`) {
+				mutated = strings.Replace(mutated, `"deprecated_at":"2027-01-01"`, field, 1)
+			} else if strings.HasPrefix(field, `"max_context_tokens"`) {
+				mutated = strings.Replace(mutated, `"max_context_tokens":200000`, field, 1)
+			} else if strings.HasPrefix(field, `"supported_apis"`) {
+				mutated = strings.Replace(mutated, `"supported_apis":["chat.completions","responses"]`, field, 1)
+			} else {
+				mutated = strings.Replace(mutated, `"min_cache_tokens":1024`, field, 1)
+			}
+			if _, err := Parse([]byte(mutated)); err == nil {
+				t.Fatalf("expected invalid field to fail parsing: %s", field)
 			}
 		})
 	}

@@ -269,7 +269,7 @@ func (a *Accumulator) Add(ev event.Event) {
 		effectiveCached = ev.TokensIn
 	}
 
-	cost, priced := pricing.EstimateCostWithPackDetailed(a.pack, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
+	cost, priced := pricing.EstimateCostByProviderWithPackDetailed(a.pack, ev.Provider, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
 	if !priced {
 		a.unpricedSet[ev.Model] = struct{}{}
 	}

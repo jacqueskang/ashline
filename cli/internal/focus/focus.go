@@ -132,7 +132,7 @@ func NewAccumulator(pack *intel.Pack) *Accumulator {
 		if ev.TokensCacheWrite != nil {
 			cacheWrite = *ev.TokensCacheWrite
 		}
-		return pricing.EstimateCostWithPackDetailed(pack, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
+		return pricing.EstimateCostByProviderWithPackDetailed(pack, ev.Provider, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
 	})
 }
 

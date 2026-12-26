@@ -13,8 +13,14 @@ import (
 )
 
 var (
-	tsPattern       = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
-	providerPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	tsPattern           = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
+	deprecatedAtPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$`)
+	providerPattern     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	reasoningLevels     = map[string]struct{}{"none": {}, "low": {}, "medium": {}, "high": {}, "minimal": {}, "xhigh": {}}
+	supportedAPIs       = map[string]struct{}{"chat.completions": {}, "responses": {}, "messages": {}, "batch": {}}
+	modelStatuses       = map[string]struct{}{"active": {}, "deprecated": {}}
+	regionScopes        = map[string]struct{}{"global": {}, "regional": {}}
+	bestForTags         = map[string]struct{}{"classification": {}, "extraction": {}, "coding": {}, "reasoning": {}, "long_context": {}, "multimodal": {}, "general": {}}
 
 	validTiers = map[string]struct{}{
 		"flagship":  {},
@@ -34,17 +40,29 @@ type rawPack struct {
 }
 
 type rawModelSpec struct {
-	Provider              json.RawMessage `json:"provider"`
-	Tier                  json.RawMessage `json:"tier"`
-	InputPer1M            json.RawMessage `json:"input_per_1m"`
-	OutputPer1M           json.RawMessage `json:"output_per_1m"`
-	CachedInputPer1M      json.RawMessage `json:"cached_input_per_1m"`
-	CacheWritePer1M       json.RawMessage `json:"cache_write_per_1m"`
-	SupportsPromptCaching json.RawMessage `json:"supports_prompt_caching"`
-	SupportsBatch         json.RawMessage `json:"supports_batch"`
-	BatchDiscountPct      json.RawMessage `json:"batch_discount_pct"`
-	LosslessReplacement   json.RawMessage `json:"lossless_replacement"`
-	DowngradeCandidates   json.RawMessage `json:"downgrade_candidates"`
+	Provider                  json.RawMessage `json:"provider"`
+	Tier                      json.RawMessage `json:"tier"`
+	InputPer1M                json.RawMessage `json:"input_per_1m"`
+	OutputPer1M               json.RawMessage `json:"output_per_1m"`
+	CachedInputPer1M          json.RawMessage `json:"cached_input_per_1m"`
+	CacheWritePer1M           json.RawMessage `json:"cache_write_per_1m"`
+	SupportsPromptCaching     json.RawMessage `json:"supports_prompt_caching"`
+	SupportsBatch             json.RawMessage `json:"supports_batch"`
+	BatchDiscountPct          json.RawMessage `json:"batch_discount_pct"`
+	LosslessReplacement       json.RawMessage `json:"lossless_replacement"`
+	DowngradeCandidates       json.RawMessage `json:"downgrade_candidates"`
+	CanonicalModel            json.RawMessage `json:"canonical_model"`
+	RegionScope               json.RawMessage `json:"region_scope"`
+	SupportsReasoning         json.RawMessage `json:"supports_reasoning"`
+	ReasoningEffortLevels     json.RawMessage `json:"reasoning_effort_levels"`
+	MinCacheTokens            json.RawMessage `json:"min_cache_tokens"`
+	MaxContextTokens          json.RawMessage `json:"max_context_tokens"`
+	SupportsToolCalling       json.RawMessage `json:"supports_tool_calling"`
+	SupportsStructuredOutputs json.RawMessage `json:"supports_structured_outputs"`
+	SupportedAPIs             json.RawMessage `json:"supported_apis"`
+	Status                    json.RawMessage `json:"status"`
+	DeprecatedAt              json.RawMessage `json:"deprecated_at"`
+	BestForTags               json.RawMessage `json:"best_for_tags"`
 }
 
 // Parse strictly validates raw JSON bytes against schema/intel.v1.json.
@@ -218,6 +236,55 @@ func parseModelSpec(modelID string, data []byte) (ModelSpec, error) {
 		return spec, err
 	}
 
+	spec.CanonicalModel, err = decodeOptionalStringValue(prefix+"canonical_model", raw.CanonicalModel, 1, 128)
+	if err != nil {
+		return spec, err
+	}
+	spec.RegionScope, err = decodeOptionalEnum(prefix+"region_scope", raw.RegionScope, regionScopes)
+	if err != nil {
+		return spec, err
+	}
+	if spec.SupportsReasoning, err = decodeOptionalBoolValue(prefix+"supports_reasoning", raw.SupportsReasoning); err != nil {
+		return spec, err
+	}
+	spec.ReasoningEffortLevels, err = decodeOptionalEnumSlice(prefix+"reasoning_effort_levels", raw.ReasoningEffortLevels, reasoningLevels, 1, 32, 0)
+	if err != nil {
+		return spec, err
+	}
+	spec.MinCacheTokens, err = decodeOptionalInt64(prefix+"min_cache_tokens", raw.MinCacheTokens, 0, math.MaxInt64)
+	if err != nil {
+		return spec, err
+	}
+	spec.MaxContextTokens, err = decodeOptionalInt64(prefix+"max_context_tokens", raw.MaxContextTokens, 1, math.MaxInt64)
+	if err != nil {
+		return spec, err
+	}
+	if spec.SupportsToolCalling, err = decodeOptionalBoolValue(prefix+"supports_tool_calling", raw.SupportsToolCalling); err != nil {
+		return spec, err
+	}
+	if spec.SupportsStructuredOutputs, err = decodeOptionalBoolValue(prefix+"supports_structured_outputs", raw.SupportsStructuredOutputs); err != nil {
+		return spec, err
+	}
+	spec.SupportedAPIs, err = decodeOptionalEnumSlice(prefix+"supported_apis", raw.SupportedAPIs, supportedAPIs, 1, 32, 0)
+	if err != nil {
+		return spec, err
+	}
+	spec.Status, err = decodeOptionalEnum(prefix+"status", raw.Status, modelStatuses)
+	if err != nil {
+		return spec, err
+	}
+	spec.DeprecatedAt, err = decodeOptionalStringValue(prefix+"deprecated_at", raw.DeprecatedAt, 10, 64)
+	if err != nil {
+		return spec, err
+	}
+	if spec.DeprecatedAt != "" && !deprecatedAtPattern.MatchString(spec.DeprecatedAt) {
+		return spec, fmt.Errorf("invalid %sdeprecated_at format: %q", prefix, spec.DeprecatedAt)
+	}
+	spec.BestForTags, err = decodeOptionalEnumSlice(prefix+"best_for_tags", raw.BestForTags, bestForTags, 1, 32, 3)
+	if err != nil {
+		return spec, err
+	}
+
 	return spec, nil
 }
 
@@ -256,6 +323,64 @@ func decodeOptionalString(name string, raw json.RawMessage, minLen, maxLen int) 
 		return nil, err
 	}
 	return &s, nil
+}
+
+func decodeOptionalStringValue(name string, raw json.RawMessage, minLen, maxLen int) (string, error) {
+	value, err := decodeOptionalString(name, raw, minLen, maxLen)
+	if err != nil || value == nil {
+		return "", err
+	}
+	return *value, nil
+}
+
+func decodeOptionalEnum(name string, raw json.RawMessage, allowed map[string]struct{}) (string, error) {
+	value, err := decodeOptionalStringValue(name, raw, 1, 64)
+	if err != nil || value == "" {
+		return "", err
+	}
+	if _, ok := allowed[value]; !ok {
+		return "", fmt.Errorf("invalid field %q value: %q", name, value)
+	}
+	return value, nil
+}
+
+func decodeOptionalBoolValue(name string, raw json.RawMessage) (bool, error) {
+	value, err := decodeOptionalBool(name, raw)
+	if err != nil || value == nil {
+		return false, err
+	}
+	return *value, nil
+}
+
+func decodeOptionalInt64(name string, raw json.RawMessage, minVal, maxVal int64) (*int64, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	if isJSONNull(raw) {
+		return nil, fmt.Errorf("field %q must be an integer, got null", name)
+	}
+	trimmed := bytes.TrimSpace(raw)
+	if len(trimmed) == 0 || trimmed[0] == '"' || trimmed[0] == '{' || trimmed[0] == '[' {
+		return nil, fmt.Errorf("field %q must be an integer", name)
+	}
+	dec := json.NewDecoder(bytes.NewReader(trimmed))
+	dec.UseNumber()
+	var decoded any
+	if err := dec.Decode(&decoded); err != nil {
+		return nil, fmt.Errorf("invalid integer field %q: %w", name, err)
+	}
+	number, ok := decoded.(json.Number)
+	if !ok {
+		return nil, fmt.Errorf("field %q must be an integer", name)
+	}
+	parsed, err := number.Int64()
+	if err != nil {
+		return nil, fmt.Errorf("field %q must be an integer", name)
+	}
+	if parsed < minVal || parsed > maxVal {
+		return nil, fmt.Errorf("field %q value %d outside [%d,%d]", name, parsed, minVal, maxVal)
+	}
+	return &parsed, nil
 }
 
 func decodeRequiredFloat(name string, raw json.RawMessage, minVal, maxVal float64) (float64, error) {
@@ -338,6 +463,22 @@ func decodeOptionalStringSlice(name string, raw json.RawMessage, minLen, maxLen 
 		}
 		seen[s] = struct{}{}
 		items = append(items, s)
+	}
+	return items, nil
+}
+
+func decodeOptionalEnumSlice(name string, raw json.RawMessage, allowed map[string]struct{}, minLen, maxLen, maxItems int) ([]string, error) {
+	items, err := decodeOptionalStringSlice(name, raw, minLen, maxLen)
+	if err != nil {
+		return nil, err
+	}
+	if maxItems > 0 && len(items) > maxItems {
+		return nil, fmt.Errorf("field %q has %d items; maximum is %d", name, len(items), maxItems)
+	}
+	for i, item := range items {
+		if _, ok := allowed[item]; !ok {
+			return nil, fmt.Errorf("field %q item %d has invalid value %q", name, i, item)
+		}
 	}
 	return items, nil
 }

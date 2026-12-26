@@ -4,6 +4,7 @@ package intel
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -43,17 +44,35 @@ var snapshotSuffixPattern = regexp.MustCompile(`(?:-\d{4}-\d{2}-\d{2}|-\d{8}|-la
 // ModelSpec describes pricing, caching/batching capabilities, and model
 // replacement hints for a single model ID.
 type ModelSpec struct {
-	Provider              string
-	Tier                  string
-	InputPer1M            float64
-	OutputPer1M           float64
-	CachedInputPer1M      *float64
-	CacheWritePer1M       *float64
-	SupportsPromptCaching bool
-	SupportsBatch         bool
-	BatchDiscountPct      *float64
-	LosslessReplacement   string
-	DowngradeCandidates   []string
+	Provider                  string
+	Tier                      string
+	InputPer1M                float64
+	OutputPer1M               float64
+	CachedInputPer1M          *float64
+	CacheWritePer1M           *float64
+	SupportsPromptCaching     bool
+	SupportsBatch             bool
+	BatchDiscountPct          *float64
+	LosslessReplacement       string
+	DowngradeCandidates       []string
+	CanonicalModel            string
+	RegionScope               string
+	SupportsReasoning         bool
+	ReasoningEffortLevels     []string
+	MinCacheTokens            *int64
+	MaxContextTokens          *int64
+	SupportsToolCalling       bool
+	SupportsStructuredOutputs bool
+	SupportedAPIs             []string
+	Status                    string
+	DeprecatedAt              string
+	BestForTags               []string
+}
+
+// IndexedModel describes one intelligence entry for a canonical model.
+type IndexedModel struct {
+	ID   string
+	Spec ModelSpec
 }
 
 // Pack is a validated model intelligence pack (v1).
@@ -132,6 +151,100 @@ func (p *Pack) Lookup(model string) (ModelSpec, bool) {
 	return spec, ok
 }
 
+// LookupByProvider resolves a model using its provider before falling back to
+// provider-independent lookup. Provider and model comparisons are
+// case-insensitive and whitespace-trimmed. Model snapshot suffixes and gateway
+// prefixes are normalized in the same way as LookupCanonical.
+func (p *Pack) LookupByProvider(provider, model string) (canonicalKey string, spec ModelSpec, ok bool) {
+	if p == nil {
+		return "", ModelSpec{}, false
+	}
+	provider = normalizeLookup(provider)
+	model = strings.TrimSpace(model)
+	if model == "" {
+		return "", ModelSpec{}, false
+	}
+
+	if id, found := p.lookupProviderID(provider, model); found {
+		return id, p.Models[id], true
+	}
+
+	// A model can arrive as provider/model or gateway/provider/model. Retry
+	// provider-aware lookup against the final path segment before fallback.
+	base := model
+	if idx := strings.LastIndexByte(base, '/'); idx >= 0 && idx+1 < len(base) {
+		base = base[idx+1:]
+		if id, found := p.lookupProviderID(provider, base); found {
+			return id, p.Models[id], true
+		}
+	}
+
+	return p.LookupCanonical(model)
+}
+
+func (p *Pack) lookupProviderID(provider, model string) (string, bool) {
+	normModel := normalizeLookup(model)
+	stripped := snapshotSuffixPattern.ReplaceAllString(normModel, "")
+	for _, candidate := range uniqueLookupStrings(normModel, stripped) {
+		if _, exists := p.Models[provider+"/"+candidate]; exists {
+			return provider + "/" + candidate, true
+		}
+		if spec, exists := p.Models[candidate]; exists && normalizeLookup(spec.Provider) == provider {
+			return candidate, true
+		}
+	}
+	return "", false
+}
+
+// CandidatesByCanonical returns all model entries associated with a canonical
+// model ID, in deterministic ID order.
+func (p *Pack) CandidatesByCanonical(canonicalModel string) []IndexedModel {
+	if p == nil {
+		return nil
+	}
+	want := normalizeLookup(canonicalModel)
+	if want == "" {
+		return nil
+	}
+	candidates := make([]IndexedModel, 0)
+	for id, spec := range p.Models {
+		canonical := spec.CanonicalModel
+		if canonical == "" {
+			canonical = id
+		}
+		if normalizeLookup(canonical) == want {
+			candidates = append(candidates, IndexedModel{ID: id, Spec: spec})
+		}
+	}
+	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].Spec.Provider != candidates[j].Spec.Provider {
+			return candidates[i].Spec.Provider < candidates[j].Spec.Provider
+		}
+		return candidates[i].ID < candidates[j].ID
+	})
+	return candidates
+}
+
+func normalizeLookup(value string) string {
+	return strings.ToLower(strings.TrimSpace(value))
+}
+
+func uniqueLookupStrings(values ...string) []string {
+	seen := make(map[string]struct{}, len(values))
+	unique := make([]string, 0, len(values))
+	for _, value := range values {
+		if value == "" {
+			continue
+		}
+		if _, exists := seen[value]; exists {
+			continue
+		}
+		seen[value] = struct{}{}
+		unique = append(unique, value)
+	}
+	return unique
+}
+
 // EstimateCost calculates the estimated USD cost for a single call without
 // separate cache-write token accounting. If tokensCached exceeds tokensIn, it
 // is clamped to tokensIn. When cached pricing is absent, cached tokens are
@@ -146,6 +259,16 @@ func (p *Pack) EstimateCost(model string, tokensIn, tokensOut, tokensCached int6
 // absent on a model spec, those tokens fall back to InputPer1M.
 func (p *Pack) EstimateCostDetailed(model string, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) (cost float64, priced bool) {
 	spec, ok := p.Lookup(model)
+	if !ok {
+		return 0, false
+	}
+	return EstimateCostForSpecDetailed(spec, tokensIn, tokensOut, tokensCached, tokensCacheWrite), true
+}
+
+// EstimateCostByProviderDetailed estimates a call using provider-specific rates
+// when available, then falls back to provider-independent model lookup.
+func (p *Pack) EstimateCostByProviderDetailed(provider, model string, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) (cost float64, priced bool) {
+	_, spec, ok := p.LookupByProvider(provider, model)
 	if !ok {
 		return 0, false
 	}

@@ -59,3 +59,12 @@ func EstimateCostWithPackDetailed(pack *intel.Pack, model string, tokensIn, toke
 	}
 	return pack.EstimateCostDetailed(model, tokensIn, tokensOut, tokensCached, tokensCacheWrite)
 }
+
+// EstimateCostByProviderWithPackDetailed uses provider-specific pricing when
+// the pack has an exact provider/model entry, then falls back to model lookup.
+func EstimateCostByProviderWithPackDetailed(pack *intel.Pack, provider, model string, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) (cost float64, priced bool) {
+	if pack == nil {
+		pack = intel.Embedded()
+	}
+	return pack.EstimateCostByProviderDetailed(provider, model, tokensIn, tokensOut, tokensCached, tokensCacheWrite)
+}

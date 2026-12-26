@@ -1,45 +1,201 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T08:56:11Z",
+  "generated_at": "2026-12-26T15:43:21Z",
   "currency": "USD",
   "models": {
-    "claude-3-5-haiku-20241022": {
-      "provider": "anthropic",
+    "azure_openai/deepseek-v3.2": {
+      "provider": "azure_openai",
       "tier": "mini",
-      "input_per_1m": 0.8,
-      "output_per_1m": 4,
-      "cached_input_per_1m": 0.08,
-      "cache_write_per_1m": 1,
+      "input_per_1m": 0.58,
+      "output_per_1m": 1.68,
+      "canonical_model": "deepseek-v3.2",
+      "supports_reasoning": true,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "coding",
+        "general"
+      ]
+    },
+    "azure_openai/eu.gpt-4o": {
+      "provider": "azure_openai",
+      "tier": "flagship",
+      "input_per_1m": 2.75,
+      "output_per_1m": 11.0,
+      "cached_input_per_1m": 1.375,
+      "cache_write_per_1m": 1.38,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-4o",
+      "region_scope": "regional",
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-04-14",
+      "best_for_tags": [
+        "general",
+        "multimodal",
+        "coding"
+      ]
     },
-    "claude-3-5-sonnet-20241022": {
-      "provider": "anthropic",
+    "azure_openai/gpt-4o": {
+      "provider": "azure_openai",
+      "tier": "flagship",
+      "input_per_1m": 2.5,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-4o",
+      "region_scope": "global",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "general",
+        "multimodal",
+        "coding"
+      ]
+    },
+    "azure_openai/llama-3.3-70b-instruct": {
+      "provider": "azure_openai",
+      "tier": "mini",
+      "input_per_1m": 0.71,
+      "output_per_1m": 0.71,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "general",
+        "extraction"
+      ]
+    },
+    "bedrock/claude-sonnet-4-5": {
+      "provider": "bedrock",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-sonnet-4-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "coding",
+        "general",
+        "long_context"
+      ]
+    },
+    "bedrock/us.claude-sonnet-4-5": {
+      "provider": "bedrock",
+      "tier": "mid",
+      "input_per_1m": 3.3,
+      "output_per_1m": 16.5,
+      "cached_input_per_1m": 0.33,
+      "cache_write_per_1m": 4.125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-sonnet-4-5",
+      "region_scope": "regional",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "coding",
+        "general",
+        "long_context"
+      ]
+    },
+    "claude-3-5-haiku-20241022": {
+      "provider": "anthropic",
+      "tier": "mini",
+      "input_per_1m": 0.8,
+      "output_per_1m": 4.0,
+      "cached_input_per_1m": 0.08,
+      "cache_write_per_1m": 1.0,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0
+    },
+    "claude-3-5-sonnet-20241022": {
+      "provider": "anthropic",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-4-5",
       "downgrade_candidates": [
         "claude-haiku-4-5"
+      ],
+      "canonical_model": "claude-3-5-sonnet-20241022",
+      "min_cache_tokens": 1024,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "best_for_tags": [
+        "coding",
+        "general"
       ]
     },
     "claude-3-7-sonnet-20250219": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-4-5",
       "downgrade_candidates": [
         "claude-haiku-4-5"
@@ -48,71 +204,113 @@
     "claude-fable-5": {
       "provider": "anthropic",
       "tier": "reasoning",
-      "input_per_1m": 10,
-      "output_per_1m": 50,
-      "cached_input_per_1m": 1,
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-fable-5-1": {
       "provider": "anthropic",
       "tier": "reasoning",
-      "input_per_1m": 10,
-      "output_per_1m": 50,
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
       "cached_input_per_1m": 0.25,
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-fable-5-2": {
       "provider": "anthropic",
       "tier": "reasoning",
-      "input_per_1m": 8,
-      "output_per_1m": 40,
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
       "cached_input_per_1m": 0.2,
-      "cache_write_per_1m": 10,
+      "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-haiku-4-5": {
       "provider": "anthropic",
       "tier": "mini",
-      "input_per_1m": 1,
-      "output_per_1m": 5,
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-haiku-4-5",
+      "supports_reasoning": true,
+      "min_cache_tokens": 4096,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction",
+        "general"
+      ]
     },
     "claude-haiku-4-5-20251001": {
       "provider": "anthropic",
       "tier": "mini",
-      "input_per_1m": 1,
-      "output_per_1m": 5,
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-haiku-4-5",
+      "supports_reasoning": true,
+      "min_cache_tokens": 4096,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction",
+        "general"
+      ]
     },
     "claude-haiku-5-5": {
       "provider": "anthropic",
@@ -123,18 +321,22 @@
       "cache_write_per_1m": 0.125,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-opus-4-1-20250805": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 15,
-      "output_per_1m": 75,
+      "input_per_1m": 15.0,
+      "output_per_1m": 75.0,
       "cached_input_per_1m": 1.5,
       "cache_write_per_1m": 18.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-sonnet-4-5"
       ]
@@ -142,139 +344,197 @@
     "claude-opus-4-5": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 25,
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
+      ],
+      "canonical_model": "claude-opus-4-5",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-22",
+      "best_for_tags": [
+        "reasoning",
+        "coding",
+        "long_context"
       ]
     },
     "claude-opus-4-5-20251101": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 25,
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
+      ],
+      "canonical_model": "claude-opus-4-5",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-22",
+      "best_for_tags": [
+        "reasoning",
+        "coding",
+        "long_context"
       ]
     },
     "claude-opus-4-6": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 25,
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-opus-4-7": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 25,
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-opus-4-8": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 25,
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-opus-5": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 25,
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-opus-5-5": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 4,
-      "output_per_1m": 20,
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
-      "cache_write_per_1m": 5,
+      "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-opus-5-6": {
       "provider": "anthropic",
       "tier": "flagship",
-      "input_per_1m": 4,
-      "output_per_1m": 20,
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
-      "cache_write_per_1m": 5,
+      "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-sonnet-4-20250514": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-4-5",
       "downgrade_candidates": [
         "claude-haiku-4-5"
@@ -283,74 +543,107 @@
     "claude-sonnet-4-5": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-haiku-4-5"
+      ],
+      "canonical_model": "claude-sonnet-4-5",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-11-30",
+      "best_for_tags": [
+        "coding",
+        "general",
+        "long_context"
       ]
     },
     "claude-sonnet-4-6": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-haiku-4-5",
         "claude-haiku-5-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-sonnet-5": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-haiku-4-5",
         "claude-haiku-5-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-sonnet-5-5": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-haiku-5-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "claude-sonnet-5-6": {
       "provider": "anthropic",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-haiku-5-5"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "codestral-2508": {
       "provider": "mistral",
@@ -360,7 +653,13 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 256000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2026-12-31"
     },
     "codestral-latest": {
       "provider": "mistral",
@@ -370,27 +669,81 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 256000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2026-12-31"
     },
     "deep-research-max-preview-04-2026": {
       "provider": "google",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 12,
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false
     },
     "deep-research-preview-04-2026": {
       "provider": "google",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 12,
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false
+    },
+    "deepinfra/deepseek-r1-0528": {
+      "provider": "deepinfra",
+      "tier": "reasoning",
+      "input_per_1m": 0.5,
+      "output_per_1m": 2.15,
+      "cached_input_per_1m": 0.35,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-r1-0528",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
+    },
+    "deepinfra/deepseek-v3.2": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.26,
+      "output_per_1m": 0.38,
+      "cached_input_per_1m": 0.13,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v3.2",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "coding",
+        "general"
+      ]
     },
     "deepseek-flash": {
       "provider": "deepseek",
@@ -398,7 +751,11 @@
       "input_per_1m": 0.15,
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "deepseek-v4-1-flash-1017": {
       "provider": "mistral",
@@ -408,7 +765,11 @@
       "cached_input_per_1m": 0.007,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "deepseek-v4-flash": {
       "provider": "deepseek",
@@ -416,7 +777,12 @@
       "input_per_1m": 0.15,
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "deepseek-v4-flash-vision-exp": {
       "provider": "deepseek",
@@ -424,7 +790,13 @@
       "input_per_1m": 0.15,
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2026-09-10"
     },
     "deepseek-v4-pro": {
       "provider": "deepseek",
@@ -436,6 +808,27 @@
       "downgrade_candidates": [
         "deepseek-v4-flash",
         "deepseek-flash"
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
+    },
+    "fireworks/deepseek-r1-0528": {
+      "provider": "fireworks",
+      "tier": "reasoning",
+      "input_per_1m": 3.0,
+      "output_per_1m": 8.0,
+      "canonical_model": "deepseek-r1-0528",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "reasoning",
+        "coding"
       ]
     },
     "gemini-2.5-flash": {
@@ -446,9 +839,26 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash-lite"
+      ],
+      "canonical_model": "gemini-2.5-flash",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-20",
+      "best_for_tags": [
+        "general",
+        "extraction",
+        "long_context"
       ]
     },
     "gemini-2.5-flash-lite": {
@@ -459,7 +869,23 @@
       "cached_input_per_1m": 0.01,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-2.5-flash-lite",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-20",
+      "best_for_tags": [
+        "classification",
+        "extraction"
+      ]
     },
     "gemini-2.5-pro": {
       "provider": "google",
@@ -469,21 +895,41 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
+      ],
+      "canonical_model": "gemini-2.5-pro",
+      "supports_reasoning": true,
+      "min_cache_tokens": 2048,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "reasoning",
+        "long_context",
+        "multimodal"
       ]
     },
     "gemini-3-flash-preview": {
       "provider": "google",
       "tier": "mini",
       "input_per_1m": 0.5,
-      "output_per_1m": 3,
+      "output_per_1m": 3.0,
       "cached_input_per_1m": 0.05,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-3.1-flash-lite": {
       "provider": "google",
@@ -493,30 +939,42 @@
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-3.1-pro-preview": {
       "provider": "google",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 12,
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-3.1-pro-preview-customtools": {
       "provider": "google",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 12,
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-3.5-flash": {
       "provider": "google",
@@ -526,11 +984,16 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "gemini-3.5-flash-lite": {
       "provider": "google",
@@ -540,18 +1003,26 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-3.5-live-translate-preview": {
       "provider": "google",
       "tier": "flagship",
       "input_per_1m": 3.5,
-      "output_per_1m": 21,
+      "output_per_1m": 21.0,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 16384,
+      "supports_tool_calling": false,
+      "supports_structured_outputs": false
     },
     "gemini-3.6-flash": {
       "provider": "google",
@@ -561,11 +1032,15 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-3.7-flash": {
       "provider": "google",
@@ -575,11 +1050,16 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "gemini-3.8-flash": {
       "provider": "google",
@@ -589,39 +1069,53 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-4-argon": {
       "provider": "google",
       "tier": "flagship",
-      "input_per_1m": 4,
-      "output_per_1m": 20,
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-4-hydrogen",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2026-12-15"
     },
     "gemini-4-carbon": {
       "provider": "google",
       "tier": "flagship",
-      "input_per_1m": 4,
-      "output_per_1m": 20,
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-4-hydrogen",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-4-hydrogen": {
       "provider": "google",
@@ -631,25 +1125,33 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-4-neon": {
       "provider": "google",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-4-hydrogen",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-flash-latest": {
       "provider": "google",
@@ -659,7 +1161,11 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-flash-lite-latest": {
       "provider": "google",
@@ -669,7 +1175,11 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-helium": {
       "provider": "google",
@@ -679,33 +1189,59 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gemini-pro-latest": {
       "provider": "google",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 12,
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-4.1": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 2,
-      "output_per_1m": 8,
+      "input_per_1m": 2.0,
+      "output_per_1m": 8.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-4.1-mini"
+      ],
+      "canonical_model": "gpt-4.1",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-14",
+      "best_for_tags": [
+        "coding",
+        "long_context",
+        "general"
       ]
     },
     "gpt-4.1-mini": {
@@ -716,7 +1252,25 @@
       "cached_input_per_1m": 0.1,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-4.1-mini",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-14",
+      "best_for_tags": [
+        "extraction",
+        "coding",
+        "general"
+      ]
     },
     "gpt-4.1-nano": {
       "provider": "openai",
@@ -726,51 +1280,121 @@
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-4.1-nano",
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 1047576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-23",
+      "best_for_tags": [
+        "classification",
+        "extraction"
+      ]
     },
     "gpt-4o": {
       "provider": "openai",
       "tier": "flagship",
       "input_per_1m": 2.5,
-      "output_per_1m": 10,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-4.1",
       "downgrade_candidates": [
         "gpt-4.1-mini",
         "gpt-4o-mini"
+      ],
+      "canonical_model": "gpt-4o",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-14",
+      "best_for_tags": [
+        "general",
+        "multimodal",
+        "coding"
       ]
     },
     "gpt-4o-2024-08-06": {
       "provider": "openai",
       "tier": "flagship",
       "input_per_1m": 2.5,
-      "output_per_1m": 10,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-4.1",
       "downgrade_candidates": [
         "gpt-4.1-mini",
         "gpt-4o-mini"
+      ],
+      "canonical_model": "gpt-4o",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-14",
+      "best_for_tags": [
+        "general",
+        "multimodal",
+        "coding"
       ]
     },
     "gpt-4o-2024-11-20": {
       "provider": "openai",
       "tier": "flagship",
       "input_per_1m": 2.5,
-      "output_per_1m": 10,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-4.1",
       "downgrade_candidates": [
         "gpt-4.1-mini",
         "gpt-4o-mini"
+      ],
+      "canonical_model": "gpt-4o",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-14",
+      "best_for_tags": [
+        "general",
+        "multimodal",
+        "coding"
       ]
     },
     "gpt-4o-mini": {
@@ -781,33 +1405,99 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-4o-mini",
+      "supports_reasoning": false,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2027-01-14",
+      "best_for_tags": [
+        "classification",
+        "extraction",
+        "general"
+      ]
     },
     "gpt-5": {
       "provider": "openai",
       "tier": "flagship",
       "input_per_1m": 1.25,
-      "output_per_1m": 10,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5-mini",
         "gpt-5-nano"
+      ],
+      "canonical_model": "gpt-5",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 272000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-12-11",
+      "best_for_tags": [
+        "reasoning",
+        "coding",
+        "general"
       ]
     },
     "gpt-5-mini": {
       "provider": "openai",
       "tier": "mini",
       "input_per_1m": 0.25,
-      "output_per_1m": 2,
+      "output_per_1m": 2.0,
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5-nano"
+      ],
+      "canonical_model": "gpt-5-mini",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 272000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-12-11",
+      "best_for_tags": [
+        "coding",
+        "extraction",
+        "general"
       ]
     },
     "gpt-5-nano": {
@@ -818,75 +1508,122 @@
       "cached_input_per_1m": 0.005,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-5-nano",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 272000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-12-11",
+      "best_for_tags": [
+        "classification",
+        "extraction"
+      ]
     },
     "gpt-5.1": {
       "provider": "openai",
       "tier": "mid",
       "input_per_1m": 1.25,
-      "output_per_1m": 10,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5-mini",
         "gpt-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2027-04-01"
     },
     "gpt-5.2": {
       "provider": "openai",
       "tier": "mid",
       "input_per_1m": 1.75,
-      "output_per_1m": 14,
+      "output_per_1m": 14.0,
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5-mini",
         "gpt-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.2-pro": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 21,
-      "output_per_1m": 168,
+      "input_per_1m": 21.0,
+      "output_per_1m": 168.0,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.2",
         "gpt-5-mini"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false
     },
     "gpt-5.3-codex": {
       "provider": "openai",
       "tier": "mid",
       "input_per_1m": 1.75,
-      "output_per_1m": 14,
+      "output_per_1m": 14.0,
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5-mini",
         "gpt-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2027-04-01"
     },
     "gpt-5.4": {
       "provider": "openai",
       "tier": "mid",
       "input_per_1m": 2.5,
-      "output_per_1m": 15,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.4-mini",
         "gpt-5.4-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.4-mini": {
       "provider": "openai",
@@ -896,10 +1633,14 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.4-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.4-nano": {
       "provider": "openai",
@@ -909,60 +1650,82 @@
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2027-04-01"
     },
     "gpt-5.4-pro": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 30,
-      "output_per_1m": 180,
+      "input_per_1m": 30.0,
+      "output_per_1m": 180.0,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.4",
         "gpt-5.4-mini"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false
     },
     "gpt-5.5": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 30,
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.4-mini",
         "gpt-5.6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.5-pro": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 30,
-      "output_per_1m": 180,
+      "input_per_1m": 30.0,
+      "output_per_1m": 180.0,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.5",
         "gpt-5.4-mini"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.6": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 30,
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.6-terra",
         "gpt-5.6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.6-luna": {
       "provider": "openai",
@@ -973,62 +1736,82 @@
       "cache_write_per_1m": 0.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.6-sol": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 30,
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.6-terra",
         "gpt-5.6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-5.6-terra": {
       "provider": "openai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 12,
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-5.6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6-astra": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 10,
-      "output_per_1m": 50,
-      "cached_input_per_1m": 1,
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6-sol",
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6-astra-healthcare": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 10,
-      "output_per_1m": 50,
-      "cached_input_per_1m": 1,
-      "supports_prompt_caching": true
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6-luna": {
       "provider": "openai",
@@ -1039,7 +1822,11 @@
       "cache_write_per_1m": 0.125,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6-luna-healthcare": {
       "provider": "openai",
@@ -1048,156 +1835,214 @@
       "output_per_1m": 0.5,
       "cached_input_per_1m": 0.01,
       "cache_write_per_1m": 0.125,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6-sol": {
       "provider": "openai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.1-sol": {
       "provider": "openai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.1-terra",
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.1-sol-healthcare": {
       "provider": "openai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.1-terra": {
       "provider": "openai",
       "tier": "mini",
-      "input_per_1m": 1,
-      "output_per_1m": 5,
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
       "cached_input_per_1m": 0.05,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.1-terra-healthcare": {
       "provider": "openai",
       "tier": "mini",
-      "input_per_1m": 1,
-      "output_per_1m": 5,
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
       "cached_input_per_1m": 0.05,
       "cache_write_per_1m": 1.25,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.2-astra": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 8,
-      "output_per_1m": 40,
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
       "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 10,
+      "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.2-sol",
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.2-astra-healthcare": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 8,
-      "output_per_1m": 40,
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
       "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 10,
-      "supports_prompt_caching": true
+      "cache_write_per_1m": 10.0,
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.2-sol": {
       "provider": "openai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.2-sol-healthcare": {
       "provider": "openai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.3-astra": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 8,
-      "output_per_1m": 40,
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
       "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 10,
+      "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.2-sol",
         "gpt-6-luna"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-6.3-astra-healthcare": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 8,
-      "output_per_1m": 40,
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
       "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 10,
-      "supports_prompt_caching": true
+      "cache_write_per_1m": 10.0,
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "gpt-daybreak-blue-latest": {
       "provider": "openai",
       "tier": "flagship",
-      "input_per_1m": 5,
-      "output_per_1m": 30,
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "gpt-daybreak-red-latest": {
       "provider": "openai",
       "tier": "flagship",
       "input_per_1m": 12.5,
-      "output_per_1m": 75,
+      "output_per_1m": 75.0,
       "cached_input_per_1m": 1.25,
       "cache_write_per_1m": 15.625,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "grok-4.20-0309-non-reasoning": {
       "provider": "xai",
@@ -1207,7 +2052,11 @@
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "grok-4.20-0309-reasoning": {
       "provider": "xai",
@@ -1217,7 +2066,11 @@
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "grok-4.20-multi-agent-0309": {
       "provider": "xai",
@@ -1227,7 +2080,11 @@
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": false,
+      "supports_structured_outputs": true
     },
     "grok-4.3": {
       "provider": "xai",
@@ -1237,109 +2094,148 @@
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20
+      "batch_discount_pct": 20.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "grok-4.5": {
       "provider": "xai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 6,
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
       "cached_input_per_1m": 0.3,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20,
+      "batch_discount_pct": 20.0,
       "downgrade_candidates": [
         "grok-4.3"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 500000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "grok-4.6": {
       "provider": "xai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 6,
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20,
+      "batch_discount_pct": 20.0,
       "downgrade_candidates": [
         "grok-4.3"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 500000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "grok-4.7": {
       "provider": "xai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 6,
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 20,
+      "batch_discount_pct": 20.0,
       "downgrade_candidates": [
         "grok-4.3"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 500000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "kimi-k2.6": {
       "provider": "moonshotai",
       "tier": "mini",
       "input_per_1m": 0.95,
-      "output_per_1m": 4,
+      "output_per_1m": 4.0,
       "cached_input_per_1m": 0.16,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "kimi-k2.7-code": {
       "provider": "moonshotai",
       "tier": "mini",
       "input_per_1m": 0.95,
-      "output_per_1m": 4,
+      "output_per_1m": 4.0,
       "cached_input_per_1m": 0.19,
-      "supports_prompt_caching": true
+      "supports_prompt_caching": true,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "kimi-k2.7-code-highspeed": {
       "provider": "moonshotai",
       "tier": "mid",
       "input_per_1m": 1.9,
-      "output_per_1m": 8,
+      "output_per_1m": 8.0,
       "cached_input_per_1m": 0.38,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "kimi-k2.7-code",
         "kimi-k2.6"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated"
     },
     "kimi-k3": {
       "provider": "moonshotai",
       "tier": "mid",
-      "input_per_1m": 3,
-      "output_per_1m": 15,
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
       "cached_input_per_1m": 0.3,
-      "cache_write_per_1m": 3,
+      "cache_write_per_1m": 3.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "kimi-k3.1-pro",
       "downgrade_candidates": [
         "kimi-k2.7-code",
         "kimi-k2.6"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "kimi-k3.1-pro": {
       "provider": "moonshotai",
       "tier": "mid",
-      "input_per_1m": 2,
-      "output_per_1m": 10,
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
       "cached_input_per_1m": 0.2,
-      "cache_write_per_1m": 2,
+      "cache_write_per_1m": 2.0,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "kimi-k2.7-code",
         "kimi-k2.6"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "kimi-k3.1-pro-highspeed": {
       "provider": "moonshotai",
       "tier": "flagship",
-      "input_per_1m": 4,
-      "output_per_1m": 20,
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
-      "cache_write_per_1m": 4,
+      "cache_write_per_1m": 4.0,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "kimi-k3.1-pro",
@@ -1347,7 +2243,11 @@
         "kimi-k2.7-code-highspeed",
         "kimi-k2.7-code",
         "kimi-k2.6"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "magistral-medium-latest": {
       "provider": "mistral",
@@ -1357,7 +2257,13 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2026-07-31"
     },
     "ministral-14b-2512": {
       "provider": "mistral",
@@ -1367,7 +2273,11 @@
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "ministral-14b-latest": {
       "provider": "mistral",
@@ -1377,7 +2287,11 @@
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "ministral-3b-2512": {
       "provider": "mistral",
@@ -1387,7 +2301,11 @@
       "cached_input_per_1m": 0.01,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "ministral-3b-latest": {
       "provider": "mistral",
@@ -1397,7 +2315,11 @@
       "cached_input_per_1m": 0.01,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "ministral-8b-2512": {
       "provider": "mistral",
@@ -1407,7 +2329,11 @@
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "ministral-8b-latest": {
       "provider": "mistral",
@@ -1417,7 +2343,11 @@
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "mistral-5-flash": {
       "provider": "mistral",
@@ -1427,10 +2357,14 @@
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "mistral-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "mistral-5-nano": {
       "provider": "mistral",
@@ -1440,7 +2374,11 @@
       "cached_input_per_1m": 0.0125,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "mistral-large-2512": {
       "provider": "mistral",
@@ -1450,7 +2388,13 @@
       "cached_input_per_1m": 0.05,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2027-04-30"
     },
     "mistral-large-4": {
       "provider": "mistral",
@@ -1460,11 +2404,15 @@
       "cached_input_per_1m": 0.07,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "mistral-5-flash",
         "mistral-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "mistral-large-latest": {
       "provider": "mistral",
@@ -1474,7 +2422,11 @@
       "cached_input_per_1m": 0.07,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "mistral-medium-2604": {
       "provider": "mistral",
@@ -1484,7 +2436,13 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2027-04-30"
     },
     "mistral-medium-latest": {
       "provider": "mistral",
@@ -1494,7 +2452,13 @@
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "deprecated_at": "2027-04-30"
     },
     "mistral-small-2603": {
       "provider": "mistral",
@@ -1504,7 +2468,11 @@
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "mistral-small-latest": {
       "provider": "mistral",
@@ -1514,17 +2482,43 @@
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "o3": {
       "provider": "openai",
       "tier": "reasoning",
-      "input_per_1m": 2,
-      "output_per_1m": 8,
+      "input_per_1m": 2.0,
+      "output_per_1m": 8.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "o3",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-12-11",
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
     },
     "o3-mini": {
       "provider": "openai",
@@ -1534,8 +2528,30 @@
       "cached_input_per_1m": 0.55,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
-      "lossless_replacement": "o4-mini"
+      "batch_discount_pct": 50.0,
+      "lossless_replacement": "o4-mini",
+      "canonical_model": "o3-mini",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-23",
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
     },
     "o4-mini": {
       "provider": "openai",
@@ -1545,7 +2561,176 @@
       "cached_input_per_1m": 0.275,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "canonical_model": "o4-mini",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-23",
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
+    },
+    "openrouter/deepseek-r1-0528": {
+      "provider": "openrouter",
+      "tier": "reasoning",
+      "input_per_1m": 0.5,
+      "output_per_1m": 2.15,
+      "cached_input_per_1m": 0.35,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-r1-0528",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
+    },
+    "openrouter/deepseek-v3.2": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.26,
+      "output_per_1m": 0.38,
+      "cached_input_per_1m": 0.13,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v3.2",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "coding",
+        "general"
+      ]
+    },
+    "openrouter/llama-3.3-70b-instruct": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.59,
+      "output_per_1m": 0.79,
+      "cached_input_per_1m": 0.295,
+      "supports_prompt_caching": true,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "general",
+        "extraction"
+      ]
+    },
+    "together/deepseek-r1-0528": {
+      "provider": "together",
+      "tier": "reasoning",
+      "input_per_1m": 3.0,
+      "output_per_1m": 7.0,
+      "canonical_model": "deepseek-r1-0528",
+      "supports_reasoning": true,
+      "max_context_tokens": 163840,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-07-29",
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
+    },
+    "together/llama-3.3-70b-instruct": {
+      "provider": "together",
+      "tier": "mini",
+      "input_per_1m": 1.04,
+      "output_per_1m": 1.04,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-22",
+      "best_for_tags": [
+        "general",
+        "extraction"
+      ]
+    },
+    "vertex/claude-sonnet-4-5": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3,
+      "cache_write_per_1m": 3.75,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-sonnet-4-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-11-30",
+      "best_for_tags": [
+        "coding",
+        "general",
+        "long_context"
+      ]
+    },
+    "vertex/deepseek-r1-0528": {
+      "provider": "vertex",
+      "tier": "reasoning",
+      "input_per_1m": 1.35,
+      "output_per_1m": 5.4,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "deepseek-r1-0528",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 65336,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-21",
+      "best_for_tags": [
+        "reasoning",
+        "coding"
+      ]
     },
     "zai-glm-5-3": {
       "provider": "mistral",
@@ -1555,11 +2740,15 @@
       "cached_input_per_1m": 0.14,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "zai-glm-5-3-flash",
         "mistral-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "zai-glm-5-3-flash": {
       "provider": "mistral",
@@ -1569,7 +2758,11 @@
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50
+      "batch_discount_pct": 50.0,
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "zai-glm-5-4": {
       "provider": "mistral",
@@ -1579,11 +2772,15 @@
       "cached_input_per_1m": 0.18,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50,
+      "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "zai-glm-5-3-flash",
         "mistral-5-nano"
-      ]
+      ],
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     }
   }
 }
