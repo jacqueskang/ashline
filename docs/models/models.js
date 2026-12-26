@@ -279,7 +279,6 @@
         element.value = String(fallback);
       }
     }
-    updateCalculator();
   }
 
   function applyPreset(name) {
@@ -336,8 +335,8 @@
         ];
         for (const [value, className] of values) {
           const cell = document.createElement('td');
-          if (className) cell.className = className;
           cell.textContent = value;
+          if (className) cell.className = className;
           row.append(cell);
         }
         fragment.append(row);
@@ -443,6 +442,7 @@
       if (requestedModel && pack.models[requestedModel]) {
         populateModelSelect(requestedModel);
         restoreUrlState();
+        updateCalculator();
       } else {
         applyPreset('support');
       }
@@ -452,6 +452,12 @@
       text(elements.packMeta, `Pricing pack ${pack.pack_version || 'unknown'} · ${modelEntries.length} models · Updated ${updated} · ${pack.currency || 'USD'}`);
       elements.loadError.hidden = true;
     } catch (error) {
+      console.error('Unable to initialize Ashline model calculator:', error);
+      if (pack) {
+        elements.loadError.hidden = true;
+        text(elements.packMeta, 'Pricing loaded, but the calculator could not be initialized. See the browser console for details.');
+        return;
+      }
       console.error('Unable to load Ashline model pricing:', error);
       elements.loadError.hidden = false;
       text(elements.packMeta, 'Pricing data unavailable');
