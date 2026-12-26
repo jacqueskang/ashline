@@ -67,6 +67,9 @@
 .action-savings { color: var(--emerald); font: 700 0.82rem var(--font-mono); white-space: nowrap; }
 .action-savings.action-warning { color: #fde68a; }
 .tier-two-card .action-savings { color: var(--amber); }
+.reasoning-controls { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
+.reasoning-cost-row { padding-left: 12px; font-size: 0.78rem; color: var(--muted); }
+.reasoning-cost-row strong { color: var(--amber); }
 .action-detail { margin: 5px 0 0; color: var(--muted); font-size: 0.74rem; line-height: 1.5; overflow-wrap: anywhere; }
 .empty-state { margin: 0; padding: 10px; color: var(--dim); font-size: 0.8rem; line-height: 1.5; }
 .estimate-note, .table-footnote { margin: 18px 0 0; color: var(--dim); font-size: 0.72rem; line-height: 1.55; }

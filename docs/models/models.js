@@ -4,9 +4,10 @@
   const DATA_URL = '../intel/v1/models.json';
   const MAX_SAFE_TOKENS = 100_000_000_000_000;
   const presets = {
-    support: { models: ['gpt-4.1-mini', 'gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0 },
-    rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-6', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10 },
-    coding: { models: ['claude-opus-4-1-20250805', 'claude-fable-5'], calls: 30000, avgIn: 20000, avgOut: 1500, cache: 20 },
+    support: { models: ['gpt-4.1-mini', 'gpt-4o-2024-08-06', 'gpt-4o'], calls: 100000, avgIn: 4000, avgOut: 300, cache: 0, reasoningPct: 0, reasoningEffort: '' },
+    rag: { models: ['claude-3-5-sonnet-20241022', 'claude-sonnet-4-6', 'claude-sonnet-4-5'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 10, reasoningPct: 0, reasoningEffort: '' },
+    coding: { models: ['claude-opus-4-1-20250805', 'claude-fable-5'], calls: 30000, avgIn: 20000, avgOut: 1500, cache: 20, reasoningPct: 0, reasoningEffort: '' },
+    reasoning: { models: ['claude-opus-4-6', 'claude-opus-4-5', 'claude-sonnet-4-5'], calls: 50000, avgIn: 4000, avgOut: 800, cache: 10, reasoningPct: 85, reasoningEffort: 'high' },
   };
   const providerNames = {
     anthropic: 'Anthropic', azure: 'Microsoft Foundry', bedrock: 'Amazon Bedrock',
@@ -30,8 +31,10 @@
   function initElements() {
     [
       'packMeta', 'loadError', 'retryLoad', 'calculatorForm', 'providerFilter', 'modelSearch', 'modelSelect',
-      'modelPriceHint', 'calls', 'avgIn', 'avgOut', 'cachePct', 'cacheValue', 'totalIn', 'totalOut',
-      'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'uncachedCost', 'cachedCost', 'outputCost',
+      'modelPriceHint', 'calls', 'avgIn', 'avgOut', 'cachePct', 'cacheValue',
+      'reasoningControls', 'reasoningPct', 'reasoningValue', 'reasoningEffortWrap', 'reasoningEffort',
+      'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost',
+      'uncachedCost', 'cachedCost', 'outputCost', 'reasoningCostRow', 'reasoningCost',
       'modelCapabilities', 'providerComparison', 'providerComparisonRows', 'tierOne', 'tierTwo',
       'tableProvider', 'tableSearch', 'tableSort', 'sortDirection', 'filterCaching', 'filterTools',
       'filterStructured', 'filterReasoning', 'pricingRows', 'tableCount',
@@ -112,10 +115,34 @@
     updateCalculator();
   }
 
+  function syncReasoningControls(spec, preferredEffort) {
+    const supportsReasoning = spec?.supports_reasoning === true;
+    elements.reasoningControls.hidden = !supportsReasoning;
+    if (!supportsReasoning) {
+      elements.reasoningEffortWrap.hidden = true;
+      elements.reasoningEffort.value = '';
+      return;
+    }
+    const levels = Array.isArray(spec.reasoning_effort_levels) ? spec.reasoning_effort_levels : [];
+    const current = preferredEffort !== undefined ? preferredEffort : elements.reasoningEffort.value;
+    elements.reasoningEffort.replaceChildren();
+    addOption(elements.reasoningEffort, '', 'Not specified');
+    if (levels.length >= 2) {
+      for (const level of levels) addOption(elements.reasoningEffort, level, level);
+      elements.reasoningEffort.value = levels.includes(current) ? current : '';
+      elements.reasoningEffortWrap.hidden = false;
+    } else {
+      elements.reasoningEffort.value = '';
+      elements.reasoningEffortWrap.hidden = true;
+    }
+  }
+
   function getInputs() {
+    const spec = currentSpec();
     const calls = safeNumber(elements.calls);
     const averageInput = safeNumber(elements.avgIn);
     const averageOutput = safeNumber(elements.avgOut);
+    const supportsReasoning = spec?.supports_reasoning === true;
     return {
       calls,
       averageInput,
@@ -123,6 +150,8 @@
       totalIn: calls * averageInput,
       totalOut: calls * averageOutput,
       cachePct: Math.min(90, Math.max(0, safeNumber(elements.cachePct))),
+      reasoningPct: supportsReasoning ? Math.min(95, Math.max(0, safeNumber(elements.reasoningPct))) : 0,
+      reasoningEffort: supportsReasoning ? (elements.reasoningEffort.value || '').trim() : '',
     };
   }
 
@@ -187,6 +216,11 @@
         badge.className = 'action-savings action-warning';
         badge.textContent = 'Deprecated';
         top.append(badge);
+      } else if (rec.rule_id === 'overthinking_effort') {
+        const badge = document.createElement('span');
+        badge.className = 'action-savings action-warning';
+        badge.textContent = 'Thinking effort';
+        top.append(badge);
       }
       const detail = document.createElement('p');
       detail.className = 'action-detail';
@@ -227,23 +261,38 @@
     elements.providerComparison.hidden = rows.length < 2;
   }
 
-  function updateCalculator() {
+  function updateCalculator(preferredEffort) {
     const model = elements.modelSelect.value;
     const spec = currentSpec();
     if (!spec || !hasPrices(spec)) return;
-    const { calls, averageInput, averageOutput, cachePct } = getInputs();
-    const req = { model, calls, avg_in: averageInput, avg_out: averageOutput, cache_pct: cachePct };
+    syncReasoningControls(spec, preferredEffort);
+    const { calls, averageInput, averageOutput, cachePct, reasoningPct, reasoningEffort } = getInputs();
+    const req = {
+      model,
+      calls,
+      avg_in: averageInput,
+      avg_out: averageOutput,
+      cache_pct: cachePct,
+      reasoning_pct: reasoningPct,
+      reasoning_effort: reasoningEffort,
+    };
     const result = JSON.parse(globalThis.ashlineWasm.evaluate(JSON.stringify(req)));
     if (result.error) throw new Error(result.error);
     const breakdown = result.breakdown;
 
     text(elements.cacheValue, `${cachePct}%`);
+    text(elements.reasoningValue, `${reasoningPct}%`);
     text(elements.totalIn, `${formatCompact(breakdown.total_in)} tokens`);
     text(elements.totalOut, `${formatCompact(breakdown.total_out)} tokens`);
     text(elements.baselineCost, money(breakdown.total_usd));
     text(elements.uncachedCost, money(breakdown.uncached_usd));
     text(elements.cachedCost, money(breakdown.cached_usd));
     text(elements.outputCost, money(breakdown.output_usd));
+    const showReasoningSpend = spec.supports_reasoning === true && breakdown.reasoning_output_usd > 0;
+    elements.reasoningCostRow.hidden = !showReasoningSpend;
+    if (showReasoningSpend) {
+      text(elements.reasoningCost, `${money(breakdown.reasoning_output_usd)} (${reasoningPct}% of output)`);
+    }
     text(elements.currencyBadge, result.currency || pack.currency || 'USD');
     text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
     renderCapabilities(spec);
@@ -255,6 +304,10 @@
 
   function syncUrl() {
     const url = new URL(window.location.href);
+    const spec = currentSpec();
+    const supportsReasoning = spec?.supports_reasoning === true;
+    const reasoningPct = supportsReasoning ? Math.min(95, safeNumber(elements.reasoningPct)) : 0;
+    const reasoningEffort = supportsReasoning ? (elements.reasoningEffort.value || '').trim() : '';
     const values = {
       model: elements.modelSelect.value,
       calls: String(safeNumber(elements.calls)),
@@ -263,6 +316,10 @@
       cache: String(Math.min(90, safeNumber(elements.cachePct))),
     };
     for (const [key, value] of Object.entries(values)) url.searchParams.set(key, value);
+    if (reasoningPct > 0) url.searchParams.set('reasoning', String(reasoningPct));
+    else url.searchParams.delete('reasoning');
+    if (reasoningEffort) url.searchParams.set('effort', reasoningEffort);
+    else url.searchParams.delete('effort');
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   }
 
@@ -274,23 +331,38 @@
       elements.modelSearch.value = '';
       populateModelSelect(model);
     }
-    const hasUsageParams = ['calls', 'in', 'out', 'cache'].some((key) => params.has(key));
+    const hasUsageParams = ['calls', 'in', 'out', 'cache', 'reasoning', 'effort'].some((key) => params.has(key));
     if (!model && !hasUsageParams) return;
-    const numberParams = [['calls', elements.calls, 100000], ['in', elements.avgIn, 4000], ['out', elements.avgOut, 400], ['cache', elements.cachePct, 0]];
-    for (const [key, element, fallback] of numberParams) {
+    const numberParams = [
+      ['calls', elements.calls, 100000, MAX_SAFE_TOKENS],
+      ['in', elements.avgIn, 4000, MAX_SAFE_TOKENS],
+      ['out', elements.avgOut, 400, MAX_SAFE_TOKENS],
+      ['cache', elements.cachePct, 0, 90],
+      ['reasoning', elements.reasoningPct, 0, 95],
+    ];
+    for (const [key, element, fallback, max] of numberParams) {
       const raw = params.get(key);
       if (raw !== null && raw.trim() !== '' && Number.isFinite(Number(raw)) && Number(raw) >= 0) {
-        element.value = String(Math.min(Math.floor(Number(raw)), key === 'cache' ? 90 : MAX_SAFE_TOKENS));
+        element.value = String(Math.min(Math.floor(Number(raw)), max));
       } else if (raw !== null) {
         element.value = String(fallback);
       }
+    }
+    const effort = params.get('effort');
+    if (effort !== null) {
+      syncReasoningControls(currentSpec(), effort.trim());
     }
   }
 
   function applyPreset(name) {
     const preset = presets[name];
     if (!preset) return;
-    const model = preset.models.find((candidate) => pack.models[candidate]) || modelEntries[0]?.[0];
+    let model = preset.models.find((candidate) => pack.models[candidate]);
+    if (!model && name === 'reasoning') {
+      model = modelEntries.find(([, spec]) =>
+        spec.supports_reasoning === true && Array.isArray(spec.reasoning_effort_levels) && spec.reasoning_effort_levels.length >= 2)?.[0];
+    }
+    model = model || modelEntries[0]?.[0];
     if (!model) return;
     elements.providerFilter.value = 'all';
     elements.modelSearch.value = '';
@@ -298,11 +370,15 @@
     elements.avgIn.value = String(preset.avgIn);
     elements.avgOut.value = String(preset.avgOut);
     elements.cachePct.value = String(preset.cache);
+    elements.reasoningPct.value = String(preset.reasoningPct || 0);
     document.querySelectorAll('[data-preset]').forEach((button) => {
       const selected = button.dataset.preset === name;
       button.setAttribute('aria-pressed', String(selected));
     });
     populateModelSelect(model);
+    if (preset.reasoningEffort) {
+      updateCalculator(preset.reasoningEffort);
+    }
   }
 
   function renderPricingTable() {
@@ -419,10 +495,11 @@
 
   function bindEvents() {
     document.querySelectorAll('[data-preset]').forEach((button) => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
-    ['calls', 'avgIn', 'avgOut', 'cachePct'].forEach((id) => elements[id].addEventListener('input', updateCalculator));
+    ['calls', 'avgIn', 'avgOut', 'cachePct', 'reasoningPct'].forEach((id) => elements[id].addEventListener('input', () => updateCalculator()));
+    elements.reasoningEffort.addEventListener('change', () => updateCalculator());
     elements.providerFilter.addEventListener('change', () => populateModelSelect());
     elements.modelSearch.addEventListener('input', () => populateModelSelect());
-    elements.modelSelect.addEventListener('change', updateCalculator);
+    elements.modelSelect.addEventListener('change', () => updateCalculator());
     elements.copyShare.addEventListener('click', copyShareLink);
     elements.tableProvider.addEventListener('change', renderPricingTable);
     elements.tableSearch.addEventListener('input', renderPricingTable);

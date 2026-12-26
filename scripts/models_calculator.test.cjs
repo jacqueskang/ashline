@@ -163,6 +163,27 @@ async function main() {
     const response = JSON.parse(wasm.evaluate(JSON.stringify({ model: deepseek, calls: 100000, avg_in: 4000, avg_out: 1000, cache_pct: 0 })));
     assert.ok(response.breakdown.total_usd > 0);
   }
+
+  const reasoningModel = Object.keys(pack.models).find((id) => {
+    const spec = pack.models[id];
+    return spec?.supports_reasoning === true && Array.isArray(spec.reasoning_effort_levels) && spec.reasoning_effort_levels.length >= 2;
+  });
+  assert.ok(reasoningModel, 'expected at least one reasoning model with effort levels in models.json');
+  const reasoningResult = JSON.parse(wasm.evaluate(JSON.stringify({
+    model: reasoningModel,
+    calls: 50000,
+    avg_in: 4000,
+    avg_out: 800,
+    cache_pct: 0,
+    reasoning_pct: 85,
+    reasoning_effort: 'high',
+  })));
+  assert.ok(reasoningResult.breakdown.reasoning_output_usd > 0);
+  const overthinking = reasoningResult.tier_two.find((rec) => rec.rule_id === 'overthinking_effort');
+  assert.ok(overthinking, `expected overthinking_effort recommendation for ${reasoningModel}`);
+  assert.ok(!overthinking.title.includes('(unattributed)'));
+  assert.ok(!overthinking.detail.includes('(unattributed)'));
+
   console.log('models calculator real WASM tests passed');
 }
 

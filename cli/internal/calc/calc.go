@@ -16,21 +16,26 @@ import (
 
 // Request describes one monthly synthetic workload.
 type Request struct {
-	Model    string  `json:"model"`
-	Calls    int64   `json:"calls"`
-	AvgIn    int64   `json:"avg_in"`
-	AvgOut   int64   `json:"avg_out"`
-	CachePct float64 `json:"cache_pct"`
+	Model           string  `json:"model"`
+	Calls           int64   `json:"calls"`
+	AvgIn           int64   `json:"avg_in"`
+	AvgOut          int64   `json:"avg_out"`
+	CachePct        float64 `json:"cache_pct"`
+	ReasoningPct    float64 `json:"reasoning_pct,omitempty"`
+	ReasoningEffort string  `json:"reasoning_effort,omitempty"`
 }
 
 // CostBreakdown splits estimated usage costs by input/output category.
 type CostBreakdown struct {
-	TotalUSD    float64 `json:"total_usd"`
-	UncachedUSD float64 `json:"uncached_usd"`
-	CachedUSD   float64 `json:"cached_usd"`
-	OutputUSD   float64 `json:"output_usd"`
-	TotalIn     int64   `json:"total_in"`
-	TotalOut    int64   `json:"total_out"`
+	TotalUSD           float64 `json:"total_usd"`
+	UncachedUSD        float64 `json:"uncached_usd"`
+	CachedUSD          float64 `json:"cached_usd"`
+	OutputUSD          float64 `json:"output_usd"`
+	ReasoningOutputUSD float64 `json:"reasoning_output_usd"`
+	VisibleOutputUSD   float64 `json:"visible_output_usd"`
+	TotalIn            int64   `json:"total_in"`
+	TotalOut           int64   `json:"total_out"`
+	TotalReasoning     int64   `json:"total_reasoning"`
 }
 
 // ProviderComparisonRow describes a monthly estimate for one hosting option.
@@ -82,6 +87,9 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 	if math.IsNaN(req.CachePct) || math.IsInf(req.CachePct, 0) || req.CachePct < 0 || req.CachePct > 100 {
 		return Response{}, errors.New("cache_pct must be between 0 and 100")
 	}
+	if math.IsNaN(req.ReasoningPct) || math.IsInf(req.ReasoningPct, 0) || req.ReasoningPct < 0 || req.ReasoningPct > 100 {
+		return Response{}, errors.New("reasoning_pct must be between 0 and 100")
+	}
 
 	totalIn, ok := safeProduct(req.AvgIn, req.Calls)
 	if !ok {
@@ -115,12 +123,39 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 		TotalIn:     totalIn,
 		TotalOut:    totalOut,
 	}
+	breakdown.VisibleOutputUSD = breakdown.OutputUSD
+
+	avgReasoning := int64(0)
+	if spec.SupportsReasoning && req.ReasoningPct > 0 && req.AvgOut > 0 {
+		avgReasoning = cachedPerCall(req.AvgOut, req.ReasoningPct)
+		totalReasoning, ok := safeProduct(avgReasoning, req.Calls)
+		if !ok {
+			return Response{}, errors.New("monthly reasoning token total exceeds int64 range")
+		}
+		if totalReasoning > totalOut {
+			totalReasoning = totalOut
+		}
+		reasoningUSD := float64(totalReasoning) * spec.OutputPer1M / 1_000_000
+		visibleUSD := breakdown.OutputUSD - reasoningUSD
+		if visibleUSD < 0 {
+			visibleUSD = 0
+		}
+		breakdown.TotalReasoning = totalReasoning
+		breakdown.ReasoningOutputUSD = reasoningUSD
+		breakdown.VisibleOutputUSD = visibleUSD
+	}
 	breakdown.TotalUSD = breakdown.UncachedUSD + breakdown.CachedUSD + breakdown.OutputUSD
 
 	stream := false
 	ev := event.Event{
 		Provider: spec.Provider, Model: modelID, TokensIn: req.AvgIn, TokensOut: req.AvgOut,
 		TokensCached: &avgCached, IsStream: &stream,
+	}
+	if avgReasoning > 0 {
+		ev.TokensReasoning = &avgReasoning
+		if effort := strings.TrimSpace(req.ReasoningEffort); effort != "" {
+			ev.ReasoningEffort = &effort
+		}
 	}
 	if spec.SupportsToolCalling {
 		value := true
@@ -144,6 +179,7 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 		}
 		rec.Title = strings.ReplaceAll(rec.Title, "(unattributed) / ", "")
 		rec.Scope = strings.TrimPrefix(rec.Scope, "(unattributed) / ")
+		rec.Detail = strings.Replace(rec.Detail, "(unattributed) averages ", "This workload averages ", 1)
 		switch rec.Tier {
 		case 1:
 			response.TierOne = append(response.TierOne, rec)

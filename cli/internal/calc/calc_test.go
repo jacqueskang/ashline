@@ -243,6 +243,9 @@ func TestEvaluateRejectsUnknownAndInvalidRequests(t *testing.T) {
 		{Model: "gpt-4o", Calls: -1},
 		{Model: "gpt-4o", CachePct: 101},
 		{Model: "gpt-4o", CachePct: math.NaN()},
+		{Model: "gpt-4o", ReasoningPct: -1},
+		{Model: "gpt-4o", ReasoningPct: 101},
+		{Model: "gpt-4o", ReasoningPct: math.NaN()},
 	} {
 		if _, err := Evaluate(pack, req); err == nil {
 			t.Errorf("Evaluate(%+v) expected an error", req)
@@ -285,5 +288,71 @@ func TestEvaluateOmitsUnattributedScope(t *testing.T) {
 	}
 	if !hasBatch || !hasCache {
 		t.Fatalf("expected both batch and caching recommendations, got tier_one=%+v tier_two=%+v", got.TierOne, got.TierTwo)
+	}
+}
+
+func TestEvaluateReasoningShareAndOverthinkingEffort(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"thinker": {
+			Provider:              "anthropic",
+			InputPer1M:            5,
+			OutputPer1M:           25,
+			SupportsReasoning:     true,
+			ReasoningEffortLevels: []string{"low", "medium", "high"},
+		},
+		"plain": {
+			Provider:          "openai",
+			InputPer1M:        5,
+			OutputPer1M:       25,
+			SupportsReasoning: false,
+		},
+	})
+	got, err := Evaluate(pack, Request{
+		Model:           "thinker",
+		Calls:           50000,
+		AvgIn:           4000,
+		AvgOut:          800,
+		ReasoningPct:    85,
+		ReasoningEffort: "high",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Breakdown.TotalReasoning != 34_000_000 || got.Breakdown.ReasoningOutputUSD != 850 || got.Breakdown.VisibleOutputUSD != 150 || got.Breakdown.OutputUSD != 1000 {
+		t.Fatalf("unexpected reasoning cost breakdown: %+v", got.Breakdown)
+	}
+	var foundOverthinking bool
+	for _, rec := range got.TierTwo {
+		if rec.RuleID != recommend.RuleOverthinkingEffort {
+			continue
+		}
+		foundOverthinking = true
+		if strings.Contains(rec.Title, "(unattributed)") || strings.Contains(rec.Detail, "(unattributed)") {
+			t.Fatalf("overthinking recommendation leaked (unattributed): %+v", rec)
+		}
+		if !strings.HasPrefix(rec.Detail, "This workload averages ") {
+			t.Fatalf("expected cleaned detail prefix, got: %q", rec.Detail)
+		}
+		if !strings.Contains(rec.Detail, "high → medium") {
+			t.Fatalf("expected high → medium suggestion, got: %q", rec.Detail)
+		}
+	}
+	if !foundOverthinking {
+		t.Fatalf("expected overthinking_effort recommendation in tier_two, got: %+v", got.TierTwo)
+	}
+
+	plain, err := Evaluate(pack, Request{
+		Model:           "plain",
+		Calls:           50000,
+		AvgIn:           4000,
+		AvgOut:          800,
+		ReasoningPct:    85,
+		ReasoningEffort: "high",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain.Breakdown.TotalReasoning != 0 || plain.Breakdown.ReasoningOutputUSD != 0 || plain.Breakdown.VisibleOutputUSD != plain.Breakdown.OutputUSD {
+		t.Fatalf("non-reasoning model must ignore reasoning_pct: %+v", plain.Breakdown)
 	}
 }

@@ -71,6 +71,7 @@
         <button class="preset-button" type="button" data-preset="support">Support Bot</button>
         <button class="preset-button" type="button" data-preset="rag">Doc Summary / RAG</button>
         <button class="preset-button" type="button" data-preset="coding">Coding Agent</button>
+        <button class="preset-button" type="button" data-preset="reasoning">Reasoning / Triage</button>
       </div>
     </section>
 
@@ -105,6 +106,19 @@
         <input id="cachePct" class="range-control" type="range" min="0" max="90" step="1" value="0" />
         <p class="field-hint">Applied to input tokens. Cache-write costs are excluded, so the estimate may be optimistic when cache creation is billed.</p>
 
+        <div id="reasoningControls" class="reasoning-controls" hidden>
+          <div class="cache-label-row">
+            <label class="field-label" for="reasoningPct">Hidden thinking share of output</label>
+            <output id="reasoningValue" for="reasoningPct">0%</output>
+          </div>
+          <input id="reasoningPct" class="range-control" type="range" min="0" max="95" step="5" value="0" />
+          <p class="field-hint">Share of output tokens spent on hidden reasoning (“thinking”), billed at the output token rate.</p>
+          <div id="reasoningEffortWrap" hidden>
+            <label class="field-label" for="reasoningEffort">Reasoning effort level</label>
+            <select id="reasoningEffort" class="control"><option value="">Not specified</option></select>
+          </div>
+        </div>
+
         <div class="token-summary" aria-live="polite">
           <span>Monthly input <strong id="totalIn">—</strong></span>
           <span>Monthly output <strong id="totalOut">—</strong></span>
@@ -125,6 +139,7 @@
           <span>Uncached input <strong id="uncachedCost">—</strong></span>
           <span>Cached input <strong id="cachedCost">—</strong></span>
           <span>Output <strong id="outputCost">—</strong></span>
+          <span id="reasoningCostRow" class="reasoning-cost-row" hidden>↳ Hidden thinking spend <strong id="reasoningCost">—</strong></span>
         </div>
         <div id="modelCapabilities" class="capability-badges" aria-label="Selected model capabilities"></div>
         <section id="providerComparison" class="provider-comparison" aria-labelledby="providerComparisonTitle" hidden>
