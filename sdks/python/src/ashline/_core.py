@@ -6,6 +6,7 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Any
@@ -15,6 +16,8 @@ from ._event import build_event, classify_exception, extract_status_code
 from ._exporter import _BaseExporter
 
 logger = logging.getLogger("ashline")
+
+_in_flight: ContextVar[bool] = ContextVar("ashline_in_flight", default=False)
 
 UsageTuple = tuple[int, int, int | None, int | None]
 UsageExtractor = Callable[[Any], UsageTuple | None]
@@ -28,6 +31,8 @@ class _WrapConfig:
     team: str | None
     provider: str
     exporter: _BaseExporter
+    sdk_provider: str | None = None
+    is_instrument: bool = False
 
 
 def latency_ms(start_ns: int) -> int:
@@ -53,6 +58,18 @@ def safe_request_model(kwargs: dict[str, Any]) -> str | None:
         return None
 
 
+def _resolve_instrument_defaults(
+    provider: str,
+) -> tuple[str | None, str | None, str | None]:
+    try:
+        from ._instrument import get_instrument_defaults
+
+        return get_instrument_defaults(provider)
+    except Exception:
+        logger.debug("ashline: failed to read instrument defaults", exc_info=True)
+        return None, None, None
+
+
 def safe_emit_event(
     config: _WrapConfig,
     *,
@@ -69,11 +86,22 @@ def safe_emit_event(
 ) -> None:
     """Build and emit a metadata-only usage event, swallowing exporter errors."""
     try:
+        if config.is_instrument:
+            wrap_app_id = wrap_env = wrap_team = None
+            inst_app_id, inst_env, inst_team = config.app_id, config.env, config.team
+        else:
+            wrap_app_id, wrap_env, wrap_team = config.app_id, config.env, config.team
+            inst_app_id, inst_env, inst_team = _resolve_instrument_defaults(
+                config.sdk_provider or config.provider
+            )
         event = build_event(
             ctx=ctx,
-            wrap_app_id=config.app_id,
-            wrap_env=config.env,
-            wrap_team=config.team,
+            wrap_app_id=wrap_app_id,
+            wrap_env=wrap_env,
+            wrap_team=wrap_team,
+            inst_app_id=inst_app_id,
+            inst_env=inst_env,
+            inst_team=inst_team,
             provider=config.provider,
             model=model,
             tokens_in=tokens_in,
@@ -175,8 +203,11 @@ def invoke_sync(
     inspect_error_msg: str = "ashline: failed to inspect response",
 ) -> Any:
     """Invoke a sync provider call with uniform timing, fail-open capture, and streaming wrap."""
+    if _in_flight.get():
+        return fn(*args, **kwargs)
     start_ns = time.monotonic_ns()
     ctx = safe_get_context()
+    token = _in_flight.set(True)
     try:
         response = fn(*args, **kwargs)
     except Exception as exc:
@@ -190,6 +221,8 @@ def invoke_sync(
             outcome_status=classify_exception(exc),
         )
         raise
+    finally:
+        _in_flight.reset(token)
 
     if is_stream and wrap_stream is not None:
         return wrap_stream(response, ctx, start_ns, request_model)
@@ -223,8 +256,11 @@ async def invoke_async(
     inspect_error_msg: str = "ashline: failed to inspect response",
 ) -> Any:
     """Invoke an async provider call with uniform timing, cancellation, and streaming wrap."""
+    if _in_flight.get():
+        return await fn(*args, **kwargs)
     start_ns = time.monotonic_ns()
     ctx = safe_get_context()
+    token = _in_flight.set(True)
     try:
         response = await fn(*args, **kwargs)
     except asyncio.CancelledError as exc:
@@ -249,6 +285,8 @@ async def invoke_async(
             outcome_status=classify_exception(exc),
         )
         raise
+    finally:
+        _in_flight.reset(token)
 
     if is_stream and wrap_stream is not None:
         return wrap_stream(response, ctx, start_ns, request_model)

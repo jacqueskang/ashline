@@ -16,6 +16,7 @@ from .._core import (
 )
 from .._event import extract_model, is_nonneg_int
 from .._stream import _AsyncStreamProxy, _SyncStreamProxy, _UsageStreamState
+from ._openai_stream import _open_openai_responses_stream, extract_responses_usage
 
 
 def extract_chat_usage(obj: Any) -> UsageTuple | None:
@@ -39,29 +40,6 @@ def extract_chat_usage(obj: Any) -> UsageTuple | None:
             tokens_cached = cached
 
     return prompt_tokens, completion_tokens, tokens_cached, None
-
-
-def extract_responses_usage(obj: Any) -> UsageTuple | None:
-    """Extract (tokens_in, tokens_out, tokens_cached, None) from an OpenAI Responses object."""
-    if obj is None:
-        return None
-    usage = getattr(obj, "usage", None)
-    if usage is None:
-        return None
-
-    input_tokens = getattr(usage, "input_tokens", None)
-    output_tokens = getattr(usage, "output_tokens", None)
-    if not is_nonneg_int(input_tokens) or not is_nonneg_int(output_tokens):
-        return None
-
-    tokens_cached: int | None = None
-    input_details = getattr(usage, "input_tokens_details", None)
-    if input_details is not None:
-        cached = getattr(input_details, "cached_tokens", None)
-        if is_nonneg_int(cached):
-            tokens_cached = cached
-
-    return input_tokens, output_tokens, tokens_cached, None
 
 
 def _extract_responses_chunk_model(chunk: Any) -> str | None:
@@ -179,6 +157,11 @@ class _SyncResponsesProxy:
             inspect_error_msg="ashline: failed to inspect responses API response",
         )
 
+    def stream(self, *args: Any, **kwargs: Any) -> Any:
+        return _open_openai_responses_stream(
+            self._ashline_responses, self._ashline_config, args, kwargs, is_async=False
+        )
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self._ashline_responses, name)
 
@@ -214,6 +197,11 @@ class _AsyncResponsesProxy:
             wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses API response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses API response",
+        )
+
+    def stream(self, *args: Any, **kwargs: Any) -> Any:
+        return _open_openai_responses_stream(
+            self._ashline_responses, self._ashline_config, args, kwargs, is_async=True
         )
 
     def __getattr__(self, name: str) -> Any:

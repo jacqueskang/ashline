@@ -138,6 +138,25 @@ with ashline.context(feature="fast-triage"):
     )
 ```
 
+### Frameworks & Multi-Client Apps (`ashline.instrument`)
+
+When an orchestration framework (LangChain, Microsoft Agent Framework, LlamaIndex) instantiates official SDK clients internally, or your app creates clients across many modules, opt in explicitly at startup:
+
+```python
+import ashline
+
+# Explicit, idempotent, and reversible (never patches httpx/urllib3)
+ashline.instrument("openai", "anthropic", app_id="support-agent", env="prod")
+
+with ashline.context(feature="refund-reply", session_id="sess_123"):
+    ...  # any LangChain / MAF / native SDK call inside this scope is attributed
+
+# Restore original SDK methods (e.g. in test teardown)
+ashline.uninstrument()
+```
+
+`ashline.instrument()` is reentrancy-safe alongside `ashline.wrap(client)` and never mutates request kwargs. For copy-paste LangChain and Microsoft Agent Framework (MAF) recipes, see [`docs/framework-recipes.md`](https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md).
+
 ### Any Native or Custom SDK (`ashline.record`)
 
 ```python
@@ -181,7 +200,7 @@ refund-triage       126    11.09M / 13.93K       1%      $27.72    10.7%
 
 ### Configuration (Optional Environment Variables)
 
-Precedence (highest to lowest): `context(...)` > `wrap(...)` > environment variables > defaults.
+Precedence (highest to lowest): `context(...)` > `wrap(...)` > `instrument(...)` > environment variables > defaults.
 
 | Variable | Default | Description |
 | --- | --- | --- |

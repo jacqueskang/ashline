@@ -1,6 +1,6 @@
 # Ashline
 
-**Local-first AI cost attribution and optimization — see which feature burns your budget, and get savings advice backed by daily-updated LLM market pricing and upgrade paths.**
+**See which feature burns your LLM budget — and how to cut costs — without sending prompts, responses, or API keys anywhere.**
 
 **Zero payload** · **Zero proxy** · **Local-first** · **Apache-2.0**
 
@@ -41,58 +41,92 @@ Recommendations
 
 > **Status:** Phase 1 (`v0.2.3`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
+## How It Works (in 10 Seconds)
+
+Ashline has two small pieces: a **Python SDK** inside your app and a **CLI binary** on your machine.
+
+1. **Your app calls the LLM directly** (OpenAI, Anthropic, Gemini, Mistral, etc.) — no proxy in between.
+2. **The Python SDK writes metadata only** — model name, token counts, latency, and your `feature` label (never prompts or responses) — to a local file (`.ashline/events-YYYY-MM-DD.jsonl`) or `stdout`.
+3. **Run `ashline analyze`** in your terminal to see spend per feature and concrete savings tips (caching, Batch API, cheaper equivalent models).
+
 ## Try It in 5 Seconds (No API Key Required)
 
-Install the standalone Go CLI with one line (checksum-verified from [GitHub Releases](https://github.com/jacqueskang/ashline/releases)) and run it against the bundled 7-day zero-payload demo log:
+Install the standalone CLI and test it against the bundled 7-day sample log:
 
 ```bash
 # Install the Go CLI binary (Linux / macOS, SHA-256 verified)
 curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
 
-# Feature-level spend attribution + deterministic Tier 1 / Tier 2 suggestions (no repo clone needed)
+# Feature-level spend attribution + savings tips (no repo clone needed)
 curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
 
 # Export FinOps FOCUS 1.5 daily-rollup CSV
 curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze - --format focus
 ```
 
-> Air-gapped or strict zero-egress environment? Append `--offline` to use the embedded model pricing snapshot. The CLI (`ashline`) and Python SDK (`pip install ashline`) are separate packages. Install the CLI for `ashline analyze` and the Python SDK inside your app.
+> **CLI vs Python SDK:** The CLI (`ashline`) is a standalone binary that *reads* log files and prints reports. The Python package (`pip install ashline`) is a tiny library you install *inside your app* to record token metadata. Use `--offline` with the CLI in air-gapped environments to use the embedded pricing snapshot.
 
 ## Add to Your App in 3 Steps
 
-Install the Python thin SDK (Python `>= 3.10`, **zero mandatory runtime dependencies**):
+### Step 1: Install the Python SDK
+
+Requires Python `>= 3.10`, **zero runtime dependencies**:
 
 ```bash
 pip install ashline
 ```
 
-> **Agent frameworks:** Any framework that accepts a custom `OpenAI()` or `Anthropic()` client instance (for example PydanticAI, Instructor, OpenAI Agents SDK, or LangGraph) works natively — just pass `ashline.wrap(client)`.
+### Step 2: Pick how you call LLMs
 
-### OpenAI (`chat.completions` & `responses`)
+| How your app calls LLMs | What to use |
+| --- | --- |
+| You create `OpenAI()`, `Anthropic()`, `genai.Client()`, or `Mistral()` directly | `ashline.wrap(client)` |
+| You use **LangChain**, **Microsoft Agent Framework (MAF)**, **LlamaIndex**, or create clients in many files | `ashline.instrument(...)` |
+| You use raw `httpx` or a custom internal gateway | `ashline.record(...)` |
+
+#### Option A: Direct SDK (`ashline.wrap`) — simplest for most apps
 
 ```python
 from openai import OpenAI
 import ashline
 
-# 1. Wrap your official client (also supports AsyncOpenAI and custom base_url gateways)
+# 1. Wrap your client once (also works with AsyncOpenAI and custom base_url)
 client = ashline.wrap(OpenAI(), app_id="support-bot")
 
-# 2. Scope attribution tags via contextvars (use `async with` for AsyncOpenAI)
+# 2. Label the feature around your LLM calls (use `async with` for async code)
 with ashline.context(feature="refund-triage", session_id="sess_123"):
     resp = client.chat.completions.create(
         model="gpt-4.1-mini",
         messages=[{"role": "user", "content": "Hello"}],
     )
-    resp2 = client.responses.create(
-        model="gpt-4.1-mini",
-        input="Classify this refund request.",
-    )
-
-# 3. Analyze local JSONL metadata (default: .ashline/events-YYYY-MM-DD.jsonl)
-# $ ashline analyze
 ```
 
-### Anthropic (`messages.create` & `messages.stream`)
+Every LLM call inside the `with ashline.context(...)` block is automatically tagged with `feature="refund-triage"`.
+
+#### Option B: Frameworks & Multi-Client Apps (`ashline.instrument`)
+
+When a framework like LangChain creates the OpenAI/Anthropic client inside its own code, you don't have a client object to pass to `wrap()`. Call `ashline.instrument(...)` once at app startup instead:
+
+```python
+import ashline
+from langchain_openai import ChatOpenAI
+
+# Explicit, idempotent, and reversible (call ashline.uninstrument() to undo)
+ashline.instrument("openai", "anthropic", app_id="support-agent")
+
+# Set stream_usage=True so OpenAI streaming responses include final token counts
+llm = ChatOpenAI(model="gpt-4.1-mini", stream_usage=True)
+
+with ashline.context(feature="refund-reply", session_id="sess_123"):
+    resp = llm.invoke("Draft a concise refund confirmation.")
+```
+
+> Using **LangChain callbacks**, **Microsoft Agent Framework (MAF)**, or raw **`httpx`**? See copy-paste examples in [`docs/framework-recipes.md`](docs/framework-recipes.md).
+
+<details>
+<summary><strong>More provider examples (Anthropic, Gemini, Mistral, DeepSeek/OpenRouter, custom SDKs)</strong></summary>
+
+#### Anthropic (`messages.create` & `messages.stream`)
 
 ```python
 import anthropic
@@ -115,7 +149,7 @@ with ashline.context(feature="doc-summary", session_id="sess_456"):
             pass
 ```
 
-### Google Gemini (`google-genai`)
+#### Google Gemini (`google-genai`)
 
 ```python
 from google import genai
@@ -130,7 +164,7 @@ with ashline.context(feature="gemini-summary", session_id="sess_789"):
     )
 ```
 
-### Mistral AI (`mistralai`)
+#### Mistral AI (`mistralai`)
 
 ```python
 from mistralai import Mistral
@@ -145,9 +179,9 @@ with ashline.context(feature="fast-triage"):
     )
 ```
 
-### OpenAI-Compatible Providers & Native SDKs
+#### OpenAI-Compatible Providers & Custom SDKs (`base_url` / `ashline.record`)
 
-`ashline.wrap()` automatically infers `provider` from `base_url` for DeepSeek, xAI, OpenRouter, and other OpenAI-compatible hosts. For any other native or custom client, use `ashline.record(...)`:
+`ashline.wrap()` automatically detects `provider` from `base_url` for DeepSeek, xAI, OpenRouter, Mistral, and other OpenAI-compatible endpoints. For any other client, record token counts manually with `ashline.record(...)`:
 
 ```python
 from openai import OpenAI
@@ -162,44 +196,58 @@ with ashline.context(feature="fast-triage"):
         messages=[{"role": "user", "content": "Classify this ticket."}],
     )
 
-# Or emit metadata manually from any native/custom client
+# Or record metadata manually from any custom HTTP client or gateway
 ashline.record(provider="mistral", model="mistral-5-nano", tokens_in=500, tokens_out=120)
+```
+
+</details>
+
+### Step 3: See your costs
+
+By default, the SDK writes daily logs to `.ashline/events-YYYY-MM-DD.jsonl` in your current directory. Run the CLI from the same directory:
+
+```bash
+# Breakdown by feature + savings tips
+ashline analyze
+
+# Group by multiple dimensions
+ashline analyze --by feature,model
+
+# Export FOCUS 1.5 CSV for FinOps / spreadsheets
+ashline analyze --format focus > costs.csv
 ```
 
 See [`sdks/python/README.md`](sdks/python/README.md) and [`cli/README.md`](cli/README.md) for all flags, environment variables, and streaming/caching notes.
 
 ### Production Containers / Kubernetes
 
-Emit metadata-only JSONL lines (tagged with `"ashline":"event.v1"`) to container `stdout` and pipe them straight into the CLI — no `grep` required:
+In containers, log metadata lines to `stdout` instead of a local file and pipe them straight into the CLI (ordinary app logs are automatically ignored):
 
 ```bash
-# In your deployment env
+# 1. Set in your deployment env
 ASHLINE_EXPORTER=stdout
 
-# Analyze live or historical pod logs directly (ordinary app logs are ignored)
+# 2. Analyze live or recent pod logs
 kubectl logs -l app=support-bot --since=24h | ashline analyze - --by app_id,feature,model
 ```
 
-For multi-replica K8s, AWS Lambda, GCP Cloud Run, and OpenTelemetry Collector 30-day archive setups, see [`docs/production-recipes.md`](docs/production-recipes.md).
+For multi-replica K8s, AWS Lambda, GCP Cloud Run, Azure, and OpenTelemetry Collector 30-day archive setups, see [`docs/production-recipes.md`](docs/production-recipes.md).
 
 ## Support Scope
 
-**Current capabilities:**
+**Python SDK (`pip install ashline`):**
+- **OpenAI (`openai`)**: `chat.completions` and `responses` (`create` & `stream`, sync/async, streaming & non-streaming) + automatic `provider` detection from `base_url` (Mistral, DeepSeek, xAI, Gemini, OpenRouter, etc.)
+- **Anthropic (`anthropic`)**: `messages.create` & `messages.stream` (sync/async) with prompt cache read/write normalization
+- **Google Gemini (`google-genai`)**: `models.generate_content` / `generate_content_stream` and `aio.models.*` (thinking & cached token normalization)
+- **Mistral (`mistralai`)**: `chat.complete` / `stream` and `complete_async` / `stream_async`
+- **APIs**: `wrap(client)`, `instrument()` / `uninstrument()`, `context(...)` (`contextvars`), and `record(...)` (strict zero-payload)
+- **Exporters**: `file` (daily UTC rotation), `stdout`, `stderr`, optional `otel` (`pip install "ashline[otel]"`), and custom Python callbacks
 
-- **Python SDK (`ashline`)**:
-  - `openai.OpenAI` / `openai.AsyncOpenAI`: `chat.completions.create` and `responses.create` (sync/async, streaming & non-streaming, custom `base_url` gateways with automatic `provider` inference for Mistral, DeepSeek, xAI, Google Gemini, OpenRouter, etc.)
-  - `anthropic.Anthropic` / `anthropic.AsyncAnthropic`: `messages.create` (sync/async, streaming & non-streaming) and `messages.stream` (sync/async context managers) with prompt cache read/write normalization
-  - `google.genai.Client`: `models.generate_content` / `generate_content_stream` and `aio.models.generate_content` / `generate_content_stream` (thinking & cached token normalization)
-  - `mistralai.Mistral`: `chat.complete` / `stream` and `chat.complete_async` / `stream_async` (`CompletionEvent.data` chunk handling)
-  - `ashline.context(...)` (`contextvars`) attribution scopes, `ashline.record(...)` manual metadata helper, `"ashline": "event.v1"` unambiguous marker, and pluggable exporters (`file` UTC daily rotation, `stdout`/`stderr`, optional soft-import `otel` via `ashline[otel]`, and custom callable/`.emit()` hooks)
-- **Go Core CLI (`ashline`)**:
-  - Zero-daemon streaming `O(groups)` analyzer supporting multi-path recursive archive scanning, transparent gzip magic-byte decompression (files & `stdin`), automatic K8s CRI / Docker / CloudWatch (`DATA_MESSAGE`) / Firehose concatenated JSON / GCP log envelope unwrapping, read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`) ingest, 128-bit `event_id` deduplication (`--no-dedupe`), `--since` / `--until` half-open `[since, until)` windows, multi-dimension `--by` (`feature`, `model`, `app_id`, `team`, `env`), `--format table|json|focus`, and `ashline prune --keep 30d [--dry-run]`
-  - Accurate prompt cache read + write (`tokens_cache_write`) cost calculation and model snapshot/gateway-prefix normalization (e.g. `gpt-4o-2024-08-06`, `claude-sonnet-4-5-20250929`, `openai/gpt-4o`)
-  - One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
-  - Pull-only daily model intelligence pack (`https://jacqueskang.github.io/ashline/intel/v1/models.json`, 24h TTL, ETag) — synced daily against the latest provider releases and pricing changes across **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (active text models and curated upgrade/downgrade paths), keeping pricing and savings rules current without upgrading the CLI; also supports `--intel <file>`, `--offline`, `--refresh-intel`, and an embedded offline fallback snapshot
-  - Deterministic, zero-token Tier 1 and Tier 2 optimization recommendations
-- **Contracts, Recipes & Demo**:
-  - `schema/event.v1.json` (with optional `"ashline": "event.v1"` marker), `schema/intel.v1.json` (JSON Schema Draft 2020-12), `docs/intel/v1/models.json`, `docs/production-recipes.md`, and `examples/demo.jsonl`
+**Go Core CLI (`ashline`):**
+- **Ingest**: Recursive directory scan, auto gzip decompression, K8s / Docker / CloudWatch / Firehose / GCP log envelope unwrapping, and read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`)
+- **Analysis**: `O(groups)` streaming aggregation, `event_id` deduplication (`--no-dedupe`), `--since` / `--until` time windows, `--by feature,model,app_id,team,env`, `--format table|json|focus`, and `ashline prune --keep 30d`
+- **Pricing & Tips**: Prompt cache read/write cost calculation, deterministic Tier 1 / Tier 2 savings recommendations, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
+- **Install**: One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
 
 **Roadmap & Feedback:**
 
@@ -221,7 +269,7 @@ Need a TypeScript/Node SDK, additional providers, or real-bill reconciliation? O
 
 ## Daily LLM Market Intelligence & Free Pricing API
 
-LLM pricing and model lineups change every week. Ashline's CLI automatically pulls a lightweight, read-only daily intelligence pack synced against the latest provider releases and pricing changes across **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (active text models, curated upgrade/downgrade paths, prompt caching rates, and Batch API discounts) — so your cost breakdown and savings advice stay current **without upgrading the CLI** (or pass `--offline` for strict zero-egress runs).
+LLM pricing and model lineups change every week. Ashline's CLI automatically pulls a lightweight, read-only daily intelligence pack synced against **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (active text models, curated upgrade/downgrade paths, prompt caching rates, and Batch API discounts) — so your cost breakdown and savings advice stay current **without upgrading the CLI** (or pass `--offline` for strict zero-egress runs).
 
 The same zero-auth static JSON feed is free to consume directly:
 
@@ -237,12 +285,13 @@ curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
 | [`examples/`](examples/) | Zero-payload sample event logs (`demo.jsonl`) for instant local tryouts |
 | [`cli/`](cli/) | Go core CLI — local analyzer, pull-only intel cache, deterministic Tier 1/2 rules, FOCUS 1.5 CSV export |
 | [`sdks/python/`](sdks/python/) | Python thin SDK — context-scoped LLM call metadata probe |
-| [`docs/`](docs/) | Static landing page, daily-updated `intel/v1/models.json` feed, production deployment recipes (K8s, Lambda, Cloud Run, Azure, OTel), and SEO files |
+| [`docs/`](docs/) | Static landing page, daily-updated `intel/v1/models.json` feed, framework & production recipes, and SEO files |
 | [`scripts/`](scripts/) | Lightweight repository verification scripts |
 | [`.github/`](.github/) | GitHub Actions CI and release workflows |
 
 ## Documentation & Verify Locally
 
+- [docs/framework-recipes.md](docs/framework-recipes.md) — LangChain, Microsoft Agent Framework (MAF), and custom `ashline.record(...)` recipes
 - [docs/production-recipes.md](docs/production-recipes.md) — Production deployment recipes (K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, Azure, OTel Collector)
 - [CHANGELOG.md](CHANGELOG.md) — Release history (Keep a Changelog + SemVer)
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Local test commands, commit conventions, and PR guidelines

@@ -102,5 +102,6 @@ def wrap(
         team=team,
         provider=resolved_provider,
         exporter=resolved_exporter,
+        sdk_provider=provider_kind,
     )
     return adapter.wrap(client, config, is_async=is_async)  # type: ignore[no-any-return]

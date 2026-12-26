@@ -100,6 +100,9 @@ def build_event(
     wrap_app_id: str | None,
     wrap_env: str | None,
     wrap_team: str | None,
+    inst_app_id: str | None = None,
+    inst_env: str | None = None,
+    inst_team: str | None = None,
     provider: str,
     model: str | None,
     tokens_in: int,
@@ -117,6 +120,7 @@ def build_event(
     app_id = (
         clean_str(ctx.get("app_id"), 128)
         or clean_str(wrap_app_id, 128)
+        or clean_str(inst_app_id, 128)
         or clean_str(env_app_id, 128)
         or DEFAULT_APP_ID
     )
@@ -142,13 +146,18 @@ def build_event(
     if feature is not None:
         event["feature"] = feature
 
-    team = clean_str(ctx.get("team"), 128) or clean_str(wrap_team, 128)
+    team = (
+        clean_str(ctx.get("team"), 128)
+        or clean_str(wrap_team, 128)
+        or clean_str(inst_team, 128)
+    )
     if team is not None:
         event["team"] = team
 
     env_val = (
         clean_str(ctx.get("env"), 64)
         or clean_str(wrap_env, 64)
+        or clean_str(inst_env, 64)
         or clean_str(os.environ.get("ASHLINE_ENV"), 64)
     )
     if env_val is not None:

@@ -12,6 +12,7 @@ from typing import Any
 
 from .._core import (
     _BaseClientProxy,
+    _in_flight,
     _WrapConfig,
     invoke_async,
     invoke_sync,
@@ -82,6 +83,7 @@ class _SyncAnthropicMessageStreamProxy:
         self._ashline_stream: Any = None
 
     def __enter__(self) -> Any:
+        token = _in_flight.set(True)
         try:
             stream = self._ashline_manager.__enter__()
         except BaseException as exc:
@@ -95,6 +97,8 @@ class _SyncAnthropicMessageStreamProxy:
                 outcome_status=classify_exception(exc),
             )
             raise
+        finally:
+            _in_flight.reset(token)
         self._ashline_stream = stream
         return stream
 
@@ -140,6 +144,7 @@ class _AsyncAnthropicMessageStreamProxy:
         self._ashline_stream: Any = None
 
     async def __aenter__(self) -> Any:
+        token = _in_flight.set(True)
         try:
             stream = await self._ashline_manager.__aenter__()
         except BaseException as exc:
@@ -153,6 +158,8 @@ class _AsyncAnthropicMessageStreamProxy:
                 outcome_status=classify_exception(exc),
             )
             raise
+        finally:
+            _in_flight.reset(token)
         self._ashline_stream = stream
         return stream
 
@@ -213,9 +220,12 @@ def _open_anthropic_stream(
     *,
     is_async: bool,
 ) -> Any:
+    if _in_flight.get():
+        return messages.stream(*args, **kwargs)
     start_ns = time.monotonic_ns()
     ctx = safe_get_context()
     request_model = safe_request_model(kwargs)
+    token = _in_flight.set(True)
     try:
         manager = messages.stream(*args, **kwargs)
     except Exception as exc:
@@ -229,6 +239,8 @@ def _open_anthropic_stream(
             outcome_status=classify_exception(exc),
         )
         raise
+    finally:
+        _in_flight.reset(token)
     proxy_cls = _AsyncAnthropicMessageStreamProxy if is_async else _SyncAnthropicMessageStreamProxy
     return proxy_cls(manager, config, ctx, start_ns, request_model)
 

@@ -89,7 +89,10 @@ class AshlineCoreTests(SDKTestCase):
     extra_modules = _build_modules()
 
     def test_public_api_surface(self) -> None:
-        self.assertEqual(set(ashline.__all__), {"__version__", "context", "record", "wrap"})
+        self.assertEqual(
+            set(ashline.__all__),
+            {"__version__", "context", "instrument", "record", "uninstrument", "wrap"},
+        )
         self.assertEqual(ashline.__version__, "0.2.3")
 
     def test_import_without_optional_sdks_installed(self) -> None:
@@ -376,3 +379,21 @@ class AshlineCoreTests(SDKTestCase):
                 tokens_out=1,
                 log_path=self.log_path,
             )
+
+    def test_record_rejects_unknown_and_payload_fields(self) -> None:
+        for bad_kw in (
+            {"prompt": "secret"},
+            {"messages": [{"role": "user", "content": "secret"}]},
+            {"content": "secret"},
+            {"response": "secret"},
+            {"unknown_field": "nope"},
+        ):
+            with self.subTest(bad_kw=bad_kw):
+                with self.assertRaises(TypeError):
+                    ashline.record(
+                        provider="openai",
+                        model="gpt-4.1-mini",
+                        tokens_in=10,
+                        tokens_out=5,
+                        **bad_kw,
+                    )
