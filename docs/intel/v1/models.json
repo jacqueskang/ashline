@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T08:47:49Z",
+  "generated_at": "2026-12-26T08:48:23Z",
   "currency": "USD",
   "models": {
     "claude-3-5-haiku-20241022": {
