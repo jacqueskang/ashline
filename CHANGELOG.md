@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- **Cross-provider pricing & model capability metadata (`intel.v1`)**: extended `schema/intel.v1.json` in place with `canonical_model`, `region_scope`, `supports_reasoning`, `reasoning_effort_levels`, `min_cache_tokens`, `max_context_tokens`, `supports_tool_calling`, `supports_structured_outputs`, `supported_apis`, `status`, `deprecated_at`, and controlled display `best_for_tags`. Refreshed `docs/intel/v1/models.json` and embedded snapshot to 146 models covering Amazon Bedrock, Google Vertex AI, Microsoft Foundry (`azure`), OpenRouter, DeepInfra, Together, and Fireworks pricing spreads.
+- **Provider-specific pricing lookup**: added `LookupByProvider(provider, model)` and `CandidatesByCanonical(canonicalModel)` in the Go CLI so `analyze` and `focus` export price calls accurately by `(provider, model)`.
+- **Zero-payload reasoning & capability telemetry (`event.v1`)**: added optional `tokens_reasoning`, `reasoning_effort`, `uses_tools`, and `uses_structured_output` fields across `schema/event.v1.json`, Python SDK (`wrap()`, `instrument()`, `record()`, OpenAI Chat/Responses, Google GenAI including nested `config`, Mistral, Anthropic), OTel exporter, and Go CLI event/OTLP parsers.
+- **New optimization rules & hard capability filters**:
+  - `overthinking_effort` (Tier 2): flags high reasoning-token overhead with short visible output and suggests lowering `reasoning_effort` on the same model before switching.
+  - `cross_provider_switch` (Tier 2): compares same-canonical-model hosting providers using actual traffic & cache hit rates (falling back to full input rates when a target lacks caching), with `--exclude-providers` and `--stay-in-cloud` CLI flags.
+  - `deprecated_model` (Tier 1) migration alerts, `min_cache_tokens` gating for `prompt_caching`, and `max_context_tokens` / tool calling / structured output compatibility filtering for upgrade and downgrade candidates.
+- **Microsoft Foundry & DeepInfra `base_url` inference**: added `openai.azure.com`, `services.ai.azure.com`, `models.ai.azure.com`, `cognitiveservices.azure.com` → `azure`, and `deepinfra.com` → `deepinfra` in Python SDK.
+- **`/models/` calculator enhancements**: added cross-provider monthly cost comparison (deduplicated by `(provider, region_scope)`), model capability badges, and table capability filters.
+
+### Fixed
+
+- Aligned `overthinking_effort` visible-output and reasoning-share denominator strictly to events reporting `tokens_reasoning`.
+- Removed over-strict OTLP attribute rejection so non-sensitive host attributes no longer drop valid Ashline spans, and relaxed `reasoning_effort_levels` validation to match `schema/intel.v1.json`.
+- Moved calculator tests out of the published `docs/models/` directory to `scripts/models_calculator.test.cjs`.
+
 ## [0.2.5] - 2026-12-26
 
 ### Added

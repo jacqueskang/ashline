@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ashline"
-version = "0.2.5"
+version = "0.3.0"
 description = "Thin, zero-payload LLM usage and attribution probe for Ashline (OpenAI, Anthropic, Google Gemini, Mistral)."
 readme = "README.md"
 requires-python = ">=3.10"
