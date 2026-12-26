@@ -97,7 +97,6 @@ class _SyncGoogleGenAIModelsProxy:
             missing_usage_msg="ashline: google-genai response missing usage_metadata; skipping",
             inspect_error_msg="ashline: failed to inspect google-genai response",
             reasoning_extractor=extract_google_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def generate_content_stream(self, *args: Any, **kwargs: Any) -> Any:
@@ -111,7 +110,6 @@ class _SyncGoogleGenAIModelsProxy:
             extract_usage=extract_google_genai_usage,
             extract_model=extract_google_genai_model,
             wrap_stream=self._wrap_stream,
-            request_metadata=kwargs,
             reasoning_extractor=extract_google_reasoning_tokens,
         )
 
@@ -144,7 +142,6 @@ class _AsyncGoogleGenAIModelsProxy:
             missing_usage_msg="ashline: google-genai response missing usage_metadata; skipping",
             inspect_error_msg="ashline: failed to inspect google-genai response",
             reasoning_extractor=extract_google_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     async def generate_content_stream(self, *args: Any, **kwargs: Any) -> Any:
@@ -158,7 +155,6 @@ class _AsyncGoogleGenAIModelsProxy:
             extract_usage=extract_google_genai_usage,
             extract_model=extract_google_genai_model,
             wrap_stream=self._wrap_stream,
-            request_metadata=kwargs,
             reasoning_extractor=extract_google_reasoning_tokens,
         )
 

@@ -114,8 +114,15 @@ func TestParseOTLPLine_ReasoningMetadata(t *testing.T) {
 }
 
 func TestParseOTLPLine_UnknownAttributeIgnoredSafely(t *testing.T) {
+	// Non-sensitive extra host attributes (e.g. thread.id) must not drop a valid Ashline span.
+	validExtra := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r3","spanId":"s3","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"thread.id","value":{"stringValue":"42"}}]}]}]}]}`
+	events, skipped, ignored := ParseOTLPLine([]byte(validExtra))
+	if len(events) != 1 || skipped != 0 || ignored != 0 {
+		t.Fatalf("non-sensitive extra host attribute should be ignored safely: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	}
+
 	line := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r2","spanId":"s2","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"ashline.uses_tools","value":{"stringValue":"not-bool"}}]}]}]}]}`
-	events, skipped, ignored := ParseOTLPLine([]byte(line))
+	events, skipped, ignored = ParseOTLPLine([]byte(line))
 	if len(events) != 0 || skipped != 1 || ignored != 0 {
 		t.Fatalf("invalid optional attribute should reject Ashline event: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
 	}

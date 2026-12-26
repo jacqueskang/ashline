@@ -41,19 +41,6 @@ var (
 	}
 )
 
-var eventOTLPKeys = map[string]struct{}{
-	"ashline": {}, "ashline.event_id": {}, "ashline.app_id": {}, "ashline.provider": {}, "ashline.model": {},
-	"ashline.feature": {}, "ashline.team": {}, "ashline.env": {}, "ashline.session_id": {},
-	"ashline.latency_ms": {}, "ashline.status_code": {}, "ashline.retry_count": {}, "ashline.is_stream": {},
-	"ashline.outcome_status": {}, "ashline.sdk": {}, "ashline.tokens_reasoning": {}, "ashline.reasoning_effort": {},
-	"ashline.uses_tools": {}, "ashline.uses_structured_output": {},
-	"ashline.marker":       {},
-	"gen_ai.provider.name": {}, "gen_ai.response.model": {}, "gen_ai.usage.input_tokens": {},
-	"gen_ai.usage.output_tokens": {}, "gen_ai.usage.cache_read.input_tokens": {},
-	"gen_ai.usage.cache_creation.input_tokens": {}, "gen_ai.usage.reasoning_tokens": {},
-	"gen_ai.request.reasoning_effort": {},
-}
-
 type otlpPayload struct {
 	ResourceSpans []otlpResourceSpans `json:"resourceSpans"`
 	ResourceLogs  []otlpResourceLogs  `json:"resourceLogs"`
@@ -212,7 +199,7 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 					ignored++
 					continue
 				}
-				if hasForbidden || hasUnknownOTLPAttrs(attrs) {
+				if hasForbidden {
 					skipped++
 					continue
 				}
@@ -249,7 +236,7 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 					ignored++
 					continue
 				}
-				if hasForbidden || hasUnknownOTLPAttrs(attrs) {
+				if hasForbidden {
 					skipped++
 					continue
 				}
@@ -268,15 +255,6 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 	}
 
 	return events, skipped, ignored
-}
-
-func hasUnknownOTLPAttrs(attrs map[string]otlpAnyVal) bool {
-	for key := range attrs {
-		if _, ok := eventOTLPKeys[key]; !ok {
-			return true
-		}
-	}
-	return false
 }
 
 func isAshlineOTLP(scopeName string, attrs map[string]otlpAnyVal) bool {

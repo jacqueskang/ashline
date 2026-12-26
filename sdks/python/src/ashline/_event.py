@@ -49,15 +49,36 @@ def extract_reasoning_effort(request: Mapping[str, Any]) -> str | None:
     return clean_str(value, 32)
 
 
+def _cfg_get(cfg: Any, key: str) -> tuple[bool, Any]:
+    if isinstance(cfg, Mapping):
+        if key in cfg:
+            return True, cfg[key]
+        return False, None
+    if hasattr(cfg, key):
+        return True, getattr(cfg, key)
+    return False, None
+
+
+def _is_nonempty_flag(value: Any) -> bool:
+    if isinstance(value, (list, tuple, dict, str)):
+        return len(value) > 0
+    return bool(value)
+
+
 def request_uses_tools(request: Mapping[str, Any]) -> bool | None:
     """Return tool presence using container truthiness only; never inspect definitions."""
     for key in ("tools", "functions"):
         try:
             if key in request:
-                value = request[key]
-                if isinstance(value, (list, tuple, dict, str)):
-                    return len(value) > 0
-                return bool(value)
+                return _is_nonempty_flag(request[key])
+        except Exception:
+            return None
+    config = request.get("config")
+    if config is not None:
+        try:
+            found, value = _cfg_get(config, "tools")
+            if found and value is not None:
+                return _is_nonempty_flag(value)
         except Exception:
             return None
     return None
@@ -82,6 +103,17 @@ def request_uses_structured_output(request: Mapping[str, Any]) -> bool | None:
         if isinstance(fmt, Mapping):
             fmt_type = fmt.get("type")
             return isinstance(fmt_type, str) and fmt_type not in ("text", "plain_text")
+    config = request.get("config")
+    if config is not None:
+        try:
+            found_schema, schema_val = _cfg_get(config, "response_schema")
+            if found_schema and schema_val is not None:
+                return bool(schema_val)
+            found_mime, mime_val = _cfg_get(config, "response_mime_type")
+            if found_mime and isinstance(mime_val, str):
+                return mime_val.strip().lower() != "text/plain"
+        except Exception:
+            return None
     return None
 
 

@@ -125,7 +125,6 @@ class _SyncCompletionsProxy:
             missing_usage_msg="ashline: completion response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion response",
             reasoning_extractor=extract_chat_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -138,11 +137,9 @@ class _SyncCompletionsProxy:
             is_stream=False,
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
-            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion parse response",
             reasoning_extractor=extract_chat_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def __getattr__(self, name: str) -> Any:
@@ -175,7 +172,6 @@ class _AsyncCompletionsProxy:
             missing_usage_msg="ashline: completion response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion response",
             reasoning_extractor=extract_chat_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     async def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -188,11 +184,9 @@ class _AsyncCompletionsProxy:
             is_stream=False,
             extract_usage=extract_chat_usage,
             extract_model=extract_model,
-            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: completion parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect completion parse response",
             reasoning_extractor=extract_chat_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def __getattr__(self, name: str) -> Any:
@@ -225,7 +219,6 @@ class _SyncResponsesProxy:
             missing_usage_msg="ashline: responses API response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses API response",
             reasoning_extractor=extract_responses_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -238,11 +231,9 @@ class _SyncResponsesProxy:
             is_stream=False,
             extract_usage=extract_responses_usage,
             extract_model=extract_model,
-            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses parse response",
             reasoning_extractor=extract_responses_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def stream(self, *args: Any, **kwargs: Any) -> Any:
@@ -289,7 +280,6 @@ class _AsyncResponsesProxy:
             missing_usage_msg="ashline: responses API response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses API response",
             reasoning_extractor=extract_responses_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     async def parse(self, *args: Any, **kwargs: Any) -> Any:
@@ -302,11 +292,9 @@ class _AsyncResponsesProxy:
             is_stream=False,
             extract_usage=extract_responses_usage,
             extract_model=extract_model,
-            wrap_stream=self._wrap_stream,
             missing_usage_msg="ashline: responses parse response missing usage; skipping event",
             inspect_error_msg="ashline: failed to inspect responses parse response",
             reasoning_extractor=extract_responses_reasoning_tokens,
-            request_metadata=kwargs,
         )
 
     def stream(self, *args: Any, **kwargs: Any) -> Any:

@@ -16,7 +16,6 @@ var (
 	tsPattern           = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
 	deprecatedAtPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$`)
 	providerPattern     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
-	reasoningLevels     = map[string]struct{}{"none": {}, "low": {}, "medium": {}, "high": {}, "minimal": {}, "xhigh": {}}
 	supportedAPIs       = map[string]struct{}{"chat.completions": {}, "responses": {}, "messages": {}, "batch": {}}
 	modelStatuses       = map[string]struct{}{"active": {}, "deprecated": {}}
 	regionScopes        = map[string]struct{}{"global": {}, "regional": {}}
@@ -247,9 +246,14 @@ func parseModelSpec(modelID string, data []byte) (ModelSpec, error) {
 	if spec.SupportsReasoning, err = decodeOptionalBoolValue(prefix+"supports_reasoning", raw.SupportsReasoning); err != nil {
 		return spec, err
 	}
-	spec.ReasoningEffortLevels, err = decodeOptionalEnumSlice(prefix+"reasoning_effort_levels", raw.ReasoningEffortLevels, reasoningLevels, 1, 32, 0)
-	if err != nil {
-		return spec, err
+	if len(raw.ReasoningEffortLevels) > 0 {
+		spec.ReasoningEffortLevels, err = decodeOptionalStringSlice(prefix+"reasoning_effort_levels", raw.ReasoningEffortLevels, 1, 32)
+		if err != nil {
+			return spec, err
+		}
+		if len(spec.ReasoningEffortLevels) == 0 {
+			return spec, fmt.Errorf("field %q must not be empty", prefix+"reasoning_effort_levels")
+		}
 	}
 	spec.MinCacheTokens, err = decodeOptionalInt64(prefix+"min_cache_tokens", raw.MinCacheTokens, 0, math.MaxInt64)
 	if err != nil {

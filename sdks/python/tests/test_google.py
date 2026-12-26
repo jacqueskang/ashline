@@ -290,3 +290,38 @@ class AshlineGoogleGenAITests(SDKTestCase):
         self.assertEqual(events[2]["tokens_out"], 40)
         self.assertEqual(events[3]["outcome_status"], "cancelled")
         self.assertEqual(events[4]["outcome_status"], "timeout")
+
+    def test_google_genai_nested_config_capabilities_zero_payload(self) -> None:
+        raw_client = _FakeGoogleClient(
+            handler=lambda *a, **kw: _make_google_response(
+                model_version="gemini-2.5-pro",
+                prompt_token_count=100,
+                candidates_token_count=20,
+                thoughts_token_count=50,
+            ),
+            stream_handler=lambda *a, **kw: FakeSyncStream([]),
+        )
+        client = ashline.wrap(raw_client, app_id="gemini-cfg", log_path=self.log_path)
+        client.models.generate_content(
+            model="gemini-2.5-pro",
+            contents="prompt",
+            config={
+                "tools": [{"function_declarations": [{"name": "SECRET_TOOL"}]}],
+                "response_schema": {"title": "SECRET_SCHEMA"},
+            },
+        )
+        client.models.generate_content(
+            model="gemini-2.5-pro",
+            contents="prompt",
+            config=types.SimpleNamespace(tools=[], response_mime_type="text/plain"),
+        )
+        raw_text = self.log_path.read_text(encoding="utf-8")
+        self.assertNotIn("SECRET_TOOL", raw_text)
+        self.assertNotIn("SECRET_SCHEMA", raw_text)
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), 2)
+        self.assertIs(events[0]["uses_tools"], True)
+        self.assertIs(events[0]["uses_structured_output"], True)
+        self.assertEqual(events[0]["tokens_reasoning"], 50)
+        self.assertIs(events[1]["uses_tools"], False)
+        self.assertIs(events[1]["uses_structured_output"], False)

@@ -301,19 +301,3 @@ def make_stream_wrapper(
         return _AsyncStreamProxy(response, state) if is_async else _SyncStreamProxy(response, state)
 
     return _wrap
-
-
-def attach_stream_metadata(
-    stream_proxy: Any,
-    *,
-    request_metadata: Mapping[str, Any] | None,
-    reasoning_extractor: Callable[[Any], int | None] | None,
-) -> None:
-    """Attach whitelisted request selectors to the usage observer after proxy creation."""
-    state = getattr(stream_proxy, "_ashline_state", None)
-    if state is not None and hasattr(state, "_request_metadata"):
-        state._request_metadata = request_metadata
-    if isinstance(state, _UsageStreamState):
-        state._reasoning_extractor = reasoning_extractor
-    elif state is not None and hasattr(state, "_reasoning_extractor"):
-        state._reasoning_extractor = reasoning_extractor
