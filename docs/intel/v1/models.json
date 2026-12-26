@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T08:48:23Z",
+  "generated_at": "2026-12-26T08:56:11Z",
   "currency": "USD",
   "models": {
     "claude-3-5-haiku-20241022": {
@@ -55,6 +55,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
+      "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
@@ -70,8 +71,8 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
+      "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
-        "claude-fable-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -87,8 +88,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50,
       "downgrade_candidates": [
-        "claude-fable-5-1",
-        "claude-fable-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -150,7 +149,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
-      "lossless_replacement": "claude-opus-4-6",
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
@@ -166,7 +165,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
-      "lossless_replacement": "claude-opus-4-6",
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
@@ -182,8 +181,8 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-opus-4-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -198,9 +197,8 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-opus-4-6",
-        "claude-opus-4-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -215,10 +213,8 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-opus-4-7",
-        "claude-opus-4-6",
-        "claude-opus-4-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -233,11 +229,8 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50,
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-opus-4-8",
-        "claude-opus-4-7",
-        "claude-opus-4-6",
-        "claude-opus-4-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -253,11 +246,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50,
       "downgrade_candidates": [
-        "claude-opus-5",
-        "claude-opus-4-8",
-        "claude-opus-4-7",
-        "claude-opus-4-6",
-        "claude-opus-4-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
@@ -273,12 +261,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50,
       "downgrade_candidates": [
-        "claude-opus-5-5",
-        "claude-opus-5",
-        "claude-opus-4-8",
-        "claude-opus-4-7",
-        "claude-opus-4-6",
-        "claude-opus-4-5",
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ]
