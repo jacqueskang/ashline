@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T17:02:28Z",
+  "generated_at": "2026-12-26T17:14:27Z",
   "currency": "USD",
   "models": {
     "azure/deepseek-v3.2": {
@@ -107,6 +107,11 @@
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -135,6 +140,11 @@
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "regional",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -159,7 +169,12 @@
       "cache_write_per_1m": 1.0,
       "supports_prompt_caching": true,
       "supports_batch": true,
-      "batch_discount_pct": 50.0
+      "batch_discount_pct": 50.0,
+      "min_cache_tokens": 2048,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-3-5-sonnet-20241022": {
       "provider": "anthropic",
@@ -199,6 +214,11 @@
       "lossless_replacement": "claude-sonnet-4-5",
       "downgrade_candidates": [
         "claude-haiku-4-5"
+      ],
+      "min_cache_tokens": 1024,
+      "supported_apis": [
+        "messages",
+        "batch"
       ]
     },
     "claude-fable-5": {
@@ -217,9 +237,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-fable-5-1": {
       "provider": "anthropic",
@@ -237,9 +267,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-fable-5-2": {
       "provider": "anthropic",
@@ -256,9 +296,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-haiku-4-5": {
       "provider": "anthropic",
@@ -272,6 +322,11 @@
       "batch_discount_pct": 50.0,
       "canonical_model": "claude-haiku-4-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 4096,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -298,6 +353,11 @@
       "batch_discount_pct": 50.0,
       "canonical_model": "claude-haiku-4-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 4096,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -323,9 +383,19 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-opus-4-1-20250805": {
       "provider": "anthropic",
@@ -339,6 +409,11 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "claude-sonnet-4-5"
+      ],
+      "min_cache_tokens": 1024,
+      "supported_apis": [
+        "messages",
+        "batch"
       ]
     },
     "claude-opus-4-5": {
@@ -358,6 +433,11 @@
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -391,6 +471,11 @@
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -423,9 +508,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-opus-4-7": {
       "provider": "anthropic",
@@ -443,9 +538,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-opus-4-8": {
       "provider": "anthropic",
@@ -463,9 +568,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-opus-5": {
       "provider": "anthropic",
@@ -483,9 +598,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-opus-5-5": {
       "provider": "anthropic",
@@ -502,9 +627,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-opus-5-6": {
       "provider": "anthropic",
@@ -521,9 +656,19 @@
         "claude-haiku-4-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-sonnet-4-20250514": {
       "provider": "anthropic",
@@ -538,6 +683,11 @@
       "lossless_replacement": "claude-sonnet-4-5",
       "downgrade_candidates": [
         "claude-haiku-4-5"
+      ],
+      "min_cache_tokens": 1024,
+      "supported_apis": [
+        "messages",
+        "batch"
       ]
     },
     "claude-sonnet-4-5": {
@@ -555,6 +705,11 @@
       ],
       "canonical_model": "claude-sonnet-4-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -586,9 +741,19 @@
         "claude-haiku-5-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-sonnet-5": {
       "provider": "anthropic",
@@ -605,9 +770,19 @@
         "claude-haiku-5-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-sonnet-5-5": {
       "provider": "anthropic",
@@ -623,9 +798,19 @@
         "claude-haiku-5-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "claude-sonnet-5-6": {
       "provider": "anthropic",
@@ -641,9 +826,19 @@
         "claude-haiku-5-5"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages",
+        "batch"
+      ]
     },
     "codestral-2508": {
       "provider": "mistral",
@@ -753,9 +948,13 @@
       "cached_input_per_1m": 0.003,
       "supports_prompt_caching": true,
       "supports_reasoning": true,
+      "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
     },
     "deepseek-v4-1-flash-1017": {
       "provider": "mistral",
@@ -779,9 +978,13 @@
       "cached_input_per_1m": 0.003,
       "supports_prompt_caching": true,
       "supports_reasoning": true,
+      "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
       "status": "deprecated"
     },
     "deepseek-v4-flash-vision-exp": {
@@ -810,9 +1013,13 @@
         "deepseek-flash"
       ],
       "supports_reasoning": true,
+      "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
     },
     "fireworks/deepseek-r1-0528": {
       "provider": "fireworks",
@@ -845,6 +1052,11 @@
       ],
       "canonical_model": "gemini-2.5-flash",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -872,6 +1084,11 @@
       "batch_discount_pct": 50.0,
       "canonical_model": "gemini-2.5-flash-lite",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -902,6 +1119,11 @@
       ],
       "canonical_model": "gemini-2.5-pro",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 2048,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -944,9 +1166,19 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-3.1-pro-preview": {
       "provider": "google",
@@ -990,9 +1222,19 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
       "status": "deprecated"
     },
     "gemini-3.5-flash-lite": {
@@ -1008,9 +1250,19 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-3.5-live-translate-preview": {
       "provider": "google",
@@ -1038,9 +1290,19 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-3.7-flash": {
       "provider": "google",
@@ -1056,9 +1318,19 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
       "status": "deprecated"
     },
     "gemini-3.8-flash": {
@@ -1075,9 +1347,19 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-4-argon": {
       "provider": "google",
@@ -1093,9 +1375,14 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
       "status": "deprecated",
       "deprecated_at": "2026-12-15"
     },
@@ -1113,9 +1400,14 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-4-hydrogen": {
       "provider": "google",
@@ -1131,9 +1423,14 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-4-neon": {
       "provider": "google",
@@ -1149,9 +1446,14 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-flash-latest": {
       "provider": "google",
@@ -1195,9 +1497,14 @@
         "gemini-2.5-flash-lite"
       ],
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "gemini-pro-latest": {
       "provider": "google",
@@ -1547,9 +1854,20 @@
         "gpt-5-nano"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
       "status": "deprecated",
       "deprecated_at": "2027-04-01"
     },
@@ -1567,9 +1885,20 @@
         "gpt-5-nano"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.2-pro": {
       "provider": "openai",
@@ -1583,9 +1912,19 @@
         "gpt-5-mini"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": false
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.3-codex": {
       "provider": "openai",
@@ -1601,9 +1940,20 @@
         "gpt-5-nano"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
       "status": "deprecated",
       "deprecated_at": "2027-04-01"
     },
@@ -1621,9 +1971,20 @@
         "gpt-5.4-nano"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.4-mini": {
       "provider": "openai",
@@ -1638,9 +1999,20 @@
         "gpt-5.4-nano"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.4-nano": {
       "provider": "openai",
@@ -1652,9 +2024,20 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ],
       "status": "deprecated",
       "deprecated_at": "2027-04-01"
     },
@@ -1670,9 +2053,19 @@
         "gpt-5.4-mini"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": false
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.5": {
       "provider": "openai",
@@ -1688,9 +2081,20 @@
         "gpt-5.6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.5-pro": {
       "provider": "openai",
@@ -1704,9 +2108,19 @@
         "gpt-5.4-mini"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.6": {
       "provider": "openai",
@@ -1723,9 +2137,20 @@
         "gpt-5.6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.6-luna": {
       "provider": "openai",
@@ -1741,9 +2166,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.6-sol": {
       "provider": "openai",
@@ -1760,9 +2196,20 @@
         "gpt-5.6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-5.6-terra": {
       "provider": "openai",
@@ -1778,9 +2225,20 @@
         "gpt-5.6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6-astra": {
       "provider": "openai",
@@ -1797,9 +2255,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6-astra-healthcare": {
       "provider": "openai",
@@ -1824,9 +2293,20 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6-luna-healthcare": {
       "provider": "openai",
@@ -1855,9 +2335,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6.1-sol": {
       "provider": "openai",
@@ -1874,9 +2365,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6.1-sol-healthcare": {
       "provider": "openai",
@@ -1904,9 +2406,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6.1-terra-healthcare": {
       "provider": "openai",
@@ -1936,9 +2449,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6.2-astra-healthcare": {
       "provider": "openai",
@@ -1967,9 +2491,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6.2-sol-healthcare": {
       "provider": "openai",
@@ -1999,9 +2534,20 @@
         "gpt-6-luna"
       ],
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses",
+        "batch"
+      ]
     },
     "gpt-6.3-astra-healthcare": {
       "provider": "openai",
@@ -2056,7 +2602,11 @@
       "supports_reasoning": false,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "grok-4.20-0309-reasoning": {
       "provider": "xai",
@@ -2070,7 +2620,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "grok-4.20-multi-agent-0309": {
       "provider": "xai",
@@ -2084,7 +2638,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
       "supports_tool_calling": false,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "grok-4.3": {
       "provider": "xai",
@@ -2098,7 +2656,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "grok-4.5": {
       "provider": "xai",
@@ -2115,7 +2677,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 500000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "grok-4.6": {
       "provider": "xai",
@@ -2132,7 +2698,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 500000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "grok-4.7": {
       "provider": "xai",
@@ -2149,7 +2719,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 500000,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "kimi-k2.6": {
       "provider": "moonshotai",
@@ -2162,6 +2736,9 @@
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
       "status": "deprecated"
     },
     "kimi-k2.7-code": {
@@ -2175,6 +2752,9 @@
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
       "status": "deprecated"
     },
     "kimi-k2.7-code-highspeed": {
@@ -2192,6 +2772,9 @@
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
       "status": "deprecated"
     },
     "kimi-k3": {
@@ -2210,7 +2793,10 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
     },
     "kimi-k3.1-pro": {
       "provider": "moonshotai",
@@ -2227,7 +2813,10 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
     },
     "kimi-k3.1-pro-highspeed": {
       "provider": "moonshotai",
@@ -2247,7 +2836,10 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
     },
     "magistral-medium-latest": {
       "provider": "mistral",
@@ -2364,7 +2956,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "mistral-5-nano": {
       "provider": "mistral",
@@ -2378,7 +2974,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "mistral-large-2512": {
       "provider": "mistral",
@@ -2412,7 +3012,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "mistral-large-latest": {
       "provider": "mistral",
@@ -2695,6 +3299,11 @@
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
@@ -2748,7 +3357,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "zai-glm-5-3-flash": {
       "provider": "mistral",
@@ -2762,7 +3375,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     },
     "zai-glm-5-4": {
       "provider": "mistral",
@@ -2780,7 +3397,11 @@
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ]
     }
   }
 }
