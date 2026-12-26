@@ -74,25 +74,26 @@ type groupKey struct {
 }
 
 type groupStats struct {
-	key                   groupKey
-	provider              string
-	calls                 int64
-	tokensIn              int64
-	tokensOut             int64
-	effectiveCache        int64
-	uncachedIn            int64
-	effCached             int64
-	effCacheWrite         int64
-	errors                int64
-	timeouts              int64
-	retries               int64
-	nonStreamCalls        int64
-	tokensReasoning       int64
-	reasoningCalls        int64
-	reasoningEffortCounts map[string]int64
-	maxTokensIn           int64
-	usesTools             bool
-	usesStructuredOutput  bool
+	key                    groupKey
+	provider               string
+	calls                  int64
+	tokensIn               int64
+	tokensOut              int64
+	effectiveCache         int64
+	uncachedIn             int64
+	effCached              int64
+	effCacheWrite          int64
+	errors                 int64
+	timeouts               int64
+	retries                int64
+	nonStreamCalls         int64
+	tokensReasoning        int64
+	tokensOutWithReasoning int64
+	reasoningCalls         int64
+	reasoningEffortCounts  map[string]int64
+	maxTokensIn            int64
+	usesTools              bool
+	usesStructuredOutput   bool
 }
 
 // Accumulator incrementally collects per-(feature, model) statistics in O(groups)
@@ -159,6 +160,7 @@ func (a *Accumulator) Add(ev event.Event) {
 	}
 	if ev.TokensReasoning != nil && *ev.TokensReasoning >= 0 {
 		g.tokensReasoning += *ev.TokensReasoning
+		g.tokensOutWithReasoning += tokensOut
 		g.reasoningCalls++
 	}
 	if ev.ReasoningEffort != nil && strings.TrimSpace(*ev.ReasoningEffort) != "" {
@@ -414,11 +416,11 @@ func (a *Accumulator) Build() []Recommendation {
 
 		if spec.SupportsReasoning && len(spec.ReasoningEffortLevels) >= 2 && g.calls >= overthinkingMinCalls && g.reasoningCalls > 0 {
 			avgReasoning := float64(g.tokensReasoning) / float64(g.reasoningCalls)
-			avgVisibleOut := float64(g.tokensOut-g.tokensReasoning) / float64(g.reasoningCalls)
+			avgVisibleOut := float64(g.tokensOutWithReasoning-g.tokensReasoning) / float64(g.reasoningCalls)
 			if avgVisibleOut < 0 {
 				avgVisibleOut = 0
 			}
-			shareDenominator := g.tokensOut
+			shareDenominator := g.tokensOutWithReasoning
 			if shareDenominator <= 0 {
 				shareDenominator = g.tokensReasoning
 			}

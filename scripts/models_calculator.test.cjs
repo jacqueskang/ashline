@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const sourcePath = path.join(__dirname, 'models.js');
+const sourcePath = path.join(__dirname, '..', 'docs', 'models', 'models.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 const script = `globalThis.module = { exports: {} };\nglobalThis.process = { env: { ASHLINE_MODELS_TEST: '1' } };\n${source}\nglobalThis.__ashlineTest = { ...globalThis.module.exports, getEntries: () => modelEntries, getPack: () => pack };`;
 
@@ -235,6 +235,18 @@ async function main() {
 
   assert.match(harness.window.location.href, /model=openai%2Fmodel/);
   assert.match(harness.window.location.href, /cache=50/);
+
+  api.setTestData({ schema_version: '1', currency: 'USD', models: {
+    'gpt-4o': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
+    'gpt-4o-2024-08-06': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
+    'gpt-4o-2024-11-20': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
+    'azure_openai/gpt-4o': { provider: 'azure_openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o', region_scope: 'global' },
+    'azure_openai/eu.gpt-4o': { provider: 'azure_openai', input_per_1m: 2.75, output_per_1m: 11, canonical_model: 'gpt-4o', region_scope: 'regional' },
+  } });
+  getElement('modelSelect').value = 'gpt-4o';
+  api.updateCalculator();
+  assert.equal(getElement('providerComparisonRows').children.length, 3, 'same-provider dated snapshots are deduplicated while distinct regions stay separate');
+
   console.log('models calculator tests passed');
 }
 

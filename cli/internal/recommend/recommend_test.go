@@ -353,6 +353,18 @@ func TestUS4_OverthinkingEffortThresholdsAndFallback(t *testing.T) {
 	if _, ok := findRule(Generate(noReasoning, pack), RuleOverthinkingEffort, "intent-router / reasoner"); ok {
 		t.Fatal("must not infer reasoning share without tokens_reasoning")
 	}
+
+	// Mixed group: 10 events report reasoning tokens, 10 do not. The denominator
+	// must only include events that reported tokens_reasoning.
+	mixed := makeEvents(20, "intent-router", "reasoner", 100, 1000, 0, false, "success", 0)
+	for i := 0; i < 10; i++ {
+		mixed[i].TokensOut = 100
+		mixed[i].TokensReasoning = int64Ptr(90)
+		mixed[i].ReasoningEffort = strPtr("high")
+	}
+	if _, ok := findRule(Generate(mixed, pack), RuleOverthinkingEffort, "intent-router / reasoner"); !ok {
+		t.Fatal("expected overthinking_effort when reasoning-reporting subset has 90% overhead and short visible output")
+	}
 }
 
 func TestUS4_CachingThresholdAndCandidateHardFilters(t *testing.T) {

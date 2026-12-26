@@ -193,13 +193,25 @@
       .filter((entry) => hasPrices(entry[1]))
       .sort((a, b) => a[1].provider.localeCompare(b[1].provider) || a[0].localeCompare(b[0]));
     const eligible = candidates.filter(([, candidate]) => candidate.status !== 'deprecated');
-    if (!spec.canonical_model || new Set(eligible.map(([, candidate]) => candidate.provider)).size < 2) {
+    // Deduplicate same-provider dated snapshots by (provider, region_scope), preferring the selected ID, then the shortest ID.
+    const byProviderRegion = new Map();
+    for (const entry of eligible) {
+      const [id, candidate] = entry;
+      const key = `${candidate.provider}\0${candidate.region_scope || ''}`;
+      const prev = byProviderRegion.get(key);
+      if (!prev || id === model || (prev[0] !== model && id.length < prev[0].length)) {
+        byProviderRegion.set(key, entry);
+      }
+    }
+    const deduped = [...byProviderRegion.values()]
+      .sort((a, b) => a[1].provider.localeCompare(b[1].provider) || (a[1].region_scope || '').localeCompare(b[1].region_scope || '') || a[0].localeCompare(b[0]));
+    if (!spec.canonical_model || new Set(deduped.map(([, candidate]) => candidate.provider)).size < 2) {
       elements.providerComparison.hidden = true;
       elements.providerComparisonRows.replaceChildren();
       return;
     }
     const baselineIsUsable = spec.status !== 'deprecated' && candidates.some(([id]) => id === model);
-    const rows = eligible.map(([id, candidate]) => {
+    const rows = deduped.map(([id, candidate]) => {
       const candidateCacheRate = candidate.supports_prompt_caching === true ? inputs.cachePct / 100 : 0;
       const cost = estimateMonthlyCost(candidate, inputs.totalIn, inputs.totalOut, candidateCacheRate);
       if (cost === null) return null;
@@ -208,7 +220,8 @@
       const difference = baselineIsUsable ? cost - currentCost : null;
       const row = document.createElement('tr');
       const provider = document.createElement('td');
-      provider.textContent = `${providerLabel(candidate.provider)}${id === model ? ' · selected' : ''}`;
+      const regionTag = candidate.region_scope ? ` (${candidate.region_scope})` : '';
+      provider.textContent = `${providerLabel(candidate.provider)}${regionTag}${id === model ? ' · selected' : ''}`;
       const monthly = document.createElement('td');
       monthly.textContent = money(cost);
       const diff = document.createElement('td');
@@ -510,8 +523,6 @@
     ['calls', 'avgIn', 'avgOut', 'cachePct'].forEach((id) => elements[id].addEventListener('input', updateCalculator));
     elements.providerFilter.addEventListener('change', () => populateModelSelect());
     elements.modelSearch.addEventListener('input', () => populateModelSelect());
-    elements.modelSearch.addEventListener('input', renderPricingTable);
-    elements.providerFilter.addEventListener('change', renderPricingTable);
     elements.modelSelect.addEventListener('change', updateCalculator);
     elements.copyShare.addEventListener('click', copyShareLink);
     elements.tableProvider.addEventListener('change', renderPricingTable);
@@ -582,6 +593,7 @@
       text(elements.packMeta, `Pricing pack ${pack.pack_version || 'unknown'} · ${modelEntries.length} models · Updated ${updated} · ${pack.currency || 'USD'}`);
       elements.loadError.hidden = true;
     } catch (error) {
+      console.error('Unable to initialize Ashline model calculator:', error);
       if (pack) {
         elements.loadError.hidden = true;
         text(elements.packMeta, 'Pricing loaded, but the calculator could not be initialized. See the browser console for details.');
