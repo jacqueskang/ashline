@@ -69,15 +69,6 @@
 .capability-badges { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 14px; }
 .capability-badge { display: inline-flex; align-items: center; width: fit-content; padding: 4px 7px; color: #bae6fd; font: 600 0.65rem var(--font-mono); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 999px; background: rgba(56, 189, 248, 0.07); white-space: nowrap; }
 .capability-badge.badge-warning { color: #fde68a; border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.08); }
-.provider-comparison { padding-top: 20px; }
-.provider-comparison[hidden] { display: none; }
-.provider-comparison h3 { margin: 0; font-size: 0.96rem; }
-.comparison-table-wrap { margin-top: 10px; }
-.comparison-table { min-width: 580px; }
-.comparison-table td { white-space: normal; }
-.comparison-table td .capability-badge { margin: 2px; }
-.cost-lower { color: var(--emerald) !important; font-family: var(--font-mono); }
-.cost-higher { color: #fca5a5 !important; font-family: var(--font-mono); }
 .result-section { padding-top: 16px; }
 .engine-output {
   margin-top: 18px;
@@ -208,7 +199,6 @@
   .token-summary { grid-template-columns: 1fr; }
   .table-controls { grid-template-columns: minmax(0, 1fr); }
   .pricing-table { min-width: 620px; }
-  .comparison-table { min-width: 580px; }
   .install-line { align-items: flex-start; }
   .install-line code { font-size: 0.68rem; }
   .sort-direction { width: fit-content; }

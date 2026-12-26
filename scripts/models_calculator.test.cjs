@@ -141,8 +141,6 @@ async function main() {
   getElement('modelSelect').value = 'deepinfra/deepseek-r1-0528';
   api.setTestData(pack, rawPack);
   api.updateCalculator();
-  assert.equal(getElement('providerComparison').hidden, false, 'real Go comparison rows should render');
-  assert.ok(getElement('providerComparisonRows').children.length > 1);
   assert.equal(getElement('totalIn').textContent, '100K tokens');
   assert.match(window.location.href, /model=deepinfra%2Fdeepseek-r1-0528/);
 

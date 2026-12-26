@@ -39,7 +39,7 @@
       'reasoningControls', 'reasoningPct', 'reasoningValue', 'reasoningEffortWrap', 'reasoningEffort',
       'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'annualCost',
       'uncachedCost', 'cachedCost', 'outputCost', 'reasoningCostRow', 'reasoningCost',
-      'modelCapabilities', 'providerComparison', 'providerComparisonRows', 'tierOne', 'tierTwo',
+      'modelCapabilities', 'tierOne', 'tierTwo',
       'engineShareBtn', 'ctaShareBtn', 'pricingModelCount',
       'tableProvider', 'tableSearch', 'tableSort', 'sortDirection', 'filterCaching', 'filterTools',
       'filterStructured', 'filterReasoning', 'pricingRows', 'tableCount',
@@ -232,37 +232,6 @@
     }
   }
 
-  function renderProviderComparison(rows) {
-    elements.providerComparisonRows.replaceChildren();
-    for (const comparison of rows) {
-      const row = document.createElement('tr');
-      const provider = document.createElement('td');
-      const region = comparison.region_scope ? ` (${comparison.region_scope})` : '';
-      provider.textContent = `${providerLabel(comparison.provider)}${region}${comparison.selected ? ' · selected' : ''}`;
-      const monthly = document.createElement('td');
-      monthly.textContent = money(comparison.monthly_usd);
-      const diff = document.createElement('td');
-      if (comparison.diff_usd == null) {
-        diff.textContent = 'No baseline (deprecated)';
-      } else if (comparison.diff_pct == null || Math.abs(comparison.diff_usd) < 0.0000001) {
-        diff.textContent = 'Current';
-      } else {
-        const sign = comparison.diff_usd < 0 ? '−' : '+';
-        const pctSign = comparison.diff_pct < 0 ? '−' : '+';
-        diff.textContent = `${sign}${money(Math.abs(comparison.diff_usd))} (${pctSign}${Math.abs(comparison.diff_pct).toFixed(1)}%)`;
-        diff.className = comparison.diff_usd < 0 ? 'cost-lower' : 'cost-higher';
-      }
-      const features = document.createElement('td');
-      const badges = [createBadge(!comparison.supports_prompt_caching ? 'No caching' : comparison.cache_below_minimum ? `Min cache ${comparison.min_cache_tokens.toLocaleString('en-US')} tok` : 'Caching', !comparison.supports_prompt_caching || comparison.cache_below_minimum ? 'badge-warning' : '')];
-      if (comparison.supports_batch) badges.push(createBadge('Batch'));
-      if (comparison.region_scope) badges.push(createBadge(comparison.region_scope));
-      features.append(...badges);
-      row.append(provider, monthly, diff, features);
-      elements.providerComparisonRows.append(row);
-    }
-    elements.providerComparison.hidden = rows.length < 2;
-  }
-
   function nearestStepIndex(steps, value) {
     let bestIdx = 0;
     let bestDiff = Math.abs(steps[0] - value);
@@ -319,7 +288,6 @@
     text(elements.currencyBadge, result.currency || pack.currency || 'USD');
     text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
     renderCapabilities(spec);
-    renderProviderComparison(result.provider_comparison || []);
     const tierOne = result.tier_one || [];
     const tierTwo = result.tier_two || [];
     drawActionList(elements.tierOne, tierOne, 'No lower-risk savings rule is available for this workload.');
