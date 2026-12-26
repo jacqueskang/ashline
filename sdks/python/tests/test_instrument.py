@@ -365,9 +365,7 @@ class InstrumentTests(SDKTestCase):
         with mock.patch.dict(
             sys.modules, {"mistralai.chat": None, "google.genai.models": None}, clear=False
         ):
-            self.assertEqual(
-                ashline.instrument("google", "mistral", log_path=self.log_path), []
-            )
+            self.assertEqual(ashline.instrument("google", "mistral", log_path=self.log_path), [])
 
     def test_reentrancy_wrap_and_nested_calls_emit_once(self) -> None:
         ashline.instrument("openai", "anthropic", app_id="inst-app", log_path=self.log_path)

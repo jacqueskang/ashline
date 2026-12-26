@@ -148,9 +148,7 @@ class _SyncResponsesStreamProxy:
                             "ashline: openai responses stream lacks get_final_response; skipping"
                         )
                 except Exception:
-                    logger.debug(
-                        "ashline: failed to inspect openai final response", exc_info=True
-                    )
+                    logger.debug("ashline: failed to inspect openai final response", exc_info=True)
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._ashline_manager, name)
@@ -233,9 +231,7 @@ class _AsyncResponsesStreamProxy:
                             "ashline: openai responses stream lacks get_final_response; skipping"
                         )
                 except Exception:
-                    logger.debug(
-                        "ashline: failed to inspect openai final response", exc_info=True
-                    )
+                    logger.debug("ashline: failed to inspect openai final response", exc_info=True)
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._ashline_manager, name)

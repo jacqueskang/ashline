@@ -146,11 +146,7 @@ def build_event(
     if feature is not None:
         event["feature"] = feature
 
-    team = (
-        clean_str(ctx.get("team"), 128)
-        or clean_str(wrap_team, 128)
-        or clean_str(inst_team, 128)
-    )
+    team = clean_str(ctx.get("team"), 128) or clean_str(wrap_team, 128) or clean_str(inst_team, 128)
     if team is not None:
         event["team"] = team
 
