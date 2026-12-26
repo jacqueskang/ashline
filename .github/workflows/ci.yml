@@ -84,3 +84,6 @@ jobs:
 
       - name: Run Go unit tests
         run: go test -race -v ./...
+
+      - name: Check WebAssembly build
+        run: GOOS=js GOARCH=wasm go build -o /tmp/ashline.wasm ./cmd/ashline-wasm

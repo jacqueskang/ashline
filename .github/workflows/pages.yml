@@ -6,6 +6,12 @@ on:
     paths:
       - "docs/**"
       - "!docs/**/*.md"
+      - "cli/internal/intel/**"
+      - "cli/internal/recommend/**"
+      - "cli/internal/calc/**"
+      - "cli/internal/event/**"
+      - "cli/cmd/ashline-wasm/**"
+      - "scripts/build_wasm.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -27,6 +33,12 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache: false
+
       - name: Assemble Pages artifact
         run: |
           rm -rf _site
@@ -34,6 +46,12 @@ jobs:
           cp -r docs/. _site/
           find _site -type f -name "*.md" -delete
           test -s _site/intel/v1/models.json
+
+      - name: Build browser WebAssembly calculator
+        run: |
+          ./scripts/build_wasm.sh _site/models
+          test -s _site/models/ashline.wasm
+          test -s _site/models/wasm_exec.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

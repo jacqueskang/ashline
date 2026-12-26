@@ -1,0 +1,251 @@
+package calc
+
+import (
+	"math"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jacqueskang/ashline/cli/internal/intel"
+	"github.com/jacqueskang/ashline/cli/internal/recommend"
+)
+
+func price(v float64) *float64 { return &v }
+
+func testPack(models map[string]intel.ModelSpec) *intel.Pack {
+	return &intel.Pack{Currency: "USD", PackVersion: "test", GeneratedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), Models: models}
+}
+
+func TestEvaluateBreakdownAndCacheFallback(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"cached": {Provider: "openai", InputPer1M: 10, OutputPer1M: 20, CachedInputPer1M: price(2), SupportsPromptCaching: true},
+		"plain":  {Provider: "plain", InputPer1M: 10, OutputPer1M: 20, CachedInputPer1M: price(1), SupportsPromptCaching: false},
+	})
+	got, err := Evaluate(pack, Request{Model: "cached", Calls: 2, AvgIn: 1000, AvgOut: 100, CachePct: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Breakdown.TotalIn != 2000 || got.Breakdown.TotalOut != 200 || got.Breakdown.UncachedUSD != 0.01 || got.Breakdown.CachedUSD != 0.002 || got.Breakdown.OutputUSD != 0.004 || got.Breakdown.TotalUSD != 0.016 {
+		t.Fatalf("unexpected detailed cost breakdown: %+v", got.Breakdown)
+	}
+	got, err = Evaluate(pack, Request{Model: "plain", Calls: 2, AvgIn: 1000, AvgOut: 100, CachePct: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Breakdown.CachedUSD != 0 || got.Breakdown.TotalUSD != 0.024 {
+		t.Fatalf("unsupported cache must fall back to uncached input pricing: %+v", got.Breakdown)
+	}
+	got, err = Evaluate(pack, Request{Model: "cached", Calls: 1, AvgIn: math.MaxInt64, AvgOut: 0, CachePct: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Breakdown.TotalIn != math.MaxInt64 || got.Breakdown.CachedUSD <= 0 || got.Breakdown.UncachedUSD < 0 {
+		t.Fatalf("cached token calculations overflowed: %+v", got.Breakdown)
+	}
+	zeroBaseline, err := Evaluate(pack, Request{Model: "cached", Calls: 0, AvgIn: 1000, AvgOut: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range zeroBaseline.ProviderComparison {
+		if row.DiffUSD != nil {
+			t.Fatalf("zero-current-cost comparison should not produce a misleading diff: %+v", row)
+		}
+	}
+}
+
+func TestEvaluateRecommendationsAndDeprecatedMigration(t *testing.T) {
+	pack := intel.Embedded()
+	got, err := Evaluate(pack, Request{Model: "gpt-4o-mini", Calls: 20, AvgIn: 1000, AvgOut: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rec := range got.TierOne {
+		if rec.RuleID == recommend.RuleDeprecatedModel {
+			return
+		}
+	}
+	t.Fatal("expected deprecated_model migration recommendation for gpt-4o-mini")
+}
+
+func TestEvaluateCacheMinimumAndHardCapabilityFilters(t *testing.T) {
+	minCache, maxContext := int64(2048), int64(4096)
+	pack := testPack(map[string]intel.ModelSpec{
+		"source": {
+			Provider: "source", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20,
+			SupportsPromptCaching: true, CachedInputPer1M: price(1), MinCacheTokens: &minCache,
+			SupportsToolCalling: true, SupportsStructuredOutputs: true,
+			DowngradeCandidates: []string{"candidate"},
+		},
+		"candidate": {
+			Provider: "source", Tier: "mini", InputPer1M: 1, OutputPer1M: 2,
+			MaxContextTokens: &maxContext,
+		},
+	})
+	belowMin, err := Evaluate(pack, Request{Model: "source", Calls: 20, AvgIn: 1000, AvgOut: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rec := range belowMin.TierOne {
+		if rec.RuleID == recommend.RulePromptCaching {
+			t.Fatal("must not suggest cache below min_cache_tokens")
+		}
+	}
+	for _, rec := range belowMin.TierTwo {
+		if rec.RuleID == recommend.RuleDowngradeCandidate {
+			t.Fatal("must exclude candidate missing required tool/structured output capabilities")
+		}
+	}
+
+	compatible := pack.Models["candidate"]
+	compatible.SupportsToolCalling, compatible.SupportsStructuredOutputs = true, true
+	pack.Models["candidate"] = compatible
+	aboveMin, err := Evaluate(pack, Request{Model: "source", Calls: 20, AvgIn: 3000, AvgOut: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cacheRec, downgrade bool
+	for _, rec := range aboveMin.TierOne {
+		cacheRec = cacheRec || rec.RuleID == recommend.RulePromptCaching
+	}
+	for _, rec := range aboveMin.TierTwo {
+		downgrade = downgrade || rec.RuleID == recommend.RuleDowngradeCandidate
+	}
+	if !cacheRec || !downgrade {
+		t.Fatalf("expected cache and compatible downgrade recommendations, got %+v %+v", aboveMin.TierOne, aboveMin.TierTwo)
+	}
+}
+
+func TestEvaluateProviderComparisonDeduplicatesSnapshotsAndFiltersDeprecated(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"gpt-4o":            {Provider: "openai", InputPer1M: 3, OutputPer1M: 6, CanonicalModel: "gpt-4o"},
+		"gpt-4o-2024-08-06": {Provider: "openai", InputPer1M: 4, OutputPer1M: 7, CanonicalModel: "gpt-4o"},
+		"gpt-4o-2024-11-20": {Provider: "openai", InputPer1M: 4, OutputPer1M: 7, CanonicalModel: "gpt-4o"},
+		"azure/gpt-4o":      {Provider: "azure", InputPer1M: 2, OutputPer1M: 4, CanonicalModel: "gpt-4o", RegionScope: "global"},
+		"azure/eu.gpt-4o":   {Provider: "azure", InputPer1M: 3, OutputPer1M: 5, CanonicalModel: "gpt-4o", RegionScope: "regional"},
+		"retired/gpt-4o":    {Provider: "retired", InputPer1M: 0.1, OutputPer1M: 0.2, CanonicalModel: "gpt-4o", Status: "deprecated"},
+	})
+	got, err := Evaluate(pack, Request{Model: "gpt-4o", Calls: 10, AvgIn: 1000, AvgOut: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.ProviderComparison) != 3 {
+		t.Fatalf("expected selected OpenAI plus two Azure regions, got %+v", got.ProviderComparison)
+	}
+	if !got.ProviderComparison[2].Selected || got.ProviderComparison[2].ModelID != "gpt-4o" {
+		t.Fatalf("selected model should be retained as a baseline even when deprecated: %+v", got.ProviderComparison)
+	}
+	if got.ProviderComparison[2].DiffUSD == nil {
+		t.Fatalf("selected model baseline should show current cost even when deprecated: %+v", got.ProviderComparison[2])
+	}
+	if *got.ProviderComparison[2].DiffUSD != 0 || got.ProviderComparison[2].DiffPct == nil || *got.ProviderComparison[2].DiffPct != 0 {
+		t.Fatalf("selected model comparison should show zero difference: %+v", got.ProviderComparison[2])
+	}
+	for _, row := range got.ProviderComparison {
+		if strings.Contains(row.ModelID, "2024-") || row.Provider == "retired" {
+			t.Fatalf("snapshot/deprecated candidate should not be included: %+v", row)
+		}
+	}
+	selectedFound := false
+	for _, row := range got.ProviderComparison {
+		selectedFound = selectedFound || row.Selected && row.ModelID == "gpt-4o"
+	}
+	if !selectedFound {
+		t.Fatalf("selected model should win same provider/region deduplication: %+v", got.ProviderComparison)
+	}
+}
+
+func TestEvaluateCacheComparisonMinimumPriceAndMinimumFlag(t *testing.T) {
+	minimum := int64(1024)
+	pack := testPack(map[string]intel.ModelSpec{
+		"current":     {Provider: "openai", InputPer1M: 10, OutputPer1M: 20, SupportsPromptCaching: true, CachedInputPer1M: price(1), CanonicalModel: "family", MinCacheTokens: &minimum},
+		"current-alt": {Provider: "openai", InputPer1M: 11, OutputPer1M: 22, SupportsPromptCaching: true, CachedInputPer1M: price(1), CanonicalModel: "family", MinCacheTokens: &minimum},
+		"other/alt":   {Provider: "other", InputPer1M: 5, OutputPer1M: 10, SupportsPromptCaching: true, CachedInputPer1M: price(0.5), CanonicalModel: "family", MinCacheTokens: &minimum},
+	})
+	got, err := Evaluate(pack, Request{Model: "current", Calls: 2, AvgIn: 100, AvgOut: 10, CachePct: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var other *ProviderComparisonRow
+	for i := range got.ProviderComparison {
+		if got.ProviderComparison[i].Provider == "other" {
+			other = &got.ProviderComparison[i]
+		}
+	}
+	if other == nil || !other.CacheBelowMinimum || other.MonthlyUSD != 0.0012 {
+		t.Fatalf("expected below-min cache flag and uncached pricing fallback, got %+v", other)
+	}
+}
+
+func TestEvaluateCachingCandidateWhenSelectedLacksCaching(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"uncached": {Provider: "together", InputPer1M: 10, OutputPer1M: 20, SupportsPromptCaching: false, CanonicalModel: "shared"},
+		"cached":   {Provider: "deepinfra", InputPer1M: 10, OutputPer1M: 20, SupportsPromptCaching: true, CachedInputPer1M: price(1), CanonicalModel: "shared"},
+	})
+	got, err := Evaluate(pack, Request{Model: "uncached", Calls: 10, AvgIn: 10000, AvgOut: 1000, CachePct: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cachedRow *ProviderComparisonRow
+	for i := range got.ProviderComparison {
+		if got.ProviderComparison[i].Provider == "deepinfra" {
+			cachedRow = &got.ProviderComparison[i]
+		}
+	}
+	// uncached input 50k * 10 + cached input 50k * 1 + output 10k * 20 = 0.75 USD
+	if cachedRow == nil || cachedRow.MonthlyUSD != 0.75 {
+		t.Fatalf("expected caching candidate to apply cache_pct even when selected model lacks caching, got %+v", cachedRow)
+	}
+}
+
+func TestEvaluateLargeCallsNoOverflowAndFast(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"bulk": {Provider: "bulk", InputPer1M: 1, OutputPer1M: 2},
+	})
+	start := time.Now()
+	got, err := Evaluate(pack, Request{Model: "bulk", Calls: 100_000_000, AvgIn: 1000, AvgOut: 100, CachePct: 25})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Fatalf("evaluation must be O(1) in calls, took %s", elapsed)
+	}
+	if got.Breakdown.TotalIn != 100_000_000_000 || got.Breakdown.TotalOut != 10_000_000_000 || got.Breakdown.TotalUSD != 120_000 {
+		t.Fatalf("large workload overflowed or priced incorrectly: %+v", got.Breakdown)
+	}
+}
+
+func TestEvaluateRejectsInt64Overflow(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"bulk": {Provider: "bulk", InputPer1M: 1, OutputPer1M: 2},
+	})
+	if _, err := Evaluate(pack, Request{Model: "bulk", Calls: math.MaxInt64, AvgIn: 2}); err == nil {
+		t.Fatal("expected token total overflow to be rejected")
+	}
+}
+
+func TestEvaluateVeryLargeButFiniteWorkloadDoesNotOverflowCachedAverage(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"cached": {Provider: "openai", InputPer1M: 1, OutputPer1M: 1, CachedInputPer1M: price(0.5), SupportsPromptCaching: true},
+	})
+	got, err := Evaluate(pack, Request{Model: "cached", Calls: 1, AvgIn: 100_000_000_000_000, AvgOut: 0, CachePct: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Breakdown.TotalIn != 100_000_000_000_000 || got.Breakdown.CachedUSD != 25_000_000 || got.Breakdown.UncachedUSD != 50_000_000 {
+		t.Fatalf("large finite token/cache estimate is incorrect: %+v", got.Breakdown)
+	}
+}
+
+func TestEvaluateRejectsUnknownAndInvalidRequests(t *testing.T) {
+	pack := intel.Embedded()
+	for _, req := range []Request{
+		{Model: "missing"},
+		{Model: "gpt-4o", Calls: -1},
+		{Model: "gpt-4o", CachePct: 101},
+		{Model: "gpt-4o", CachePct: math.NaN()},
+	} {
+		if _, err := Evaluate(pack, req); err == nil {
+			t.Errorf("Evaluate(%+v) expected an error", req)
+		}
+	}
+}

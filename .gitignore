@@ -14,6 +14,8 @@ coverage.*
 /bin/
 /dist/
 cli/ashline
+docs/models/ashline.wasm
+docs/models/wasm_exec.js
 
 # Python
 __pycache__/

@@ -219,6 +219,79 @@ func (a *Accumulator) Add(ev event.Event) {
 	}
 }
 
+// AddAggregate folds a synthetic workload summary of identical calls into the
+// accumulator in O(1) time (used by the WASM calculator).
+func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
+	if calls <= 0 {
+		return
+	}
+	feature := unattributedFeature
+	if ev.Feature != nil && *ev.Feature != "" {
+		feature = *ev.Feature
+	}
+	k := groupKey{feature: feature, provider: ev.Provider, model: ev.Model}
+	g, ok := a.groups[k]
+	if !ok {
+		g = &groupStats{key: k, provider: ev.Provider}
+		a.groups[k] = g
+	}
+	g.calls += calls
+
+	tokensIn := max(ev.TokensIn, 0)
+	tokensOut := max(ev.TokensOut, 0)
+	g.tokensIn += ev.TokensIn * calls
+	g.tokensOut += ev.TokensOut * calls
+	g.maxTokensIn = max(g.maxTokensIn, tokensIn)
+	if ev.TokensReasoning != nil && *ev.TokensReasoning >= 0 {
+		g.tokensReasoning += *ev.TokensReasoning * calls
+		g.tokensOutWithReasoning += tokensOut * calls
+		g.reasoningCalls += calls
+	}
+	if ev.ReasoningEffort != nil && strings.TrimSpace(*ev.ReasoningEffort) != "" {
+		if g.reasoningEffortCounts == nil {
+			g.reasoningEffortCounts = make(map[string]int64)
+		}
+		g.reasoningEffortCounts[strings.ToLower(strings.TrimSpace(*ev.ReasoningEffort))] += calls
+	}
+	if ev.UsesTools != nil && *ev.UsesTools {
+		g.usesTools = true
+	}
+	if ev.UsesStructuredOutput != nil && *ev.UsesStructuredOutput {
+		g.usesStructuredOutput = true
+	}
+
+	cached := int64(0)
+	if ev.TokensCached != nil {
+		cached = max(*ev.TokensCached, 0)
+	}
+	cached = min(cached, tokensIn)
+	g.effectiveCache += cached * calls
+	remaining := tokensIn - cached
+	cacheWrite := int64(0)
+	if ev.TokensCacheWrite != nil {
+		cacheWrite = max(*ev.TokensCacheWrite, 0)
+	}
+	cacheWrite = min(cacheWrite, remaining)
+	g.uncachedIn += (remaining - cacheWrite) * calls
+	g.effCached += cached * calls
+	g.effCacheWrite += cacheWrite * calls
+
+	if ev.OutcomeStatus != nil {
+		switch *ev.OutcomeStatus {
+		case "error":
+			g.errors += calls
+		case "timeout":
+			g.timeouts += calls
+		}
+	}
+	if ev.RetryCount != nil {
+		g.retries += *ev.RetryCount * calls
+	}
+	if ev.IsStream == nil || !*ev.IsStream {
+		g.nonStreamCalls += calls
+	}
+}
+
 // Generate evaluates all Tier 1 and Tier 2 rules over events grouped by
 // (feature, model) and returns deterministically sorted recommendations.
 func Generate(events []event.Event, pack *intel.Pack) []Recommendation {

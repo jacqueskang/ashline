@@ -2,6 +2,7 @@ package recommend
 
 import (
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -303,6 +304,29 @@ func TestSumCost_IncludesCacheWrite(t *testing.T) {
 	got := groupCost(g, spec)
 	if !almostEqual(got, 3.57) {
 		t.Fatalf("expected groupCost 3.57, got %.12f", got)
+	}
+}
+
+func TestAccumulatorAddAggregateMatchesRepeatedAdd(t *testing.T) {
+	stream := false
+	reasoning := int64(3)
+	effort := "high"
+	tools := true
+	structured := true
+	ev := event.Event{
+		Provider: "openai", Model: "gpt-4.1", TokensIn: 2000, TokensOut: 100,
+		TokensCached: int64Ptr(500), TokensCacheWrite: int64Ptr(200),
+		TokensReasoning: &reasoning, ReasoningEffort: &effort,
+		UsesTools: &tools, UsesStructuredOutput: &structured, IsStream: &stream,
+	}
+	aggregate := NewAccumulator(intel.Embedded())
+	aggregate.AddAggregate(ev, 100)
+	repeated := NewAccumulator(intel.Embedded())
+	for range 100 {
+		repeated.Add(ev)
+	}
+	if got, want := aggregate.Build(), repeated.Build(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("AddAggregate Build() = %#v, repeated Add() = %#v", got, want)
 	}
 }
 

@@ -2,10 +2,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
-const sourcePath = path.join(__dirname, '..', 'docs', 'models', 'models.js');
-const source = fs.readFileSync(sourcePath, 'utf8');
-const script = `globalThis.module = { exports: {} };\nglobalThis.process = { env: { ASHLINE_MODELS_TEST: '1' } };\n${source}\nglobalThis.__ashlineTest = { ...globalThis.module.exports, getEntries: () => modelEntries, getPack: () => pack };`;
+const root = path.join(__dirname, '..');
+const wasmPath = path.join(root, 'docs/models/ashline.wasm');
+const runtimePath = path.join(root, 'docs/models/wasm_exec.js');
+const sourcePath = path.join(root, 'docs/models/models.js');
+const packPath = path.join(root, 'docs/intel/v1/models.json');
 
 class Element {
   constructor(id = '') {
@@ -34,7 +37,7 @@ class Element {
   closest() { return null; }
 }
 
-function createHarness(model) {
+function createHarness(ashlineWasm) {
   const elements = new Map();
   const getElement = (id) => {
     if (!elements.has(id)) elements.set(id, new Element(id));
@@ -52,12 +55,11 @@ function createHarness(model) {
   };
   const history = { replaceState(_state, _title, url) { window.location.href = new URL(url, window.location.href).href; } };
   const window = {
-    location: { href: 'https://ashline.test/models/?model=openai/model&calls=10&in=100&out=10&cache=50', get pathname() { return new URL(this.href).pathname; }, get search() { return new URL(this.href).search; }, get hash() { return new URL(this.href).hash; } },
+    location: { href: 'https://ashline.test/models/?calls=10&in=100&out=10&cache=50', get pathname() { return new URL(this.href).pathname; }, get search() { return new URL(this.href).search; }, get hash() { return new URL(this.href).hash; } },
     history,
     isSecureContext: false,
     setTimeout,
   };
-  const pack = { schema_version: '1', currency: 'USD', pack_version: 'test', generated_at: '2026-12-26T00:00:00Z', models: model };
   const context = {
     console,
     document,
@@ -72,191 +74,96 @@ function createHarness(model) {
     Set,
     Map,
     String,
-    fetch: async () => ({ ok: true, json: async () => pack }),
+    fetch: async () => ({ ok: true, text: async () => JSON.stringify(context.__pack) }),
     navigator: {},
+    ashlineWasm,
   };
-  context.__testPack = pack;
-  context.fetch = async () => ({ ok: true, json: async () => context.__testPack });
-  vm.runInNewContext(script, context, { filename: sourcePath });
-  return { api: context.__ashlineTest, getElement, window, elements, context };
+  vm.runInNewContext(`globalThis.module = { exports: {} }; globalThis.process = { env: { ASHLINE_MODELS_TEST: '1' } }; ${fs.readFileSync(sourcePath, 'utf8')} globalThis.__ashlineTest = globalThis.module.exports;`, context, { filename: sourcePath });
+  return { api: context.__ashlineTest, getElement, window, context };
 }
 
-const dataset = {
-  'openai/model': {
-    provider: 'openai', input_per_1m: 10, output_per_1m: 20,
-    cached_input_per_1m: 1, supports_prompt_caching: true,
-    canonical_model: 'shared-model', supports_tool_calling: true,
-    supports_structured_outputs: true, supports_reasoning: true,
-    reasoning_effort_levels: ['low', 'high'], max_context_tokens: 200000,
-    min_cache_tokens: 1024, status: 'active', region_scope: 'global',
-    downgrade_candidates: [],
-  },
-  'together/model': {
-    provider: 'together', input_per_1m: 2, output_per_1m: 4, cached_input_per_1m: 2,
-    canonical_model: 'shared-model', supports_prompt_caching: false,
-    supports_batch: true, batch_discount_pct: 50, region_scope: 'regional',
-  },
-  'bedrock/model': {
-    provider: 'bedrock', input_per_1m: 8, output_per_1m: 18,
-    cached_input_per_1m: 3, supports_prompt_caching: true,
-    canonical_model: 'shared-model',
-  },
-  'anthropic/deprecated': {
-    provider: 'anthropic', input_per_1m: 0.1, output_per_1m: 0.2,
-    canonical_model: 'retired', status: 'deprecated',
-  },
-};
+async function loadRealWasm() {
+  if (!fs.existsSync(wasmPath) || !fs.existsSync(runtimePath)) {
+    execFileSync(path.join(root, 'scripts/build_wasm.sh'), [], { cwd: root, stdio: 'inherit' });
+  }
+  const runtimeSource = fs.readFileSync(runtimePath, 'utf8');
+  const runtimeContext = vm.createContext({
+    require,
+    fs,
+    performance: require('node:perf_hooks').performance,
+    crypto: require('node:crypto').webcrypto,
+    TextEncoder: require('node:util').TextEncoder,
+    TextDecoder: require('node:util').TextDecoder,
+    setTimeout,
+    clearTimeout,
+    console,
+  });
+  runtimeContext.WebAssembly = WebAssembly;
+  vm.runInContext(`${runtimeSource}; globalThis.go = new Go();`, runtimeContext, { filename: runtimePath });
+  const bytes = fs.readFileSync(wasmPath);
+  const { instance } = await vm.runInContext(`WebAssembly.instantiate(new Uint8Array(${JSON.stringify([...bytes])}), go.importObject)`, runtimeContext);
+  void runtimeContext.go.run(instance);
+  await new Promise((resolve, reject) => {
+    const deadline = Date.now() + 5000;
+    const wait = () => runtimeContext.ashlineWasm ? resolve() : Date.now() > deadline ? reject(new Error('WASM startup timed out')) : setTimeout(wait, 5);
+    wait();
+  });
+  return runtimeContext.ashlineWasm;
+}
 
 async function main() {
-  const harness = createHarness(dataset);
-  const { api, getElement } = harness;
-  api.initElements();
-  const cachedTraffic = api.estimateMonthlyCost(dataset['openai/model'], 100000, 20000, 0.5);
-  assert.equal(cachedTraffic, 0.95, 'caching prices apply to cached input traffic');
-  const uncachedModel = { ...dataset['together/model'], supports_prompt_caching: false };
-  const uncachedProviderCost = api.estimateMonthlyCost(uncachedModel, 100000, 20000, 0.5);
-  assert.equal(uncachedProviderCost, 0.28, 'a cached rate is only applied when the provider advertises caching support');
-  assert.equal(api.entryCanonicalId(['openai/model', dataset['openai/model']]), 'shared-model');
+  const wasm = await loadRealWasm();
+  const rawPack = fs.readFileSync(packPath, 'utf8');
+  const pack = JSON.parse(rawPack);
+  assert.equal(wasm.loadPack(rawPack).ok, true);
 
-  api.setTestData({ schema_version: '1', currency: 'USD', pack_version: 'test', models: dataset });
+  const cacheResult = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'gpt-4o', calls: 10, avg_in: 10000, avg_out: 2000, cache_pct: 50 })));
+  assert.equal(cacheResult.breakdown.total_in, 100000);
+  assert.ok(cacheResult.breakdown.total_usd > 0);
+  const comparisonResult = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/deepseek-r1-0528', calls: 10, avg_in: 10000, avg_out: 2000, cache_pct: 50 })));
+  assert.ok(comparisonResult.provider_comparison.length > 1);
+  assert.ok(!cacheResult.tier_one.concat(cacheResult.tier_two).some((rec) => ['retry_error_waste', 'cross_provider_switch'].includes(rec.rule_id)));
+
+  const large = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/deepseek-r1-0528', calls: 100000000, avg_in: 1000, avg_out: 100, cache_pct: 0 })));
+  assert.equal(large.breakdown.total_in, 100000000000);
+  assert.ok(Number.isFinite(large.breakdown.total_usd));
+  const largeCached = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'azure/gpt-4o', calls: 1, avg_in: 100000000000000, avg_out: 0, cache_pct: 50 })));
+  assert.ok(Number.isFinite(largeCached.breakdown.cached_usd));
+
+  const harness = createHarness(wasm);
+  const { api, getElement, window } = harness;
+  api.initElements();
+  harness.context.__pack = pack;
   getElement('calls').value = '10';
   getElement('avgIn').value = '10000';
   getElement('avgOut').value = '2000';
   getElement('cachePct').value = '50';
-  getElement('modelSelect').value = 'openai/model';
+  getElement('modelSelect').value = 'deepinfra/deepseek-r1-0528';
+  api.setTestData(pack, rawPack);
   api.updateCalculator();
-  const comparison = getElement('providerComparison');
-  const rows = getElement('providerComparisonRows');
-  assert.equal(comparison.hidden, false, 'shared model providers should render comparison');
-  assert.equal(rows.children.length, 3, 'comparison only includes entries sharing exact canonical id');
-  assert.ok(rows.children.some((row) => row.children[0].textContent.includes('Together AI')));
-  const together = rows.children.find((row) => row.children[0].textContent.includes('Together AI'));
-  assert.equal(together.children[1].textContent, '$0.28');
-  assert.ok(together.children[3].children.some((badge) => badge.textContent === 'No caching'));
-  assert.ok(rows.children.every((row) => !row.children[0].textContent.includes('deprecated')));
+  assert.equal(getElement('providerComparison').hidden, false, 'real Go comparison rows should render');
+  assert.ok(getElement('providerComparisonRows').children.length > 1);
+  assert.equal(getElement('totalIn').textContent, '100K tokens');
+  assert.match(window.location.href, /model=deepinfra%2Fdeepseek-r1-0528/);
 
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'cloud/current': { provider: 'bedrock', input_per_1m: 10, output_per_1m: 20, canonical_model: 'cloud-model', supports_prompt_caching: false },
-    'vertex/cloud-model': { provider: 'vertex', input_per_1m: 5, output_per_1m: 10, canonical_model: 'cloud-model', supports_prompt_caching: false },
-    'azure/cloud-model': { provider: 'azure', input_per_1m: 6, output_per_1m: 12, canonical_model: 'cloud-model', supports_prompt_caching: false },
-  } });
-  getElement('modelSelect').value = 'cloud/current';
-  api.updateCalculator();
-  assert.equal(getElement('providerComparisonRows').children.length, 3, 'cloud-hosted model variants compare by canonical id');
-  getElement('avgIn').value = '20000';
-  api.updateCalculator();
-  assert.match(getElement('providerComparisonRows').children[0].children[1].textContent, /\$/);
-  assert.match(harness.window.location.href, /in=20000/);
-  api.setTestData({ schema_version: '1', currency: 'USD', models: dataset });
-  getElement('modelSelect').value = 'openai/model';
-  api.updateCalculator();
-
-  const capabilities = getElement('modelCapabilities').children.map((badge) => badge.textContent);
-  assert.ok(capabilities.includes('Context: 200K'));
-  assert.ok(capabilities.includes('Min cache: 1,024 tok'));
-  assert.ok(capabilities.includes('Tools'));
-  assert.ok(capabilities.includes('JSON Schema'));
-  assert.ok(capabilities.includes('Reasoning: low/high'));
-  assert.ok(capabilities.includes('Region: global'));
-
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'openai/gpt-4o': { provider: 'openai', input_per_1m: 3, output_per_1m: 6, canonical_model: 'deprecated-family', status: 'deprecated' },
-    'vertex/gpt-4o': { provider: 'vertex', input_per_1m: 2, output_per_1m: 4, canonical_model: 'deprecated-family', status: 'active' },
-    'azure/gpt-4o': { provider: 'azure', input_per_1m: 2.5, output_per_1m: 5, canonical_model: 'deprecated-family', status: 'active' },
-  } });
-  getElement('modelSelect').value = 'openai/gpt-4o';
-  getElement('calls').value = '1';
-  getElement('avgIn').value = '1000';
+  getElement('modelSelect').value = 'gpt-4o-mini';
+  getElement('calls').value = '100';
+  getElement('avgIn').value = '4000';
   getElement('avgOut').value = '100';
-  getElement('cachePct').value = '0';
   api.updateCalculator();
-  assert.equal(getElement('providerComparisonRows').children.length, 2, 'deprecated provider entries are omitted from comparison');
-  assert.ok(getElement('providerComparisonRows').children.every((row) => row.children[2].textContent.includes('No baseline (deprecated)')));
-
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'source/current': { provider: 'source', input_per_1m: 10, output_per_1m: 20, supports_prompt_caching: true, cached_input_per_1m: 1, min_cache_tokens: 1024, downgrade_candidates: ['candidate/small'], supports_tool_calling: true },
-    'candidate/small': { provider: 'source', input_per_1m: 1, output_per_1m: 2, max_context_tokens: 4096, supports_tool_calling: false },
-  } });
-  getElement('modelSelect').value = 'source/current';
-  getElement('calls').value = '1';
-  getElement('avgIn').value = '512';
-  getElement('avgOut').value = '10';
-  getElement('cachePct').value = '0';
-  api.updateCalculator();
-  assert.equal(getElement('tierOne').children.length, 1, 'cache suggestions respect minimum-cache threshold');
-  assert.equal(getElement('tierTwo').children[0].textContent, 'No cheaper downgrade candidate is listed for this model.', 'candidate lacking used tools is excluded');
-
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'source/large-context': { provider: 'source', input_per_1m: 10, output_per_1m: 20, downgrade_candidates: ['candidate/small-context'] },
-    'candidate/small-context': { provider: 'source', input_per_1m: 1, output_per_1m: 2, max_context_tokens: 4096 },
-  } });
-  getElement('modelSelect').value = 'source/large-context';
-  getElement('avgIn').value = '8192';
-  api.updateCalculator();
-  assert.equal(getElement('tierTwo').children[0].textContent, 'No cheaper downgrade candidate is listed for this model.', 'candidate smaller than average input context is excluded');
-
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'openai/without-reasoning': { provider: 'openai', input_per_1m: 1, output_per_1m: 2, supports_prompt_caching: true },
-    'together/without-reasoning': { provider: 'together', input_per_1m: 1, output_per_1m: 2, supports_prompt_caching: true },
-  } });
+  assert.ok(getElement('tierOne').children.some((card) => card.children[0].children[0].textContent.includes('Migrate deprecated model')));
 
   getElement('filterCaching').checked = true;
-  getElement('filterTools').checked = false;
-  getElement('filterStructured').checked = false;
-  getElement('filterReasoning').checked = false;
   api.renderPricingTable();
-  assert.equal(getElement('pricingRows').children.length, 1, 'caching filter keeps only caching-capable entries');
-  getElement('filterCaching').checked = false;
-  getElement('filterTools').checked = true;
-  api.renderPricingTable();
-  assert.equal(getElement('pricingRows').children.length, 1, 'tool filter only includes models that declare tool support');
-  getElement('filterTools').checked = false;
-  getElement('filterReasoning').checked = true;
-  api.renderPricingTable();
-  assert.equal(getElement('pricingRows').children.length, 1, 'reasoning filter uses explicit support declarations across updated dataset');
-  getElement('filterReasoning').checked = false;
-  getElement('filterCaching').checked = false;
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'openai/unsupported-cache': { provider: 'openai', input_per_1m: 10, output_per_1m: 1, cached_input_per_1m: 0.1, supports_prompt_caching: false },
-    'together/no-cache-rate': { provider: 'together', input_per_1m: 10, output_per_1m: 1, supports_prompt_caching: false },
-  } });
-  getElement('filterTools').checked = false;
-  api.renderPricingTable();
-  assert.equal(getElement('pricingRows').children.length, 1, 'filter reset returns all matching models for the selected provider');
-  const currentCostWithoutCaching = api.estimateMonthlyCost({ ...dataset['openai/model'], supports_prompt_caching: false }, 100000, 20000, 0.5);
-  assert.equal(currentCostWithoutCaching, 1.4, 'even when a cache rate is present, unsupported caching bills at the full input rate');
-  getElement('modelSelect').value = 'openai/model';
-  getElement('calls').value = '10';
-  getElement('avgIn').value = '10000';
-  getElement('avgOut').value = '2000';
-  getElement('cachePct').value = '50';
-  api.setTestData({ schema_version: '1', currency: 'USD', models: dataset });
-  api.updateCalculator();
+  assert.ok(getElement('pricingRows').children.length > 0);
+  assert.ok(getElement('pricingRows').children.every((row) => row.children.length === 1 || pack.models[row.dataset.model]?.supports_prompt_caching === true));
 
-  assert.match(harness.window.location.href, /model=openai%2Fmodel/);
-  assert.match(harness.window.location.href, /cache=50/);
-
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'gpt-4o': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
-    'gpt-4o-2024-08-06': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
-    'gpt-4o-2024-11-20': { provider: 'openai', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o' },
-    'azure/gpt-4o': { provider: 'azure', input_per_1m: 2.5, output_per_1m: 10, canonical_model: 'gpt-4o', region_scope: 'global' },
-    'azure/eu.gpt-4o': { provider: 'azure', input_per_1m: 2.75, output_per_1m: 11, canonical_model: 'gpt-4o', region_scope: 'regional' },
-  } });
-  getElement('modelSelect').value = 'gpt-4o';
-  api.updateCalculator();
-  assert.equal(getElement('providerComparisonRows').children.length, 3, 'same-provider dated snapshots are deduplicated while distinct regions stay separate');
-
-  api.setTestData({ schema_version: '1', currency: 'USD', models: {
-    'gpt-4o-mini': { provider: 'openai', input_per_1m: 0.15, output_per_1m: 0.6, canonical_model: 'gpt-4o-mini', status: 'deprecated', deprecated_at: '2027-01-14' },
-  } });
-  getElement('modelSelect').value = 'gpt-4o-mini';
-  api.updateCalculator();
-  assert.equal(getElement('tierOne').children.length, 1, 'deprecated model renders a Tier 1 migration notice card');
-  assert.ok(getElement('tierOne').children[0].children[0].children[0].textContent.includes('Migrate deprecated model · gpt-4o-mini'));
-  assert.ok(getElement('tierOne').children[0].children[0].children[1].textContent.includes('2027-01-14'));
-
-  console.log('models calculator tests passed');
+  const deepseek = Object.keys(pack.models).find((id) => id.includes('deepseek-r1-0528') && id.startsWith('together/'));
+  if (deepseek) {
+    const response = JSON.parse(wasm.evaluate(JSON.stringify({ model: deepseek, calls: 100000, avg_in: 4000, avg_out: 1000, cache_pct: 0 })));
+    assert.ok(response.breakdown.total_usd > 0);
+  }
+  console.log('models calculator real WASM tests passed');
 }
 
 main().catch((error) => {
