@@ -44,12 +44,12 @@
 
   function money(value) {
     const safeValue = Number.isFinite(value) ? Math.max(0, value) : 0;
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: pack?.currency || 'USD', maximumFractionDigits: safeValue < 1 ? 4 : 2 }).format(safeValue);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: pack?.currency || 'USD', maximumFractionDigits: safeValue < 1 ? 4 : 2 }).format(safeValue);
   }
 
   function formatCompact(value) {
     if (!Number.isFinite(value) || value < 0) return '0';
-    return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 2 }).format(value);
+    return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(value);
   }
 
   function safeNumber(element) {
@@ -144,7 +144,7 @@
   function renderCapabilities(spec) {
     const badges = [];
     if (Number.isFinite(spec.max_context_tokens) && spec.max_context_tokens > 0) badges.push(`Context: ${formatCompact(spec.max_context_tokens)}`);
-    if (Number.isFinite(spec.min_cache_tokens) && spec.min_cache_tokens > 0) badges.push(`Min cache: ${spec.min_cache_tokens.toLocaleString()} tok`);
+    if (Number.isFinite(spec.min_cache_tokens) && spec.min_cache_tokens > 0) badges.push(`Min cache: ${spec.min_cache_tokens.toLocaleString('en-US')} tok`);
     if (spec.supports_prompt_caching === true) badges.push('Caching');
     if (spec.supports_tool_calling === true) badges.push('Tools');
     if (spec.supports_structured_outputs === true) badges.push('JSON Schema');
@@ -217,7 +217,7 @@
         diff.className = comparison.diff_usd < 0 ? 'cost-lower' : 'cost-higher';
       }
       const features = document.createElement('td');
-      const badges = [createBadge(!comparison.supports_prompt_caching ? 'No caching' : comparison.cache_below_minimum ? `Min cache ${comparison.min_cache_tokens.toLocaleString()} tok` : 'Caching', !comparison.supports_prompt_caching || comparison.cache_below_minimum ? 'badge-warning' : '')];
+      const badges = [createBadge(!comparison.supports_prompt_caching ? 'No caching' : comparison.cache_below_minimum ? `Min cache ${comparison.min_cache_tokens.toLocaleString('en-US')} tok` : 'Caching', !comparison.supports_prompt_caching || comparison.cache_below_minimum ? 'badge-warning' : '')];
       if (comparison.supports_batch) badges.push(createBadge('Batch'));
       if (comparison.region_scope) badges.push(createBadge(comparison.region_scope));
       features.append(...badges);

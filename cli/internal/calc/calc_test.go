@@ -249,3 +249,41 @@ func TestEvaluateRejectsUnknownAndInvalidRequests(t *testing.T) {
 		}
 	}
 }
+
+func TestEvaluateOmitsUnattributedScope(t *testing.T) {
+	pack := testPack(map[string]intel.ModelSpec{
+		"claude-3-5-sonnet-20241022": {
+			Provider:              "anthropic",
+			InputPer1M:            3,
+			OutputPer1M:           15,
+			CachedInputPer1M:      price(0.3),
+			SupportsPromptCaching: true,
+			SupportsBatch:         true,
+			BatchDiscountPct:      price(50),
+		},
+	})
+	got, err := Evaluate(pack, Request{
+		Model:  "claude-3-5-sonnet-20241022",
+		Calls:  100000,
+		AvgIn:  4000,
+		AvgOut: 400,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var hasBatch, hasCache bool
+	for _, rec := range append(append([]recommend.Recommendation{}, got.TierOne...), got.TierTwo...) {
+		if rec.RuleID == recommend.RuleBatchAPI {
+			hasBatch = true
+		}
+		if rec.RuleID == recommend.RulePromptCaching {
+			hasCache = true
+		}
+		if strings.Contains(rec.Title, "(unattributed)") || strings.Contains(rec.Scope, "(unattributed)") {
+			t.Fatalf("calculator recommendation leaked (unattributed) scope: %+v", rec)
+		}
+	}
+	if !hasBatch || !hasCache {
+		t.Fatalf("expected both batch and caching recommendations, got tier_one=%+v tier_two=%+v", got.TierOne, got.TierTwo)
+	}
+}

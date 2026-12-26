@@ -142,6 +142,8 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 		if rec.RuleID == recommend.RuleRetryErrorWaste || rec.RuleID == recommend.RuleCrossProviderSwitch {
 			continue
 		}
+		rec.Title = strings.ReplaceAll(rec.Title, "(unattributed) / ", "")
+		rec.Scope = strings.TrimPrefix(rec.Scope, "(unattributed) / ")
 		switch rec.Tier {
 		case 1:
 			response.TierOne = append(response.TierOne, rec)
