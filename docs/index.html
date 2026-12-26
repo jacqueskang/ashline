@@ -94,7 +94,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a class="hide-sm" href="#demo">Demo</a>
         <a href="#quickstart">Quickstart</a>
-        <a href="models/">Calculator</a>
+        <a class="nav-calc" href="models/">Calculator</a>
         <a class="hide-sm" href="#architecture">Architecture</a>
         <a class="hide-sm" href="#production">Production</a>
         <a class="hide-sm" href="https://pypi.org/project/ashline/">PyPI</a>
@@ -131,7 +131,8 @@
       </p>
 
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/jacqueskang/ashline">View on GitHub</a>
+        <a class="btn btn-primary" href="models/">Try Savings Calculator →</a>
+        <a class="btn btn-secondary" href="https://github.com/jacqueskang/ashline">View on GitHub</a>
         <a class="btn btn-secondary" href="#demo">Interactive Demo ↓</a>
       </div>
 
@@ -237,6 +238,26 @@ rag-search           56     2.85M / 74.80K      69%       $0.67     0.3%
               <span class="leg-item"><i class="leg-dot" style="background:#34d399"></i>rag-search 0.3%</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.5 Savings Calculator Spotlight -->
+    <section id="calculator" class="section reveal" aria-labelledby="calcBannerTitle">
+      <div class="calc-banner">
+        <div class="calc-banner-copy">
+          <span class="bento-kicker" style="color: var(--emerald);">Interactive Tool · Zero Install · Runs in Browser</span>
+          <h2 id="calcBannerTitle">Estimate your monthly LLM savings in 30 seconds.</h2>
+          <p>Pick your current model and monthly token volume to compare lossless upgrades, prompt caching, Batch API discounts, and lower-cost candidates — powered by Ashline's daily pricing engine.</p>
+          <div class="chip-group">
+            <span class="chip chip-allow">✓ 6 Major Providers</span>
+            <span class="chip chip-allow">✓ Caching &amp; Batch Discounts</span>
+            <span class="chip chip-allow">✓ Shareable URL</span>
+          </div>
+        </div>
+        <div class="calc-banner-cta">
+          <a class="btn btn-primary" href="models/">Open Savings Calculator →</a>
+          <span class="calc-banner-note">100% client-side · no signup</span>
         </div>
       </div>
     </section>
@@ -457,7 +478,10 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
             <div class="endpoint-pill">
               <a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">https://jacqueskang.github.io/ashline/intel/v1/models.json</a>
             </div>
-            <button class="mini-copy" type="button" data-copy-text="https://jacqueskang.github.io/ashline/intel/v1/models.json">Copy URL</button>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <button class="mini-copy" type="button" data-copy-text="https://jacqueskang.github.io/ashline/intel/v1/models.json">Copy URL</button>
+              <a href="models/" style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--emerald);">Open Savings Calculator →</a>
+            </div>
           </div>
         </article>
       </div>

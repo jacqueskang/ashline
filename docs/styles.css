@@ -164,6 +164,24 @@ header {
 }
 .nav-gh:hover { border-color: rgba(148, 163, 184, 0.42); background: rgba(255, 255, 255, 0.09); }
 
+.nav-calc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 600 !important;
+  color: #a7f3d0 !important;
+  background: rgba(52, 211, 153, 0.11);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.nav-calc:hover {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(52, 211, 153, 0.18);
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.18);
+}
+
 /* Hero */
 .hero {
   padding: 78px 0 42px;
@@ -796,11 +814,50 @@ footer {
   font-family: var(--font-mono);
 }
 
+/* Savings Calculator Spotlight Banner */
+.calc-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  border-radius: 16px;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.09) 0%, rgba(13, 19, 36, 0.88) 48%, rgba(56, 189, 248, 0.08) 100%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.32);
+}
+.calc-banner-copy { max-width: 680px; }
+.calc-banner-copy h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.calc-banner-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.calc-banner-cta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.calc-banner-note {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+
 @media (max-width: 860px) {
   .bento-card.span-7,
   .bento-card.span-5,
   .bento-card.span-4,
   .bento-card.span-12 { grid-column: span 12; }
+  .calc-banner { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
+  .calc-banner-cta { align-items: flex-start; width: 100%; }
   .footer-grid { grid-template-columns: 1fr; }
   .nav-links .hide-sm { display: none; }
   .hero { padding: 54px 0 32px; }
