@@ -299,9 +299,171 @@ func TestSumCost_IncludesCacheWrite(t *testing.T) {
 	// 0.4*3.00 + 0.4*0.30 + 0.2*3.75 + 0.1*15.00 = 1.20 + 0.12 + 0.75 + 1.50 = 3.57
 	acc := NewAccumulator(pack)
 	acc.Add(ev)
-	g := acc.groups[groupKey{feature: unattributedFeature, model: ev.Model}]
+	g := acc.groups[groupKey{feature: unattributedFeature, provider: ev.Provider, model: ev.Model}]
 	got := groupCost(g, spec)
 	if !almostEqual(got, 3.57) {
 		t.Fatalf("expected groupCost 3.57, got %.12f", got)
 	}
 }
+
+func TestUS4_OverthinkingEffortThresholdsAndFallback(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"reasoner": {
+			Provider: "openai", Tier: "reasoning", InputPer1M: 2, OutputPer1M: 8,
+			SupportsReasoning: true, ReasoningEffortLevels: []string{"low", "medium", "high"},
+		},
+	}}
+
+	build := func(n int, reasoning, output int64, effort string) []event.Event {
+		events := makeEvents(n, "intent-router", "reasoner", 100, output, 0, false, "success", 0)
+		for i := range events {
+			events[i].Provider = "openai"
+			events[i].TokensReasoning = int64Ptr(reasoning)
+			events[i].ReasoningEffort = strPtr(effort)
+		}
+		return events
+	}
+
+	positive := Generate(build(10, 100, 120, "high"), pack)
+	r, ok := findRule(positive, RuleOverthinkingEffort, "intent-router / reasoner")
+	if !ok || r.Tier != 2 || !strings.Contains(r.Detail, "high → medium") || !strings.Contains(r.Detail, "Verify accuracy") {
+		t.Fatalf("expected cautious overthinking recommendation with lower effort hint, got %+v", positive)
+	}
+
+	for _, tc := range []struct {
+		name   string
+		events []event.Event
+	}{
+		{"low reasoning share", build(10, 20, 200, "high")},
+		{"long visible output", build(10, 100, 400, "high")},
+		{"too few calls", build(9, 200, 100, "high")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, ok := findRule(Generate(tc.events, pack), RuleOverthinkingEffort, "intent-router / reasoner"); ok {
+				t.Fatal("did not expect overthinking_effort")
+			}
+		})
+	}
+
+	noReasoning := build(20, 0, 40, "")
+	for i := range noReasoning {
+		noReasoning[i].TokensReasoning = nil
+		noReasoning[i].ReasoningEffort = nil
+	}
+	if _, ok := findRule(Generate(noReasoning, pack), RuleOverthinkingEffort, "intent-router / reasoner"); ok {
+		t.Fatal("must not infer reasoning share without tokens_reasoning")
+	}
+}
+
+func TestUS4_CachingThresholdAndCandidateHardFilters(t *testing.T) {
+	cacheThreshold := int64(2048)
+	contextLimit := int64(128)
+	basePack := func(candidate intel.ModelSpec) *intel.Pack {
+		return &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+			"source": {
+				Provider: "openai", Tier: "flagship", InputPer1M: 10, OutputPer1M: 30,
+				SupportsPromptCaching: true, CachedInputPer1M: floatPtr(1),
+				MinCacheTokens: &cacheThreshold, DowngradeCandidates: []string{"target"},
+				LosslessReplacement: "target",
+			},
+			"target": candidate,
+		}}
+	}
+	target := intel.ModelSpec{Provider: "openai", Tier: "mini", InputPer1M: 1, OutputPer1M: 2}
+	short := makeEvents(10, "task", "source", 1500, 20, 0, false, "success", 0)
+	if _, ok := findRule(Generate(short, basePack(target)), RulePromptCaching, "task / source"); ok {
+		t.Fatal("short prompt below min_cache_tokens must not suggest caching")
+	}
+
+	cases := []struct {
+		name              string
+		input             int64
+		tools, structured bool
+		candidate         intel.ModelSpec
+		want              bool
+	}{
+		{"context too small", 200, false, false, intel.ModelSpec{Provider: "openai", Tier: "mini", InputPer1M: 1, OutputPer1M: 2, MaxContextTokens: &contextLimit}, false},
+		{"tools unsupported", 100, true, false, target, false},
+		{"structured output unsupported", 100, false, true, target, false},
+		{"compatible candidate", 100, false, false, target, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			events := makeEvents(10, "task", "source", tc.input, 20, 0, false, "success", 0)
+			for i := range events {
+				if tc.tools {
+					events[i].UsesTools = boolPtr(true)
+				}
+				if tc.structured {
+					events[i].UsesStructuredOutput = boolPtr(true)
+				}
+			}
+			_, ok := findRule(Generate(events, basePack(tc.candidate)), RuleDowngradeCandidate, "task / source")
+			if ok != tc.want {
+				t.Fatalf("recommendation present=%v, want %v", ok, tc.want)
+			}
+		})
+	}
+}
+
+func TestUS4_LosslessUpgradeRejectsIncompatibleCandidate(t *testing.T) {
+	contextLimit := int64(128)
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"source": {Provider: "openai", Tier: "mid", InputPer1M: 10, OutputPer1M: 20, LosslessReplacement: "target"},
+		"target": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2, MaxContextTokens: &contextLimit},
+	}}
+	events := makeEvents(1, "task", "source", 129, 10, 0, false, "success", 0)
+	if _, ok := findRule(Generate(events, pack), RuleLosslessUpgrade, "task / source"); ok {
+		t.Fatal("lossless upgrade must exclude a candidate below observed max input")
+	}
+}
+
+func TestUS4_DeprecatedModelTierOne(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"old-model": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2, Status: "deprecated", DeprecatedAt: "2026-01-01"},
+		"new-model": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2},
+	}}
+	recs := Generate(makeEvents(20, "task", "old-model", 100, 20, 0, false, "success", 0), pack)
+	r, ok := findRule(recs, RuleDeprecatedModel, "task / old-model")
+	if !ok || r.Tier != 1 || !strings.Contains(r.Detail, "supported replacement model") || !strings.Contains(r.Detail, "2026-01-01") {
+		t.Fatalf("expected Tier 1 deprecation reminder, got %+v", recs)
+	}
+}
+
+func TestUS4_DeprecatedWithReplacementUsesUpgradeRule(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"old-model": {Provider: "openai", Tier: "mid", InputPer1M: 10, OutputPer1M: 20, Status: "deprecated", LosslessReplacement: "new-model"},
+		"new-model": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2},
+	}}
+	recs := Generate(makeEvents(1, "task", "old-model", 1_000_000, 100_000, 0, false, "success", 0), pack)
+	if _, ok := findRule(recs, RuleLosslessUpgrade, "task / old-model"); !ok {
+		t.Fatalf("expected lossless replacement recommendation, got %+v", recs)
+	}
+	if _, ok := findRule(recs, RuleDeprecatedModel, "task / old-model"); ok {
+		t.Fatalf("deprecation should not duplicate its preferred lossless replacement: %+v", recs)
+	}
+}
+
+func TestUS4_ProviderSpecificRecommendationGrouping(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"openai/shared": {Provider: "openai", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20, DowngradeCandidates: []string{"openai/cheap"}},
+		"openai/cheap":  {Provider: "openai", Tier: "mini", InputPer1M: 1, OutputPer1M: 2},
+		"azure_openai/shared": {Provider: "azure_openai", Tier: "flagship", InputPer1M: 10, OutputPer1M: 20,
+			DowngradeCandidates: []string{"azure_openai/cheap"}},
+		"azure_openai/cheap": {Provider: "azure_openai", Tier: "mini", InputPer1M: 1, OutputPer1M: 2},
+	}}
+	events := makeEvents(10, "task", "shared", 1000, 100, 0, false, "success", 0)
+	for i := range events {
+		if i%2 == 0 {
+			events[i].Provider = "openai"
+		} else {
+			events[i].Provider = "azure_openai"
+		}
+	}
+	recs := Generate(events, pack)
+	if len(recs) != 0 {
+		t.Fatalf("events across providers should not combine into one threshold-reaching group: %+v", recs)
+	}
+}
+
+func floatPtr(v float64) *float64 { return &v }

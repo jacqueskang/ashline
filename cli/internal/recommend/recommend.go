@@ -6,6 +6,7 @@ package recommend
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/jacqueskang/ashline/cli/internal/event"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
@@ -19,6 +20,8 @@ const (
 	RuleRetryErrorWaste    = "retry_error_waste"
 	RuleBatchAPI           = "batch_api"
 	RuleDowngradeCandidate = "downgrade_candidate"
+	RuleOverthinkingEffort = "overthinking_effort"
+	RuleDeprecatedModel    = "deprecated_model"
 
 	// Rule thresholds.
 	cachingMinCalls        = 10
@@ -30,12 +33,17 @@ const (
 	retryWasteMinFailRate   = 0.05
 	retryWasteMinRetryCount = 5
 
-	batchMinCalls      = 50
-	batchMinNonStream  = 0.90
-	batchMinCostUSD    = 0.10
-	downgradeMinCalls  = 10
-	downgradeMaxAvgOut = 300.0
-	downgradeMinSave   = 0.30
+	batchMinCalls                = 50
+	batchMinNonStream            = 0.90
+	batchMinCostUSD              = 0.10
+	downgradeMinCalls            = 10
+	downgradeMaxAvgOut           = 300.0
+	downgradeMinSave             = 0.30
+	overthinkingMinCalls         = 10
+	overthinkingMaxVisibleOut    = 150.0
+	overthinkingMinShare         = 0.50
+	overthinkingFallbackMinCalls = 20
+	overthinkingFallbackMaxOut   = 80.0
 )
 
 // Recommendation represents a single deterministic optimization suggestion.
@@ -50,23 +58,31 @@ type Recommendation struct {
 }
 
 type groupKey struct {
-	feature string
-	model   string
+	feature  string
+	provider string
+	model    string
 }
 
 type groupStats struct {
-	key            groupKey
-	calls          int64
-	tokensIn       int64
-	tokensOut      int64
-	effectiveCache int64
-	uncachedIn     int64
-	effCached      int64
-	effCacheWrite  int64
-	errors         int64
-	timeouts       int64
-	retries        int64
-	nonStreamCalls int64
+	key                   groupKey
+	provider              string
+	calls                 int64
+	tokensIn              int64
+	tokensOut             int64
+	effectiveCache        int64
+	uncachedIn            int64
+	effCached             int64
+	effCacheWrite         int64
+	errors                int64
+	timeouts              int64
+	retries               int64
+	nonStreamCalls        int64
+	tokensReasoning       int64
+	reasoningCalls        int64
+	reasoningEffortCounts map[string]int64
+	maxTokensIn           int64
+	usesTools             bool
+	usesStructuredOutput  bool
 }
 
 // Accumulator incrementally collects per-(feature, model) statistics in O(groups)
@@ -93,10 +109,10 @@ func (a *Accumulator) Add(ev event.Event) {
 	if ev.Feature != nil && *ev.Feature != "" {
 		feature = *ev.Feature
 	}
-	k := groupKey{feature: feature, model: ev.Model}
+	k := groupKey{feature: feature, provider: ev.Provider, model: ev.Model}
 	g, ok := a.groups[k]
 	if !ok {
-		g = &groupStats{key: k}
+		g = &groupStats{key: k, provider: ev.Provider}
 		a.groups[k] = g
 	}
 	g.calls++
@@ -111,6 +127,25 @@ func (a *Accumulator) Add(ev event.Event) {
 	}
 	g.tokensIn += ev.TokensIn
 	g.tokensOut += ev.TokensOut
+	if tokensIn > g.maxTokensIn {
+		g.maxTokensIn = tokensIn
+	}
+	if ev.TokensReasoning != nil && *ev.TokensReasoning >= 0 {
+		g.tokensReasoning += *ev.TokensReasoning
+		g.reasoningCalls++
+	}
+	if ev.ReasoningEffort != nil && strings.TrimSpace(*ev.ReasoningEffort) != "" {
+		if g.reasoningEffortCounts == nil {
+			g.reasoningEffortCounts = make(map[string]int64)
+		}
+		g.reasoningEffortCounts[strings.ToLower(strings.TrimSpace(*ev.ReasoningEffort))]++
+	}
+	if ev.UsesTools != nil && *ev.UsesTools {
+		g.usesTools = true
+	}
+	if ev.UsesStructuredOutput != nil && *ev.UsesStructuredOutput {
+		g.usesStructuredOutput = true
+	}
 
 	var cached int64
 	if ev.TokensCached != nil {
@@ -196,16 +231,36 @@ func (a *Accumulator) Build() []Recommendation {
 			})
 		}
 
-		canonicalID, spec, ok := pack.LookupCanonical(g.key.model)
+		canonicalID, spec, ok := pack.LookupByProvider(g.provider, g.key.model)
 		if !ok {
 			continue
 		}
 
 		currentCost := groupCost(g, spec)
 
+		// Rule: Tier 1 deprecated_model. When a lossless replacement exists,
+		// the lossless-upgrade rule below is the actionable migration prompt.
+		if spec.Status == "deprecated" && g.calls >= downgradeMinCalls && spec.LosslessReplacement == "" {
+			destination := spec.LosslessReplacement
+			if destination == "" {
+				destination = "a supported replacement model"
+			}
+			when := ""
+			if spec.DeprecatedAt != "" {
+				when = " (deprecated at " + spec.DeprecatedAt + ")"
+			}
+			recs = append(recs, Recommendation{
+				Tier:   1,
+				RuleID: RuleDeprecatedModel,
+				Scope:  scope,
+				Title:  fmt.Sprintf("Migrate deprecated model %s", g.key.model),
+				Detail: fmt.Sprintf("%s is marked deprecated%s. Migrate to %s and verify behavior before the provider removes access.", g.key.model, when, destination),
+			})
+		}
+
 		// Rule: Tier 1 lossless_upgrade.
 		if spec.LosslessReplacement != "" && canonicalID != spec.LosslessReplacement {
-			if replSpec, replOK := pack.Lookup(spec.LosslessReplacement); replOK {
+			if replSpec, replID, replOK := lookupCandidate(pack, spec.LosslessReplacement, spec.Provider); replOK && candidateCompatible(g, replSpec) {
 				replCost := groupCost(g, replSpec)
 				savings := currentCost - replCost
 				if savings > 1e-9 && currentCost > 0 {
@@ -217,7 +272,7 @@ func (a *Accumulator) Build() []Recommendation {
 						Title:  fmt.Sprintf("Switch %s → %s (lossless upgrade)", g.key.model, spec.LosslessReplacement),
 						Detail: fmt.Sprintf(
 							"%d calls on %s cost %s vs %s on %s, saving %s (%.1f%%) with same-provider upgrade parity.",
-							g.calls, g.key.model, fmtUSD(currentCost), fmtUSD(replCost), spec.LosslessReplacement, fmtUSD(savings), pct,
+							g.calls, g.key.model, fmtUSD(currentCost), fmtUSD(replCost), replID, fmtUSD(savings), pct,
 						),
 						EstSavingsUSD: ptrFloat(savings),
 						EstSavingsPct: ptrFloat(pct),
@@ -233,7 +288,8 @@ func (a *Accumulator) Build() []Recommendation {
 			if g.tokensIn > 0 {
 				hitRate = float64(g.effectiveCache) / float64(g.tokensIn)
 			}
-			if g.calls >= cachingMinCalls && avgIn >= cachingMinAvgTokensIn && hitRate < cachingMaxHitRate {
+			minCacheMet := spec.MinCacheTokens == nil || avgIn >= float64(*spec.MinCacheTokens)
+			if g.calls >= cachingMinCalls && avgIn >= cachingMinAvgTokensIn && minCacheMet && hitRate < cachingMaxHitRate {
 				targetCached := cachingConservativePct * float64(g.tokensIn)
 				shiftTokens := targetCached - float64(g.effectiveCache)
 				if shiftTokens > 0 {
@@ -285,19 +341,21 @@ func (a *Accumulator) Build() []Recommendation {
 		if (spec.Tier == "flagship" || spec.Tier == "mid") && len(spec.DowngradeCandidates) > 0 {
 			avgOut := float64(g.tokensOut) / float64(g.calls)
 			if g.calls >= downgradeMinCalls && avgOut <= downgradeMaxAvgOut && currentCost > 0 {
+				fallbackProfile := g.reasoningCalls == 0 && g.calls >= overthinkingFallbackMinCalls &&
+					avgOut <= overthinkingFallbackMaxOut && (spec.Tier == "reasoning" || spec.Tier == "flagship")
 				var (
 					bestCand string
 					bestCost float64
 					found    bool
 				)
 				for _, cand := range spec.DowngradeCandidates {
-					candSpec, candOK := pack.Lookup(cand)
-					if !candOK {
+					candSpec, candID, candOK := lookupCandidate(pack, cand, spec.Provider)
+					if !candOK || !candidateCompatible(g, candSpec) {
 						continue
 					}
 					c := groupCost(g, candSpec)
-					if !found || c < bestCost || (c == bestCost && cand < bestCand) {
-						bestCand = cand
+					if !found || c < bestCost || (c == bestCost && candID < bestCand) {
+						bestCand = candID
 						bestCost = c
 						found = true
 					}
@@ -319,8 +377,39 @@ func (a *Accumulator) Build() []Recommendation {
 							EstSavingsUSD: ptrFloat(savings),
 							EstSavingsPct: ptrFloat(pct),
 						})
+						if fallbackProfile {
+							recs[len(recs)-1].Detail += " Short output profile; good candidate to evaluate a lower tier or lower reasoning effort. Verify accuracy on edge cases."
+						}
 					}
 				}
+			}
+		}
+
+		if spec.SupportsReasoning && len(spec.ReasoningEffortLevels) >= 2 && g.calls >= overthinkingMinCalls && g.reasoningCalls > 0 {
+			avgReasoning := float64(g.tokensReasoning) / float64(g.reasoningCalls)
+			avgVisibleOut := float64(g.tokensOut-g.tokensReasoning) / float64(g.reasoningCalls)
+			if avgVisibleOut < 0 {
+				avgVisibleOut = 0
+			}
+			shareDenominator := g.tokensOut
+			if shareDenominator <= 0 {
+				shareDenominator = g.tokensReasoning
+			}
+			reasoningShare := 0.0
+			if shareDenominator > 0 {
+				reasoningShare = float64(g.tokensReasoning) / float64(shareDenominator)
+			}
+			if avgVisibleOut <= overthinkingMaxVisibleOut && reasoningShare >= overthinkingMinShare {
+				effortSummary := summarizeEfforts(g.reasoningEffortCounts)
+				suggestion := lowerEffortSuggestion(spec.ReasoningEffortLevels, g.reasoningEffortCounts)
+				recs = append(recs, Recommendation{
+					Tier:   2,
+					RuleID: RuleOverthinkingEffort,
+					Scope:  scope,
+					Title:  fmt.Sprintf("Evaluate lower reasoning effort for %s", scope),
+					Detail: fmt.Sprintf("%s averages %.0f reasoning tokens for ~%.0f visible output tokens (%.0f%% reasoning overhead; effort observed: %s). %s Verify accuracy on edge cases before changing production settings.",
+						g.key.feature, avgReasoning, avgVisibleOut, reasoningShare*100, effortSummary, suggestion),
+				})
 			}
 		}
 	}
@@ -354,6 +443,78 @@ func groupCost(g *groupStats, spec intel.ModelSpec) float64 {
 		g.effCached,
 		g.effCacheWrite,
 	)
+}
+
+func lookupCandidate(pack *intel.Pack, modelID, provider string) (intel.ModelSpec, string, bool) {
+	if canonicalID, spec, ok := pack.LookupByProvider(provider, modelID); ok {
+		return spec, canonicalID, true
+	}
+	if canonicalID, spec, ok := pack.LookupCanonical(modelID); ok {
+		return spec, canonicalID, true
+	}
+	return intel.ModelSpec{}, "", false
+}
+
+func candidateCompatible(g *groupStats, candidate intel.ModelSpec) bool {
+	if candidate.MaxContextTokens != nil && g.maxTokensIn > *candidate.MaxContextTokens {
+		return false
+	}
+	if g.usesTools && !candidate.SupportsToolCalling {
+		return false
+	}
+	if g.usesStructuredOutput && !candidate.SupportsStructuredOutputs {
+		return false
+	}
+	return true
+}
+
+func summarizeEfforts(counts map[string]int64) string {
+	if len(counts) == 0 {
+		return "not reported"
+	}
+	levels := make([]string, 0, len(counts))
+	for level := range counts {
+		levels = append(levels, level)
+	}
+	sort.Strings(levels)
+	parts := make([]string, 0, len(levels))
+	for _, level := range levels {
+		parts = append(parts, fmt.Sprintf("%s (%d)", level, counts[level]))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func lowerEffortSuggestion(levels []string, observed map[string]int64) string {
+	standardOrder := map[string]int{"none": 0, "minimal": 1, "low": 2, "medium": 3, "high": 4, "xhigh": 5}
+	observedLevels := make([]string, 0, len(observed))
+	for level := range observed {
+		observedLevels = append(observedLevels, level)
+	}
+	sort.Strings(observedLevels)
+	for _, used := range observedLevels {
+		index := -1
+		for i, level := range levels {
+			if strings.EqualFold(level, used) {
+				index = i
+				break
+			}
+		}
+		if index > 0 {
+			return fmt.Sprintf("Try lowering reasoning_effort on the same model (e.g. %s → %s) before switching models.", levels[index], levels[index-1])
+		}
+		if order, known := standardOrder[used]; known {
+			lower := ""
+			for _, level := range levels {
+				if candidateOrder, isStandard := standardOrder[strings.ToLower(level)]; isStandard && candidateOrder < order && (lower == "" || candidateOrder > standardOrder[strings.ToLower(lower)]) {
+					lower = level
+				}
+			}
+			if lower != "" {
+				return fmt.Sprintf("Try lowering reasoning_effort on the same model (e.g. %s → %s) before switching models.", used, lower)
+			}
+		}
+	}
+	return "Try lowering reasoning_effort on the same model before switching models."
 }
 
 func ptrFloat(v float64) *float64 {

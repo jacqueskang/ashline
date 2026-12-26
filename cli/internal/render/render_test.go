@@ -85,7 +85,6 @@ func TestWriteTable_MatchesDXSpec(t *testing.T) {
 		"Unpriced models: mystery-model",
 		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
 		"Recommendations",
-		"No optimization opportunities detected in this dataset.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("table output missing %q\n---\n%s", want, out)
