@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T19:03:15Z",
+  "generated_at": "2026-12-26T19:12:05Z",
   "currency": "USD",
   "models": {
     "azure/claude-haiku-4-5": {
@@ -1226,6 +1226,25 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": false
     },
+    "deepinfra/claude-haiku-4-5": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "canonical_model": "claude-haiku-4-5",
+      "supports_reasoning": true,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "best_for_tags": [
+        "classification",
+        "extraction",
+        "general"
+      ]
+    },
     "deepinfra/deepseek-r1-0528": {
       "provider": "deepinfra",
       "tier": "reasoning",
@@ -1264,6 +1283,60 @@
       "best_for_tags": [
         "coding",
         "general"
+      ]
+    },
+    "deepinfra/gemini-2.5-flash": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "canonical_model": "gemini-2.5-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "general",
+        "extraction",
+        "long_context"
+      ]
+    },
+    "deepinfra/gemini-2.5-pro": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.0,
+      "canonical_model": "gemini-2.5-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "reasoning",
+        "long_context",
+        "multimodal"
+      ]
+    },
+    "deepinfra/llama-3.3-70b-instruct": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.23,
+      "output_per_1m": 0.4,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "general",
+        "extraction"
       ]
     },
     "deepseek-flash": {
@@ -3707,6 +3780,50 @@
         "reasoning",
         "coding",
         "general"
+      ]
+    },
+    "openrouter/gpt-5-mini": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 2.0,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5-mini",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "best_for_tags": [
+        "coding",
+        "extraction",
+        "general"
+      ]
+    },
+    "openrouter/gpt-5-nano": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.05,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.01,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5-nano",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ],
+      "status": "deprecated",
+      "best_for_tags": [
+        "classification",
+        "extraction"
       ]
     },
     "openrouter/llama-3.3-70b-instruct": {
