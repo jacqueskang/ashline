@@ -104,15 +104,19 @@ def _make_sync_wrapper(
 ) -> Callable[..., Any]:
     @functools.wraps(original)
     def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-        prepared = _prepare_call(
-            self,
-            args,
-            kwargs,
-            provider_name=provider_name,
-            is_stream_fn=is_stream_fn,
-            request_model_fn=request_model_fn,
-            config_resolver=config_resolver,
-        )
+        try:
+            prepared = _prepare_call(
+                self,
+                args,
+                kwargs,
+                provider_name=provider_name,
+                is_stream_fn=is_stream_fn,
+                request_model_fn=request_model_fn,
+                config_resolver=config_resolver,
+            )
+        except Exception:
+            logger.debug("ashline: failed to prepare instrumented sync call", exc_info=True)
+            prepared = None
         if prepared is None:
             return original(self, *args, **kwargs)
         cfg, is_stream, req_model = prepared
@@ -158,15 +162,19 @@ def _make_async_wrapper(
 ) -> Callable[..., Any]:
     @functools.wraps(original)
     async def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
-        prepared = _prepare_call(
-            self,
-            args,
-            kwargs,
-            provider_name=provider_name,
-            is_stream_fn=is_stream_fn,
-            request_model_fn=request_model_fn,
-            config_resolver=config_resolver,
-        )
+        try:
+            prepared = _prepare_call(
+                self,
+                args,
+                kwargs,
+                provider_name=provider_name,
+                is_stream_fn=is_stream_fn,
+                request_model_fn=request_model_fn,
+                config_resolver=config_resolver,
+            )
+        except Exception:
+            logger.debug("ashline: failed to prepare instrumented async call", exc_info=True)
+            prepared = None
         if prepared is None:
             return await original(self, *args, **kwargs)
         cfg, is_stream, req_model = prepared

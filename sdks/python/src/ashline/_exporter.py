@@ -11,7 +11,7 @@ import threading
 from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 DEFAULT_EXPORTER = "file"
 DEFAULT_LOG_DIR = ".ashline"
@@ -19,9 +19,14 @@ DEFAULT_FILE_STEM = "events"
 DEFAULT_FILE_SUFFIX = ".jsonl"
 DEFAULT_LOG_PATH = f"{DEFAULT_LOG_DIR}/{DEFAULT_FILE_STEM}{DEFAULT_FILE_SUFFIX}"
 
+
+class _EmitProtocol(Protocol):
+    def emit(self, event: dict[str, Any]) -> Any: ...
+
+
 EventCallback = Callable[[dict[str, Any]], Any]
 ExporterName = Literal["file", "stdout", "stderr", "otel"]
-ExporterArg = ExporterName | EventCallback | None
+ExporterArg = ExporterName | EventCallback | _EmitProtocol | None
 
 logger = logging.getLogger("ashline")
 
@@ -31,6 +36,8 @@ _STREAM_LOCKS: dict[str, threading.Lock] = {
 }
 _PATH_LOCKS_GUARD = threading.Lock()
 _PATH_LOCKS: dict[str, threading.Lock] = {}
+_PRUNE_STATE_LOCK = threading.Lock()
+_LAST_PRUNED_DAY: dict[tuple[str, str, str], date] = {}
 
 
 def _utc_today() -> date:
@@ -163,8 +170,8 @@ class _DailyFileExporter(_BaseExporter):
         self._stem = stem
         self._suffix = suffix
         self._retention_days = retention_days
-        self._last_pruned_day: date | None = None
-        self._prune_lock = threading.Lock()
+        self._dir_lock = _get_path_lock(directory)
+        self._prune_key = (os.path.abspath(os.fspath(directory)), stem, suffix)
         self._name_re = re.compile(
             rf"^{re.escape(stem)}-(\d{{4}}-\d{{2}}-\d{{2}}){re.escape(suffix)}$"
         )
@@ -201,16 +208,19 @@ class _DailyFileExporter(_BaseExporter):
         today = _utc_today()
         target = self._target_for_day(today)
         payload = _serialize_event(event).encode("utf-8")
-        with _get_path_lock(target):
+        with self._dir_lock:
             self._directory.mkdir(parents=True, exist_ok=True)
             with open(target, "ab") as fh:
                 fh.write(payload)
 
-        if self._retention_days is not None and self._last_pruned_day != today:
-            with self._prune_lock:
-                if self._last_pruned_day != today:
-                    self._last_pruned_day = today
-                    self._prune_expired(today)
+        if self._retention_days is not None:
+            should_prune = False
+            with _PRUNE_STATE_LOCK:
+                if _LAST_PRUNED_DAY.get(self._prune_key) != today:
+                    _LAST_PRUNED_DAY[self._prune_key] = today
+                    should_prune = True
+            if should_prune:
+                self._prune_expired(today)
 
 
 def build_exporter(

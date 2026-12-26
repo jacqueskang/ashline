@@ -159,7 +159,7 @@ class PluggableExporterTests(SDKTestCase):
             model="gpt-4.1-mini",
             tokens_in=10,
             tokens_out=2,
-            exporter=sink,  # type: ignore[arg-type]
+            exporter=sink,
         )
         self.assertEqual(len(sink.events), 1)
         assert_valid_event(self, sink.events[0])

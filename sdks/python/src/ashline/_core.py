@@ -225,7 +225,11 @@ def invoke_sync(
         _in_flight.reset(token)
 
     if is_stream and wrap_stream is not None:
-        return wrap_stream(response, ctx, start_ns, request_model)
+        try:
+            return wrap_stream(response, ctx, start_ns, request_model)
+        except Exception:
+            logger.debug("ashline: failed to wrap sync stream", exc_info=True)
+            return response
 
     _emit_response_usage(
         config,
@@ -289,7 +293,11 @@ async def invoke_async(
         _in_flight.reset(token)
 
     if is_stream and wrap_stream is not None:
-        return wrap_stream(response, ctx, start_ns, request_model)
+        try:
+            return wrap_stream(response, ctx, start_ns, request_model)
+        except Exception:
+            logger.debug("ashline: failed to wrap async stream", exc_info=True)
+            return response
 
     _emit_response_usage(
         config,

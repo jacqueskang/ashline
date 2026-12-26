@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import ashline
-from _helpers import SDKTestCase, assert_valid_event, read_jsonl
+from _helpers import FakeAsyncStream, FakeSyncStream, SDKTestCase, assert_valid_event, read_jsonl
 
 
 class _MinCompletions:
@@ -321,6 +321,7 @@ class AshlineCoreTests(SDKTestCase):
         self.assertFalse(hasattr(wrapped_ant, "copy"))
 
         raw = _MinOpenAI()
+        raw.beta = SimpleNamespace(chat=SimpleNamespace(completions=_MinCompletions(raw._handler)))
         raw.responses = _MinCompletions(
             lambda *a, **kw: SimpleNamespace(
                 model="gpt-4.1-mini",
@@ -335,6 +336,7 @@ class AshlineCoreTests(SDKTestCase):
 
         opt_client.chat.completions.create(model="gpt-4.1-mini", messages=[])
         copy_client.chat.completions.parse(model="gpt-4.1-mini", messages=[])
+        client.beta.chat.completions.parse(model="gpt-4.1-mini", messages=[])
         client.responses.parse(model="gpt-4.1-mini", input="hi")
 
         async def _async_chat_resp(*args, **kwargs):
@@ -348,20 +350,77 @@ class AshlineCoreTests(SDKTestCase):
 
         raw_async = sys.modules["openai"].AsyncOpenAI()
         raw_async.chat = SimpleNamespace(completions=_MinCompletions(_async_chat_resp))
+        raw_async.beta = SimpleNamespace(
+            chat=SimpleNamespace(completions=_MinCompletions(_async_chat_resp))
+        )
         raw_async.responses = _MinCompletions(_async_resp_resp)
         async_client = ashline.wrap(raw_async, app_id="derived-app", log_path=self.log_path)
 
         async def _run_async() -> None:
             await async_client.chat.completions.parse(model="gpt-4.1-mini", messages=[])
+            await async_client.beta.chat.completions.parse(model="gpt-4.1-mini", messages=[])
             await async_client.responses.parse(model="gpt-4.1-mini", input="hi")
 
         asyncio.run(_run_async())
 
         events = read_jsonl(self.log_path)
-        self.assertEqual(len(events), 5)
+        self.assertEqual(len(events), 7)
         for ev in events:
             assert_valid_event(self, ev)
             self.assertEqual(ev["app_id"], "derived-app")
+
+    def test_record_prunes_at_most_once_per_utc_day(self) -> None:
+        log_dir = Path(self._tmpdir.name) / "daily_prune"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        os.environ["ASHLINE_LOG_PATH"] = str(log_dir)
+        os.environ["ASHLINE_RETENTION_DAYS"] = "7"
+        with mock.patch("ashline._exporter._DailyFileExporter._prune_expired") as prune_mock:
+            ashline.record(provider="openai", model="gpt-4.1-mini", tokens_in=10, tokens_out=2)
+            ashline.record(provider="openai", model="gpt-4.1-mini", tokens_in=10, tokens_out=2)
+            ashline.record(provider="openai", model="gpt-4.1-mini", tokens_in=10, tokens_out=2)
+        self.assertEqual(prune_mock.call_count, 1)
+
+    def test_stream_early_close_and_async_cancel(self) -> None:
+        usage_chunk = SimpleNamespace(
+            model="gpt-4.1-mini",
+            choices=[],
+            usage=SimpleNamespace(
+                prompt_tokens=30, completion_tokens=10, prompt_tokens_details=None
+            ),
+        )
+        sync_client = ashline.wrap(
+            _MinOpenAI(lambda *a, **kw: FakeSyncStream([usage_chunk, usage_chunk])),
+            log_path=self.log_path,
+        )
+        sync_stream = sync_client.chat.completions.create(
+            model="gpt-4.1-mini", stream=True, messages=[]
+        )
+        next(sync_stream)
+        sync_stream.close()
+
+        async def _cancel_handler(*args, **kwargs):
+            return FakeAsyncStream([usage_chunk], error_after=(0, asyncio.CancelledError("stop")))
+
+        async_raw = sys.modules["openai"].AsyncOpenAI()
+        async_raw.chat = SimpleNamespace(completions=_MinCompletions(_cancel_handler))
+        async_raw.responses = _MinCompletions(_cancel_handler)
+        async_client = ashline.wrap(async_raw, log_path=self.log_path)
+
+        async def _run_cancel() -> None:
+            stream = await async_client.chat.completions.create(
+                model="gpt-4.1-mini", stream=True, messages=[]
+            )
+            with self.assertRaises(asyncio.CancelledError):
+                async for _ in stream:
+                    pass
+            await stream.aclose()
+
+        asyncio.run(_run_cancel())
+
+        events = read_jsonl(self.log_path)
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["outcome_status"], "success")
+        self.assertEqual(events[1]["outcome_status"], "cancelled")
 
     def test_record_manual_event_and_context_precedence(self) -> None:
         with ashline.context(

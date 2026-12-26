@@ -293,10 +293,32 @@ class _ChatProxy:
         return getattr(self._ashline_chat, name)
 
 
+class _BetaProxy:
+    def __init__(self, beta: Any, config: _WrapConfig, is_async: bool) -> None:
+        self._ashline_beta = beta
+        self._ashline_config = config
+        self._ashline_is_async = is_async
+        self._ashline_chat_proxy: _ChatProxy | None = None
+
+    @property
+    def chat(self) -> _ChatProxy:
+        if self._ashline_chat_proxy is None:
+            self._ashline_chat_proxy = _ChatProxy(
+                self._ashline_beta.chat,
+                self._ashline_config,
+                self._ashline_is_async,
+            )
+        return self._ashline_chat_proxy
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ashline_beta, name)
+
+
 class _OpenAIClientProxy(_BaseClientProxy):
     def __init__(self, client: Any, config: _WrapConfig, is_async: bool) -> None:
         super().__init__(client, config, is_async)
         self._ashline_chat_proxy: _ChatProxy | None = None
+        self._ashline_beta_proxy: _BetaProxy | None = None
         self._ashline_responses_proxy: Any = None
 
     @property
@@ -308,6 +330,16 @@ class _OpenAIClientProxy(_BaseClientProxy):
                 self._ashline_is_async,
             )
         return self._ashline_chat_proxy
+
+    @property
+    def beta(self) -> _BetaProxy:
+        if self._ashline_beta_proxy is None:
+            self._ashline_beta_proxy = _BetaProxy(
+                self._ashline_client.beta,
+                self._ashline_config,
+                self._ashline_is_async,
+            )
+        return self._ashline_beta_proxy
 
     @property
     def responses(self) -> Any:
