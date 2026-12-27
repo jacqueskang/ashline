@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-27",
-  "generated_at": "2026-12-27T15:33:59Z",
+  "generated_at": "2026-12-27T15:46:25Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -2234,6 +2234,20 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": false
     },
+    "deepinfra/claude-fable-5": {
+      "provider": "deepinfra",
+      "tier": "reasoning",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "canonical_model": "claude-fable-5",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
     "deepinfra/claude-haiku-4-5": {
       "provider": "deepinfra",
       "tier": "mini",
@@ -2251,6 +2265,76 @@
         "classification",
         "extraction",
         "general"
+      ]
+    },
+    "deepinfra/claude-opus-4-7": {
+      "provider": "deepinfra",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "canonical_model": "claude-opus-4-7",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "deepinfra/claude-opus-4-8": {
+      "provider": "deepinfra",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "canonical_model": "claude-opus-4-8",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "deepinfra/claude-opus-5": {
+      "provider": "deepinfra",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "canonical_model": "claude-opus-5",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "deepinfra/claude-sonnet-4-6": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "canonical_model": "claude-sonnet-4-6",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "deepinfra/claude-sonnet-5": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "canonical_model": "claude-sonnet-5",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
       ]
     },
     "deepinfra/deepseek-r1-0528": {
@@ -2293,6 +2377,39 @@
         "general"
       ]
     },
+    "deepinfra/deepseek-v4-flash": {
+      "provider": "deepinfra",
+      "tier": "nano",
+      "input_per_1m": 0.09,
+      "output_per_1m": 0.18,
+      "cached_input_per_1m": 0.018,
+      "cache_write_per_1m": 0.1125,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/deepseek-v4-pro": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 1.3,
+      "output_per_1m": 2.6,
+      "cached_input_per_1m": 0.1,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
     "deepinfra/gemini-2.5-flash": {
       "provider": "deepinfra",
       "tier": "mini",
@@ -2329,6 +2446,113 @@
         "reasoning",
         "long_context",
         "multimodal"
+      ]
+    },
+    "deepinfra/gemini-3.1-flash-lite": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 1.5,
+      "canonical_model": "gemini-3.1-flash-lite",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/gemini-3.5-flash": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 9.0,
+      "canonical_model": "gemini-3.5-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/gemini-3.7-flash": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 0.75,
+      "output_per_1m": 3.75,
+      "canonical_model": "gemini-3.7-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/kimi-k2.6": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.75,
+      "output_per_1m": 3.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.6",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/kimi-k2.7-code": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.68,
+      "output_per_1m": 3.4,
+      "cached_input_per_1m": 0.136,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.7-code",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/kimi-k3": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 2.85,
+      "output_per_1m": 14.25,
+      "cached_input_per_1m": 0.285,
+      "cache_write_per_1m": 3.5625,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "deepinfra/kimi-k3.1-pro": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 1.9,
+      "output_per_1m": 9.5,
+      "cached_input_per_1m": 0.19,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3.1-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
       ]
     },
     "deepinfra/llama-3.3-70b-instruct": {
@@ -2443,6 +2667,58 @@
       "best_for_tags": [
         "reasoning",
         "coding"
+      ]
+    },
+    "fireworks/deepseek-v4-flash": {
+      "provider": "fireworks",
+      "tier": "nano",
+      "input_per_1m": 0.14,
+      "output_per_1m": 0.28,
+      "cached_input_per_1m": 0.028,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-08-14"
+    },
+    "fireworks/deepseek-v4-pro": {
+      "provider": "fireworks",
+      "tier": "mini",
+      "input_per_1m": 1.2,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.6,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-08-27"
+    },
+    "fireworks/kimi-k3": {
+      "provider": "fireworks",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
       ]
     },
     "gemini-2.5-flash": {
@@ -4630,6 +4906,23 @@
         "messages"
       ]
     },
+    "openrouter/claude-sonnet-5": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "claude-sonnet-5",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
     "openrouter/deepseek-r1-0528": {
       "provider": "openrouter",
       "tier": "reasoning",
@@ -4670,6 +4963,38 @@
         "general"
       ]
     },
+    "openrouter/deepseek-v4-flash": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.09,
+      "output_per_1m": 0.18,
+      "cached_input_per_1m": 0.018,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/deepseek-v4-pro": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.89,
+      "output_per_1m": 1.5069,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
     "openrouter/gemini-2.5-flash-lite": {
       "provider": "openrouter",
       "tier": "nano",
@@ -4689,6 +5014,190 @@
       "best_for_tags": [
         "classification",
         "extraction"
+      ]
+    },
+    "openrouter/gemini-3.1-flash-lite": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 1.5,
+      "cached_input_per_1m": 0.025,
+      "cache_write_per_1m": 0.083333,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.1-flash-lite",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-3.5-flash": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 9.0,
+      "cached_input_per_1m": 0.15,
+      "cache_write_per_1m": 0.083333,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.5-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-3.5-flash-lite": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.03,
+      "cache_write_per_1m": 0.083333,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.5-flash-lite",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-3.6-flash": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.75,
+      "output_per_1m": 3.75,
+      "cached_input_per_1m": 0.075,
+      "cache_write_per_1m": 0.041667,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.6-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated"
+    },
+    "openrouter/gemini-3.7-flash": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.75,
+      "output_per_1m": 3.75,
+      "cached_input_per_1m": 0.075,
+      "cache_write_per_1m": 0.041667,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.7-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated"
+    },
+    "openrouter/gemini-3.8-flash": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.75,
+      "output_per_1m": 3.75,
+      "cached_input_per_1m": 0.075,
+      "cache_write_per_1m": 0.041667,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.8-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-4-argon": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-argon",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-4-carbon": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-carbon",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-4-hydrogen": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-hydrogen",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-4-neon": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-neon",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/gemini-helium": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-helium",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
       ]
     },
     "openrouter/gpt-4.1": {
@@ -4868,6 +5377,512 @@
         "extraction"
       ]
     },
+    "openrouter/gpt-5.1": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.1",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.2": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.75,
+      "output_per_1m": 14.0,
+      "cached_input_per_1m": 0.175,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.2",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.2-pro": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 21.0,
+      "output_per_1m": 168.0,
+      "canonical_model": "gpt-5.2-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.3-codex": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.75,
+      "output_per_1m": 14.0,
+      "cached_input_per_1m": 0.175,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.3-codex",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.4": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.5,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.4",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.4-mini": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.75,
+      "output_per_1m": 4.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.4-mini",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.4-nano": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.25,
+      "cached_input_per_1m": 0.02,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.4-nano",
+      "supports_reasoning": true,
+      "max_context_tokens": 400000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.4-pro": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 30.0,
+      "output_per_1m": 180.0,
+      "canonical_model": "gpt-5.4-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.5": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.5",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.5-pro": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 30.0,
+      "output_per_1m": 180.0,
+      "canonical_model": "gpt-5.5-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.6-luna": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.02,
+      "cache_write_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6-luna",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.6-sol": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6-sol",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-5.6-terra": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 12.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-5.6-terra",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6-astra": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-astra",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6-luna": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-luna",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6-sol": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-sol",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6.1-sol": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.1-sol",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6.1-terra": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "cached_input_per_1m": 0.05,
+      "cache_write_per_1m": 1.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.1-terra",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6.2-astra": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 10.0,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.2-astra",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6.2-sol": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.1,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.2-sol",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/gpt-6.3-astra": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
+      "cached_input_per_1m": 0.4,
+      "cache_write_per_1m": 10.0,
+      "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.3-astra",
+      "supports_reasoning": true,
+      "max_context_tokens": 1050000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "responses"
+      ]
+    },
+    "openrouter/grok-4.20-multi-agent": {
+      "provider": "openrouter",
+      "tier": "reasoning",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.20-multi-agent",
+      "supports_reasoning": true,
+      "max_context_tokens": 2000000,
+      "supports_tool_calling": false,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/grok-4.3": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/grok-4.5": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.3,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.5",
+      "supports_reasoning": true,
+      "max_context_tokens": 500000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/grok-4.6": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.6",
+      "supports_reasoning": true,
+      "max_context_tokens": 500000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/grok-4.7": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.7",
+      "supports_reasoning": true,
+      "max_context_tokens": 500000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/kimi-k2.6": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.65,
+      "output_per_1m": 3.41,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.6",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/kimi-k2.7-code": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.63,
+      "output_per_1m": 3.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.7-code",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/kimi-k3": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.192,
+      "output_per_1m": 15.9,
+      "cached_input_per_1m": 0.182,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/kimi-k3.1-pro": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.3,
+      "output_per_1m": 8.0,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3.1-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
     "openrouter/llama-3.3-70b-instruct": {
       "provider": "openrouter",
       "tier": "mini",
@@ -4888,6 +5903,38 @@
         "extraction"
       ]
     },
+    "openrouter/mistral-5-flash": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.084,
+      "output_per_1m": 0.24,
+      "cached_input_per_1m": 0.01,
+      "supports_prompt_caching": true,
+      "canonical_model": "mistral-5-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "openrouter/mistral-5-nano": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.042,
+      "output_per_1m": 0.12,
+      "cached_input_per_1m": 0.005,
+      "supports_prompt_caching": true,
+      "canonical_model": "mistral-5-nano",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
     "together/deepseek-r1-0528": {
       "provider": "together",
       "tier": "reasoning",
@@ -4904,6 +5951,102 @@
       "best_for_tags": [
         "reasoning",
         "coding"
+      ]
+    },
+    "together/deepseek-v4-flash": {
+      "provider": "together",
+      "tier": "nano",
+      "input_per_1m": 0.14,
+      "output_per_1m": 0.28,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash",
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-10-22"
+    },
+    "together/deepseek-v4-pro": {
+      "provider": "together",
+      "tier": "mini",
+      "input_per_1m": 1.32,
+      "output_per_1m": 3.96,
+      "cached_input_per_1m": 0.13,
+      "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-pro",
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-12-09"
+    },
+    "together/kimi-k2.6": {
+      "provider": "together",
+      "tier": "mini",
+      "input_per_1m": 1.2,
+      "output_per_1m": 4.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.6",
+      "max_context_tokens": 262144,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-08-19"
+    },
+    "together/kimi-k2.7-code": {
+      "provider": "together",
+      "tier": "mini",
+      "input_per_1m": 0.95,
+      "output_per_1m": 4.0,
+      "cached_input_per_1m": 0.19,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.7-code",
+      "max_context_tokens": 262144,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-08-27"
+    },
+    "together/kimi-k3": {
+      "provider": "together",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.3,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "together/kimi-k3.1-pro": {
+      "provider": "together",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 10.0,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3.1-pro",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
       ]
     },
     "together/llama-3.3-70b-instruct": {
