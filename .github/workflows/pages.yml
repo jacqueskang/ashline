@@ -45,6 +45,8 @@ jobs:
           mkdir -p _site
           cp -r docs/. _site/
           find _site -type f -name "*.md" -delete
+          mkdir -p _site/intel/v1
+          cp cli/internal/intel/snapshot.v1.json _site/intel/v1/models.json
           test -s _site/intel/v1/models.json
 
       - name: Build browser WebAssembly calculator

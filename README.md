@@ -302,7 +302,7 @@ pip install jsonschema
 python3 scripts/validate_schema.py
 ```
 
-The script validates `schema/event.v1.json` (fixtures + `examples/demo.jsonl`), `schema/intel.v1.json`, `docs/intel/v1/models.json`, and `cli/internal/intel/snapshot.v1.json` (including referential integrity for `lossless_replacement` and `downgrade_candidates`).
+The script validates `schema/event.v1.json` (fixtures + `examples/demo.jsonl`), `schema/intel.v1.json`, and `cli/internal/intel/snapshot.v1.json` (including referential integrity for `lossless_replacement` and `downgrade_candidates`).
 
 ## License
 

@@ -69,7 +69,7 @@ ashline help
 ./ashline analyze ../schema/examples/valid.jsonl --by model --offline
 
 # Load an explicit local intel pack and output structured JSON
-./ashline analyze ../schema/examples/valid.jsonl --intel ../docs/intel/v1/models.json --format json
+./ashline analyze ../schema/examples/valid.jsonl --intel internal/intel/snapshot.v1.json --format json
 
 # Export deterministic FOCUS 1.5 daily-rollup CSV
 ./ashline analyze ../schema/examples/valid.jsonl --format focus --offline > focus.csv
