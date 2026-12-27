@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "pack_version": "2026-12-26",
-  "generated_at": "2026-12-26T20:48:36Z",
+  "pack_version": "2026-12-27",
+  "generated_at": "2026-12-27T11:16:01Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -5090,6 +5090,177 @@
       "region_scope": "global",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-3.5-flash": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 9.0,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.5-flash",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-3.5-flash-lite": {
+      "provider": "vertex",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.03,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.5-flash-lite",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-3.6-flash": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.6-flash",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated"
+    },
+    "vertex/gemini-3.7-flash": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.7-flash",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-3.8-flash": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-3.8-flash",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-4-argon": {
+      "provider": "vertex",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-argon",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-4-carbon": {
+      "provider": "vertex",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-carbon",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-4-hydrogen": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-hydrogen",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/gemini-4-neon": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 3.0,
+      "output_per_1m": 15.0,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "canonical_model": "gemini-4-neon",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/grok-4.3": {
+      "provider": "vertex",
+      "tier": "mini",
+      "input_per_1m": 1.25,
+      "output_per_1m": 2.5,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.3",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
