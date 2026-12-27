@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Pricing &amp; Model Comparison — Ashline</title>
+  <meta name="description" content="Compare daily-updated LLM API pricing, prompt caching, Batch API discounts, context windows, reasoning effort, and cross-cloud hosting costs across OpenAI, Anthropic, Google, Bedrock, Vertex AI, and more." />
+  <link rel="canonical" href="https://jacqueskang.github.io/ashline/compare/" />
+  <meta property="og:site_name" content="Ashline" />
+  <meta property="og:title" content="LLM Pricing &amp; Model Comparison — Ashline" />
+  <meta property="og:description" content="Compare daily-updated LLM API pricing, prompt caching, Batch API discounts, context windows, reasoning effort, and cross-cloud hosting costs across OpenAI, Anthropic, Google, Bedrock, Vertex AI, and more." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jacqueskang.github.io/ashline/compare/" />
+  <meta property="og:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LLM Pricing &amp; Model Comparison — Ashline" />
+  <meta name="twitter:description" content="Compare daily-updated LLM API pricing, capabilities, and cross-cloud hosting rates." />
+  <meta name="twitter:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23050814'/%3E%3Cpath d='M7 23L16 7l9 16' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M10.5 19.5h11' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="compare.css" />
+  <link rel="alternate" type="application/json" href="../intel/v1/models.json" title="Ashline Model Intel JSON" />
+  <script src="compare.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"><div class="grid-layer"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+  <header><div class="container nav">
+    <a class="brand" href="../" aria-label="Ashline home">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="8" fill="#0b1224" stroke="rgba(56,189,248,0.35)"/><path d="M8 23L16 8l8 15" stroke="url(#logoGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 19.5h10" stroke="#34d399" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Ashline</span></a>
+    <nav class="nav-links" aria-label="Primary"><a href="../">Home</a><a href="../models/">Simulator</a><a class="active" href="./" aria-current="page">Compare</a><a class="nav-gh" href="https://github.com/jacqueskang/ashline"><span>GitHub</span></a></nav>
+  </div></header>
+  <main class="container compare-main">
+    <section class="hero compare-hero">
+      <span class="status-chip"><span class="pulse-dot" aria-hidden="true"></span>Daily public pricing · 0 trackers · calculated locally</span>
+      <h1>Compare LLM <span class="grad-accent">pricing &amp; specs.</span></h1>
+      <p class="lead">Daily-updated API pricing, prompt caching &amp; batch discounts, capabilities, and cross-cloud hosting rates — side-by-side in your browser.</p>
+      <div class="compare-meta" id="packMeta" aria-live="polite">Loading current model pricing…</div>
+    </section>
+    <div id="loadError" class="notice notice-error" role="alert" hidden><span>Could not load the public model pricing pack. Check your connection and try again.</span><button class="btn btn-secondary" id="retryLoad" type="button">Retry</button></div>
+
+    <section id="ratioStrip" class="panel ratio-panel" aria-labelledby="ratioTitle">
+      <div class="ratio-heading"><div><span class="eyebrow">Workload mix</span><h2 id="ratioTitle">Blended price assumptions</h2></div></div>
+      <div class="ratio-presets" role="group" aria-label="Input to output token ratio">
+        <button class="ratio-button" type="button" data-ratio="3:1" aria-pressed="true">Balanced 3:1</button><button class="ratio-button" type="button" data-ratio="10:1" aria-pressed="false">RAG 10:1</button><button class="ratio-button" type="button" data-ratio="1:1" aria-pressed="false">Chat 1:1</button><button class="ratio-button" type="button" data-ratio="1:3" aria-pressed="false">Reasoning 1:3</button>
+      </div>
+      <div class="cache-rate-row"><label class="field-label" for="cacheRate">Cache hit rate</label><output id="cacheRateValue" for="cacheRate">0%</output></div><input id="cacheRate" class="range-control" type="range" min="0" max="90" step="10" value="0" />
+      <p class="formula-note">Blended $/1M = weighted input + output rate (cache-write excluded). Price only — not a quality score.</p>
+    </section>
+
+    <section id="compareSection" class="section compare-section" aria-labelledby="compareTitle">
+      <div class="section-head"><span class="eyebrow">Side-by-side</span><h2 id="compareTitle">Compare models</h2><p>Select up to four models from the table, or start with a quick comparison.</p></div>
+      <div id="compareTray" class="compare-tray" aria-live="polite"></div>
+      <div id="compareMatrixWrap" class="table-wrap" hidden><table id="compareMatrix" class="compare-table"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="tableSection" class="section model-table-section" aria-labelledby="tableTitle">
+      <div class="section-head"><span class="eyebrow">Public model pack</span><h2 id="tableTitle">All priced models</h2><p>Search and filter current public list prices and model capabilities.</p></div>
+      <div class="table-controls">
+        <label class="sr-only" for="tableSearch">Search models</label><input id="tableSearch" class="control" type="search" placeholder="Search models…" autocomplete="off" />
+        <label class="sr-only" for="tableProvider">Filter by provider</label><select id="tableProvider" class="control"><option value="all">All providers</option></select>
+        <label class="sr-only" for="tableTier">Filter by tier</label><select id="tableTier" class="control"><option value="all">All tiers</option><option>flagship</option><option>mid</option><option>mini</option><option>nano</option><option>reasoning</option></select>
+        <label class="sr-only" for="tableSort">Sort models</label><select id="tableSort" class="control"><option value="blended">Sort: blended price</option><option value="input">Sort: input price</option><option value="output">Sort: output price</option><option value="context">Sort: context</option><option value="name">Sort: model name</option></select>
+        <button id="sortDirection" class="btn btn-secondary sort-direction" type="button">Ascending ↑</button>
+      </div>
+      <div class="capability-filters" role="group" aria-label="Filter models by capability">
+        <label><input id="filterCaching" type="checkbox" /> Caching</label><label><input id="filterBatch" type="checkbox" /> Batch API</label><label><input id="filterReasoning" type="checkbox" /> Reasoning</label><label><input id="filterTools" type="checkbox" /> Tools</label><label><input id="filterStructured" type="checkbox" /> JSON Schema</label><label><input id="filterDirectOnly" type="checkbox" /> Direct providers only</label><label><input id="filterDeprecated" type="checkbox" /> Include deprecated</label>
+      </div>
+      <div class="table-wrap"><table class="model-table"><thead><tr><th scope="col">Compare</th><th scope="col">Model</th><th scope="col">Provider / Tier</th><th scope="col">Blended / 1M</th><th scope="col">Input / 1M</th><th scope="col">Output / 1M</th><th scope="col">Context &amp; Capabilities</th><th scope="col">Action</th></tr></thead><tbody id="modelRows"><tr><td colspan="8" class="empty-state">Loading model pricing…</td></tr></tbody></table></div>
+      <p class="table-footnote" id="tableCount"></p>
+    </section>
+  </main>
+  <footer><div class="container"><div class="footer-grid"><div><div class="footer-title">Ashline</div><p class="footer-description">Local-first AI cost attribution &amp; optimization for small and mid-size AI product teams. Open source under Apache-2.0.</p></div><div><div class="footer-title">Project</div><ul class="footer-list"><li><a href="../">Home</a></li><li><a href="../models/">Simulator</a></li><li><a href="./">Compare</a></li><li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li><li><a href="../intel/v1/models.json">Daily Model Intel API</a></li></ul></div><div><div class="footer-title">Comparison</div><ul class="footer-list"><li><a href="#compareSection">Compare models</a></li><li><a href="#tableSection">All priced models</a></li><li><a href="../models/">Open simulator</a></li></ul></div></div><div class="footer-bottom"><span>0 trackers · 0 cookies · 0 external requests</span><span>Prices use public list rates; no quality rankings</span></div></div></footer>
+</body>
+</html>

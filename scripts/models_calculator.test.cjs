@@ -151,11 +151,6 @@ async function main() {
   api.updateCalculator();
   assert.ok(getElement('tierOne').children.some((card) => card.children[0].children[0].textContent.includes('Migrate deprecated model')));
 
-  getElement('filterCaching').checked = true;
-  api.renderPricingTable();
-  assert.ok(getElement('pricingRows').children.length > 0);
-  assert.ok(getElement('pricingRows').children.every((row) => row.children.length === 1 || pack.models[row.dataset.model]?.supports_prompt_caching === true));
-
   const deepseek = Object.keys(pack.models).find((id) => id.includes('deepseek-r1-0528') && id.startsWith('together/'));
   if (deepseek) {
     const response = JSON.parse(wasm.evaluate(JSON.stringify({ model: deepseek, calls: 100000, avg_in: 4000, avg_out: 1000, cache_pct: 0 })));

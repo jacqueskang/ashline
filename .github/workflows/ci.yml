@@ -87,3 +87,9 @@ jobs:
 
       - name: Check WebAssembly build
         run: GOOS=js GOARCH=wasm go build -o /tmp/ashline.wasm ./cmd/ashline-wasm
+
+      - name: Run static pricing page tests
+        working-directory: .
+        run: |
+          node scripts/models_calculator.test.cjs
+          node scripts/compare_page.test.cjs
