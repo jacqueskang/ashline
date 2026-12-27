@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-27",
-  "generated_at": "2026-12-27T15:17:59Z",
+  "generated_at": "2026-12-27T15:33:59Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -376,35 +376,6 @@
       "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions"
-      ]
-    },
-    "azure/eu.gpt-4o": {
-      "provider": "azure",
-      "tier": "flagship",
-      "input_per_1m": 2.75,
-      "output_per_1m": 11.0,
-      "cached_input_per_1m": 1.375,
-      "cache_write_per_1m": 1.38,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gpt-4o",
-      "region_scope": "regional",
-      "min_cache_tokens": 1024,
-      "max_context_tokens": 128000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "supported_apis": [
-        "chat.completions",
-        "responses",
-        "batch"
-      ],
-      "status": "deprecated",
-      "deprecated_at": "2027-04-14",
-      "best_for_tags": [
-        "general",
-        "multimodal",
-        "coding"
       ]
     },
     "azure/gpt-4.1": {
@@ -1521,39 +1492,6 @@
       "supports_structured_outputs": true,
       "supported_apis": [
         "messages"
-      ]
-    },
-    "bedrock/us.claude-sonnet-4-5": {
-      "provider": "bedrock",
-      "tier": "mid",
-      "input_per_1m": 3.3,
-      "output_per_1m": 16.5,
-      "cached_input_per_1m": 0.33,
-      "cache_write_per_1m": 4.125,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "claude-sonnet-4-5",
-      "region_scope": "regional",
-      "supports_reasoning": true,
-      "reasoning_effort_levels": [
-        "low",
-        "medium",
-        "high"
-      ],
-      "min_cache_tokens": 1024,
-      "max_context_tokens": 200000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "supported_apis": [
-        "messages",
-        "batch"
-      ],
-      "status": "deprecated",
-      "best_for_tags": [
-        "coding",
-        "general",
-        "long_context"
       ]
     },
     "claude-3-5-haiku-20241022": {
