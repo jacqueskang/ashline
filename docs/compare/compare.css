@@ -10,6 +10,10 @@
 .ratio-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ratio-heading h2 { margin: 0; font-size: 1.2rem; }
 .ratio-heading .eyebrow { margin-bottom: 3px; }
+.plain-explanation { max-width: 880px; margin: 9px 0 14px; color: var(--muted); font-size: .84rem; line-height: 1.7; }
+.cache-help { margin-top: 8px; font-size: .76rem; }
+.table-help { padding: 12px 14px; margin: 0 0 10px; color: var(--muted); font-size: .76rem; line-height: 1.65; border: 1px solid var(--border); border-radius: 9px; background: rgba(13,19,36,.52); }
+.table-help strong { color: #e2e8f0; }
 .cache-rate-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .cache-rate-row output { color: var(--cyan); font: 600 0.82rem var(--font-mono); }
 .ratio-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 17px 0 13px; }

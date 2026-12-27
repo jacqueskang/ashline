@@ -199,7 +199,7 @@
       const actionCell = el('td'); const link = el('a', 'sim-link', 'Simulate →'); link.href = `../models/?model=${encodeURIComponent(id)}`; actionCell.append(link); row.append(actionCell);
       elements.modelRows.append(row);
     }
-    text(elements.tableCount, `Showing ${rows.length.toLocaleString('en-US')} of ${entries.length.toLocaleString('en-US')} models · Prices per 1M tokens in USD.`);
+    text(elements.tableCount, `Showing ${rows.length.toLocaleString('en-US')} of ${entries.length.toLocaleString('en-US')} models · Prices are in USD per 1 million tokens.`);
   }
   function makeButton(label, className, handler) {
     const button = el('button', className, label); button.type = 'button'; button.addEventListener('click', handler); return button;
@@ -209,7 +209,7 @@
     if (selected.length < 2) {
       elements.compareTray.append(el('span', 'tray-prompt', 'Select 2–4 models below to compare side-by-side'));
       const quick = el('div', 'preset-actions');
-      [['flagship', 'Flagship Showdown'], ['budget', 'Mini / Budget'], ['reasoning', 'Reasoning Models']].forEach(([preset, label]) => quick.append(makeButton(label, '', () => applyPreset(preset))));
+      [['flagship', 'Compare top models'], ['budget', 'Compare lower-cost models'], ['reasoning', 'Compare reasoning models']].forEach(([preset, label]) => quick.append(makeButton(label, '', () => applyPreset(preset))));
       elements.compareTray.append(quick);
     }
     if (selected.length >= 1) {
@@ -388,7 +388,7 @@
       batchOnly = elements.filterBatch.checked;
       render();
     }));
-    elements.sortDirection.addEventListener('click', () => { sortAscending = !sortAscending; text(elements.sortDirection, sortAscending ? 'Ascending ↑' : 'Descending ↓'); render(); });
+    elements.sortDirection.addEventListener('click', () => { sortAscending = !sortAscending; text(elements.sortDirection, sortAscending ? 'Lowest price first ↑' : 'Highest price first ↓'); render(); });
     elements.retryLoad.addEventListener('click', loadPack);
   }
   async function loadPack() {

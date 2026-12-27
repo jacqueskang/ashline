@@ -34,39 +34,43 @@
     <section class="hero compare-hero">
       <span class="status-chip"><span class="pulse-dot" aria-hidden="true"></span>Daily public pricing · 0 trackers · calculated locally</span>
       <h1>Compare LLM <span class="grad-accent">pricing &amp; specs.</span></h1>
-      <p class="lead">Daily-updated API pricing, prompt caching &amp; batch discounts, capabilities, and cross-cloud hosting rates — side-by-side in your browser.</p>
+      <p class="lead">Compare what different AI models may cost for your workload. Explore pricing, features, and the same model offered by different cloud providers. Estimates are calculated in your browser.</p>
       <div class="compare-meta" id="packMeta" aria-live="polite">Loading current model pricing…</div>
     </section>
     <div id="loadError" class="notice notice-error" role="alert" hidden><span>Could not load the public model pricing pack. Check your connection and try again.</span><button class="btn btn-secondary" id="retryLoad" type="button">Retry</button></div>
 
     <section id="ratioStrip" class="panel ratio-panel" aria-labelledby="ratioTitle">
-      <div class="ratio-heading"><div><span class="eyebrow">Workload mix</span><h2 id="ratioTitle">Blended price assumptions</h2></div></div>
+      <div class="ratio-heading"><div><span class="eyebrow">Estimate your usage</span><h2 id="ratioTitle">Estimate cost for your workload</h2></div></div>
+      <p class="plain-explanation">Models charge separately for the text you send (input) and the text they generate (output). This estimate combines both prices using your approximate input-to-output ratio, so you can compare models. It is not a bill prediction.</p>
       <div class="ratio-presets" role="group" aria-label="Input to output token ratio">
-        <button class="ratio-button" type="button" data-ratio="3:1" aria-pressed="true">Balanced 3:1</button><button class="ratio-button" type="button" data-ratio="10:1" aria-pressed="false">RAG 10:1</button><button class="ratio-button" type="button" data-ratio="1:1" aria-pressed="false">Chat 1:1</button><button class="ratio-button" type="button" data-ratio="1:3" aria-pressed="false">Reasoning 1:3</button>
+        <button class="ratio-button" type="button" data-ratio="3:1" aria-pressed="true">Typical chat · 3× more input</button><button class="ratio-button" type="button" data-ratio="10:1" aria-pressed="false">Document Q&amp;A · 10× more input</button><button class="ratio-button" type="button" data-ratio="1:1" aria-pressed="false">Similar input and output</button><button class="ratio-button" type="button" data-ratio="1:3" aria-pressed="false">Long answers · 3× more output</button>
       </div>
-      <div class="cache-rate-row"><label class="field-label" for="cacheRate">Cache hit rate</label><output id="cacheRateValue" for="cacheRate">0%</output></div><input id="cacheRate" class="range-control" type="range" min="0" max="90" step="10" value="0" />
-      <p class="formula-note">Blended $/1M = weighted input + output rate (cache-write excluded). Price only — not a quality score.</p>
+      <div class="cache-rate-row"><label class="field-label" for="cacheRate">How much of your input may be repeated?</label><output id="cacheRateValue" for="cacheRate">0%</output></div><input id="cacheRate" class="range-control" type="range" min="0" max="90" step="10" value="0" />
+      <p class="plain-explanation cache-help">Prompt caching can lower the cost of sending the same text again. For example, 50% means about 1 in 2 inputs can use the cache. This only affects models that support caching; cache-write fees are not included.</p>
+      <p class="formula-note">The estimate is per 1 million tokens. It shows price, not answer quality. Your actual bill may vary with usage, caching, and provider billing rules.</p>
     </section>
 
     <section id="compareSection" class="section compare-section" aria-labelledby="compareTitle">
-      <div class="section-head"><span class="eyebrow">Side-by-side</span><h2 id="compareTitle">Compare models</h2><p>Select up to four models from the table, or start with a quick comparison.</p></div>
+      <div class="section-head"><span class="eyebrow">Side by side</span><h2 id="compareTitle">Compare models you are considering</h2><p>Select up to four models to compare, or start with a quick comparison.</p></div>
       <div id="compareTray" class="compare-tray" aria-live="polite"></div>
       <div id="compareMatrixWrap" class="table-wrap" hidden><table id="compareMatrix" class="compare-table"><thead></thead><tbody></tbody></table></div>
     </section>
 
     <section id="tableSection" class="section model-table-section" aria-labelledby="tableTitle">
-      <div class="section-head"><span class="eyebrow">Public model pack</span><h2 id="tableTitle">All priced models</h2><p>Search and filter current public list prices and model capabilities.</p></div>
+      <div class="section-head"><span class="eyebrow">Public pricing</span><h2 id="tableTitle">Find and filter models</h2><p>Prices are in USD per 1 million tokens. Older, deprecated models are hidden by default.</p></div>
+      <p class="table-help"><strong>How to read the prices:</strong> Input is what you pay for text sent to the model; output is what you pay for its replies. The estimate uses the input/output mix selected above. Check a model's feature labels to see whether it supports caching or batch discounts.</p>
       <div class="table-controls">
         <label class="sr-only" for="tableSearch">Search models</label><input id="tableSearch" class="control" type="search" placeholder="Search models…" autocomplete="off" />
         <label class="sr-only" for="tableProvider">Filter by provider</label><select id="tableProvider" class="control"><option value="all">All providers</option></select>
         <label class="sr-only" for="tableTier">Filter by tier</label><select id="tableTier" class="control"><option value="all">All tiers</option><option>flagship</option><option>mid</option><option>mini</option><option>nano</option><option>reasoning</option></select>
-        <label class="sr-only" for="tableSort">Sort models</label><select id="tableSort" class="control"><option value="blended">Sort: blended price</option><option value="input">Sort: input price</option><option value="output">Sort: output price</option><option value="context">Sort: context</option><option value="name">Sort: model name</option></select>
-        <button id="sortDirection" class="btn btn-secondary sort-direction" type="button">Ascending ↑</button>
+        <label class="sr-only" for="tableSort">Sort models</label><select id="tableSort" class="control"><option value="blended">Sort: estimated cost</option><option value="input">Sort: input price</option><option value="output">Sort: output price</option><option value="context">Sort: context size</option><option value="name">Sort: model name</option></select>
+        <button id="sortDirection" class="btn btn-secondary sort-direction" type="button">Lowest price first ↑</button>
       </div>
       <div class="capability-filters" role="group" aria-label="Filter models by capability">
-        <label><input id="filterCaching" type="checkbox" /> Caching</label><label><input id="filterBatch" type="checkbox" /> Batch API</label><label><input id="filterReasoning" type="checkbox" /> Reasoning</label><label><input id="filterTools" type="checkbox" /> Tools</label><label><input id="filterStructured" type="checkbox" /> JSON Schema</label><label><input id="filterDirectOnly" type="checkbox" /> Direct providers only</label><label><input id="filterDeprecated" type="checkbox" /> Include deprecated</label>
+        <label><input id="filterCaching" type="checkbox" /> Prompt caching</label><label><input id="filterBatch" type="checkbox" /> Batch discounts</label><label><input id="filterReasoning" type="checkbox" /> Reasoning</label><label><input id="filterTools" type="checkbox" /> Tool use</label><label><input id="filterStructured" type="checkbox" /> Structured output (JSON)</label><label><input id="filterDirectOnly" type="checkbox" /> Model makers only</label><label><input id="filterDeprecated" type="checkbox" /> Include older models</label>
       </div>
-      <div class="table-wrap"><table class="model-table"><thead><tr><th scope="col">Compare</th><th scope="col">Model</th><th scope="col">Provider / Tier</th><th scope="col">Blended / 1M</th><th scope="col">Input / 1M</th><th scope="col">Output / 1M</th><th scope="col">Context &amp; Capabilities</th><th scope="col">Action</th></tr></thead><tbody id="modelRows"><tr><td colspan="8" class="empty-state">Loading model pricing…</td></tr></tbody></table></div>
+      <div class="table-help"><strong>More model details:</strong> A larger context window can fit more text in one request. Cloud hosting means another cloud provider may offer the same model, sometimes at a different price.</div>
+      <div class="table-wrap"><table class="model-table"><thead><tr><th scope="col">Compare</th><th scope="col">Model</th><th scope="col">Provider / Type</th><th scope="col">Estimated cost</th><th scope="col">Input price</th><th scope="col">Output price</th><th scope="col">Context &amp; features</th><th scope="col">Action</th></tr></thead><tbody id="modelRows"><tr><td colspan="8" class="empty-state">Loading model prices…</td></tr></tbody></table></div>
       <p class="table-footnote" id="tableCount"></p>
     </section>
   </main>
