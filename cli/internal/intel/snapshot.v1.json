@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-27",
-  "generated_at": "2026-12-27T11:16:01Z",
+  "generated_at": "2026-12-27T14:51:39Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -4953,6 +4953,83 @@
         "extraction"
       ]
     },
+    "vertex/claude-3-5-haiku": {
+      "provider": "vertex",
+      "tier": "mini",
+      "input_per_1m": 1.0,
+      "output_per_1m": 5.0,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-3-5-haiku",
+      "region_scope": "global",
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "messages"
+      ],
+      "status": "deprecated",
+      "deprecated_at": "2026-07-05"
+    },
+    "vertex/claude-fable-5": {
+      "provider": "vertex",
+      "tier": "reasoning",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 1.0,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-fable-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "vertex/claude-fable-5-1": {
+      "provider": "vertex",
+      "tier": "reasoning",
+      "input_per_1m": 10.0,
+      "output_per_1m": 50.0,
+      "cached_input_per_1m": 0.25,
+      "cache_write_per_1m": 12.5,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-fable-5-1",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "vertex/claude-fable-5-2": {
+      "provider": "vertex",
+      "tier": "reasoning",
+      "input_per_1m": 8.0,
+      "output_per_1m": 40.0,
+      "cached_input_per_1m": 0.2,
+      "cache_write_per_1m": 10.0,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-fable-5-2",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
     "vertex/claude-haiku-4-5": {
       "provider": "vertex",
       "tier": "mini",
@@ -4974,6 +5051,26 @@
         "classification",
         "extraction",
         "general"
+      ]
+    },
+    "vertex/claude-haiku-5-5": {
+      "provider": "vertex",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-haiku-5-5",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
       ]
     },
     "vertex/claude-opus-4-5": {
@@ -4998,6 +5095,66 @@
         "reasoning",
         "coding",
         "long_context"
+      ]
+    },
+    "vertex/claude-opus-4-6": {
+      "provider": "vertex",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-opus-4-6",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "vertex/claude-opus-4-7": {
+      "provider": "vertex",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-opus-4-7",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
+      ]
+    },
+    "vertex/claude-opus-4-8": {
+      "provider": "vertex",
+      "tier": "flagship",
+      "input_per_1m": 5.0,
+      "output_per_1m": 25.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
+      "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "claude-opus-4-8",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "messages"
       ]
     },
     "vertex/claude-sonnet-4-5": {
@@ -5261,6 +5418,40 @@
       "region_scope": "global",
       "supports_reasoning": true,
       "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/grok-4.6": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.6",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 524288,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ]
+    },
+    "vertex/grok-4.7": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "canonical_model": "grok-4.7",
+      "region_scope": "global",
+      "supports_reasoning": true,
+      "max_context_tokens": 524288,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
