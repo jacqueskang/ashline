@@ -209,7 +209,7 @@ func hasRecommendationTarget(report analyze.Report, provider string) bool {
 
 func TestCLI_IntelFlags(t *testing.T) {
 	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
-	intelPath := filepath.Join("..", "..", "..", "docs", "intel", "v1", "models.json")
+	intelPath := filepath.Join("..", "..", "internal", "intel", "snapshot.v1.json")
 
 	// --intel <file>
 	var stdout, stderr bytes.Buffer
