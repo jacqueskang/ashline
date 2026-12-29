@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
+### Added
+
+- **Same-price `lossless_upgrade` recommendations**: Go CLI now emits a Tier 1 `lossless_upgrade` suggestion (`same-price upgrade`, without fabricated savings figures) when a compatible newer replacement model in the same provider/family has the same cost (`calls >= 10`).
+
+### Fixed
+
+- **Deprecated model double-skip fix**: evaluated `lossless_upgrade` before `deprecated_model` so deprecated models whose only compatible replacement is more expensive still emit `deprecated_model` instead of being silently skipped.
+- **Website & README version badges**: updated landing page (`docs/index.html`) and `README.md` from `v0.3.0` to `v0.4.1`.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added
