@@ -144,26 +144,25 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 		{"total bold", ansiBold + "TOTAL"},
 		{"unattributed amber row", ansiAmber + "(unattributed)"},
 		{"errors/timeouts red", ansiRed + "errors: 1, timeouts: 1" + ansiReset},
-		{"recommendations cyan", ansiCyan + "Recommendations" + ansiReset},
-		{"safe quick wins green", ansiGreen + "Safe quick wins (no quality loss)" + ansiReset},
-		{"tier 1 code green", ansiGreen + "ASH101" + ansiReset},
-		{"worth testing amber", ansiAmber + "Worth testing (verify quality first)" + ansiReset},
-		{"tier 2 code amber", ansiAmber + "ASH201" + ansiReset},
+		{"tier 1 heading green", ansiGreen + "Tier 1 recommendations (safe quick wins)" + ansiReset},
+		{"tier 1 code green", ansiGreen + "[ASH101]" + ansiReset},
+		{"tier 2 heading amber", ansiAmber + "Tier 2 recommendations (verify quality first)" + ansiReset},
+		{"tier 2 code amber", ansiAmber + "[ASH201]" + ansiReset},
 	} {
 		if !strings.Contains(colored, tc.want) {
 			t.Errorf("ColorAlways output missing %s (%q)\n---\n%q", tc.label, tc.want, colored)
 		}
 	}
 
-	// Verify Tier 1 and Tier 2 savings tags match their tier colors.
-	if !strings.Contains(colored, ansiGreen+"(est. save ") {
-		t.Errorf("ColorAlways output missing green Tier 1 savings tag:\n%q", colored)
+	// Verify Tier 1 and Tier 2 savings cells match their tier colors.
+	if !strings.Contains(colored, ansiGreen+"$") {
+		t.Errorf("ColorAlways output missing green Tier 1 savings cell:\n%q", colored)
 	}
-	if !strings.Contains(colored, ansiAmber+"(est. save ") {
-		t.Errorf("ColorAlways output missing amber Tier 2 savings tag:\n%q", colored)
+	if !strings.Contains(colored, ansiAmber+"$") {
+		t.Errorf("ColorAlways output missing amber Tier 2 savings cell:\n%q", colored)
 	}
 
-	// Verify excessive_retries detail highlights failure stats prefix in red.
+	// Verify excessive_retries highlights Reliability in red.
 	rep.Recommendations = append(rep.Recommendations, recommend.Recommendation{
 		Tier:   1,
 		RuleID: recommend.RuleExcessiveRetries,
@@ -182,9 +181,9 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 	if stripped := stripANSI(colorBuf.String()); stripped != plainBuf.String() {
 		t.Fatalf("stripped retry ColorAlways output differs from ColorNever")
 	}
-	wantRedPrefix := ansiRed + "8 failed calls (8.7%) and 16 retries (12.7% retries per call) across 92 calls" + ansiReset + "; token-priced failed calls"
-	if !strings.Contains(colorBuf.String(), wantRedPrefix) {
-		t.Errorf("ColorAlways output missing red excessive_retries prefix (%q)\n---\n%q", wantRedPrefix, colorBuf.String())
+	wantRedImpact := ansiRed + "Reliability" + ansiReset
+	if !strings.Contains(colorBuf.String(), wantRedImpact) {
+		t.Errorf("ColorAlways output missing red Reliability impact (%q)\n---\n%q", wantRedImpact, colorBuf.String())
 	}
 }
 

@@ -121,20 +121,19 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 	out := buf.String()
 	for _, want := range []string{
 		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
-		"Safe quick wins (no quality loss)",
-		"Worth testing (verify quality first)",
-		"ASH101  Switch gpt-4o → gpt-4.1 (lossless upgrade)",
-		"ASH103  Enable prompt caching for support-reply / gpt-4o",
-		"ASH201  Candidate: downgrade gpt-4o → gpt-4o-mini (verify quality first)",
-		"(est. save $",
-		"Tip: suppress rules with --ignore",
+		"Tier 1 recommendations (safe quick wins)",
+		"Tier 2 recommendations (verify quality first)",
+		"FEATURE",
+		"ACTION",
+		"EST. SAVINGS",
+		"[ASH101] Switch gpt-4o → gpt-4.1",
+		"[ASH103] Enable prompt caching (gpt-4o)",
+		"[ASH201] Downgrade gpt-4o → gpt-4o-mini",
+		"Tip: use --format json for full details",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("table output missing %q\n---\n%s", want, out)
 		}
-	}
-	if !strings.Contains(out, "\n            ") {
-		t.Errorf("detail lines should indent beneath their recommendation title:\n%s", out)
 	}
 
 	// Hand-built reports can omit RuleCode and continue to render cleanly.
@@ -148,8 +147,8 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 	if err := Write(&buf, rep, FormatTable); err != nil {
 		t.Fatalf("Write(table) with empty rule code error: %v", err)
 	}
-	if !strings.Contains(buf.String(), "- Manual recommendation") {
-		t.Fatalf("expected fallback prefix for empty RuleCode:\n%s", buf.String())
+	if !strings.Contains(buf.String(), "Manual recommendation") || strings.Contains(buf.String(), "[] Manual recommendation") {
+		t.Fatalf("expected clean fallback without empty brackets for empty RuleCode:\n%s", buf.String())
 	}
 }
 

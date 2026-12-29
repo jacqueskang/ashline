@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/recommend"
@@ -153,9 +155,9 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 		fmt.Fprintf(&b, "  Unpriced models: %s\n", strings.Join(report.UnpricedModels, ", "))
 	}
 
-	// Deterministic Tier 1 / Tier 2 recommendations grouped by plain-English risk.
-	b.WriteString("\n" + p.cyan("Recommendations") + "\n")
+	// Deterministic Tier 1 / Tier 2 recommendations rendered as flat tables.
 	if len(report.Recommendations) == 0 {
+		b.WriteString("\n" + p.cyan("Recommendations") + "\n")
 		b.WriteString("  No optimization opportunities detected in this dataset.\n")
 	} else {
 		var tier1, tier2 []recommend.Recommendation
@@ -166,47 +168,142 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				tier2 = append(tier2, rec)
 			}
 		}
-		writeGroup := func(heading string, items []recommend.Recommendation, colorFn func(string) string) {
+		writeRecTable := func(heading string, items []recommend.Recommendation, tierColor func(string) string) {
 			if len(items) == 0 {
 				return
 			}
-			fmt.Fprintf(&b, "\n  %s\n", colorFn(heading))
+			type recRow struct {
+				feature       string
+				code          string
+				action        string
+				plainAction   string
+				plainImpact   string
+				coloredImpact string
+			}
+			rows := make([]recRow, 0, len(items))
+			wFeat := utf8.RuneCountInString("FEATURE")
+			wAct := utf8.RuneCountInString("ACTION")
+			wImp := utf8.RuneCountInString("EST. SAVINGS")
 			for _, rec := range items {
-				detailIndent := 6
+				feat := recommendationFeature(rec)
+				action := recommendationAction(rec)
+				plainAct := action
 				if rec.RuleCode != "" {
-					fmt.Fprintf(&b, "    %s  %s", colorFn(rec.RuleCode), rec.Title)
-					detailIndent = 4 + len(rec.RuleCode) + 2
+					plainAct = fmt.Sprintf("[%s] %s", rec.RuleCode, action)
+				}
+				plainImp, coloredImp := recommendationImpact(rec, tierColor, p)
+				if n := utf8.RuneCountInString(feat); n > wFeat {
+					wFeat = n
+				}
+				if n := utf8.RuneCountInString(plainAct); n > wAct {
+					wAct = n
+				}
+				if n := utf8.RuneCountInString(plainImp); n > wImp {
+					wImp = n
+				}
+				rows = append(rows, recRow{
+					feature:       feat,
+					code:          rec.RuleCode,
+					action:        action,
+					plainAction:   plainAct,
+					plainImpact:   plainImp,
+					coloredImpact: coloredImp,
+				})
+			}
+
+			fmt.Fprintf(&b, "\n%s\n", tierColor(heading))
+			headerLine := "FEATURE" + strings.Repeat(" ", wFeat-utf8.RuneCountInString("FEATURE")) +
+				"  " + "ACTION" + strings.Repeat(" ", wAct-utf8.RuneCountInString("ACTION")) +
+				"  " + strings.Repeat(" ", wImp-utf8.RuneCountInString("EST. SAVINGS")) + "EST. SAVINGS"
+			b.WriteString(p.bold(headerLine) + "\n")
+			b.WriteString(p.dim(strings.Repeat("-", wFeat+2+wAct+2+wImp)) + "\n")
+			for _, row := range rows {
+				featCell := row.feature
+				if row.feature == "(unattributed)" {
+					featCell = p.amber(row.feature)
+				}
+				featCell += strings.Repeat(" ", wFeat-utf8.RuneCountInString(row.feature))
+
+				var actCell string
+				if row.code != "" {
+					actCell = tierColor("["+row.code+"]") + " " + row.action
 				} else {
-					fmt.Fprintf(&b, "    %s %s", colorFn("-"), rec.Title)
+					actCell = row.action
 				}
-				if rec.EstSavingsUSD != nil {
-					var save string
-					if rec.EstSavingsPct != nil {
-						save = fmt.Sprintf("(est. save %s / %.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
-					} else {
-						save = fmt.Sprintf("(est. save %s)", formatCost(rec.EstSavingsUSD))
-					}
-					fmt.Fprintf(&b, "  %s", colorFn(save))
-				}
-				b.WriteByte('\n')
-				detail := rec.Detail
-				if rec.RuleID == recommend.RuleExcessiveRetries {
-					if prefix, rest, ok := strings.Cut(rec.Detail, "; "); ok {
-						detail = p.red(prefix) + "; " + rest
-					} else {
-						detail = p.red(rec.Detail)
-					}
-				}
-				fmt.Fprintf(&b, "%s%s\n", strings.Repeat(" ", detailIndent), detail)
+				actCell += strings.Repeat(" ", wAct-utf8.RuneCountInString(row.plainAction))
+
+				impCell := strings.Repeat(" ", wImp-utf8.RuneCountInString(row.plainImpact)) + row.coloredImpact
+				b.WriteString(featCell + "  " + actCell + "  " + impCell + "\n")
 			}
 		}
-		writeGroup("Safe quick wins (no quality loss)", tier1, p.green)
-		writeGroup("Worth testing (verify quality first)", tier2, p.amber)
-		fmt.Fprintf(&b, "\n  %s\n", p.dim("Tip: suppress rules with --ignore ASH105,ASH201 · docs: https://github.com/jacqueskang/ashline/blob/main/docs/rules.md"))
+		writeRecTable("Tier 1 recommendations (safe quick wins)", tier1, p.green)
+		writeRecTable("Tier 2 recommendations (verify quality first)", tier2, p.amber)
+		fmt.Fprintf(&b, "\n%s\n", p.dim("Tip: use --format json for full details · --ignore ASH105,ASH201 to hide rules"))
 	}
 
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func recommendationFeature(rec recommend.Recommendation) string {
+	if feat, _, ok := strings.Cut(rec.Scope, " / "); ok && feat != "" {
+		return feat
+	}
+	if rec.Scope != "" {
+		return rec.Scope
+	}
+	return "-"
+}
+
+func recommendationAction(rec recommend.Recommendation) string {
+	title := strings.TrimSpace(rec.Title)
+	for _, suffix := range []string{
+		" (lossless upgrade)",
+		" (same-price upgrade)",
+		" (verify quality first)",
+	} {
+		title = strings.TrimSuffix(title, suffix)
+	}
+	if strings.HasPrefix(title, "Candidate: ") {
+		title = strings.TrimPrefix(title, "Candidate: ")
+		r, size := utf8.DecodeRuneInString(title)
+		if size > 0 {
+			title = string(unicode.ToUpper(r)) + title[size:]
+		}
+	}
+	if feat, model, ok := strings.Cut(rec.Scope, " / "); ok && feat != "" && model != "" {
+		title = strings.ReplaceAll(title, " for "+rec.Scope, " ("+model+")")
+		title = strings.ReplaceAll(title, " on "+rec.Scope, " ("+model+")")
+	}
+	return title
+}
+
+func recommendationImpact(rec recommend.Recommendation, tierColor func(string) string, p palette) (plain, colored string) {
+	if rec.EstSavingsUSD != nil {
+		if rec.EstSavingsPct != nil {
+			plain = fmt.Sprintf("%s (%.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
+		} else {
+			plain = formatCost(rec.EstSavingsUSD)
+		}
+		return plain, tierColor(plain)
+	}
+	switch rec.RuleID {
+	case recommend.RuleDeprecatedModel:
+		plain = "Deprecated"
+		return plain, p.amber(plain)
+	case recommend.RuleExcessiveRetries:
+		plain = "Reliability"
+		return plain, p.red(plain)
+	case recommend.RuleOverthinkingEffort:
+		plain = "Thinking effort"
+		return plain, p.amber(plain)
+	case recommend.RuleLosslessUpgrade:
+		plain = "Same price"
+		return plain, p.green(plain)
+	default:
+		plain = "-"
+		return plain, p.dim(plain)
+	}
 }
 
 func buildTableCells(report analyze.Report) (headers []string, rows [][]string, totals []string, rightAlign []bool) {

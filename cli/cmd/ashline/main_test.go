@@ -215,7 +215,7 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 	if code := run([]string{"analyze", "-", "--intel", intelPath, "--offline", "--format", "table"}, strings.NewReader(input.String()), &tableOut, &tableErr); code != 0 {
 		t.Fatalf("CLI table exit %d: %s", code, tableErr.String())
 	}
-	if !strings.Contains(tableOut.String(), "Worth testing (verify quality first)") || !strings.Contains(tableOut.String(), "ASH203  Consider moving") {
+	if !strings.Contains(tableOut.String(), "Tier 2 recommendations (verify quality first)") || !strings.Contains(tableOut.String(), "[ASH203] Consider moving") {
 		t.Fatalf("terminal output missing cross-provider rule code:\n%s", tableOut.String())
 	}
 	excludedReport := runJSON("--exclude-providers", " together ")
