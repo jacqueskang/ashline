@@ -257,3 +257,34 @@ func TestParseFormat_Focus(t *testing.T) {
 		t.Fatalf("expected render.Write to reject FormatFocus (requires event-level input)")
 	}
 }
+
+func TestWriteTable_RecommendationSavingsPctUsesTotalBill(t *testing.T) {
+	totalCost := 100.00
+	savingsUSD := 25.00
+	modelPct := 50.0
+	rep := sampleReport(analyze.GroupByFeature, 0, false)
+	rep.Totals.EstCostUSD = &totalCost
+	rep.Recommendations = []recommend.Recommendation{
+		{
+			Tier:          1,
+			RuleCode:      "ASH101",
+			RuleID:        recommend.RuleLosslessUpgrade,
+			Scope:         "refund-reply / gpt-4.1",
+			Title:         "Switch gpt-4.1 → gpt-4.2 (lossless upgrade)",
+			EstSavingsUSD: &savingsUSD,
+			EstSavingsPct: &modelPct,
+		},
+	}
+
+	var buf bytes.Buffer
+	if err := Write(&buf, rep, FormatTable); err != nil {
+		t.Fatalf("Write(table) error: %v", err)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "-$25.00 (-25.0%)") {
+		t.Fatalf("expected savings formatted as negative amount and percent of total bill, got:\n%s", out)
+	}
+	if strings.Contains(out, "(50.0%)") {
+		t.Fatalf("expected model-level percentage (50.0%%) not to be rendered in table:\n%s", out)
+	}
+}

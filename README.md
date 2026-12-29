@@ -33,24 +33,24 @@ Summary
   Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)
 
 Tier 1 recommendations (safe quick wins)
-FEATURE          ACTION                                                                     EST. SAVINGS
---------------------------------------------------------------------------------------------------------
-contract-review  [ASH101] Switch claude-opus-4-1-20250805 → claude-opus-5-6              $128.57 (74.5%)
-refund-triage    [ASH105] Consider Batch API (gpt-4o-2024-08-06)                          $13.86 (50.0%)
-doc-summary      [ASH101] Switch claude-3-5-sonnet-20241022 → claude-sonnet-5-6           $13.44 (36.7%)
-(unattributed)   [ASH101] Switch claude-opus-4-1-20250805 → claude-opus-5-6               $12.59 (73.7%)
-refund-triage    [ASH103] Enable prompt caching (gpt-4o-2024-08-06)                        $6.79 (24.5%)
-refund-triage    [ASH101] Switch gpt-4o-2024-08-06 → gpt-4.1                               $5.60 (20.2%)
-(unattributed)   [ASH101] Switch claude-sonnet-4-5-20250929 → claude-sonnet-5-6            $1.17 (34.3%)
-rag-search       [ASH105] Consider Batch API (gpt-4.1-mini-2025-04-14)                     $0.34 (50.0%)
-(unattributed)   [ASH101] Switch openai/gpt-4o → openrouter/gpt-4.1                        $0.23 (20.0%)
-rag-search       [ASH102] Migrate deprecated model gpt-4.1-mini-2025-04-14                    Deprecated
-refund-triage    [ASH107] Investigate excessive retries or failures (gpt-4o-2024-08-06)      Reliability
+FEATURE          ACTION                                                                       EST. SAVINGS
+----------------------------------------------------------------------------------------------------------
+contract-review  [ASH101] Switch claude-opus-4-1-20250805 → claude-opus-5-6              -$128.57 (-49.6%)
+refund-triage    [ASH105] Consider Batch API (gpt-4o-2024-08-06)                           -$13.86 (-5.3%)
+doc-summary      [ASH101] Switch claude-3-5-sonnet-20241022 → claude-sonnet-5-6            -$13.44 (-5.2%)
+(unattributed)   [ASH101] Switch claude-opus-4-1-20250805 → claude-opus-5-6                -$12.59 (-4.9%)
+refund-triage    [ASH103] Enable prompt caching (gpt-4o-2024-08-06)                         -$6.79 (-2.6%)
+refund-triage    [ASH101] Switch gpt-4o-2024-08-06 → gpt-4.1                                -$5.60 (-2.2%)
+(unattributed)   [ASH101] Switch claude-sonnet-4-5-20250929 → claude-sonnet-5-6             -$1.17 (-0.4%)
+rag-search       [ASH105] Consider Batch API (gpt-4.1-mini-2025-04-14)                      -$0.34 (-0.1%)
+(unattributed)   [ASH101] Switch openai/gpt-4o → openrouter/gpt-4.1                         -$0.23 (-0.1%)
+rag-search       [ASH102] Migrate deprecated model gpt-4.1-mini-2025-04-14                      Deprecated
+refund-triage    [ASH107] Investigate excessive retries or failures (gpt-4o-2024-08-06)        Reliability
 
 Tier 2 recommendations (verify quality first)
-FEATURE        ACTION                                                EST. SAVINGS
----------------------------------------------------------------------------------
-refund-triage  [ASH201] Downgrade gpt-4o-2024-08-06 → gpt-4o-mini  $26.06 (94.0%)
+FEATURE        ACTION                                                  EST. SAVINGS
+-----------------------------------------------------------------------------------
+refund-triage  [ASH201] Downgrade gpt-4o-2024-08-06 → gpt-4o-mini  -$26.06 (-10.1%)
 
 Tip: use --format json for full details · --ignore ASH105,ASH201 to hide rules
 ```

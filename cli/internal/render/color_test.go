@@ -155,10 +155,10 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 	}
 
 	// Verify Tier 1 and Tier 2 savings cells match their tier colors.
-	if !strings.Contains(colored, ansiGreen+"$") {
+	if !strings.Contains(colored, ansiGreen+"-$") {
 		t.Errorf("ColorAlways output missing green Tier 1 savings cell:\n%q", colored)
 	}
-	if !strings.Contains(colored, ansiAmber+"$") {
+	if !strings.Contains(colored, ansiAmber+"-$") {
 		t.Errorf("ColorAlways output missing amber Tier 2 savings cell:\n%q", colored)
 	}
 

@@ -24,23 +24,23 @@
         '<span class="c-muted">Summary</span>\n' +
         '  Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)\n\n' +
         '<span class="c-green">Tier 1 recommendations (safe quick wins)</span>\n' +
-        '<span class="c-muted">FEATURE          ACTION                                                                     EST. SAVINGS</span>\n' +
-        '<span class="c-dim">--------------------------------------------------------------------------------------------------------</span>\n' +
-        'contract-review  <span class="c-green">[ASH101]</span> Switch claude-opus-4-1-20250805 → claude-opus-5-6              <span class="c-green">$128.57 (74.5%)</span>\n' +
-        'refund-triage    <span class="c-green">[ASH105]</span> Consider Batch API (gpt-4o-2024-08-06)                          <span class="c-green">$13.86 (50.0%)</span>\n' +
-        'doc-summary      <span class="c-green">[ASH101]</span> Switch claude-3-5-sonnet-20241022 → claude-sonnet-5-6           <span class="c-green">$13.44 (36.7%)</span>\n' +
-        '<span class="c-amber">(unattributed)</span>   <span class="c-green">[ASH101]</span> Switch claude-opus-4-1-20250805 → claude-opus-5-6               <span class="c-green">$12.59 (73.7%)</span>\n' +
-        'refund-triage    <span class="c-green">[ASH103]</span> Enable prompt caching (gpt-4o-2024-08-06)                        <span class="c-green">$6.79 (24.5%)</span>\n' +
-        'refund-triage    <span class="c-green">[ASH101]</span> Switch gpt-4o-2024-08-06 → gpt-4.1                               <span class="c-green">$5.60 (20.2%)</span>\n' +
-        '<span class="c-amber">(unattributed)</span>   <span class="c-green">[ASH101]</span> Switch claude-sonnet-4-5-20250929 → claude-sonnet-5-6            <span class="c-green">$1.17 (34.3%)</span>\n' +
-        'rag-search       <span class="c-green">[ASH105]</span> Consider Batch API (gpt-4.1-mini-2025-04-14)                     <span class="c-green">$0.34 (50.0%)</span>\n' +
-        '<span class="c-amber">(unattributed)</span>   <span class="c-green">[ASH101]</span> Switch openai/gpt-4o → openrouter/gpt-4.1                        <span class="c-green">$0.23 (20.0%)</span>\n' +
-        'rag-search       <span class="c-green">[ASH102]</span> Migrate deprecated model gpt-4.1-mini-2025-04-14                    <span class="c-amber">Deprecated</span>\n' +
-        'refund-triage    <span class="c-green">[ASH107]</span> Investigate excessive retries or failures (gpt-4o-2024-08-06)      <span class="c-rose">Reliability</span>\n\n' +
+        '<span class="c-muted">FEATURE          ACTION                                                                       EST. SAVINGS</span>\n' +
+        '<span class="c-dim">----------------------------------------------------------------------------------------------------------</span>\n' +
+        'contract-review  <span class="c-green">[ASH101]</span> Switch claude-opus-4-1-20250805 → claude-opus-5-6              <span class="c-green">-$128.57 (-49.6%)</span>\n' +
+        'refund-triage    <span class="c-green">[ASH105]</span> Consider Batch API (gpt-4o-2024-08-06)                           <span class="c-green">-$13.86 (-5.3%)</span>\n' +
+        'doc-summary      <span class="c-green">[ASH101]</span> Switch claude-3-5-sonnet-20241022 → claude-sonnet-5-6            <span class="c-green">-$13.44 (-5.2%)</span>\n' +
+        '<span class="c-amber">(unattributed)</span>   <span class="c-green">[ASH101]</span> Switch claude-opus-4-1-20250805 → claude-opus-5-6                <span class="c-green">-$12.59 (-4.9%)</span>\n' +
+        'refund-triage    <span class="c-green">[ASH103]</span> Enable prompt caching (gpt-4o-2024-08-06)                         <span class="c-green">-$6.79 (-2.6%)</span>\n' +
+        'refund-triage    <span class="c-green">[ASH101]</span> Switch gpt-4o-2024-08-06 → gpt-4.1                                <span class="c-green">-$5.60 (-2.2%)</span>\n' +
+        '<span class="c-amber">(unattributed)</span>   <span class="c-green">[ASH101]</span> Switch claude-sonnet-4-5-20250929 → claude-sonnet-5-6             <span class="c-green">-$1.17 (-0.4%)</span>\n' +
+        'rag-search       <span class="c-green">[ASH105]</span> Consider Batch API (gpt-4.1-mini-2025-04-14)                      <span class="c-green">-$0.34 (-0.1%)</span>\n' +
+        '<span class="c-amber">(unattributed)</span>   <span class="c-green">[ASH101]</span> Switch openai/gpt-4o → openrouter/gpt-4.1                         <span class="c-green">-$0.23 (-0.1%)</span>\n' +
+        'rag-search       <span class="c-green">[ASH102]</span> Migrate deprecated model gpt-4.1-mini-2025-04-14                      <span class="c-amber">Deprecated</span>\n' +
+        'refund-triage    <span class="c-green">[ASH107]</span> Investigate excessive retries or failures (gpt-4o-2024-08-06)        <span class="c-rose">Reliability</span>\n\n' +
         '<span class="c-amber">Tier 2 recommendations (verify quality first)</span>\n' +
-        '<span class="c-muted">FEATURE        ACTION                                                EST. SAVINGS</span>\n' +
-        '<span class="c-dim">---------------------------------------------------------------------------------</span>\n' +
-        'refund-triage  <span class="c-amber">[ASH201]</span> Downgrade gpt-4o-2024-08-06 → gpt-4o-mini  <span class="c-amber">$26.06 (94.0%)</span>\n\n' +
+        '<span class="c-muted">FEATURE        ACTION                                                  EST. SAVINGS</span>\n' +
+        '<span class="c-dim">-----------------------------------------------------------------------------------</span>\n' +
+        'refund-triage  <span class="c-amber">[ASH201]</span> Downgrade gpt-4o-2024-08-06 → gpt-4o-mini  <span class="c-amber">-$26.06 (-10.1%)</span>\n\n' +
         '<span class="c-dim">Tip: use --format json for full details · --ignore ASH105,ASH201 to hide rules</span>'
     },
     both: {

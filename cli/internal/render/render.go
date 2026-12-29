@@ -191,7 +191,7 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				if rec.RuleCode != "" {
 					plainAct = fmt.Sprintf("[%s] %s", rec.RuleCode, action)
 				}
-				plainImp, coloredImp := recommendationImpact(rec, tierColor, p)
+				plainImp, coloredImp := recommendationImpact(rec, report.Totals.EstCostUSD, tierColor, p)
 				if n := utf8.RuneCountInString(feat); n > wFeat {
 					wFeat = n
 				}
@@ -278,12 +278,14 @@ func recommendationAction(rec recommend.Recommendation) string {
 	return title
 }
 
-func recommendationImpact(rec recommend.Recommendation, tierColor func(string) string, p palette) (plain, colored string) {
+func recommendationImpact(rec recommend.Recommendation, totalCostUSD *float64, tierColor func(string) string, p palette) (plain, colored string) {
 	if rec.EstSavingsUSD != nil {
-		if rec.EstSavingsPct != nil {
-			plain = fmt.Sprintf("%s (%.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
+		amount := "-" + formatCost(rec.EstSavingsUSD)
+		if totalCostUSD != nil && *totalCostUSD > 0 {
+			pct := (*rec.EstSavingsUSD / *totalCostUSD) * 100
+			plain = fmt.Sprintf("%s (-%.1f%%)", amount, pct)
 		} else {
-			plain = formatCost(rec.EstSavingsUSD)
+			plain = amount
 		}
 		return plain, tierColor(plain)
 	}
