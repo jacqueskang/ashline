@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T10:46:21Z",
+  "generated_at": "2026-12-29T10:48:50Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -15,6 +15,12 @@
       "canonical_model": "claude-fable-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -33,6 +39,12 @@
       "canonical_model": "claude-fable-5-1",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -51,6 +63,12 @@
       "canonical_model": "claude-fable-5-2",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -69,6 +87,12 @@
       "canonical_model": "claude-haiku-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -92,6 +116,12 @@
       "canonical_model": "claude-haiku-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -110,6 +140,12 @@
       "canonical_model": "claude-opus-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -133,6 +169,12 @@
       "canonical_model": "claude-opus-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -151,6 +193,12 @@
       "canonical_model": "claude-opus-4-7",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -169,6 +217,12 @@
       "canonical_model": "claude-opus-4-8",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -187,6 +241,12 @@
       "canonical_model": "claude-opus-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -205,6 +265,12 @@
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -223,6 +289,12 @@
       "canonical_model": "claude-opus-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -241,6 +313,12 @@
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -266,6 +344,12 @@
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -284,6 +368,12 @@
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -302,6 +392,12 @@
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -320,6 +416,12 @@
       "canonical_model": "claude-sonnet-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -388,6 +490,7 @@
       "canonical_model": "gpt-4.1",
       "region_scope": "global",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -411,6 +514,7 @@
       "canonical_model": "gpt-4.1-mini",
       "region_scope": "global",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -434,6 +538,7 @@
       "canonical_model": "gpt-4.1-nano",
       "region_scope": "global",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -483,6 +588,7 @@
       "canonical_model": "gpt-4o-mini",
       "region_scope": "global",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -506,6 +612,13 @@
       "canonical_model": "gpt-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -528,6 +641,13 @@
       "canonical_model": "gpt-5-mini",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -550,6 +670,13 @@
       "canonical_model": "gpt-5-nano",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -571,6 +698,12 @@
       "canonical_model": "gpt-5.1",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -589,6 +722,12 @@
       "canonical_model": "gpt-5.2",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -607,6 +746,11 @@
       "canonical_model": "gpt-5.2-pro",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 272000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -625,6 +769,12 @@
       "canonical_model": "gpt-5.3-codex",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -643,6 +793,12 @@
       "canonical_model": "gpt-5.4",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -661,6 +817,12 @@
       "canonical_model": "gpt-5.4-mini",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -679,6 +841,12 @@
       "canonical_model": "gpt-5.4-nano",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -695,6 +863,11 @@
       "canonical_model": "gpt-5.4-pro",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": false,
@@ -713,6 +886,12 @@
       "canonical_model": "gpt-5.5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -731,6 +910,11 @@
       "canonical_model": "gpt-5.5-pro",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": false,
@@ -750,6 +934,12 @@
       "canonical_model": "gpt-5.6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 922000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -769,6 +959,12 @@
       "canonical_model": "gpt-5.6-luna",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -788,6 +984,12 @@
       "canonical_model": "gpt-5.6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -807,6 +1009,12 @@
       "canonical_model": "gpt-5.6-terra",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -826,6 +1034,12 @@
       "canonical_model": "gpt-6-astra",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -845,6 +1059,12 @@
       "canonical_model": "gpt-6-luna",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -864,6 +1084,12 @@
       "canonical_model": "gpt-6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -883,6 +1109,12 @@
       "canonical_model": "gpt-6.1-sol",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -902,6 +1134,12 @@
       "canonical_model": "gpt-6.1-terra",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -921,6 +1159,12 @@
       "canonical_model": "gpt-6.2-astra",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -940,6 +1184,12 @@
       "canonical_model": "gpt-6.2-sol",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -959,6 +1209,12 @@
       "canonical_model": "gpt-6.3-astra",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1097,6 +1353,12 @@
       "canonical_model": "o3",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1123,6 +1385,12 @@
       "canonical_model": "o3-mini",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_structured_outputs": true,
       "supported_apis": [
@@ -1148,6 +1416,12 @@
       "canonical_model": "o4-mini",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1173,6 +1447,12 @@
       "canonical_model": "claude-fable-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1191,6 +1471,12 @@
       "canonical_model": "claude-fable-5-1",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1209,6 +1495,12 @@
       "canonical_model": "claude-fable-5-2",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1227,6 +1519,12 @@
       "canonical_model": "claude-haiku-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1250,6 +1548,12 @@
       "canonical_model": "claude-haiku-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1268,6 +1572,7 @@
       "canonical_model": "claude-opus-4-1",
       "region_scope": "global",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supported_apis": [
@@ -1286,6 +1591,12 @@
       "canonical_model": "claude-opus-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1310,6 +1621,12 @@
       "canonical_model": "claude-opus-4-7",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1328,6 +1645,12 @@
       "canonical_model": "claude-opus-4-8",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1346,6 +1669,12 @@
       "canonical_model": "claude-opus-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1364,6 +1693,12 @@
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1382,6 +1717,12 @@
       "canonical_model": "claude-opus-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1433,6 +1774,12 @@
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1451,6 +1798,12 @@
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1469,6 +1822,12 @@
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -1487,6 +1846,12 @@
       "canonical_model": "claude-sonnet-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -2267,7 +2632,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "deepinfra/claude-haiku-4-5": {
@@ -2281,7 +2646,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ],
       "best_for_tags": [
         "classification",
@@ -2300,7 +2665,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "deepinfra/claude-opus-4-8": {
@@ -2314,7 +2679,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "deepinfra/claude-opus-5": {
@@ -2328,7 +2693,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "deepinfra/claude-sonnet-4-6": {
@@ -2342,7 +2707,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "deepinfra/claude-sonnet-5": {
@@ -2356,7 +2721,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "deepinfra/deepseek-r1-0528": {
@@ -5017,11 +5382,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "claude-fable-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "openrouter/claude-opus-5": {
@@ -5034,11 +5405,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "claude-opus-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "openrouter/claude-sonnet-5": {
@@ -5051,11 +5428,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "claude-sonnet-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "messages"
+        "chat.completions"
       ]
     },
     "openrouter/deepseek-r1-0528": {
@@ -5107,6 +5490,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "deepseek-v4-flash",
       "supports_reasoning": true,
+      "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5123,6 +5507,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "deepseek-v4-pro",
       "supports_reasoning": true,
+      "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5140,6 +5525,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-2.5-flash-lite",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5161,6 +5552,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-3.1-flash-lite",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5178,6 +5575,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-3.5-flash",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5195,6 +5598,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-3.5-flash-lite",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5212,6 +5621,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-3.6-flash",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5230,6 +5645,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-3.7-flash",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5248,6 +5669,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-3.8-flash",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5264,6 +5691,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5280,6 +5708,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5296,6 +5725,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5312,6 +5742,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5328,6 +5759,7 @@
       "supports_prompt_caching": true,
       "canonical_model": "gemini-helium",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -5344,12 +5776,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-4.1",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "best_for_tags": [
         "coding",
@@ -5366,12 +5798,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-4.1-mini",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "status": "deprecated",
       "best_for_tags": [
@@ -5389,12 +5821,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-4.1-nano",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "best_for_tags": [
         "classification",
@@ -5410,12 +5842,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "best_for_tags": [
         "general",
@@ -5432,12 +5864,12 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-4o-mini",
       "supports_reasoning": false,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "best_for_tags": [
         "classification",
@@ -5454,12 +5886,18 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "status": "deprecated",
       "best_for_tags": [
@@ -5477,12 +5915,18 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5-mini",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "best_for_tags": [
         "coding",
@@ -5499,12 +5943,18 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5-nano",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ],
       "status": "deprecated",
       "best_for_tags": [
@@ -5521,12 +5971,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.2": {
@@ -5538,12 +5993,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.2-pro": {
@@ -5553,12 +6013,16 @@
       "output_per_1m": 168.0,
       "canonical_model": "gpt-5.2-pro",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.3-codex": {
@@ -5570,12 +6034,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.4": {
@@ -5587,12 +6056,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.4-mini": {
@@ -5604,12 +6078,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.4-mini",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.4-nano": {
@@ -5621,12 +6100,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.4-nano",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.4-pro": {
@@ -5636,12 +6120,16 @@
       "output_per_1m": 180.0,
       "canonical_model": "gpt-5.4-pro",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.5": {
@@ -5653,12 +6141,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.5-pro": {
@@ -5668,12 +6161,16 @@
       "output_per_1m": 180.0,
       "canonical_model": "gpt-5.5-pro",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.6-luna": {
@@ -5686,12 +6183,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.6-luna",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.6-sol": {
@@ -5704,12 +6206,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.6-sol",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-5.6-terra": {
@@ -5722,12 +6229,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-5.6-terra",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6-astra": {
@@ -5740,12 +6252,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6-luna": {
@@ -5758,12 +6275,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6-luna",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6-sol": {
@@ -5776,12 +6298,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6-sol",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6.1-sol": {
@@ -5794,12 +6321,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6.1-sol",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6.1-terra": {
@@ -5812,12 +6344,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6.1-terra",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6.2-astra": {
@@ -5830,12 +6367,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6.2-sol": {
@@ -5848,12 +6390,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6.2-sol",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/gpt-6.3-astra": {
@@ -5866,12 +6413,17 @@
       "supports_prompt_caching": true,
       "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "supported_apis": [
-        "chat.completions",
-        "responses"
+        "chat.completions"
       ]
     },
     "openrouter/grok-4.20-multi-agent": {
@@ -6233,6 +6785,12 @@
       "canonical_model": "claude-fable-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6253,6 +6811,12 @@
       "canonical_model": "claude-fable-5-1",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6273,6 +6837,12 @@
       "canonical_model": "claude-fable-5-2",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6291,6 +6861,12 @@
       "canonical_model": "claude-haiku-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6316,6 +6892,12 @@
       "canonical_model": "claude-haiku-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 4096,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6334,6 +6916,12 @@
       "canonical_model": "claude-opus-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 200000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6360,6 +6948,12 @@
       "canonical_model": "claude-opus-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6380,6 +6974,12 @@
       "canonical_model": "claude-opus-4-7",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6400,6 +7000,12 @@
       "canonical_model": "claude-opus-4-8",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6420,6 +7026,12 @@
       "canonical_model": "claude-opus-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6440,6 +7052,12 @@
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6460,6 +7078,12 @@
       "canonical_model": "claude-opus-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6513,6 +7137,12 @@
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6533,6 +7163,12 @@
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6553,6 +7189,12 @@
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6573,6 +7215,12 @@
       "canonical_model": "claude-sonnet-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6636,6 +7284,12 @@
       "canonical_model": "gemini-3.1-flash-lite",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6653,6 +7307,12 @@
       "canonical_model": "gemini-3.5-flash",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6670,6 +7330,12 @@
       "canonical_model": "gemini-3.5-flash-lite",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6687,6 +7353,12 @@
       "canonical_model": "gemini-3.6-flash",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6705,6 +7377,12 @@
       "canonical_model": "gemini-3.7-flash",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6722,6 +7400,12 @@
       "canonical_model": "gemini-3.8-flash",
       "region_scope": "global",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6739,6 +7423,7 @@
       "canonical_model": "gemini-4-argon",
       "region_scope": "global",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6756,6 +7441,7 @@
       "canonical_model": "gemini-4-carbon",
       "region_scope": "global",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6773,6 +7459,7 @@
       "canonical_model": "gemini-4-hydrogen",
       "region_scope": "global",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6790,6 +7477,7 @@
       "canonical_model": "gemini-4-neon",
       "region_scope": "global",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
@@ -6809,6 +7497,7 @@
       "canonical_model": "gemini-helium",
       "region_scope": "global",
       "supports_reasoning": true,
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
