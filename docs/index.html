@@ -119,17 +119,13 @@
       </h1>
 
       <p class="lead">
-        Wrap your <strong>OpenAI, Anthropic, Gemini, or Mistral</strong> client in two lines — or instrument frameworks
-        like <strong>LangChain &amp; MAF</strong> in one line — tag calls by feature,
-        and run a local CLI to see where your budget goes, plus <strong>daily-updated savings advice</strong> as LLM
-        prices drop and newer models launch. Start on your laptop, then scale to
-        <strong>Kubernetes, Serverless, or OpenTelemetry</strong> with <strong>zero proxy and zero prompt capture</strong>.
+        Attribute LLM spend by feature from local traces and get <strong>daily-updated savings advice</strong> —
+        zero proxy, zero prompt capture, 100% local-first.
       </p>
 
       <div class="cta-row">
         <a class="btn btn-primary" href="models/">Try Savings Simulator →</a>
-        <a class="btn btn-secondary" href="https://github.com/jacqueskang/ashline">View on GitHub</a>
-        <a class="btn btn-secondary" href="#demo">Interactive Demo ↓</a>
+        <a class="btn btn-secondary" href="#quickstart">Quickstart ↓</a>
       </div>
 
       <div class="install-wrap">
@@ -154,7 +150,7 @@
     </section>
 
     <!-- 2. Interactive Terminal Showcase -->
-    <section id="demo" class="section reveal">
+    <section id="demo" class="section demo-section">
       <div class="terminal-frame">
         <div class="terminal">
           <div class="terminal-bar">
@@ -246,23 +242,20 @@ refund-triage  <span class="c-amber">[ASH201]</span> Downgrade gpt-4o-2024-08-06
       </div>
     </section>
 
-    <!-- 2.5 Savings Calculator Spotlight -->
-    <section id="calculator" class="section reveal" aria-labelledby="calcBannerTitle">
-      <div class="calc-banner">
-        <div class="calc-banner-copy">
-          <span class="bento-kicker" style="color: var(--emerald);">Interactive Tool · Zero Install · Runs in Browser</span>
-          <h2 id="calcBannerTitle">Simulate your AI workload &amp; preview Ashline's savings advice.</h2>
-          <p>Pick your current model and monthly token volume to compare lossless upgrades, prompt caching, Batch API discounts, and lower-cost candidates — powered by Ashline's daily pricing engine.</p>
-          <div class="chip-group">
-            <span class="chip chip-allow">✓ 6 Major Providers</span>
-            <span class="chip chip-allow">✓ Caching &amp; Batch Discounts</span>
-            <span class="chip chip-allow">✓ Shareable URL</span>
-          </div>
-        </div>
-        <div class="calc-banner-cta">
-          <a class="btn btn-primary" href="models/">Open Savings Simulator →</a>
-          <span class="calc-banner-note">100% client-side · no signup</span>
-        </div>
+    <!-- 2.5 Interactive Browser Tools Strip -->
+    <section id="calculator" class="section reveal" aria-labelledby="toolsStripTitle">
+      <h2 id="toolsStripTitle" class="sr-only">Interactive browser tools</h2>
+      <div class="tools-strip">
+        <a class="tool-tile" href="models/">
+          <span class="bento-kicker" style="color: var(--emerald);">Zero Install · Runs in Browser</span>
+          <h3>LLM Savings Simulator →</h3>
+          <p>Plug in your model and monthly tokens to preview lossless upgrades, caching, Batch API, and downgrade savings.</p>
+        </a>
+        <a class="tool-tile" href="compare/">
+          <span class="bento-kicker" style="color: var(--cyan);">Daily Public Pricing · Side-by-Side</span>
+          <h3>Same-Tier Model Comparison →</h3>
+          <p>Pick your current model to compare same-tier competitors across providers and cloud hosts in one view.</p>
+        </a>
       </div>
     </section>
 
@@ -523,7 +516,7 @@ ASHLINE_EXPORTER=stdout
 kubectl logs -l app=support-bot --since=24h --max-log-requests=20 \
   | grep -F <span class="syn-str">'"ashline":"event.v1"'</span> \
   | ashline analyze - --by app_id,feature</pre>
-        <div class="intel-feed-row" style="padding: 14px 20px; margin-top: 0; border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(5, 8, 20, 0.38);">
+        <div class="intel-feed-row" style="padding: 12px 18px; margin-top: 0; border-top: 1px solid var(--border); background: var(--surface-elev);">
           <div class="chip-group" style="margin-top: 0;">
             <span class="chip chip-allow">✓ .gz Archives</span>
             <span class="chip chip-allow">✓ K8s &amp; Cloud Logs</span>
