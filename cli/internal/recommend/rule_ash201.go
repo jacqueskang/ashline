@@ -23,19 +23,25 @@ func evalASH201(ctx *evalContext) *Recommendation {
 	fallbackProfile := ctx.g.reasoningCalls == 0 && ctx.g.calls >= overthinkingFallbackMinCalls &&
 		avgOut <= overthinkingFallbackMaxOut && (spec.Tier == "reasoning" || spec.Tier == "flagship")
 	var (
-		bestCand string
-		bestCost float64
-		found    bool
+		bestCand   string
+		bestCost   float64
+		bestActive bool
+		found      bool
 	)
 	for _, cand := range spec.DowngradeCandidates {
 		candSpec, candID, candOK := lookupCandidate(ctx.pack, cand, spec.Provider)
 		if !candOK || !candidateCompatible(ctx.g, candSpec) {
 			continue
 		}
+		candActive := candSpec.Status != "deprecated"
+		if found && bestActive && !candActive {
+			continue
+		}
 		c := groupCost(ctx.g, candSpec)
-		if !found || c < bestCost || (c == bestCost && candID < bestCand) {
+		if !found || (candActive && !bestActive) || c < bestCost || (c == bestCost && candID < bestCand) {
 			bestCand = candID
 			bestCost = c
+			bestActive = candActive
 			found = true
 		}
 	}

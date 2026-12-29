@@ -937,4 +937,46 @@ func TestLosslessUpgradeSamePriceAndDeprecatedFallback(t *testing.T) {
 	}
 }
 
+func TestRule_DowngradeCandidate_PrefersActiveOverDeprecated(t *testing.T) {
+	pack := &intel.Pack{
+		SchemaVersion: "1",
+		PackVersion:   "test",
+		Currency:      "USD",
+		Models: map[string]intel.ModelSpec{
+			"flagship": {
+				Provider:            "anthropic",
+				Tier:                "flagship",
+				InputPer1M:          10.0,
+				OutputPer1M:         50.0,
+				DowngradeCandidates: []string{"old-mini", "active-mini"},
+			},
+			"old-mini": {
+				Provider:    "anthropic",
+				Tier:        "mini",
+				InputPer1M:  0.5,
+				OutputPer1M: 1.0,
+				Status:      "deprecated",
+			},
+			"active-mini": {
+				Provider:    "anthropic",
+				Tier:        "mini",
+				InputPer1M:  1.0,
+				OutputPer1M: 5.0,
+			},
+		},
+	}
+	events := makeEvents(10, "triage", "flagship", 1000, 100, 0, false, "success", 0)
+	for i := range events {
+		events[i].Provider = "anthropic"
+	}
+	recs := Generate(events, pack)
+	rec, ok := findRule(recs, RuleDowngradeCandidate, "triage / flagship")
+	if !ok {
+		t.Fatalf("expected downgrade_candidate recommendation, got %+v", recs)
+	}
+	if !strings.Contains(rec.Title, "active-mini") || strings.Contains(rec.Title, "old-mini") {
+		t.Fatalf("expected active-mini to be preferred over deprecated old-mini, got %q", rec.Title)
+	}
+}
+
 func floatPtr(v float64) *float64 { return &v }
