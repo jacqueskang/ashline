@@ -177,6 +177,39 @@ async function main() {
   assert.ok(!overthinking.title.includes('(unattributed)'));
   assert.ok(!overthinking.detail.includes('(unattributed)'));
 
+  const longCtxPack = JSON.parse(rawPack);
+  longCtxPack.models['long-ctx-test'] = {
+    provider: 'google',
+    tier: 'flagship',
+    input_per_1m: 1.25,
+    output_per_1m: 10,
+    release_date: '2026-06-15',
+    status: 'deprecated',
+    deprecated_date: '2027-01-15',
+    long_context_threshold_tokens: 200000,
+    long_context_input_per_1m: 2.5,
+    long_context_output_per_1m: 15,
+  };
+  api.setTestData(longCtxPack, JSON.stringify(longCtxPack));
+  getElement('modelSelect').value = 'long-ctx-test';
+  getElement('calls').value = '100';
+  getElement('avgIn').value = '250000';
+  getElement('avgOut').value = '1000';
+  api.updateCalculator();
+  const capLabels = getElement('modelCapabilities').children.map((node) => node.textContent);
+  assert.ok(capLabels.includes('Released: 2026-06-15'));
+  assert.ok(capLabels.includes('Deprecated: 2027-01-15'));
+  assert.ok(capLabels.some((label) => label.startsWith('Long-context tier active')));
+  assert.match(getElement('modelPriceHint').textContent, /Long-context tier active/);
+  const longCtxEval = JSON.parse(wasm.evaluate(JSON.stringify({
+    model: 'long-ctx-test',
+    calls: 100,
+    avg_in: 250000,
+    avg_out: 1000,
+    cache_pct: 0,
+  })));
+  assert.ok(longCtxEval.tier_one.some((rec) => rec.rule_id === 'long_context_tier_cliff'));
+
   console.log('models calculator real WASM tests passed');
 }
 

@@ -164,7 +164,7 @@
     return badge;
   }
 
-  function renderCapabilities(spec) {
+  function renderCapabilities(spec, averageInput = 0) {
     const badges = [];
     if (Number.isFinite(spec.max_context_tokens) && spec.max_context_tokens > 0) badges.push(`Context: ${formatCompact(spec.max_context_tokens)}`);
     if (Number.isFinite(spec.min_cache_tokens) && spec.min_cache_tokens > 0) badges.push(`Min cache: ${spec.min_cache_tokens.toLocaleString('en-US')} tok`);
@@ -177,8 +177,21 @@
     }
     if (spec.supports_batch === true) badges.push('Batch');
     if (spec.region_scope) badges.push(`Region: ${spec.region_scope}`);
-    if (spec.status === 'deprecated') badges.push('Deprecated');
-    elements.modelCapabilities.replaceChildren(...badges.map((label) => createBadge(label, label === 'Deprecated' ? 'badge-warning' : '')));
+    if (spec.release_date) badges.push(`Released: ${spec.release_date}`);
+    if (Number.isFinite(spec.long_context_threshold_tokens) && spec.long_context_threshold_tokens > 0) {
+      const active = Number.isFinite(averageInput) && averageInput > spec.long_context_threshold_tokens;
+      badges.push(
+        active
+          ? `Long-context tier active (> ${formatCompact(spec.long_context_threshold_tokens)})`
+          : `Long-context tier (> ${formatCompact(spec.long_context_threshold_tokens)})`,
+      );
+    }
+    if (spec.status === 'deprecated') badges.push(spec.deprecated_date ? `Deprecated: ${spec.deprecated_date}` : 'Deprecated');
+    elements.modelCapabilities.replaceChildren(
+      ...badges.map((label) =>
+        createBadge(label, label.startsWith('Deprecated') || label.startsWith('Long-context tier active') ? 'badge-warning' : ''),
+      ),
+    );
   }
 
   function drawActionList(container, recommendations, emptyMessage) {
@@ -278,8 +291,20 @@
     elements.reasoningCostRow.hidden = !showReasoningSpend;
     text(elements.reasoningCost, showReasoningSpend ? `${money(breakdown.reasoning_output_usd)} (${reasoningPct}% of output)` : '');
     text(elements.currencyBadge, result.currency || pack.currency || 'USD');
-    text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
-    renderCapabilities(spec);
+    const longCtxActive = Number.isFinite(spec.long_context_threshold_tokens) &&
+      spec.long_context_threshold_tokens > 0 &&
+      averageInput > spec.long_context_threshold_tokens &&
+      Number.isFinite(spec.long_context_input_per_1m) &&
+      Number.isFinite(spec.long_context_output_per_1m);
+    if (longCtxActive) {
+      text(
+        elements.modelPriceHint,
+        `Long-context tier active (> ${formatCompact(spec.long_context_threshold_tokens)}): Input ${money(spec.long_context_input_per_1m)} / 1M · Output ${money(spec.long_context_output_per_1m)} / 1M`,
+      );
+    } else {
+      text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
+    }
+    renderCapabilities(spec, averageInput);
     const tierOne = result.tier_one || [];
     const tierTwo = result.tier_two || [];
     drawActionList(elements.tierOne, tierOne, 'No lower-risk savings rule is available for this workload.');

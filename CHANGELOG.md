@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- **Lifecycle, lineage, and long-context pricing schema (`intel.v1`)**: extended `schema/intel.v1.json` and Go CLI parser with optional `release_date`, `model_family`, `long_context_threshold_tokens`, `long_context_input_per_1m`, `long_context_output_per_1m`, `long_context_cached_input_per_1m`, and `long_context_cache_write_per_1m` (with `dependentRequired` validation). Renamed `deprecated_at` to `deprecated_date` for consistency with `release_date`.
+- **Long-context tiered pricing & `long_context_tier_cliff` diagnostic**: Go CLI prices events crossing `long_context_threshold_tokens` at the long-context tier rates and emits a Tier 1 `long_context_tier_cliff` recommendation quantifying the cost premium above base rates.
+- **Production-grade rule safeguards (zero Event Schema changes)**:
+  - `cache_write_overhead` (Tier 1): flags prompt caching configurations where cache-write premiums exceed cache-read savings.
+  - `batch_api` stream filter: suppresses `batch_api` recommendations for groups where `is_stream` accounts for ≥50% of calls or when `"batch"` is absent from `supported_apis`.
+  - `excessive_retries` (Tier 1): quantifies high retry/failure rates (using `outcome_status != "success"` or `status_code >= 400`) and reports observed error token spend without fabricating amounts for unpriced failures.
+- **`/models/` & `/compare/` UI updates**: displays `release_date`, `deprecated_date`, and active long-context tier pricing badges in `/models/`, and adds `Release date` and `Long-context tier` rows in `/compare/`.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

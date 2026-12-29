@@ -262,11 +262,15 @@
       case 'Provider': return providerLabel(spec.provider);
       case 'Tier': return spec.tier || '—';
       case 'Status': return spec.status === 'deprecated' ? `Deprecated (${spec.deprecated_date || 'date unavailable'})` : 'Active';
+      case 'Release date': return spec.release_date || '—';
       case 'Region scope': return spec.region_scope || '—';
       case 'Best for': return spec.best_for_tags?.join(', ') || '—';
       case 'Blended / 1M': return money(computeBlended(spec));
       case 'Input / 1M': return money(spec.input_per_1m);
       case 'Output / 1M': return money(spec.output_per_1m);
+      case 'Long-context tier': return Number.isFinite(spec.long_context_threshold_tokens)
+        ? `>${compact(spec.long_context_threshold_tokens)} (${money(spec.long_context_input_per_1m)} / ${money(spec.long_context_output_per_1m)})`
+        : '—';
       case 'Cached input / 1M': {
         const discount = cacheDiscountPct(spec);
         return discount === null ? '—' : `${money(spec.cached_input_per_1m)} (-${new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(discount)}%)`;
@@ -324,8 +328,8 @@
     });
     thead.replaceChildren(headRow); tbody.replaceChildren();
     const groups = [
-      ['Overview', ['Provider', 'Tier', 'Status', 'Region scope', 'Best for']],
-      ['Pricing (USD / 1M)', ['Blended / 1M', 'Input / 1M', 'Output / 1M', 'Cached input / 1M', 'Cache write / 1M', 'Min cache tokens', 'Batch API']],
+      ['Overview', ['Provider', 'Tier', 'Status', 'Release date', 'Region scope', 'Best for']],
+      ['Pricing (USD / 1M)', ['Blended / 1M', 'Input / 1M', 'Output / 1M', 'Long-context tier', 'Cached input / 1M', 'Cache write / 1M', 'Min cache tokens', 'Batch API']],
       ['Capabilities & Limits', ['Max context', 'Reasoning', 'Tool calling', 'Structured outputs', 'Supported APIs']],
       ['Optimization & Hosting', ['Lossless replacement', 'Downgrade candidates', 'Cross-cloud hosting']],
     ];
