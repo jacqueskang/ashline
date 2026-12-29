@@ -93,7 +93,8 @@
     </div>
 
     <section class="calculator-grid" aria-label="LLM savings simulator">
-      <form id="calculatorForm" class="panel input-panel">
+      <div class="input-column">
+        <form id="calculatorForm" class="panel input-panel">
         <div class="panel-heading">
           <div><span class="eyebrow">Your workload</span><h2>Usage inputs</h2></div>
         </div>
@@ -156,6 +157,19 @@
         </div>
       </form>
 
+        <aside id="modelDetailsPanel" class="panel model-details-panel" aria-labelledby="modelDetailsTitle" aria-live="polite" hidden>
+          <div class="panel-heading model-details-heading">
+            <div>
+              <span class="eyebrow">Selected model</span>
+              <h2 id="modelDetailsTitle">—</h2>
+              <p id="modelDetailsSubtitle" class="model-details-subtitle"></p>
+            </div>
+            <span id="modelStatusBadge" class="model-status-badge" hidden></span>
+          </div>
+          <div id="modelDetailsBody" class="model-details-body"></div>
+        </aside>
+      </div>
+
       <section class="panel results-panel" aria-labelledby="resultsTitle" aria-live="polite">
         <div class="panel-heading result-title-row">
           <div><span class="eyebrow">Estimated monthly spend</span><h2 id="resultsTitle">Your cost &amp; savings</h2></div>
@@ -169,7 +183,7 @@
           <span>Output <strong id="outputCost">—</strong></span>
           <span id="reasoningCostRow" class="reasoning-cost-row" hidden>↳ Hidden thinking spend <strong id="reasoningCost">—</strong></span>
         </div>
-        <div id="modelCapabilities" class="capability-badges" aria-label="Selected model capabilities"></div>
+        <div id="modelCapabilities" class="capability-badges" aria-label="Selected model alerts" hidden></div>
         <div class="engine-output">
           <div class="engine-output-header">
             <span class="engine-badge"><span class="pulse-dot" aria-hidden="true"></span>LIVE ENGINE PREVIEW · ashline analyze</span>

@@ -189,6 +189,21 @@ async function main() {
     long_context_threshold_tokens: 200000,
     long_context_input_per_1m: 2.5,
     long_context_output_per_1m: 15,
+    lossless_replacement: 'gpt-4o',
+    downgrade_candidates: ['gpt-4o-mini'],
+  };
+  const collectText = (node) => {
+    if (!node) return '';
+    return [node.textContent || '', ...(node.children || []).map(collectText)].join(' ');
+  };
+  const findBySwitchModel = (node, target) => {
+    if (!node) return null;
+    if (node.dataset && node.dataset.switchModel === target) return node;
+    for (const child of node.children || []) {
+      const found = findBySwitchModel(child, target);
+      if (found) return found;
+    }
+    return null;
   };
   api.setTestData(longCtxPack, JSON.stringify(longCtxPack));
   getElement('modelSelect').value = 'long-ctx-test';
@@ -197,9 +212,18 @@ async function main() {
   getElement('avgOut').value = '1000';
   api.updateCalculator();
   const capLabels = getElement('modelCapabilities').children.map((node) => node.textContent);
-  assert.ok(capLabels.includes('Released: 2026-06-15'));
+  assert.equal(getElement('modelCapabilities').hidden, false);
+  assert.ok(!capLabels.includes('Released: 2026-06-15'));
   assert.ok(capLabels.includes('Deprecated: 2027-01-15'));
   assert.ok(capLabels.some((label) => label.startsWith('Long-context tier active')));
+  assert.equal(getElement('modelDetailsPanel').hidden, false);
+  assert.equal(getElement('modelDetailsTitle').textContent, 'long-ctx-test');
+  const detailsText = collectText(getElement('modelDetailsBody'));
+  assert.ok(detailsText.includes('2026-06-15'));
+  assert.ok(detailsText.includes('2027-01-15'));
+  assert.ok(detailsText.includes('$2.50'));
+  assert.ok(detailsText.includes('$15.00'));
+  assert.ok(detailsText.includes('Long-context tier'));
   assert.match(getElement('modelPriceHint').textContent, /Long-context tier active/);
   const longCtxEval = JSON.parse(wasm.evaluate(JSON.stringify({
     model: 'long-ctx-test',
@@ -209,6 +233,22 @@ async function main() {
     cache_pct: 0,
   })));
   assert.ok(longCtxEval.tier_one.some((rec) => rec.rule_id === 'long_context_tier_cliff'));
+
+  // Clicking a lossless_replacement button switches the selected model and updates details.
+  const upgradeBtn = findBySwitchModel(getElement('modelDetailsBody'), 'gpt-4o');
+  assert.ok(upgradeBtn, 'expected clickable button for lossless_replacement gpt-4o');
+  assert.equal(typeof upgradeBtn.listeners.click, 'function');
+  upgradeBtn.listeners.click();
+  assert.equal(getElement('modelSelect').value, 'gpt-4o');
+  assert.equal(getElement('modelDetailsTitle').textContent, 'gpt-4o');
+
+  // Normal active model without long-context active hides the right-column alert badges.
+  const activeModel = Object.keys(longCtxPack.models).find((id) => longCtxPack.models[id]?.status !== 'deprecated');
+  assert.ok(activeModel, 'expected at least one active model in pack');
+  getElement('modelSelect').value = activeModel;
+  getElement('avgIn').value = '4000';
+  api.updateCalculator();
+  assert.equal(getElement('modelCapabilities').hidden, true);
 
   console.log('models calculator real WASM tests passed');
 }

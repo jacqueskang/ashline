@@ -38,7 +38,8 @@
       'reasoningControls', 'reasoningPct', 'reasoningValue', 'reasoningEffortWrap', 'reasoningEffort',
       'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'annualCost',
       'uncachedCost', 'cachedCost', 'outputCost', 'reasoningCostRow', 'reasoningCost',
-      'modelCapabilities', 'tierOne', 'tierTwo',
+      'modelCapabilities', 'modelDetailsPanel', 'modelDetailsTitle', 'modelDetailsSubtitle',
+      'modelStatusBadge', 'modelDetailsBody', 'tierOne', 'tierTwo',
       'engineShareBtn', 'ctaShareBtn',
     ].forEach((id) => { elements[id] = byId(id); });
   }
@@ -164,34 +165,261 @@
     return badge;
   }
 
+  function titleCase(value) {
+    if (!value) return '';
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
   function renderCapabilities(spec, averageInput = 0) {
-    const badges = [];
-    if (Number.isFinite(spec.max_context_tokens) && spec.max_context_tokens > 0) badges.push(`Context: ${formatCompact(spec.max_context_tokens)}`);
-    if (Number.isFinite(spec.min_cache_tokens) && spec.min_cache_tokens > 0) badges.push(`Min cache: ${spec.min_cache_tokens.toLocaleString('en-US')} tok`);
-    if (spec.supports_prompt_caching === true) badges.push('Caching');
-    if (spec.supports_tool_calling === true) badges.push('Tools');
-    if (spec.supports_structured_outputs === true) badges.push('JSON Schema');
-    if (spec.supports_reasoning === true) {
-      const levels = Array.isArray(spec.reasoning_effort_levels) ? spec.reasoning_effort_levels : [];
-      badges.push(levels.length ? `Reasoning: ${levels.join('/')}` : 'Reasoning');
+    const alerts = [];
+    if (Number.isFinite(spec.long_context_threshold_tokens) && spec.long_context_threshold_tokens > 0 &&
+      Number.isFinite(averageInput) && averageInput > spec.long_context_threshold_tokens) {
+      alerts.push(`Long-context tier active (> ${formatCompact(spec.long_context_threshold_tokens)})`);
     }
-    if (spec.supports_batch === true) badges.push('Batch');
-    if (spec.region_scope) badges.push(`Region: ${spec.region_scope}`);
-    if (spec.release_date) badges.push(`Released: ${spec.release_date}`);
+    if (spec.status === 'deprecated') {
+      alerts.push(spec.deprecated_date ? `Deprecated: ${spec.deprecated_date}` : 'Deprecated');
+    }
+    elements.modelCapabilities.replaceChildren(
+      ...alerts.map((label) => createBadge(label, 'badge-warning')),
+    );
+    elements.modelCapabilities.hidden = alerts.length === 0;
+  }
+
+  function selectModelFromDetails(targetModel) {
+    if (!pack?.models?.[targetModel] || !hasPrices(pack.models[targetModel])) return;
+    document.querySelectorAll('[data-preset]').forEach((button) => {
+      button.setAttribute('aria-pressed', 'false');
+    });
+    const inCurrentFilter = filteredModels(elements.providerFilter.value).some(([id]) => id === targetModel);
+    if (!inCurrentFilter) elements.providerFilter.value = 'all';
+    populateModelSelect(targetModel);
+  }
+
+  function makeSpecSection(title) {
+    const section = document.createElement('section');
+    section.className = 'spec-section';
+    const heading = document.createElement('h3');
+    heading.className = 'spec-section-title';
+    heading.textContent = title;
+    section.append(heading);
+    return section;
+  }
+
+  function makeRateTile(label, value) {
+    const tile = document.createElement('div');
+    tile.className = 'spec-rate-tile';
+    const labelEl = document.createElement('span');
+    labelEl.className = 'spec-rate-label';
+    labelEl.textContent = label;
+    const valueEl = document.createElement('strong');
+    valueEl.className = 'spec-rate-value';
+    valueEl.textContent = value;
+    tile.append(labelEl, valueEl);
+    return tile;
+  }
+
+  function makeSpecRow(label, value, extraClass = '') {
+    const row = document.createElement('div');
+    row.className = 'spec-row';
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    if (extraClass) dd.className = extraClass;
+    dd.textContent = value;
+    row.append(dt, dd);
+    return row;
+  }
+
+  function makeChipRow(label, items) {
+    const row = document.createElement('div');
+    row.className = 'spec-row-stacked';
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    const chipWrap = document.createElement('div');
+    chipWrap.className = 'spec-chip-row';
+    for (const item of items) {
+      const chip = document.createElement('span');
+      chip.className = 'spec-chip';
+      chip.textContent = item;
+      chipWrap.append(chip);
+    }
+    dd.append(chipWrap);
+    row.append(dt, dd);
+    return row;
+  }
+
+  function makePathItem(targetId, isUpgrade = false) {
+    const targetSpec = pack?.models?.[targetId];
+    if (targetSpec && hasPrices(targetSpec)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `spec-path-btn${isUpgrade ? ' path-upgrade' : ''}`;
+      btn.dataset.switchModel = targetId;
+      const idEl = document.createElement('span');
+      idEl.className = 'spec-path-id';
+      idEl.textContent = targetId;
+      const metaEl = document.createElement('span');
+      metaEl.className = 'spec-path-meta';
+      metaEl.textContent = `${money(targetSpec.input_per_1m)} / ${money(targetSpec.output_per_1m)} →`;
+      btn.append(idEl, metaEl);
+      btn.addEventListener('click', () => selectModelFromDetails(targetId));
+      return btn;
+    }
+    const item = document.createElement('span');
+    item.className = 'spec-path-static';
+    item.textContent = targetId;
+    return item;
+  }
+
+  function renderModelDetails(modelId, spec, averageInput = 0) {
+    elements.modelDetailsPanel.hidden = false;
+    text(elements.modelDetailsTitle, modelId);
+    const subtitleParts = [
+      providerLabel(spec.provider),
+      spec.tier ? titleCase(spec.tier) : '',
+      spec.model_family || '',
+      spec.region_scope ? titleCase(spec.region_scope) : '',
+    ].filter(Boolean);
+    text(elements.modelDetailsSubtitle, subtitleParts.join(' · '));
+
+    const isDeprecated = spec.status === 'deprecated';
+    elements.modelStatusBadge.hidden = false;
+    elements.modelStatusBadge.className = `model-status-badge ${isDeprecated ? 'status-deprecated' : 'status-active'}`;
+    text(elements.modelStatusBadge, isDeprecated ? 'Deprecated' : 'Active');
+
+    const sections = [];
+
+    // 1. Pricing (per 1M tokens)
+    const pricingSection = makeSpecSection('Pricing (per 1M tokens)');
+    const rateGrid = document.createElement('div');
+    rateGrid.className = 'spec-pricing-grid';
+    rateGrid.append(
+      makeRateTile('Input', money(spec.input_per_1m)),
+      makeRateTile('Output', money(spec.output_per_1m)),
+    );
+    if (Number.isFinite(spec.cached_input_per_1m)) {
+      rateGrid.append(makeRateTile('Cache read', money(spec.cached_input_per_1m)));
+    }
+    if (Number.isFinite(spec.cache_write_per_1m)) {
+      rateGrid.append(makeRateTile('Cache write', money(spec.cache_write_per_1m)));
+    }
+    if (spec.supports_batch === true) {
+      const batchText = Number.isFinite(spec.batch_discount_pct) ? `${spec.batch_discount_pct}% off` : 'Supported';
+      rateGrid.append(makeRateTile('Batch API', batchText));
+    }
+    pricingSection.append(rateGrid);
+
     if (Number.isFinite(spec.long_context_threshold_tokens) && spec.long_context_threshold_tokens > 0) {
       const active = Number.isFinite(averageInput) && averageInput > spec.long_context_threshold_tokens;
-      badges.push(
-        active
-          ? `Long-context tier active (> ${formatCompact(spec.long_context_threshold_tokens)})`
-          : `Long-context tier (> ${formatCompact(spec.long_context_threshold_tokens)})`,
-      );
+      const box = document.createElement('div');
+      box.className = `spec-long-context${active ? ' is-active' : ''}`;
+      const head = document.createElement('div');
+      head.className = 'spec-long-context-head';
+      const headTitle = document.createElement('span');
+      headTitle.textContent = `Long-context tier (> ${formatCompact(spec.long_context_threshold_tokens)} in)`;
+      head.append(headTitle);
+      if (active) {
+        const tag = document.createElement('span');
+        tag.className = 'spec-active-tag';
+        tag.textContent = 'Active';
+        head.append(tag);
+      }
+      const rates = document.createElement('div');
+      rates.className = 'spec-long-context-rates';
+      const addRatePair = (label, value) => {
+        if (!Number.isFinite(value)) return;
+        const span = document.createElement('span');
+        span.textContent = `${label} `;
+        const strong = document.createElement('strong');
+        strong.textContent = money(value);
+        span.append(strong);
+        rates.append(span);
+      };
+      addRatePair('In', spec.long_context_input_per_1m);
+      addRatePair('Out', spec.long_context_output_per_1m);
+      addRatePair('Cache read', spec.long_context_cached_input_per_1m);
+      addRatePair('Cache write', spec.long_context_cache_write_per_1m);
+      box.append(head, rates);
+      pricingSection.append(box);
     }
-    if (spec.status === 'deprecated') badges.push(spec.deprecated_date ? `Deprecated: ${spec.deprecated_date}` : 'Deprecated');
-    elements.modelCapabilities.replaceChildren(
-      ...badges.map((label) =>
-        createBadge(label, label.startsWith('Deprecated') || label.startsWith('Long-context tier active') ? 'badge-warning' : ''),
-      ),
-    );
+    sections.push(pricingSection);
+
+    // 2. Specs & capabilities
+    const dl = document.createElement('dl');
+    dl.className = 'spec-dl';
+    if (Number.isFinite(spec.max_context_tokens) && spec.max_context_tokens > 0) {
+      dl.append(makeSpecRow('Context window', `${formatCompact(spec.max_context_tokens)} tokens`));
+    }
+    if (Number.isFinite(spec.min_cache_tokens) && spec.min_cache_tokens > 0) {
+      dl.append(makeSpecRow('Min cache', `${spec.min_cache_tokens.toLocaleString('en-US')} tokens`));
+    }
+    if (spec.supports_reasoning === true) {
+      const levels = Array.isArray(spec.reasoning_effort_levels) ? spec.reasoning_effort_levels : [];
+      dl.append(makeSpecRow('Reasoning', levels.length ? levels.join(' / ') : 'Supported'));
+    }
+    const features = [];
+    if (spec.supports_prompt_caching === true) features.push('Prompt caching');
+    if (spec.supports_tool_calling === true) features.push('Tool calling');
+    if (spec.supports_structured_outputs === true) features.push('JSON Schema');
+    if (spec.supports_batch === true) features.push('Batch API');
+    if (features.length) dl.append(makeChipRow('Features', features));
+    if (Array.isArray(spec.supported_apis) && spec.supported_apis.length) {
+      dl.append(makeChipRow('Supported APIs', spec.supported_apis));
+    }
+    if (Array.isArray(spec.best_for_tags) && spec.best_for_tags.length) {
+      dl.append(makeChipRow('Best for', spec.best_for_tags.map((tag) => tag.replace(/_/g, ' '))));
+    }
+    if (spec.release_date) dl.append(makeSpecRow('Released', spec.release_date));
+    if (spec.deprecated_date) dl.append(makeSpecRow('Deprecated', spec.deprecated_date, 'spec-warning'));
+    if (spec.canonical_model && spec.canonical_model !== modelId) {
+      dl.append(makeSpecRow('Canonical ID', spec.canonical_model));
+    }
+    if (dl.children.length) {
+      const specSection = makeSpecSection('Specs & capabilities');
+      specSection.append(dl);
+      sections.push(specSection);
+    }
+
+    // 3. Upgrade & downgrade paths
+    const hasUpgrade = typeof spec.lossless_replacement === 'string' && spec.lossless_replacement.trim() !== '';
+    const downgrades = Array.isArray(spec.downgrade_candidates) ? spec.downgrade_candidates.filter(Boolean) : [];
+    if (hasUpgrade || downgrades.length) {
+      const pathSection = makeSpecSection('Upgrade & downgrade paths');
+      if (hasUpgrade) {
+        const group = document.createElement('div');
+        group.className = 'spec-path-group';
+        const label = document.createElement('span');
+        label.className = 'spec-path-label';
+        label.textContent = 'Lossless upgrade';
+        const list = document.createElement('div');
+        list.className = 'spec-path-list';
+        list.append(makePathItem(spec.lossless_replacement.trim(), true));
+        group.append(label, list);
+        pathSection.append(group);
+      }
+      if (downgrades.length) {
+        const group = document.createElement('div');
+        group.className = 'spec-path-group';
+        const label = document.createElement('span');
+        label.className = 'spec-path-label';
+        label.textContent = 'Downgrade candidates';
+        const list = document.createElement('div');
+        list.className = 'spec-path-list';
+        for (const candidate of downgrades) list.append(makePathItem(candidate, false));
+        group.append(label, list);
+        pathSection.append(group);
+      }
+      sections.push(pathSection);
+    }
+
+    const compareLink = document.createElement('a');
+    compareLink.className = 'spec-compare-link';
+    compareLink.href = '../compare/';
+    compareLink.textContent = 'Compare all models & specs →';
+    sections.push(compareLink);
+
+    elements.modelDetailsBody.replaceChildren(...sections);
   }
 
   function drawActionList(container, recommendations, emptyMessage) {
@@ -305,6 +533,7 @@
       text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
     }
     renderCapabilities(spec, averageInput);
+    renderModelDetails(model, spec, averageInput);
     const tierOne = result.tier_one || [];
     const tierTwo = result.tier_two || [];
     drawActionList(elements.tierOne, tierOne, 'No lower-risk savings rule is available for this workload.');
@@ -567,6 +796,7 @@
   if (typeof module !== 'undefined' && module.exports && typeof process !== 'undefined' && process.env.ASHLINE_MODELS_TEST === '1') {
     module.exports = {
       renderCapabilities,
+      renderModelDetails,
       start,
       initElements,
       updateCalculator,
