@@ -94,6 +94,6 @@ Unknown codes or IDs return an error so typos never fail silently.
 ## ASH203 — cross_provider_switch
 
 - **Tier**: 2 (Verify Quality First)
-- **What it detects**: Workloads with `≥ 10` calls where hosting the same canonical model on another active, compatible provider saves at least `$1.00` and `≥ 15%`. Respects `--stay-in-cloud` (Bedrock / Vertex / Azure only) and `--exclude-providers`.
+- **What it detects**: Workloads with `≥ 10` calls where hosting the same canonical model on another active, compatible provider saves at least `$1.00` and `≥ 15%`. Respects `--exclude-providers`.
 - **Savings estimate**: `current_cost - alternate_host_cost` (USD & percentage).
 - **When to ignore**: You have data residency, compliance, latency, quantization, or cloud commit requirements tying you to the current host.

@@ -812,30 +812,21 @@ func TestUS5_CrossProviderFilters(t *testing.T) {
 		events[i].Provider = "bedrock"
 	}
 
-	stay := NewAccumulatorWithOptions(pack, Options{StayInCloud: true})
-	for _, ev := range events {
-		stay.Add(ev)
-	}
-	rec, ok := findRule(stay.Build(), RuleCrossProviderSwitch, "task / current")
-	if !ok || !strings.Contains(rec.Title, "vertex") || strings.Contains(rec.Title, "together") {
-		t.Fatalf("--stay-in-cloud should select a cloud candidate only: %+v", stay.Build())
-	}
-
 	excluded := NewAccumulatorWithOptions(pack, Options{ExcludeProviders: []string{"VERTEX", " together "}})
 	for _, ev := range events {
 		excluded.Add(ev)
 	}
-	rec, ok = findRule(excluded.Build(), RuleCrossProviderSwitch, "task / current")
+	rec, ok := findRule(excluded.Build(), RuleCrossProviderSwitch, "task / current")
 	if !ok || !strings.Contains(rec.Title, "openrouter") {
 		t.Fatalf("excluded providers should not be selected: %+v", excluded.Build())
 	}
 
-	blocked := NewAccumulatorWithOptions(pack, Options{StayInCloud: true, ExcludeProviders: []string{"vertex"}})
+	blocked := NewAccumulatorWithOptions(pack, Options{ExcludeProviders: []string{"vertex", "together", "openrouter"}})
 	for _, ev := range events {
 		blocked.Add(ev)
 	}
 	if _, ok := findRule(blocked.Build(), RuleCrossProviderSwitch, "task / current"); ok {
-		t.Fatal("no eligible cloud candidates should mean no recommendation")
+		t.Fatal("no eligible candidates should mean no recommendation")
 	}
 
 	filteredSource := NewAccumulatorWithOptions(pack, Options{ExcludeProviders: []string{"bedrock"}})

@@ -30,7 +30,6 @@ const (
 // Options configures optional constraints for recommendation evaluation.
 type Options struct {
 	ExcludeProviders []string
-	StayInCloud      bool
 	IgnoreRules      []string
 }
 
@@ -97,7 +96,6 @@ type Accumulator struct {
 	longContextThresholds []int64
 	excludeProviders      map[string]struct{}
 	ignoreRules           map[string]struct{}
-	stayInCloud           bool
 }
 
 // NewAccumulator creates a streaming recommendation accumulator.
@@ -141,7 +139,6 @@ func NewAccumulatorWithOptions(pack *intel.Pack, options Options) *Accumulator {
 		longContextThresholds: thresholds,
 		excludeProviders:      excluded,
 		ignoreRules:           ignored,
-		stayInCloud:           options.StayInCloud,
 	}
 }
 
@@ -322,7 +319,6 @@ func (a *Accumulator) Build() []Recommendation {
 			canonicalID:      canonicalID,
 			spec:             spec,
 			excludeProviders: a.excludeProviders,
-			stayInCloud:      a.stayInCloud,
 			emitted:          make(map[string]bool),
 		}
 		if hasCatalog {

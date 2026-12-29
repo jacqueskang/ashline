@@ -12,15 +12,6 @@ func normalizeProvider(provider string) string {
 	return strings.ToLower(strings.TrimSpace(provider))
 }
 
-func isCloudProvider(provider string) bool {
-	switch normalizeProvider(provider) {
-	case "bedrock", "vertex", "azure":
-		return true
-	default:
-		return false
-	}
-}
-
 func groupCost(g *groupStats, spec intel.ModelSpec) float64 {
 	baseCost := intel.EstimateCostForSpecBaseDetailed(
 		spec,

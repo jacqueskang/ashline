@@ -87,7 +87,7 @@ Every rule runs deterministically on your machine with zero LLM calls and zero p
 | [`ASH107`](docs/rules.md#ash107--excessive_retries) | **Tier 1** | `excessive_retries` | High retry or failure rates wasting token budget |
 | [`ASH201`](docs/rules.md#ash201--downgrade_candidate) | **Tier 2** | `downgrade_candidate` | Lower-tier candidates checked against tool calling, JSON Schema, and context needs |
 | [`ASH202`](docs/rules.md#ash202--overthinking_effort) | **Tier 2** | `overthinking_effort` | Reasoning models spending >50% of output on hidden thinking tokens |
-| [`ASH203`](docs/rules.md#ash203--cross_provider_switch) | **Tier 2** | `cross_provider_switch` | Cheaper hosting for the same canonical model (`--stay-in-cloud`, `--exclude-providers`) |
+| [`ASH203`](docs/rules.md#ash203--cross_provider_switch) | **Tier 2** | `cross_provider_switch` | Cheaper hosting for the same canonical model (`--exclude-providers`) |
 
 </details>
 
@@ -302,7 +302,7 @@ For multi-replica K8s, AWS Lambda, GCP Cloud Run, Azure, and OpenTelemetry Colle
 **Go Core CLI (`ashline`):**
 - **Ingest**: Recursive directory scan, auto gzip decompression, K8s / Docker / CloudWatch / Firehose / GCP log envelope unwrapping, and read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`)
 - **Analysis**: `O(groups)` streaming aggregation, `event_id` deduplication (`--no-dedupe`), `--since` / `--until` time windows, `--by feature,model,app_id,team,env`, `--format table|json|focus`, and `ashline prune --keep 30d`
-- **Pricing & Optimization**: Prompt cache read/write cost calculation, 10 deterministic Tier 1 / Tier 2 savings rules, `--stay-in-cloud` and `--exclude-providers` controls, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
+- **Pricing & Optimization**: Prompt cache read/write cost calculation, 10 deterministic Tier 1 / Tier 2 savings rules, `--ignore` and `--exclude-providers` controls, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
 - **Browser Tools**: Zero-install [**Savings Simulator**](https://jacqueskang.github.io/ashline/models/) and [**Model Compare**](https://jacqueskang.github.io/ashline/compare/) powered by the same Go engine compiled to WebAssembly
 - **Install**: One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
 

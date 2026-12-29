@@ -25,7 +25,6 @@ type evalContext struct {
 	spec             intel.ModelSpec
 	currentCost      float64
 	excludeProviders map[string]struct{}
-	stayInCloud      bool
 	emitted          map[string]bool
 }
 

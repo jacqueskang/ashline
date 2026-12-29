@@ -39,9 +39,6 @@ func evalASH203(ctx *evalContext) *Recommendation {
 		if _, excluded := ctx.excludeProviders[provider]; excluded {
 			continue
 		}
-		if ctx.stayInCloud && !isCloudProvider(provider) {
-			continue
-		}
 		if candidate.Spec.Status == "deprecated" {
 			continue
 		}

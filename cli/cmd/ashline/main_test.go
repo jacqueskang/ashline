@@ -218,16 +218,12 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 	if !strings.Contains(tableOut.String(), "[ASH203 · Tier 2]") {
 		t.Fatalf("terminal output missing cross-provider rule code:\n%s", tableOut.String())
 	}
-	cloudReport := runJSON("--stay-in-cloud")
-	if !hasRecommendationTarget(cloudReport, "vertex") {
-		t.Fatalf("--stay-in-cloud should route only to vertex candidate: %+v", cloudReport.Recommendations)
-	}
 	excludedReport := runJSON("--exclude-providers", " together ")
 	if !hasRecommendationTarget(excludedReport, "vertex") {
 		t.Fatalf("--exclude-providers should remove together candidate: %+v", excludedReport.Recommendations)
 	}
-	if !strings.Contains(usageText, "--exclude-providers") || !strings.Contains(usageText, "--stay-in-cloud") {
-		t.Fatal("usage must document both provider filter flags")
+	if !strings.Contains(usageText, "--exclude-providers") || !strings.Contains(usageText, "--ignore") {
+		t.Fatal("usage must document provider and rule filter flags")
 	}
 }
 
