@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T12:01:44Z",
+  "generated_at": "2026-12-29T12:04:43Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -92,6 +92,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/claude-haiku-5-5",
       "canonical_model": "claude-haiku-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -289,6 +290,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/claude-opus-5-6",
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -341,6 +343,7 @@
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -373,6 +376,7 @@
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -399,6 +403,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -425,6 +430,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -936,6 +942,7 @@
       "tier": "flagship",
       "input_per_1m": 30.0,
       "output_per_1m": 180.0,
+      "lossless_replacement": "azure/gpt-5.5-pro",
       "canonical_model": "gpt-5.4-pro",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1047,6 +1054,7 @@
       "cached_input_per_1m": 0.02,
       "cache_write_per_1m": 0.25,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6-luna",
       "canonical_model": "gpt-5.6-luna",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1074,6 +1082,7 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6.2-sol",
       "canonical_model": "gpt-5.6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1101,6 +1110,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6.1-terra",
       "canonical_model": "gpt-5.6-terra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1128,6 +1138,7 @@
       "cached_input_per_1m": 1.0,
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6.3-astra",
       "canonical_model": "gpt-6-astra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1182,6 +1193,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6.2-sol",
       "canonical_model": "gpt-6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1209,6 +1221,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6.2-sol",
       "canonical_model": "gpt-6.1-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1263,6 +1276,7 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/gpt-6.3-astra",
       "canonical_model": "gpt-6.2-astra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1361,6 +1375,7 @@
       "output_per_1m": 6.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "azure/grok-4.7",
       "canonical_model": "grok-4.6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1655,6 +1670,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
+      "lossless_replacement": "bedrock/claude-haiku-5-5",
       "canonical_model": "claude-haiku-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1712,6 +1728,7 @@
       "cached_input_per_1m": 1.5,
       "cache_write_per_1m": 18.75,
       "supports_prompt_caching": true,
+      "lossless_replacement": "bedrock/claude-opus-5-6",
       "canonical_model": "claude-opus-4-1",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1847,6 +1864,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
+      "lossless_replacement": "bedrock/claude-opus-5-6",
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1901,6 +1919,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "bedrock/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1934,6 +1953,7 @@
       "cached_input_per_1m": 0.3,
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
+      "lossless_replacement": "bedrock/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1960,6 +1980,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "bedrock/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1986,6 +2007,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "bedrock/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -2040,6 +2062,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-haiku-5-5",
       "canonical_model": "claude-3-5-haiku",
       "min_cache_tokens": 2048,
       "supported_apis": [
@@ -2058,7 +2081,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "claude-sonnet-4-5",
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-4-5"
       ],
@@ -2084,7 +2107,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "claude-sonnet-4-5",
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-4-5"
       ],
@@ -2204,6 +2227,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-haiku-5-5",
       "canonical_model": "claude-haiku-4-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -2237,6 +2261,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-haiku-5-5",
       "canonical_model": "claude-haiku-4-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -2302,6 +2327,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5"
       ],
@@ -2534,6 +2560,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
@@ -2598,7 +2625,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "claude-sonnet-4-5",
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-4-5"
       ],
@@ -2620,6 +2647,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-4-5"
       ],
@@ -2657,6 +2685,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-4-5",
         "claude-haiku-5-5"
@@ -2689,6 +2718,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-4-5",
         "claude-haiku-5-5"
@@ -2721,6 +2751,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
         "claude-haiku-5-5"
       ],
@@ -3250,6 +3281,7 @@
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
       "supports_prompt_caching": true,
+      "lossless_replacement": "deepseek-flash",
       "canonical_model": "deepseek-v4-flash",
       "supports_reasoning": true,
       "min_cache_tokens": 64,
@@ -3578,6 +3610,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gemini-3.8-flash",
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
@@ -3654,6 +3687,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gemini-3.8-flash",
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
@@ -3685,6 +3719,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gemini-3.8-flash",
       "downgrade_candidates": [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
@@ -4490,6 +4525,7 @@
       "output_per_1m": 180.0,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-5.5-pro",
       "downgrade_candidates": [
         "gpt-5.4",
         "gpt-5.4-mini"
@@ -4524,6 +4560,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-5.6",
       "downgrade_candidates": [
         "gpt-5.4-mini",
         "gpt-5.6-luna"
@@ -4631,6 +4668,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6-luna",
       "downgrade_candidates": [
         "gpt-6-luna"
       ],
@@ -4668,6 +4706,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
         "gpt-5.6-terra",
         "gpt-5.6-luna"
@@ -4706,6 +4745,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6.1-terra",
       "downgrade_candidates": [
         "gpt-5.6-luna"
       ],
@@ -4743,6 +4783,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6.3-astra",
       "downgrade_candidates": [
         "gpt-6-sol",
         "gpt-6-luna"
@@ -4853,6 +4894,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
         "gpt-6-luna"
       ],
@@ -4890,6 +4932,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
         "gpt-6.1-terra",
         "gpt-6-luna"
@@ -5003,6 +5046,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-6.3-astra",
       "downgrade_candidates": [
         "gpt-6.2-sol",
         "gpt-6-luna"
@@ -5242,6 +5286,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "lossless_replacement": "grok-4.3",
       "canonical_model": "grok-4.20-0309-reasoning",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
@@ -5317,6 +5362,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "lossless_replacement": "grok-4.7",
       "downgrade_candidates": [
         "grok-4.3"
       ],
@@ -5345,6 +5391,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "lossless_replacement": "grok-4.7",
       "downgrade_candidates": [
         "grok-4.3"
       ],
@@ -6163,6 +6210,7 @@
       "cached_input_per_1m": 0.15,
       "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gemini-3.8-flash",
       "canonical_model": "gemini-3.5-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6213,6 +6261,7 @@
       "cached_input_per_1m": 0.075,
       "cache_write_per_1m": 0.041667,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gemini-3.8-flash",
       "canonical_model": "gemini-3.6-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6239,6 +6288,7 @@
       "cached_input_per_1m": 0.075,
       "cache_write_per_1m": 0.041667,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gemini-3.8-flash",
       "canonical_model": "gemini-3.7-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6759,6 +6809,7 @@
       "tier": "flagship",
       "input_per_1m": 30.0,
       "output_per_1m": 180.0,
+      "lossless_replacement": "openrouter/gpt-5.5-pro",
       "canonical_model": "gpt-5.4-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6828,6 +6879,7 @@
       "cached_input_per_1m": 0.02,
       "cache_write_per_1m": 0.25,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6-luna",
       "canonical_model": "gpt-5.6-luna",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6853,6 +6905,7 @@
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6.2-sol",
       "canonical_model": "gpt-5.6-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6878,6 +6931,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6.1-terra",
       "canonical_model": "gpt-5.6-terra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6903,6 +6957,7 @@
       "cached_input_per_1m": 1.0,
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6.3-astra",
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6953,6 +7008,7 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6.2-sol",
       "canonical_model": "gpt-6-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6978,6 +7034,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6.2-sol",
       "canonical_model": "gpt-6.1-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7028,6 +7085,7 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-6.3-astra",
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7138,6 +7196,7 @@
       "output_per_1m": 6.0,
       "cached_input_per_1m": 0.3,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/grok-4.7",
       "canonical_model": "grok-4.5",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
@@ -7156,6 +7215,7 @@
       "output_per_1m": 6.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/grok-4.7",
       "canonical_model": "grok-4.6",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
@@ -7467,6 +7527,7 @@
       "output_per_1m": 5.0,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "vertex/claude-haiku-5-5",
       "canonical_model": "claude-3-5-haiku",
       "region_scope": "global",
       "max_context_tokens": 200000,
@@ -7569,6 +7630,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
+      "lossless_replacement": "vertex/claude-haiku-5-5",
       "canonical_model": "claude-haiku-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7779,6 +7841,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 37.5,
+      "lossless_replacement": "vertex/claude-opus-5-6",
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7833,6 +7896,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "vertex/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7872,6 +7936,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "vertex/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7899,6 +7964,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "vertex/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7926,6 +7992,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "vertex/claude-sonnet-5-6",
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8050,6 +8117,7 @@
       "output_per_1m": 9.0,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
+      "lossless_replacement": "vertex/gemini-3.8-flash",
       "canonical_model": "gemini-3.5-flash",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8100,6 +8168,7 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
+      "lossless_replacement": "vertex/gemini-3.8-flash",
       "canonical_model": "gemini-3.6-flash",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8126,6 +8195,7 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
+      "lossless_replacement": "vertex/gemini-3.8-flash",
       "canonical_model": "gemini-3.7-flash",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8296,6 +8366,7 @@
       "output_per_1m": 6.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "lossless_replacement": "vertex/grok-4.7",
       "canonical_model": "grok-4.6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8358,6 +8429,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "zai-glm-5-4",
       "downgrade_candidates": [
         "zai-glm-5-3-flash",
         "mistral-5-nano"
