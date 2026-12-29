@@ -82,6 +82,15 @@ type IndexedModel struct {
 	Spec ModelSpec
 }
 
+// PricingRates contains USD prices per million tokens for one request's input
+// and output token categories.
+type PricingRates struct {
+	InputPer1M       float64
+	OutputPer1M      float64
+	CachedInputPer1M float64
+	CacheWritePer1M  float64
+}
+
 // Pack is a validated model intelligence pack (v1).
 type Pack struct {
 	SchemaVersion string
@@ -288,10 +297,76 @@ func EstimateCostForSpec(spec ModelSpec, tokensIn, tokensOut, tokensCached int64
 	return EstimateCostForSpecDetailed(spec, tokensIn, tokensOut, tokensCached, 0)
 }
 
-// EstimateCostForSpecDetailed calculates the estimated USD cost using spec,
-// clamping tokensCached and tokensCacheWrite so that
-// uncachedIn = max(0, tokensIn - tokensCached - tokensCacheWrite).
+// BasePricingRatesForSpec returns the model's standard rates, including the
+// existing input-price fallback for cached input and cache-write tokens.
+func BasePricingRatesForSpec(spec ModelSpec) PricingRates {
+	cachedRate := spec.InputPer1M
+	if spec.CachedInputPer1M != nil {
+		cachedRate = *spec.CachedInputPer1M
+	}
+	cacheWriteRate := spec.InputPer1M
+	if spec.CacheWritePer1M != nil {
+		cacheWriteRate = *spec.CacheWritePer1M
+	}
+	return PricingRates{
+		InputPer1M:       spec.InputPer1M,
+		OutputPer1M:      spec.OutputPer1M,
+		CachedInputPer1M: cachedRate,
+		CacheWritePer1M:  cacheWriteRate,
+	}
+}
+
+// LongContextPricingRatesForSpec returns the long-context rates for a model
+// that has a complete long-context price tier. Cached input and cache-write
+// rates default to the long-context uncached input rate when their specific
+// tier prices are absent.
+func LongContextPricingRatesForSpec(spec ModelSpec) (PricingRates, bool) {
+	if spec.LongContextThresholdTokens == nil || *spec.LongContextThresholdTokens <= 0 || spec.LongContextInputPer1M == nil || spec.LongContextOutputPer1M == nil {
+		return PricingRates{}, false
+	}
+	cachedRate := *spec.LongContextInputPer1M
+	if spec.LongContextCachedInputPer1M != nil {
+		cachedRate = *spec.LongContextCachedInputPer1M
+	}
+	cacheWriteRate := *spec.LongContextInputPer1M
+	if spec.LongContextCacheWritePer1M != nil {
+		cacheWriteRate = *spec.LongContextCacheWritePer1M
+	}
+	return PricingRates{
+		InputPer1M:       *spec.LongContextInputPer1M,
+		OutputPer1M:      *spec.LongContextOutputPer1M,
+		CachedInputPer1M: cachedRate,
+		CacheWritePer1M:  cacheWriteRate,
+	}, true
+}
+
+// PricingRatesForSpec selects the per-request rates. Long-context pricing
+// applies only when a single request's input is strictly above the threshold.
+func PricingRatesForSpec(spec ModelSpec, tokensIn int64) PricingRates {
+	base := BasePricingRatesForSpec(spec)
+	long, ok := LongContextPricingRatesForSpec(spec)
+	if ok && tokensIn > *spec.LongContextThresholdTokens {
+		return long
+	}
+	return base
+}
+
+// EstimateCostForSpecBaseDetailed calculates a request cost using standard
+// prices even if its input crosses a configured long-context threshold.
+func EstimateCostForSpecBaseDetailed(spec ModelSpec, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) float64 {
+	return EstimateCostWithRates(BasePricingRatesForSpec(spec), tokensIn, tokensOut, tokensCached, tokensCacheWrite)
+}
+
+// EstimateCostForSpecDetailed calculates a request cost using the standard or
+// long-context rates selected from this request's tokensIn, clamping cached
+// and cache-write tokens within the total input-token budget.
 func EstimateCostForSpecDetailed(spec ModelSpec, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) float64 {
+	return EstimateCostWithRates(PricingRatesForSpec(spec, tokensIn), tokensIn, tokensOut, tokensCached, tokensCacheWrite)
+}
+
+// EstimateCostWithRates calculates a request cost with explicit rates,
+// clamping cached and cache-write tokens within the total input-token budget.
+func EstimateCostWithRates(rates PricingRates, tokensIn, tokensOut, tokensCached, tokensCacheWrite int64) float64 {
 	if tokensIn < 0 {
 		tokensIn = 0
 	}
@@ -313,17 +388,8 @@ func EstimateCostForSpecDetailed(spec ModelSpec, tokensIn, tokensOut, tokensCach
 	}
 	uncachedIn := remaining - tokensCacheWrite
 
-	cachedRate := spec.InputPer1M
-	if spec.CachedInputPer1M != nil {
-		cachedRate = *spec.CachedInputPer1M
-	}
-	cacheWriteRate := spec.InputPer1M
-	if spec.CacheWritePer1M != nil {
-		cacheWriteRate = *spec.CacheWritePer1M
-	}
-
-	return (float64(uncachedIn)*spec.InputPer1M +
-		float64(tokensCached)*cachedRate +
-		float64(tokensCacheWrite)*cacheWriteRate +
-		float64(tokensOut)*spec.OutputPer1M) / 1_000_000.0
+	return (float64(uncachedIn)*rates.InputPer1M +
+		float64(tokensCached)*rates.CachedInputPer1M +
+		float64(tokensCacheWrite)*rates.CacheWritePer1M +
+		float64(tokensOut)*rates.OutputPer1M) / 1_000_000.0
 }

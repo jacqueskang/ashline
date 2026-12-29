@@ -307,6 +307,95 @@ func TestSumCost_IncludesCacheWrite(t *testing.T) {
 	}
 }
 
+func TestUS2_LongContextTierCliffUsesPerRequestBoundaries(t *testing.T) {
+	threshold := int64(1_000_000)
+	longInput, longOutput := 3.0, 5.0
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"long-model": {
+			Provider: "openai", InputPer1M: 1, OutputPer1M: 2,
+			LongContextThresholdTokens: &threshold,
+			LongContextInputPer1M:      &longInput, LongContextOutputPer1M: &longOutput,
+		},
+	}}
+
+	var events []event.Event
+	for i := 0; i < 5; i++ {
+		events = append(events, event.Event{Provider: "openai", Model: "long-model", TokensIn: threshold + 1})
+	}
+	recs := Generate(events, pack)
+	r, ok := findRule(recs, RuleLongContextTierCliff, "(unattributed) / openai/long-model")
+	if !ok {
+		t.Fatalf("expected long-context tier cliff, got %+v", recs)
+	}
+	if r.Tier != 1 || r.EstSavingsUSD == nil || !almostEqual(*r.EstSavingsUSD, 10.00001) {
+		t.Fatalf("unexpected tier cliff estimate: %+v", r)
+	}
+	if !strings.Contains(r.Detail, "100.0% (5/5)") || !strings.Contains(r.Detail, "1000000-token threshold") {
+		t.Fatalf("tier cliff should include crossing ratio and threshold: %s", r.Detail)
+	}
+
+	lowLongInput := 1.1
+	pack.Models["low-cliff"] = intel.ModelSpec{
+		Provider: "openai", InputPer1M: 1, OutputPer1M: 2,
+		LongContextThresholdTokens: &threshold,
+		LongContextInputPer1M:      &lowLongInput, LongContextOutputPer1M: &longOutput,
+	}
+	for _, tc := range []struct {
+		name  string
+		model string
+		in    int64
+	}{
+		{name: "below threshold", model: "long-model", in: threshold - 1},
+		{name: "at threshold", model: "long-model", in: threshold},
+		{name: "premium below dollar threshold", model: "low-cliff", in: threshold + 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			caseEvents := make([]event.Event, 5)
+			for i := range caseEvents {
+				caseEvents[i] = event.Event{Provider: "openai", Model: tc.model, TokensIn: tc.in}
+			}
+			if got := Generate(caseEvents, pack); hasRule(got, RuleLongContextTierCliff) {
+				t.Fatalf("case must not trigger tier cliff: %+v", got)
+			}
+		})
+	}
+
+	// Aggregate pricing must preserve whether each individual call crossed the
+	// threshold; summing short calls must not push them into the higher tier.
+	smallThreshold := int64(500)
+	pack.Models["mixed"] = intel.ModelSpec{
+		Provider: "openai", InputPer1M: 1, OutputPer1M: 2,
+		LongContextThresholdTokens: &smallThreshold,
+		LongContextInputPer1M:      &longInput, LongContextOutputPer1M: &longOutput,
+	}
+	mixed := NewAccumulator(pack)
+	mixed.Add(event.Event{Provider: "openai", Model: "mixed", TokensIn: 100})
+	mixed.Add(event.Event{Provider: "openai", Model: "mixed", TokensIn: 1000})
+	g := mixed.groups[groupKey{feature: unattributedFeature, provider: "openai", model: "mixed"}]
+	if got, want := groupCost(g, pack.Models["mixed"]), 0.0031; !almostEqual(got, want) {
+		t.Fatalf("mixed request group cost = %.12f, want %.12f", got, want)
+	}
+
+	aggregate := NewAccumulator(pack)
+	aggregate.AddAggregate(event.Event{Provider: "openai", Model: "mixed", TokensIn: 100}, 1)
+	aggregate.AddAggregate(event.Event{Provider: "openai", Model: "mixed", TokensIn: 1000}, 1)
+	repeated := NewAccumulator(pack)
+	repeated.Add(event.Event{Provider: "openai", Model: "mixed", TokensIn: 100})
+	repeated.Add(event.Event{Provider: "openai", Model: "mixed", TokensIn: 1000})
+	if got, want := aggregate.Build(), repeated.Build(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("aggregate tier stats = %#v, repeated = %#v", got, want)
+	}
+}
+
+func hasRule(recs []Recommendation, ruleID string) bool {
+	for _, rec := range recs {
+		if rec.RuleID == ruleID {
+			return true
+		}
+	}
+	return false
+}
+
 func TestAccumulatorAddAggregateMatchesRepeatedAdd(t *testing.T) {
 	stream := false
 	reasoning := int64(3)

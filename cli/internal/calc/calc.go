@@ -103,23 +103,13 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 	if spec.SupportsPromptCaching {
 		avgCached = cachedPerCall(req.AvgIn, req.CachePct)
 	}
-	requestedCached, ok := safeProduct(avgCached, req.Calls)
-	if !ok {
-		return Response{}, errors.New("monthly cached token total exceeds int64 range")
-	}
-	cached := requestedCached
-	if cached > totalIn {
-		cached = totalIn
-	}
-	uncached := totalIn - cached
-	cacheUSD := 0.0
-	if cached > 0 {
-		cacheUSD = float64(cached) * cachedRate(spec) / 1_000_000
-	}
+	rates := intel.PricingRatesForSpec(spec, req.AvgIn)
+	uncached := totalIn - avgCached*req.Calls
+	cached := avgCached * req.Calls
 	breakdown := CostBreakdown{
-		UncachedUSD: float64(uncached) * spec.InputPer1M / 1_000_000,
-		CachedUSD:   cacheUSD,
-		OutputUSD:   float64(totalOut) * spec.OutputPer1M / 1_000_000,
+		UncachedUSD: float64(uncached) * rates.InputPer1M / 1_000_000,
+		CachedUSD:   float64(cached) * rates.CachedInputPer1M / 1_000_000,
+		OutputUSD:   float64(totalOut) * rates.OutputPer1M / 1_000_000,
 		TotalIn:     totalIn,
 		TotalOut:    totalOut,
 	}
@@ -190,7 +180,7 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 	}
 	comparisonReq := req
 	comparisonReq.Model = modelID
-	response.ProviderComparison = compareProviders(pack, comparisonReq, spec, totalIn, totalOut, breakdown.TotalUSD)
+	response.ProviderComparison = compareProviders(pack, comparisonReq, spec, breakdown.TotalUSD)
 	return response, nil
 }
 
@@ -199,14 +189,10 @@ type candidateKey struct {
 	region   string
 }
 
-func compareProviders(pack *intel.Pack, req Request, spec intel.ModelSpec, totalIn, totalOut int64, currentTotal float64) []ProviderComparisonRow {
+func compareProviders(pack *intel.Pack, req Request, spec intel.ModelSpec, currentTotal float64) []ProviderComparisonRow {
 	canonical := spec.CanonicalModel
 	if canonical == "" {
 		return []ProviderComparisonRow{}
-	}
-	workloadCached, _ := safeProduct(cachedPerCall(req.AvgIn, req.CachePct), req.Calls)
-	if workloadCached > totalIn {
-		workloadCached = totalIn
 	}
 	selectedUsable := true
 	chosen := make(map[candidateKey]intel.IndexedModel)
@@ -245,13 +231,12 @@ func compareProviders(pack *intel.Pack, req Request, spec intel.ModelSpec, total
 	for _, candidate := range candidates {
 		candidateCached := int64(0)
 		if candidate.Spec.SupportsPromptCaching {
-			candidateCached = workloadCached
+			candidateCached = cachedPerCall(req.AvgIn, req.CachePct)
 		}
-		monthlyCached := candidateCached
 		if candidate.Spec.MinCacheTokens != nil && req.AvgIn < *candidate.Spec.MinCacheTokens {
-			monthlyCached = 0
+			candidateCached = 0
 		}
-		monthly := intel.EstimateCostForSpecDetailed(candidate.Spec, totalIn, totalOut, monthlyCached, 0)
+		monthly := intel.EstimateCostForSpecDetailed(candidate.Spec, req.AvgIn, req.AvgOut, candidateCached, 0) * float64(req.Calls)
 		row := ProviderComparisonRow{
 			ModelID: candidate.ID, Provider: candidate.Spec.Provider, RegionScope: candidate.Spec.RegionScope,
 			Selected: candidate.ID == req.Model, MonthlyUSD: monthly,
@@ -286,13 +271,6 @@ func compareProviders(pack *intel.Pack, req Request, spec intel.ModelSpec, total
 
 func cachedPerCall(avgIn int64, cachePct float64) int64 {
 	return int64(math.Floor(float64(avgIn) * cachePct / 100))
-}
-
-func cachedRate(spec intel.ModelSpec) float64 {
-	if spec.CachedInputPer1M != nil {
-		return *spec.CachedInputPer1M
-	}
-	return spec.InputPer1M
 }
 
 func safeProduct(left, right int64) (int64, bool) {

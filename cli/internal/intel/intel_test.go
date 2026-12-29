@@ -138,6 +138,45 @@ func TestEstimateCostDetailed_CacheWriteAndClamping(t *testing.T) {
 	}
 }
 
+func TestEstimateCostForSpec_LongContextTierBoundaryAndFallbackRates(t *testing.T) {
+	threshold := int64(100)
+	longInput, longOutput := 3.0, 5.0
+	baseCached, baseWrite := 0.5, 1.5
+	spec := ModelSpec{
+		InputPer1M: 1, OutputPer1M: 2,
+		CachedInputPer1M: &baseCached, CacheWritePer1M: &baseWrite,
+		LongContextThresholdTokens: &threshold,
+		LongContextInputPer1M:      &longInput, LongContextOutputPer1M: &longOutput,
+	}
+	// Exactly at the threshold retains the standard input/output and cache rates.
+	got := EstimateCostForSpecDetailed(spec, 100, 10, 20, 10)
+	want := (70*1.0 + 20*0.5 + 10*1.5 + 10*2.0) / 1_000_000
+	if !almostEqual(got, want) {
+		t.Fatalf("cost at threshold = %.12f, want %.12f", got, want)
+	}
+	// One token above the threshold selects long input/output prices. Missing
+	// long cached/cache-write prices both fall back to long-context input price.
+	got = EstimateCostForSpecDetailed(spec, 101, 10, 20, 10)
+	want = (71*3.0 + 20*3.0 + 10*3.0 + 10*5.0) / 1_000_000
+	if !almostEqual(got, want) {
+		t.Fatalf("cost above threshold = %.12f, want %.12f", got, want)
+	}
+	base := EstimateCostForSpecBaseDetailed(spec, 101, 10, 20, 10)
+	baseWant := (71*1.0 + 20*0.5 + 10*1.5 + 10*2.0) / 1_000_000
+	if !almostEqual(base, baseWant) {
+		t.Fatalf("hypothetical base cost = %.12f, want %.12f", base, baseWant)
+	}
+
+	longCached, longWrite := 0.25, 4.0
+	spec.LongContextCachedInputPer1M = &longCached
+	spec.LongContextCacheWritePer1M = &longWrite
+	got = EstimateCostForSpecDetailed(spec, 101, 10, 20, 10)
+	want = (71*3.0 + 20*0.25 + 10*4.0 + 10*5.0) / 1_000_000
+	if !almostEqual(got, want) {
+		t.Fatalf("cost with explicit long-context cache rates = %.12f, want %.12f", got, want)
+	}
+}
+
 func TestLoad_Pull200WritesCacheAndFreshCacheSkipsNetwork(t *testing.T) {
 	var hits atomic.Int32
 	body := makePackJSON(t, "2026-12-23-remote", 1.75)

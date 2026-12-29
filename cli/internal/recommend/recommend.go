@@ -15,14 +15,15 @@ import (
 const (
 	unattributedFeature = "(unattributed)"
 
-	RuleLosslessUpgrade     = "lossless_upgrade"
-	RulePromptCaching       = "prompt_caching"
-	RuleRetryErrorWaste     = "retry_error_waste"
-	RuleBatchAPI            = "batch_api"
-	RuleDowngradeCandidate  = "downgrade_candidate"
-	RuleOverthinkingEffort  = "overthinking_effort"
-	RuleDeprecatedModel     = "deprecated_model"
-	RuleCrossProviderSwitch = "cross_provider_switch"
+	RuleLosslessUpgrade      = "lossless_upgrade"
+	RulePromptCaching        = "prompt_caching"
+	RuleRetryErrorWaste      = "retry_error_waste"
+	RuleBatchAPI             = "batch_api"
+	RuleDowngradeCandidate   = "downgrade_candidate"
+	RuleOverthinkingEffort   = "overthinking_effort"
+	RuleDeprecatedModel      = "deprecated_model"
+	RuleCrossProviderSwitch  = "cross_provider_switch"
+	RuleLongContextTierCliff = "long_context_tier_cliff"
 
 	// Rule thresholds.
 	cachingMinCalls        = 10
@@ -34,20 +35,22 @@ const (
 	retryWasteMinFailRate   = 0.05
 	retryWasteMinRetryCount = 5
 
-	batchMinCalls                = 50
-	batchMinNonStream            = 0.90
-	batchMinCostUSD              = 0.10
-	downgradeMinCalls            = 10
-	downgradeMaxAvgOut           = 300.0
-	downgradeMinSave             = 0.30
-	overthinkingMinCalls         = 10
-	overthinkingMaxVisibleOut    = 150.0
-	overthinkingMinShare         = 0.50
-	overthinkingFallbackMinCalls = 20
-	overthinkingFallbackMaxOut   = 80.0
-	crossProviderMinCalls        = 10
-	crossProviderMinSavingsUSD   = 1.0
-	crossProviderMinSavingsPct   = 0.15
+	batchMinCalls                 = 50
+	batchMinNonStream             = 0.90
+	batchMinCostUSD               = 0.10
+	downgradeMinCalls             = 10
+	downgradeMaxAvgOut            = 300.0
+	downgradeMinSave              = 0.30
+	overthinkingMinCalls          = 10
+	overthinkingMaxVisibleOut     = 150.0
+	overthinkingMinShare          = 0.50
+	overthinkingFallbackMinCalls  = 20
+	overthinkingFallbackMaxOut    = 80.0
+	crossProviderMinCalls         = 10
+	crossProviderMinSavingsUSD    = 1.0
+	crossProviderMinSavingsPct    = 0.15
+	longContextCliffMinCalls      = 5
+	longContextCliffMinSavingsUSD = 1.0
 )
 
 // Options configures optional constraints for recommendation evaluation.
@@ -94,15 +97,29 @@ type groupStats struct {
 	maxTokensIn            int64
 	usesTools              bool
 	usesStructuredOutput   bool
+	longContextCalls       int64
+	longContextActualUSD   float64
+	longContextBaseUSD     float64
+	longContextUsage       map[int64]tierUsage
+}
+
+// tierUsage tracks the aggregate token mix for calls above one catalog tier
+// threshold. The set of thresholds comes from the finite loaded intel pack.
+type tierUsage struct {
+	tokensIn         int64
+	tokensOut        int64
+	tokensCached     int64
+	tokensCacheWrite int64
 }
 
 // Accumulator incrementally collects per-(feature, model) statistics in O(groups)
 // memory and evaluates deterministic Tier 1 / Tier 2 recommendations on Build.
 type Accumulator struct {
-	pack             *intel.Pack
-	groups           map[groupKey]*groupStats
-	excludeProviders map[string]struct{}
-	stayInCloud      bool
+	pack                  *intel.Pack
+	groups                map[groupKey]*groupStats
+	longContextThresholds []int64
+	excludeProviders      map[string]struct{}
+	stayInCloud           bool
 }
 
 // NewAccumulator creates a streaming recommendation accumulator.
@@ -123,11 +140,23 @@ func NewAccumulatorWithOptions(pack *intel.Pack, options Options) *Accumulator {
 			excluded[provider] = struct{}{}
 		}
 	}
+	thresholdSet := make(map[int64]struct{})
+	for _, spec := range pack.Models {
+		if spec.LongContextThresholdTokens != nil && *spec.LongContextThresholdTokens > 0 {
+			thresholdSet[*spec.LongContextThresholdTokens] = struct{}{}
+		}
+	}
+	thresholds := make([]int64, 0, len(thresholdSet))
+	for threshold := range thresholdSet {
+		thresholds = append(thresholds, threshold)
+	}
+	sort.Slice(thresholds, func(i, j int) bool { return thresholds[i] < thresholds[j] })
 	return &Accumulator{
-		pack:             pack,
-		groups:           make(map[groupKey]*groupStats),
-		excludeProviders: excluded,
-		stayInCloud:      options.StayInCloud,
+		pack:                  pack,
+		groups:                make(map[groupKey]*groupStats),
+		longContextThresholds: thresholds,
+		excludeProviders:      excluded,
+		stayInCloud:           options.StayInCloud,
 	}
 }
 
@@ -202,6 +231,7 @@ func (a *Accumulator) Add(ev event.Event) {
 	g.uncachedIn += remaining - cacheWrite
 	g.effCached += cached
 	g.effCacheWrite += cacheWrite
+	a.recordTieredUsage(g, ev, tokensIn, tokensOut, cached, cacheWrite, 1)
 
 	if ev.OutcomeStatus != nil {
 		switch *ev.OutcomeStatus {
@@ -275,6 +305,7 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 	g.uncachedIn += (remaining - cacheWrite) * calls
 	g.effCached += cached * calls
 	g.effCacheWrite += cacheWrite * calls
+	a.recordTieredUsage(g, ev, tokensIn, tokensOut, cached, cacheWrite, calls)
 
 	if ev.OutcomeStatus != nil {
 		switch *ev.OutcomeStatus {
@@ -339,6 +370,29 @@ func (a *Accumulator) Build() []Recommendation {
 		}
 
 		currentCost := groupCost(g, spec)
+
+		// Rule: Tier 1 long_context_tier_cliff. Attribute the extra charge only
+		// to individual requests that crossed this model's strict threshold.
+		if spec.LongContextThresholdTokens != nil && g.longContextCalls >= longContextCliffMinCalls {
+			savings := g.longContextActualUSD - g.longContextBaseUSD
+			if savings >= longContextCliffMinSavingsUSD {
+				share := float64(g.longContextCalls) / float64(g.calls) * 100
+				pct := 0.0
+				if currentCost > 0 {
+					pct = savings / currentCost * 100
+				}
+				recs = append(recs, Recommendation{
+					Tier:   1,
+					RuleID: RuleLongContextTierCliff,
+					Scope:  fmt.Sprintf("%s / %s/%s", g.key.feature, g.provider, g.key.model),
+					Title:  fmt.Sprintf("Reduce long-context threshold crossings for %s/%s", g.provider, g.key.model),
+					Detail: fmt.Sprintf("%s on %s/%s has %.1f%% (%d/%d) requests above the %d-token threshold, adding an estimated %s in long-context charges. Trim conversation history, use RAG chunking, or summarize context to keep requests below the threshold.",
+						g.key.feature, g.provider, g.key.model, share, g.longContextCalls, g.calls, *spec.LongContextThresholdTokens, fmtUSD(savings)),
+					EstSavingsUSD: ptrFloat(savings),
+					EstSavingsPct: ptrFloat(pct),
+				})
+			}
+		}
 
 		// Rule: Tier 1 deprecated_model. When a lossless replacement exists,
 		// the lossless-upgrade rule below is the actionable migration prompt.
@@ -613,13 +667,59 @@ func isCloudProvider(provider string) bool {
 }
 
 func groupCost(g *groupStats, spec intel.ModelSpec) float64 {
-	return intel.EstimateCostForSpecDetailed(
+	baseCost := intel.EstimateCostForSpecBaseDetailed(
 		spec,
 		g.uncachedIn+g.effCached+g.effCacheWrite,
 		g.tokensOut,
 		g.effCached,
 		g.effCacheWrite,
 	)
+	if spec.LongContextThresholdTokens == nil {
+		return baseCost
+	}
+	usage, ok := g.longContextUsage[*spec.LongContextThresholdTokens]
+	if !ok {
+		return baseCost
+	}
+	longRates, ok := intel.LongContextPricingRatesForSpec(spec)
+	if !ok {
+		return baseCost
+	}
+	baseTierCost := intel.EstimateCostForSpecBaseDetailed(spec, usage.tokensIn, usage.tokensOut, usage.tokensCached, usage.tokensCacheWrite)
+	longTierCost := intel.EstimateCostWithRates(longRates, usage.tokensIn, usage.tokensOut, usage.tokensCached, usage.tokensCacheWrite)
+	return baseCost - baseTierCost + longTierCost
+}
+
+func (a *Accumulator) recordTieredUsage(g *groupStats, ev event.Event, tokensIn, tokensOut, cached, cacheWrite, calls int64) {
+	if calls <= 0 {
+		return
+	}
+	_, spec, ok := a.pack.LookupByProvider(ev.Provider, ev.Model)
+	if !ok {
+		return
+	}
+	for _, threshold := range a.longContextThresholds {
+		if tokensIn <= threshold {
+			continue
+		}
+		if g.longContextUsage == nil {
+			g.longContextUsage = make(map[int64]tierUsage)
+		}
+		usage := g.longContextUsage[threshold]
+		usage.tokensIn += tokensIn * calls
+		usage.tokensOut += tokensOut * calls
+		usage.tokensCached += cached * calls
+		usage.tokensCacheWrite += cacheWrite * calls
+		g.longContextUsage[threshold] = usage
+	}
+	if spec.LongContextThresholdTokens == nil || tokensIn <= *spec.LongContextThresholdTokens {
+		return
+	}
+	g.longContextCalls += calls
+	actual := intel.EstimateCostForSpecDetailed(spec, tokensIn, tokensOut, cached, cacheWrite)
+	base := intel.EstimateCostForSpecBaseDetailed(spec, tokensIn, tokensOut, cached, cacheWrite)
+	g.longContextActualUSD += actual * float64(calls)
+	g.longContextBaseUSD += base * float64(calls)
 }
 
 func lookupCandidate(pack *intel.Pack, modelID, provider string) (intel.ModelSpec, string, bool) {

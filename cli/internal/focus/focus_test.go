@@ -335,3 +335,26 @@ func TestWriteCSV_AccountsForTokensCacheWrite(t *testing.T) {
 		t.Fatalf("expected EffectiveCost 3.300000, got %s", records[1][10])
 	}
 }
+
+func TestBuildRows_LongContextTierCost(t *testing.T) {
+	threshold := int64(100)
+	longInput, longOutput := 3.0, 5.0
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"long-model": {
+			Provider: "openai", InputPer1M: 1, OutputPer1M: 2,
+			LongContextThresholdTokens: &threshold,
+			LongContextInputPer1M:      &longInput, LongContextOutputPer1M: &longOutput,
+		},
+	}}
+	events := []event.Event{{
+		TS:       time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC),
+		Provider: "openai", Model: "long-model", TokensIn: 101, TokensOut: 10,
+	}}
+	rows, err := BuildRows(events, pack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0].EffectiveCost != "0.000353" {
+		t.Fatalf("FOCUS row did not apply long-context rates: %+v", rows)
+	}
+}

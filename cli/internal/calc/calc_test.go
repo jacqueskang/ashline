@@ -12,6 +12,8 @@ import (
 
 func price(v float64) *float64 { return &v }
 
+func almostEqual(a, b float64) bool { return math.Abs(a-b) < 1e-12 }
+
 func testPack(models map[string]intel.ModelSpec) *intel.Pack {
 	return &intel.Pack{Currency: "USD", PackVersion: "test", GeneratedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), Models: models}
 }
@@ -50,6 +52,43 @@ func TestEvaluateBreakdownAndCacheFallback(t *testing.T) {
 		if row.DiffUSD != nil {
 			t.Fatalf("zero-current-cost comparison should not produce a misleading diff: %+v", row)
 		}
+	}
+}
+
+func TestEvaluateLongContextTierUsesAverageRequestInput(t *testing.T) {
+	threshold := int64(100)
+	longInput, longOutput := 3.0, 5.0
+	pack := testPack(map[string]intel.ModelSpec{
+		"long-model": {
+			Provider: "openai", InputPer1M: 1, OutputPer1M: 2,
+			LongContextThresholdTokens: &threshold,
+			LongContextInputPer1M:      &longInput, LongContextOutputPer1M: &longOutput,
+		},
+	})
+	threshold = 1_000_000
+	above, err := Evaluate(pack, Request{Model: "long-model", Calls: 5, AvgIn: threshold + 1, AvgOut: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !almostEqual(above.Breakdown.UncachedUSD, float64((threshold+1)*3*5)/1_000_000.0) ||
+		!almostEqual(above.Breakdown.OutputUSD, 10*5*5/1_000_000.0) ||
+		!almostEqual(above.Breakdown.TotalUSD, 15.000265) {
+		t.Fatalf("above-threshold workload used incorrect tier rates: %+v", above.Breakdown)
+	}
+	foundCliff := false
+	for _, rec := range above.TierOne {
+		foundCliff = foundCliff || rec.RuleID == recommend.RuleLongContextTierCliff
+	}
+	if !foundCliff {
+		t.Fatalf("expected long-context tier cliff in calculator output: %+v", above.TierOne)
+	}
+
+	equal, err := Evaluate(pack, Request{Model: "long-model", Calls: 5, AvgIn: threshold, AvgOut: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !almostEqual(equal.Breakdown.TotalUSD, 5.0001) {
+		t.Fatalf("input equal to threshold must use base rates: %+v", equal.Breakdown)
 	}
 }
 

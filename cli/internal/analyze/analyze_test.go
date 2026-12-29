@@ -195,6 +195,26 @@ func TestRun_AccountsForTokensCacheWrite(t *testing.T) {
 	}
 }
 
+func TestRunWithIntel_LongContextTierCost(t *testing.T) {
+	threshold := int64(100)
+	longInput, longOutput := 3.0, 5.0
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"long-model": {
+			Provider: "openai", InputPer1M: 1, OutputPer1M: 2,
+			LongContextThresholdTokens: &threshold,
+			LongContextInputPer1M:      &longInput, LongContextOutputPer1M: &longOutput,
+		},
+	}}
+	events := []event.Event{{
+		TS:       time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC),
+		Provider: "openai", Model: "long-model", TokensIn: 101, TokensOut: 10,
+	}}
+	report := RunWithIntel("tier.jsonl", events, 0, GroupByFeature, pack, intel.SourceFile)
+	if report.Totals.EstCostUSD == nil || math.Abs(*report.Totals.EstCostUSD-0.000353) > 1e-12 {
+		t.Fatalf("analysis total did not apply long-context rates: %+v", report.Totals)
+	}
+}
+
 func TestRun_PrefersProviderSpecificIntelPricing(t *testing.T) {
 	ts := time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)
 	pack := &intel.Pack{Currency: intel.CurrencyUSD, Models: map[string]intel.ModelSpec{
