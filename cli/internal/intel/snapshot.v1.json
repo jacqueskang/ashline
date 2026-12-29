@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T09:50:16Z",
+  "generated_at": "2026-12-29T10:46:21Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -4623,9 +4623,25 @@
       "supports_prompt_caching": true,
       "canonical_model": "kimi-k3.2-flash",
       "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
-      "supports_structured_outputs": true
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "best_for_tags": [
+        "reasoning",
+        "long_context",
+        "multimodal"
+      ]
     },
     "magistral-medium-latest": {
       "provider": "mistral",
