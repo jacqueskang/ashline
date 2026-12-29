@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T15:51:18Z",
+  "generated_at": "2026-12-29T16:17:35Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -3750,8 +3750,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
+        "gemini-3.5-flash-lite"
       ],
       "canonical_model": "gemini-3.8-flash",
       "supports_reasoning": true,
