@@ -11,6 +11,8 @@ on:
       - "cli/internal/calc/**"
       - "cli/internal/event/**"
       - "cli/cmd/ashline-wasm/**"
+      - "!cli/internal/**/*_test.go"
+      - "!cli/cmd/ashline-wasm/**/*_test.go"
       - "scripts/build_wasm.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
