@@ -846,4 +846,68 @@ func TestUS5_CrossProviderThresholdBoundaries(t *testing.T) {
 	}
 }
 
+func TestLosslessUpgradeSamePriceAndDeprecatedFallback(t *testing.T) {
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"claude-sonnet-5-6": {
+			Provider: "anthropic", Tier: "mid", InputPer1M: 3, OutputPer1M: 15,
+			ModelFamily: "anthropic/claude-sonnet", LosslessReplacement: "claude-sonnet-5-7",
+		},
+		"claude-sonnet-5-7": {
+			Provider: "anthropic", Tier: "mid", InputPer1M: 3, OutputPer1M: 15,
+			ModelFamily: "anthropic/claude-sonnet",
+		},
+		"deprecated-same-price": {
+			Provider: "anthropic", Tier: "mid", InputPer1M: 3, OutputPer1M: 15,
+			Status: "deprecated", LosslessReplacement: "claude-sonnet-5-7",
+		},
+		"deprecated-pricier-repl": {
+			Provider: "anthropic", Tier: "mid", InputPer1M: 2, OutputPer1M: 10,
+			Status: "deprecated", LosslessReplacement: "claude-sonnet-5-7",
+		},
+		"active-pricier-repl": {
+			Provider: "anthropic", Tier: "mid", InputPer1M: 2, OutputPer1M: 10,
+			LosslessReplacement: "claude-sonnet-5-7",
+		},
+	}}
+
+	makeAnthropic := func(model string, n int) []event.Event {
+		evs := makeEvents(n, "chat", model, 1000, 500, 0, false, "success", 0)
+		for i := range evs {
+			evs[i].Provider = "anthropic"
+		}
+		return evs
+	}
+
+	// Same-price compatible replacement emits Tier 1 lossless_upgrade without savings numbers.
+	recs := Generate(makeAnthropic("claude-sonnet-5-6", 10), pack)
+	r, ok := findRule(recs, RuleLosslessUpgrade, "chat / claude-sonnet-5-6")
+	if !ok || r.Tier != 1 {
+		t.Fatalf("expected Tier 1 same-price lossless_upgrade, got %+v", recs)
+	}
+	if r.EstSavingsUSD != nil || r.EstSavingsPct != nil {
+		t.Fatalf("expected nil savings for same-price upgrade, got %+v", r)
+	}
+	if !strings.Contains(r.Title, "same-price upgrade") || !strings.Contains(r.Detail, "anthropic/claude-sonnet") {
+		t.Fatalf("unexpected same-price upgrade copy: title=%q detail=%q", r.Title, r.Detail)
+	}
+
+	// Deprecated model with same-price compatible replacement emits lossless_upgrade (not double-skipped).
+	depSame := Generate(makeAnthropic("deprecated-same-price", 10), pack)
+	if !hasRule(depSame, RuleLosslessUpgrade) || hasRule(depSame, RuleDeprecatedModel) {
+		t.Fatalf("expected lossless_upgrade without duplicate deprecated_model, got %+v", depSame)
+	}
+
+	// Deprecated model with more expensive replacement emits deprecated_model (not double-skipped).
+	depPricier := Generate(makeAnthropic("deprecated-pricier-repl", 10), pack)
+	if !hasRule(depPricier, RuleDeprecatedModel) || hasRule(depPricier, RuleLosslessUpgrade) {
+		t.Fatalf("expected deprecated_model fallback for pricier replacement, got %+v", depPricier)
+	}
+
+	// Non-deprecated model with more expensive replacement emits neither.
+	activePricier := Generate(makeAnthropic("active-pricier-repl", 10), pack)
+	if hasRule(activePricier, RuleLosslessUpgrade) || hasRule(activePricier, RuleDeprecatedModel) {
+		t.Fatalf("did not expect upgrade or deprecation rule, got %+v", activePricier)
+	}
+}
+
 func floatPtr(v float64) *float64 { return &v }

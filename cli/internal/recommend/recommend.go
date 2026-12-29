@@ -5,6 +5,7 @@ package recommend
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 
@@ -397,27 +398,11 @@ func (a *Accumulator) Build() []Recommendation {
 			}
 		}
 
-		// Rule: Tier 1 deprecated_model. When a lossless replacement exists,
-		// the lossless-upgrade rule below is the actionable migration prompt.
-		if spec.Status == "deprecated" && g.calls >= downgradeMinCalls && !hasCompatibleReplacement(a.pack, g, spec) {
-			destination := spec.LosslessReplacement
-			if destination == "" {
-				destination = "a supported replacement model"
-			}
-			when := ""
-			if spec.DeprecatedDate != "" {
-				when = " (deprecated at " + spec.DeprecatedDate + ")"
-			}
-			recs = append(recs, Recommendation{
-				Tier:   1,
-				RuleID: RuleDeprecatedModel,
-				Scope:  scope,
-				Title:  fmt.Sprintf("Migrate deprecated model %s", g.key.model),
-				Detail: fmt.Sprintf("%s is marked deprecated%s. Migrate to %s and verify behavior before the provider removes access.", g.key.model, when, destination),
-			})
-		}
-
-		// Rule: Tier 1 lossless_upgrade.
+		// Rule: Tier 1 lossless_upgrade (evaluated before deprecated_model so
+		// deprecated models with a compatible cheaper or same-price replacement
+		// emit the actionable upgrade rule, and those with only a pricier
+		// replacement still emit deprecated_model).
+		emittedLosslessUpgrade := false
 		if spec.LosslessReplacement != "" && canonicalID != spec.LosslessReplacement {
 			if replSpec, replID, replOK := lookupCandidate(pack, spec.LosslessReplacement, spec.Provider); replOK && candidateCompatible(g, replSpec) {
 				replCost := groupCost(g, replSpec)
@@ -436,8 +421,45 @@ func (a *Accumulator) Build() []Recommendation {
 						EstSavingsUSD: ptrFloat(savings),
 						EstSavingsPct: ptrFloat(pct),
 					})
+					emittedLosslessUpgrade = true
+				} else if math.Abs(savings) <= 1e-9 && g.calls >= downgradeMinCalls {
+					familyNote := ""
+					if spec.ModelFamily != "" && spec.ModelFamily == replSpec.ModelFamily {
+						familyNote = fmt.Sprintf(" in %s", spec.ModelFamily)
+					}
+					recs = append(recs, Recommendation{
+						Tier:   1,
+						RuleID: RuleLosslessUpgrade,
+						Scope:  scope,
+						Title:  fmt.Sprintf("Switch %s → %s (same-price upgrade)", g.key.model, spec.LosslessReplacement),
+						Detail: fmt.Sprintf(
+							"%d calls on %s cost the same (%s) on %s, a newer drop-in generation%s on the same provider with compatible capabilities.",
+							g.calls, g.key.model, fmtUSD(currentCost), replID, familyNote,
+						),
+					})
+					emittedLosslessUpgrade = true
 				}
 			}
+		}
+
+		// Rule: Tier 1 deprecated_model. When a compatible cheaper or same-price
+		// lossless replacement was already emitted above, skip this duplicate prompt.
+		if spec.Status == "deprecated" && g.calls >= downgradeMinCalls && !emittedLosslessUpgrade {
+			destination := spec.LosslessReplacement
+			if destination == "" {
+				destination = "a supported replacement model"
+			}
+			when := ""
+			if spec.DeprecatedDate != "" {
+				when = " (deprecated at " + spec.DeprecatedDate + ")"
+			}
+			recs = append(recs, Recommendation{
+				Tier:   1,
+				RuleID: RuleDeprecatedModel,
+				Scope:  scope,
+				Title:  fmt.Sprintf("Migrate deprecated model %s", g.key.model),
+				Detail: fmt.Sprintf("%s is marked deprecated%s. Migrate to %s and verify behavior before the provider removes access.", g.key.model, when, destination),
+			})
 		}
 
 		// Rule: Tier 1 prompt_caching.
@@ -826,14 +848,6 @@ func candidateCompatible(g *groupStats, candidate intel.ModelSpec) bool {
 		return false
 	}
 	return true
-}
-
-func hasCompatibleReplacement(pack *intel.Pack, g *groupStats, source intel.ModelSpec) bool {
-	if source.LosslessReplacement == "" {
-		return false
-	}
-	candidate, _, ok := lookupCandidate(pack, source.LosslessReplacement, source.Provider)
-	return ok && candidateCompatible(g, candidate)
 }
 
 func summarizeEfforts(counts map[string]int64) string {
