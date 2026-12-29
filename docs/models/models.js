@@ -436,10 +436,19 @@
       card.className = `action-card ${rec.tier === 1 ? 'tier-one-card' : 'tier-two-card'}${rec.rule_id === 'deprecated_model' ? ' warning-card' : ''}`;
       const top = document.createElement('div');
       top.className = 'action-topline';
+      const titleWrap = document.createElement('span');
+      titleWrap.className = 'action-title-wrap';
+      if (rec.rule_code) {
+        const code = document.createElement('span');
+        code.className = 'action-code';
+        code.textContent = rec.rule_code;
+        titleWrap.append(code);
+      }
       const name = document.createElement('span');
       name.className = 'action-name';
       name.textContent = rec.title;
-      top.append(name);
+      titleWrap.append(name);
+      top.append(titleWrap);
       if (Number.isFinite(rec.est_savings_usd)) {
         const savings = document.createElement('span');
         savings.className = 'action-savings';

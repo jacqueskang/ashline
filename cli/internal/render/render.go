@@ -164,6 +164,9 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				tierColor = p.amber
 			}
 			tierLabel := fmt.Sprintf("[Tier %d]", rec.Tier)
+			if rec.RuleCode != "" {
+				tierLabel = fmt.Sprintf("[%s · Tier %d]", rec.RuleCode, rec.Tier)
+			}
 			fmt.Fprintf(&b, "  %s %s", tierColor(tierLabel), rec.Title)
 			if rec.EstSavingsUSD != nil {
 				var save string
@@ -183,7 +186,7 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 					detail = p.red(rec.Detail)
 				}
 			}
-			fmt.Fprintf(&b, "           %s\n", detail)
+			fmt.Fprintf(&b, "%s%s\n", strings.Repeat(" ", len(tierLabel)+3), detail)
 		}
 	}
 

@@ -17,7 +17,7 @@ Ashline tracks LLM spend by feature and uses **daily-updated AI market data** (m
 ```text
 Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z
 Source: examples/demo.jsonl  |  Grouped by: feature  |  Currency: USD
-Intel: 2026-12-23.2 (embedded)
+Intel: 2026-12-25 (cached)
 
 FEATURE           CALLS    TOKENS (IN/OUT)   CACHED   EST. COST    SHARE
 ------------------------------------------------------------------------
@@ -33,18 +33,22 @@ Summary
   Calls: 454 (errors: 8, timeouts: 3)  |  Unattributed: 8.3% ($21.61)
 
 Recommendations
-  [Tier 1] Consider Batch API for refund-triage / gpt-4o-2024-08-06 (est. save $13.86 / 50.0%)
-           126 calls (94% non-streaming, $27.72 est. spend). If this workload is asynchronous / non-interactive, Batch API applies a 50% discount (~$13.86 savings).
-  [Tier 1] Enable prompt caching for refund-triage / gpt-4o-2024-08-06 (est. save $6.79 / 24.5%)
-           126 calls averaging 88016 input tokens with only 1.0% cache hit rate. Assuming 50% of prompt prefix is cacheable (conservative estimate), caching saves ~$6.79.
-  [Tier 1] Switch gpt-4o-2024-08-06 → gpt-4.1 (lossless upgrade) (est. save $5.60 / 20.2%)
-           126 calls on gpt-4o-2024-08-06 cost $27.72 vs $22.12 on gpt-4.1, saving $5.60 (20.2%) with same-provider upgrade parity.
-  [Tier 1] Switch openai/gpt-4o → gpt-4.1 (lossless upgrade) (est. save $0.23 / 20.0%)
-           9 calls on openai/gpt-4o cost $1.13 vs $0.91 on gpt-4.1, saving $0.23 (20.0%) with same-provider upgrade parity.
-  [Tier 1] Investigate failures & retries on refund-triage / gpt-4o-2024-08-06
-           8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls; fixing transient errors eliminates wasted spend with zero quality risk.
-  [Tier 2] Candidate: downgrade gpt-4o-2024-08-06 → gpt-4o-mini (verify quality first) (est. save $26.06 / 94.0%)
-           126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
+  [ASH105 · Tier 1] Consider Batch API for refund-triage / gpt-4o-2024-08-06 (est. save $13.86 / 50.0%)
+                     126 calls (6% streaming, $27.72 est. spend). If this workload is asynchronous / non-interactive, Batch API applies a 50% discount (~$13.86 savings).
+  [ASH103 · Tier 1] Enable prompt caching for refund-triage / gpt-4o-2024-08-06 (est. save $6.79 / 24.5%)
+                     126 calls averaging 88016 input tokens with only 1.0% cache hit rate. Assuming 50% of prompt prefix is cacheable (conservative estimate), caching saves ~$6.79.
+  [ASH101 · Tier 1] Switch gpt-4o-2024-08-06 → gpt-4.1 (lossless upgrade) (est. save $5.60 / 20.2%)
+                     126 calls on gpt-4o-2024-08-06 cost $27.72 vs $22.12 on gpt-4.1, saving $5.60 (20.2%) with same-provider upgrade parity.
+  [ASH105 · Tier 1] Consider Batch API for rag-search / gpt-4.1-mini-2025-04-14 (est. save $0.34 / 50.0%)
+                     56 calls (30% streaming, $0.67 est. spend). If this workload is asynchronous / non-interactive, Batch API applies a 50% discount (~$0.34 savings).
+  [ASH101 · Tier 1] Switch openai/gpt-4o → gpt-4.1 (lossless upgrade) (est. save $0.23 / 20.0%)
+                     9 calls on openai/gpt-4o cost $1.13 vs $0.91 on gpt-4.1, saving $0.23 (20.0%) with same-provider upgrade parity.
+  [ASH107 · Tier 1] Investigate excessive retries or failures on refund-triage / gpt-4o-2024-08-06
+                     11 failed calls (8.7%) and 16 retries (12.7% retries per call) across 126 calls; failed calls had no priced token counts, so no error-call cost estimate is available; check 429 backoff, timeout settings, and model capacity
+  [ASH101 · Tier 1] Switch claude-3-5-sonnet-20241022 → claude-sonnet-4-5 (same-price upgrade)
+                     105 calls on claude-3-5-sonnet-20241022 cost the same ($36.66) on claude-sonnet-4-5, a newer drop-in generation on the same provider with compatible capabilities.
+  [ASH201 · Tier 2] Candidate: downgrade gpt-4o-2024-08-06 → gpt-4o-mini (verify quality first) (est. save $26.06 / 94.0%)
+                     126 calls averaging 111 output tokens on gpt-4o-2024-08-06 ($27.72). Switching to gpt-4o-mini ($1.66) could save $26.06 (94.0%); run a quality evaluation on your own samples before switching.
 ```
 
 > **Status:** Phase 1 (`v0.4.1`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
@@ -70,20 +74,20 @@ AI pricing, model generations, and cloud rates change every week. Ashline checks
 <details>
 <summary><strong>Technical details: all 10 local rules &amp; policy flags</strong></summary>
 
-Every rule runs deterministically on your machine with zero LLM calls and zero prompt inspection:
+Every rule runs deterministically on your machine with zero LLM calls and zero prompt inspection. Suppress intentional rules with `--ignore ASH105,ASH203` (or by `rule_id`). See [`docs/rules.md`](docs/rules.md) for full details.
 
-| Tier | Rule ID | What It Checks |
-| --- | --- | --- |
-| **Tier 1** | `lossless_upgrade` | Cheaper or same-price newer drop-in model on the same provider |
-| **Tier 1** | `prompt_caching` | Uncached repeatable prefixes (respects per-model `min_cache_tokens`) |
-| **Tier 1** | `cache_write_overhead` | Workloads where prompt cache writes cost more than cache reads save |
-| **Tier 1** | `batch_api` | Non-streaming async workloads eligible for provider Batch discounts |
-| **Tier 1** | `long_context_tier_cliff` | Requests crossing per-model long-context pricing thresholds (e.g., >200K input tokens) |
-| **Tier 1** | `deprecated_model` | Active traffic on deprecated models with retirement dates & replacement targets |
-| **Tier 1** | `excessive_retries` | High retry or failure rates wasting token budget |
-| **Tier 2** | `overthinking_effort` | Reasoning models spending >50% of output on hidden thinking tokens |
-| **Tier 2** | `downgrade_candidate` | Lower-tier candidates checked against tool calling, JSON Schema, and context needs |
-| **Tier 2** | `cross_provider_switch` | Cheaper hosting for the same canonical model (`--stay-in-cloud`, `--exclude-providers`) |
+| Code | Tier | Rule ID | What It Checks |
+| --- | --- | --- | --- |
+| [`ASH101`](docs/rules.md#ash101--lossless_upgrade) | **Tier 1** | `lossless_upgrade` | Cheaper or same-price newer drop-in model on the same provider |
+| [`ASH102`](docs/rules.md#ash102--deprecated_model) | **Tier 1** | `deprecated_model` | Active traffic on deprecated models with retirement dates & replacement targets |
+| [`ASH103`](docs/rules.md#ash103--prompt_caching) | **Tier 1** | `prompt_caching` | Uncached repeatable prefixes (respects per-model `min_cache_tokens`) |
+| [`ASH104`](docs/rules.md#ash104--cache_write_overhead) | **Tier 1** | `cache_write_overhead` | Workloads where prompt cache writes cost more than cache reads save |
+| [`ASH105`](docs/rules.md#ash105--batch_api) | **Tier 1** | `batch_api` | Non-streaming async workloads eligible for provider Batch discounts |
+| [`ASH106`](docs/rules.md#ash106--long_context_tier_cliff) | **Tier 1** | `long_context_tier_cliff` | Requests crossing per-model long-context pricing thresholds (e.g., >200K input tokens) |
+| [`ASH107`](docs/rules.md#ash107--excessive_retries) | **Tier 1** | `excessive_retries` | High retry or failure rates wasting token budget |
+| [`ASH201`](docs/rules.md#ash201--downgrade_candidate) | **Tier 2** | `downgrade_candidate` | Lower-tier candidates checked against tool calling, JSON Schema, and context needs |
+| [`ASH202`](docs/rules.md#ash202--overthinking_effort) | **Tier 2** | `overthinking_effort` | Reasoning models spending >50% of output on hidden thinking tokens |
+| [`ASH203`](docs/rules.md#ash203--cross_provider_switch) | **Tier 2** | `cross_provider_switch` | Cheaper hosting for the same canonical model (`--stay-in-cloud`, `--exclude-providers`) |
 
 </details>
 
@@ -334,6 +338,7 @@ Need a TypeScript/Node SDK, additional providers, or real-bill reconciliation? O
 
 ## Documentation & Verify Locally
 
+- [docs/rules.md](docs/rules.md) — Complete reference for all 10 deterministic recommendation rules (`ASH101`–`ASH203`)
 - [docs/framework-recipes.md](docs/framework-recipes.md) — LangChain, Microsoft Agent Framework (MAF), and custom `ashline.record(...)` recipes
 - [docs/production-recipes.md](docs/production-recipes.md) — Production deployment recipes (K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, Azure, OTel Collector)
 - [CHANGELOG.md](CHANGELOG.md) — Release history (Keep a Changelog + SemVer)

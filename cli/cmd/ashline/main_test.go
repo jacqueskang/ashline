@@ -142,6 +142,7 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"analyze", "--by"},
 		{"analyze", "--intel"},
 		{"analyze", "--intel-url"},
+		{"analyze", "--ignore", "ASH999"},
 		{"analyze", "--until"},
 		{"analyze", "--exclude-providers", ",openrouter"},
 		{"analyze", "--exclude-providers", "openrouter,,together"},
@@ -174,6 +175,9 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 		if code := run(args, strings.NewReader(input.String()), &stdout, &stderr); code != 0 {
 			t.Fatalf("CLI exit %d: %s", code, stderr.String())
 		}
+		if !strings.Contains(stdout.String(), `"rule_code": "ASH203"`) || !strings.Contains(stdout.String(), `"rule_id": "cross_provider_switch"`) {
+			t.Fatalf("JSON must contain rule_code and rule_id:\n%s", stdout.String())
+		}
 		var report analyze.Report
 		if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
 			t.Fatal(err)
@@ -185,6 +189,35 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 	if len(defaultReport.Recommendations) == 0 || defaultReport.Recommendations[0].RuleID != "cross_provider_switch" {
 		t.Fatalf("expected default cross-provider recommendation: %+v (skipped=%d, calls=%d)", defaultReport.Recommendations, defaultReport.SkippedLines, defaultReport.Totals.Calls)
 	}
+	if defaultReport.Recommendations[0].RuleCode != "ASH203" {
+		t.Fatalf("expected cross-provider rule code ASH203, got %+v", defaultReport.Recommendations[0])
+	}
+	for _, ignoredRule := range []string{"ASH203", "cross_provider_switch"} {
+		var stdout, stderr bytes.Buffer
+		args := []string{"analyze", "-", "--intel", intelPath, "--offline", "--format", "json", "--ignore", ignoredRule}
+		if code := run(args, strings.NewReader(input.String()), &stdout, &stderr); code != 0 {
+			t.Fatalf("--ignore %s exit %d: %s", ignoredRule, code, stderr.String())
+		}
+		var ignoredReport analyze.Report
+		if err := json.Unmarshal(stdout.Bytes(), &ignoredReport); err != nil {
+			t.Fatalf("invalid JSON with --ignore %s: %v", ignoredRule, err)
+		}
+		for _, rec := range ignoredReport.Recommendations {
+			if rec.RuleID == "cross_provider_switch" {
+				t.Errorf("--ignore %s left matching recommendation: %+v", ignoredRule, rec)
+			}
+		}
+		if ignoredReport.Totals.Calls != 10 {
+			t.Errorf("--ignore %s changed analyzed call total to %d", ignoredRule, ignoredReport.Totals.Calls)
+		}
+	}
+	var tableOut, tableErr bytes.Buffer
+	if code := run([]string{"analyze", "-", "--intel", intelPath, "--offline", "--format", "table"}, strings.NewReader(input.String()), &tableOut, &tableErr); code != 0 {
+		t.Fatalf("CLI table exit %d: %s", code, tableErr.String())
+	}
+	if !strings.Contains(tableOut.String(), "[ASH203 · Tier 2]") {
+		t.Fatalf("terminal output missing cross-provider rule code:\n%s", tableOut.String())
+	}
 	cloudReport := runJSON("--stay-in-cloud")
 	if !hasRecommendationTarget(cloudReport, "vertex") {
 		t.Fatalf("--stay-in-cloud should route only to vertex candidate: %+v", cloudReport.Recommendations)
@@ -195,6 +228,16 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 	}
 	if !strings.Contains(usageText, "--exclude-providers") || !strings.Contains(usageText, "--stay-in-cloud") {
 		t.Fatal("usage must document both provider filter flags")
+	}
+}
+
+func TestCLI_IgnoreUnknownRule(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"analyze", "--ignore", "ASH999"}, nil, &stdout, &stderr); code != 2 {
+		t.Fatalf("unknown --ignore rule exit=%d, want 2 (stderr=%q)", code, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), `--ignore contains unknown rule "ASH999"`) {
+		t.Fatalf("unknown --ignore rule should have a clear error, got %q", stderr.String())
 	}
 }
 

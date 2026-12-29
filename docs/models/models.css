@@ -175,6 +175,22 @@
 .action-card.warning-card { border-left: 3px solid var(--amber); }
 .action-card.tier-two-card { border-left: 3px solid var(--amber); }
 .action-topline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; align-items: baseline; }
+.action-title-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; min-width: 0; }
+.action-code {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font: 700 0.64rem var(--font-mono);
+  letter-spacing: 0.03em;
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  background: rgba(16, 185, 129, 0.1);
+}
+.tier-two-card .action-code, .warning-card .action-code {
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.34);
+  background: rgba(251, 191, 36, 0.1);
+}
 .action-name { color: #f8fafc; font-size: 0.82rem; font-weight: 650; overflow-wrap: anywhere; }
 .action-savings { color: var(--emerald); font: 700 0.82rem var(--font-mono); white-space: nowrap; }
 .action-savings.action-warning { color: #fde68a; }

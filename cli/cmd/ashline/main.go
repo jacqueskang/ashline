@@ -21,7 +21,7 @@ var version = "0.4.1"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [--exclude-providers <list>] [--stay-in-cloud] [intel flags]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [--exclude-providers <list>] [--ignore <rules>] [--stay-in-cloud] [intel flags]
   ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
   ashline version
   ashline help
@@ -37,6 +37,7 @@ Filtering & retention:
   --until <range>    Exclude events on/after range (half-open [since, until))
   --no-dedupe        Disable event_id deduplication while scanning archives
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
+  --ignore <rules>  Comma-separated rule codes or IDs to suppress (e.g. ASH105,batch_api)
   --stay-in-cloud    Only consider Bedrock, Vertex, and Microsoft Foundry (Azure) alternatives
   --keep <Nd>        Prune daily event files older than the most recent N UTC days
   --before <date>    Prune daily event files dated strictly before YYYY-MM-DD (UTC)
@@ -92,6 +93,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
+	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
 	stayInCloud := fs.Bool("stay-in-cloud", false, "only consider Bedrock, Vertex, and Microsoft Foundry (Azure) switch targets")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
@@ -129,6 +131,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 	excludedProviders, err := parseProviderList(*excludeProviders)
+	if err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+		return 2
+	}
+	ignoredRules, err := parseIgnoreRules(*ignoreRules)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 2
@@ -200,6 +207,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	acc := analyze.NewAccumulatorWithOptions(source, groupBy, intelRes.Pack, intelRes.Source, recommend.Options{
 		ExcludeProviders: excludedProviders,
 		StayInCloud:      *stayInCloud,
+		IgnoreRules:      ignoredRules,
 	})
 	summary, err := streamEvents(targets, source, stdin, opts, acc.Add)
 	if err != nil {
@@ -262,10 +270,34 @@ func parseProviderList(value string) ([]string, error) {
 	return providers, nil
 }
 
+func parseIgnoreRules(value string) ([]string, error) {
+	if strings.TrimSpace(value) == "" {
+		return nil, nil
+	}
+	rules := strings.Split(value, ",")
+	seen := make(map[string]struct{}, len(rules))
+	for i, raw := range rules {
+		value := strings.TrimSpace(raw)
+		if value == "" {
+			return nil, fmt.Errorf("--ignore contains an empty rule")
+		}
+		spec, ok := recommend.LookupRule(value)
+		if !ok {
+			return nil, fmt.Errorf("--ignore contains unknown rule %q", value)
+		}
+		if _, duplicate := seen[spec.ID]; duplicate {
+			return nil, fmt.Errorf("--ignore contains duplicate rule %q", value)
+		}
+		seen[spec.ID] = struct{}{}
+		rules[i] = spec.ID
+	}
+	return rules, nil
+}
+
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before", "exclude-providers":
+	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before", "exclude-providers", "ignore":
 		return true
 	default:
 		return false

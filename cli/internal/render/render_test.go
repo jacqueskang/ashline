@@ -10,6 +10,7 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/event"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
+	"github.com/jacqueskang/ashline/cli/internal/recommend"
 )
 
 func strPtr(s string) *string { return &s }
@@ -120,14 +121,32 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 	out := buf.String()
 	for _, want := range []string{
 		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
-		"[Tier 1] Switch gpt-4o → gpt-4.1 (lossless upgrade)",
-		"[Tier 1] Enable prompt caching for support-reply / gpt-4o",
-		"[Tier 2] Candidate: downgrade gpt-4o → gpt-4o-mini (verify quality first)",
+		"[ASH101 · Tier 1] Switch gpt-4o → gpt-4.1 (lossless upgrade)",
+		"[ASH103 · Tier 1] Enable prompt caching for support-reply / gpt-4o",
+		"[ASH201 · Tier 2] Candidate: downgrade gpt-4o → gpt-4o-mini (verify quality first)",
 		"(est. save $",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("table output missing %q\n---\n%s", want, out)
 		}
+	}
+	if !strings.Contains(out, "\n                    ") {
+		t.Errorf("detail lines should indent beneath their recommendation title:\n%s", out)
+	}
+
+	// Hand-built reports can omit RuleCode and continue to show the tier label.
+	rep.Recommendations = append(rep.Recommendations, recommend.Recommendation{
+		Tier:   1,
+		RuleID: recommend.RuleExcessiveRetries,
+		Title:  "Manual recommendation",
+		Detail: "Manual detail",
+	})
+	buf.Reset()
+	if err := Write(&buf, rep, FormatTable); err != nil {
+		t.Fatalf("Write(table) with empty rule code error: %v", err)
+	}
+	if !strings.Contains(buf.String(), "[Tier 1] Manual recommendation") {
+		t.Fatalf("expected fallback tier label for empty RuleCode:\n%s", buf.String())
 	}
 }
 
@@ -176,6 +195,13 @@ func TestWriteTable_EmptyReport(t *testing.T) {
 func TestWriteJSON(t *testing.T) {
 	var buf bytes.Buffer
 	rep := sampleReport(analyze.GroupByFeature, 1, true)
+	rep.Recommendations = []recommend.Recommendation{{
+		Tier:     1,
+		RuleCode: recommend.CodeLosslessUpgrade,
+		RuleID:   recommend.RuleLosslessUpgrade,
+		Title:    "Lossless replacement",
+		Detail:   "Check the replacement model",
+	}}
 	if err := Write(&buf, rep, FormatJSON); err != nil {
 		t.Fatalf("Write(json) error: %v", err)
 	}
@@ -195,6 +221,9 @@ func TestWriteJSON(t *testing.T) {
 	}
 	if decoded.Recommendations == nil {
 		t.Fatalf("expected non-nil recommendations slice in json")
+	}
+	if !strings.Contains(buf.String(), `"rule_code": "ASH101"`) || !strings.Contains(buf.String(), `"rule_id": "lossless_upgrade"`) {
+		t.Fatalf("JSON must preserve both rule_code and rule_id:\n%s", buf.String())
 	}
 }
 

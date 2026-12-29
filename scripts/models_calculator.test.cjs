@@ -144,12 +144,20 @@ async function main() {
   assert.equal(getElement('totalIn').textContent, '100K tokens');
   assert.match(window.location.href, /model=deepinfra%2Fdeepseek-r1-0528/);
 
+  const collectText = (node) => {
+    if (!node) return '';
+    return [node.textContent || '', ...(node.children || []).map(collectText)].join(' ');
+  };
+
   getElement('modelSelect').value = 'gpt-4o-mini';
   getElement('calls').value = '100';
   getElement('avgIn').value = '4000';
   getElement('avgOut').value = '100';
   api.updateCalculator();
-  assert.ok(getElement('tierOne').children.some((card) => card.children[0].children[0].textContent.includes('Migrate deprecated model')));
+  assert.ok(getElement('tierOne').children.some((card) => {
+    const content = collectText(card);
+    return content.includes('Migrate deprecated model') && content.includes('ASH102');
+  }));
 
   const deepseek = Object.keys(pack.models).find((id) => id.includes('deepseek-r1-0528') && id.startsWith('together/'));
   if (deepseek) {
@@ -174,6 +182,7 @@ async function main() {
   assert.ok(reasoningResult.breakdown.reasoning_output_usd > 0);
   const overthinking = reasoningResult.tier_two.find((rec) => rec.rule_id === 'overthinking_effort');
   assert.ok(overthinking, `expected overthinking_effort recommendation for ${reasoningModel}`);
+  assert.equal(overthinking.rule_code, 'ASH202');
   assert.ok(!overthinking.title.includes('(unattributed)'));
   assert.ok(!overthinking.detail.includes('(unattributed)'));
 
@@ -191,10 +200,6 @@ async function main() {
     long_context_output_per_1m: 15,
     lossless_replacement: 'gpt-4o',
     downgrade_candidates: ['gpt-4o-mini'],
-  };
-  const collectText = (node) => {
-    if (!node) return '';
-    return [node.textContent || '', ...(node.children || []).map(collectText)].join(' ');
   };
   const findBySwitchModel = (node, target) => {
     if (!node) return null;
@@ -232,7 +237,7 @@ async function main() {
     avg_out: 1000,
     cache_pct: 0,
   })));
-  assert.ok(longCtxEval.tier_one.some((rec) => rec.rule_id === 'long_context_tier_cliff'));
+  assert.ok(longCtxEval.tier_one.some((rec) => rec.rule_id === 'long_context_tier_cliff' && rec.rule_code === 'ASH106'));
 
   // Clicking a lossless_replacement button switches the selected model and updates details.
   const upgradeBtn = findBySwitchModel(getElement('modelDetailsBody'), 'gpt-4o');

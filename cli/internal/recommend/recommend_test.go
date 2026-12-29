@@ -420,6 +420,22 @@ func TestDeterministicSortOrder(t *testing.T) {
 			}
 		}
 	}
+	for _, rec := range recs {
+		if want := RuleCode(rec.RuleID); rec.RuleCode == "" || rec.RuleCode != want {
+			t.Errorf("recommendation rule code = %q for %q, want %q", rec.RuleCode, rec.RuleID, want)
+		}
+	}
+	for _, ignore := range []string{CodeLosslessUpgrade, RuleLosslessUpgrade} {
+		acc := NewAccumulatorWithOptions(pack, Options{IgnoreRules: []string{ignore}})
+		for _, ev := range events {
+			acc.Add(ev)
+		}
+		for _, rec := range acc.Build() {
+			if rec.RuleID == RuleLosslessUpgrade {
+				t.Errorf("IgnoreRules(%q) did not filter lossless_upgrade", ignore)
+			}
+		}
+	}
 	// Verify Tier 2 is strictly after Tier 1.
 	if recs[len(recs)-1].Tier != 2 {
 		t.Fatalf("expected last recommendation to be Tier 2, got %+v", recs[len(recs)-1])
