@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-29
+
+### Changed
+
+- **CLI recommendation savings column**: format estimated savings with negative signs and percentage of total spend (e.g. `-$128.57 (-49.6%)`) so every row shares a consistent denominator.
+- **Active downgrade preference (`ASH201`)**: prefer active (non-deprecated) downgrade candidates over deprecated ones when evaluating model downgrades.
+- **Model Comparison redesign (`/compare/`)**: anchor-model workflow that auto-matches same-tier competitors across core providers and native models, plus a dedicated same-model cross-cloud hosts table.
+- **Website refresh**: unified responsive navbar on Bulma v1 dark mode (Nordic Soft Slate palette), new Ember & Ashline brand icon/favicon, and streamlined above-the-fold homepage UX.
+
 ## [0.4.3] - 2026-12-29
 
 ### Changed
