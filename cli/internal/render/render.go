@@ -153,41 +153,56 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 		fmt.Fprintf(&b, "  Unpriced models: %s\n", strings.Join(report.UnpricedModels, ", "))
 	}
 
-	// Deterministic Tier 1 / Tier 2 recommendations.
+	// Deterministic Tier 1 / Tier 2 recommendations grouped by plain-English risk.
 	b.WriteString("\n" + p.cyan("Recommendations") + "\n")
 	if len(report.Recommendations) == 0 {
 		b.WriteString("  No optimization opportunities detected in this dataset.\n")
 	} else {
+		var tier1, tier2 []recommend.Recommendation
 		for _, rec := range report.Recommendations {
-			tierColor := p.green
-			if rec.Tier == 2 {
-				tierColor = p.amber
+			if rec.Tier == 1 {
+				tier1 = append(tier1, rec)
+			} else {
+				tier2 = append(tier2, rec)
 			}
-			tierLabel := fmt.Sprintf("[Tier %d]", rec.Tier)
-			if rec.RuleCode != "" {
-				tierLabel = fmt.Sprintf("[%s · Tier %d]", rec.RuleCode, rec.Tier)
-			}
-			fmt.Fprintf(&b, "  %s %s", tierColor(tierLabel), rec.Title)
-			if rec.EstSavingsUSD != nil {
-				var save string
-				if rec.EstSavingsPct != nil {
-					save = fmt.Sprintf("(est. save %s / %.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
-				} else {
-					save = fmt.Sprintf("(est. save %s)", formatCost(rec.EstSavingsUSD))
-				}
-				fmt.Fprintf(&b, " %s", tierColor(save))
-			}
-			b.WriteByte('\n')
-			detail := rec.Detail
-			if rec.RuleID == recommend.RuleExcessiveRetries {
-				if prefix, rest, ok := strings.Cut(rec.Detail, "; "); ok {
-					detail = p.red(prefix) + "; " + rest
-				} else {
-					detail = p.red(rec.Detail)
-				}
-			}
-			fmt.Fprintf(&b, "%s%s\n", strings.Repeat(" ", len(tierLabel)+3), detail)
 		}
+		writeGroup := func(heading string, items []recommend.Recommendation, colorFn func(string) string) {
+			if len(items) == 0 {
+				return
+			}
+			fmt.Fprintf(&b, "\n  %s\n", colorFn(heading))
+			for _, rec := range items {
+				detailIndent := 6
+				if rec.RuleCode != "" {
+					fmt.Fprintf(&b, "    %s  %s", colorFn(rec.RuleCode), rec.Title)
+					detailIndent = 4 + len(rec.RuleCode) + 2
+				} else {
+					fmt.Fprintf(&b, "    %s %s", colorFn("-"), rec.Title)
+				}
+				if rec.EstSavingsUSD != nil {
+					var save string
+					if rec.EstSavingsPct != nil {
+						save = fmt.Sprintf("(est. save %s / %.1f%%)", formatCost(rec.EstSavingsUSD), *rec.EstSavingsPct)
+					} else {
+						save = fmt.Sprintf("(est. save %s)", formatCost(rec.EstSavingsUSD))
+					}
+					fmt.Fprintf(&b, "  %s", colorFn(save))
+				}
+				b.WriteByte('\n')
+				detail := rec.Detail
+				if rec.RuleID == recommend.RuleExcessiveRetries {
+					if prefix, rest, ok := strings.Cut(rec.Detail, "; "); ok {
+						detail = p.red(prefix) + "; " + rest
+					} else {
+						detail = p.red(rec.Detail)
+					}
+				}
+				fmt.Fprintf(&b, "%s%s\n", strings.Repeat(" ", detailIndent), detail)
+			}
+		}
+		writeGroup("Safe quick wins (no quality loss)", tier1, p.green)
+		writeGroup("Worth testing (verify quality first)", tier2, p.amber)
+		fmt.Fprintf(&b, "\n  %s\n", p.dim("Tip: suppress rules with --ignore ASH105,ASH201 · docs: https://github.com/jacqueskang/ashline/blob/main/docs/rules.md"))
 	}
 
 	_, err := io.WriteString(w, b.String())

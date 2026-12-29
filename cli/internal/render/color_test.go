@@ -145,8 +145,10 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 		{"unattributed amber row", ansiAmber + "(unattributed)"},
 		{"errors/timeouts red", ansiRed + "errors: 1, timeouts: 1" + ansiReset},
 		{"recommendations cyan", ansiCyan + "Recommendations" + ansiReset},
-		{"tier 1 green", ansiGreen + "[ASH101 · Tier 1]" + ansiReset},
-		{"tier 2 amber", ansiAmber + "[ASH201 · Tier 2]" + ansiReset},
+		{"safe quick wins green", ansiGreen + "Safe quick wins (no quality loss)" + ansiReset},
+		{"tier 1 code green", ansiGreen + "ASH101" + ansiReset},
+		{"worth testing amber", ansiAmber + "Worth testing (verify quality first)" + ansiReset},
+		{"tier 2 code amber", ansiAmber + "ASH201" + ansiReset},
 	} {
 		if !strings.Contains(colored, tc.want) {
 			t.Errorf("ColorAlways output missing %s (%q)\n---\n%q", tc.label, tc.want, colored)
