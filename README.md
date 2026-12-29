@@ -1,10 +1,18 @@
 # Ashline
 
-**See which feature burns your LLM budget — and how to cut costs — without sending prompts, responses, or API keys anywhere.**
+**Know where your AI bill goes — and get concrete ways to cut it.**
 
-**Zero payload** · **Zero proxy** · **Local-first** · **Apache-2.0**
+Ashline tracks LLM spend by feature and uses **daily-updated AI market data** (model prices, new releases, retirements, and cloud discounts) to tell you what to switch or tune — **without ever seeing your prompts, responses, or API keys.**
 
-[Interactive Demo](https://jacqueskang.github.io/ashline/) · [PyPI](https://pypi.org/project/ashline/) · [Daily Model Pricing JSON](https://jacqueskang.github.io/ashline/intel/v1/models.json) · [Releases](https://github.com/jacqueskang/ashline/releases)
+**Cost Attribution** · **Market-Aware Savings Advice** · **Zero Prompts Sent** · **Zero Proxy** · **Apache-2.0**
+
+[Try Savings Simulator](https://jacqueskang.github.io/ashline/models/) · [Compare Models](https://jacqueskang.github.io/ashline/compare/) · [Website](https://jacqueskang.github.io/ashline/) · [PyPI](https://pypi.org/project/ashline/) · [Daily Pricing JSON](https://jacqueskang.github.io/ashline/intel/v1/models.json) · [Releases](https://github.com/jacqueskang/ashline/releases)
+
+## Why Ashline?
+
+- **See what each feature actually costs** — Stop staring at one giant OpenAI or Anthropic invoice. Know whether *Contract Review* or *Support Bot* is driving your bill.
+- **Get savings advice, not just charts** — Most tools only show *what you spent yesterday*. Ashline compares your usage against **daily-updated market intelligence** to tell you *what to change today* — split into **safe quick wins** and **ideas to test first**.
+- **Zero privacy or uptime risk** — Runs locally with no proxy in your traffic path, no cloud account, and no prompts, responses, or API keys ever leaving your machine.
 
 ```text
 Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z
@@ -41,17 +49,61 @@ Recommendations
 
 > **Status:** Phase 1 (`v0.4.1`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
+## What Ashline Finds for You
+
+AI pricing, model generations, and cloud rates change every week. Ashline checks your usage locally against a daily-updated model database and flags concrete savings:
+
+**Safe Quick Wins (no quality loss)**
+
+- **Newer, cheaper (or better same-price) models** — spots when a newer drop-in model from the same provider saves money or upgrades quality for free.
+- **Missed prompt caching** — catches repeated prompts that qualify for caching discounts, and warns if cache writes cost more than they save.
+- **50% Batch API discounts** — flags background/non-streaming jobs that don't need real-time replies.
+- **Hidden long-context price jumps** — catches requests crossing 200K+ token thresholds where per-token rates jump sharply.
+- **Retiring models & wasted retries** — warns before a model is shut down and highlights failed/retried calls burning budget.
+
+**Bigger Savings to Test First (verify quality on your samples)**
+
+- **Overthinking reasoning models** — flags models spending most of their output on hidden thinking tokens where lowering effort cuts spend.
+- **Smaller, cheaper models** — recommends lower-tier models that still support what your feature actually uses (tools, structured output, context length).
+- **Cheaper cloud hosting** — compares the same model across direct APIs and cloud hosts (Bedrock, Vertex AI, Azure, DeepInfra, Together AI, etc.).
+
+<details>
+<summary><strong>Technical details: all 10 local rules &amp; policy flags</strong></summary>
+
+Every rule runs deterministically on your machine with zero LLM calls and zero prompt inspection:
+
+| Tier | Rule ID | What It Checks |
+| --- | --- | --- |
+| **Tier 1** | `lossless_upgrade` | Cheaper or same-price newer drop-in model on the same provider |
+| **Tier 1** | `prompt_caching` | Uncached repeatable prefixes (respects per-model `min_cache_tokens`) |
+| **Tier 1** | `cache_write_overhead` | Workloads where prompt cache writes cost more than cache reads save |
+| **Tier 1** | `batch_api` | Non-streaming async workloads eligible for provider Batch discounts |
+| **Tier 1** | `long_context_tier_cliff` | Requests crossing per-model long-context pricing thresholds (e.g., >200K input tokens) |
+| **Tier 1** | `deprecated_model` | Active traffic on deprecated models with retirement dates & replacement targets |
+| **Tier 1** | `excessive_retries` | High retry or failure rates wasting token budget |
+| **Tier 2** | `overthinking_effort` | Reasoning models spending >50% of output on hidden thinking tokens |
+| **Tier 2** | `downgrade_candidate` | Lower-tier candidates checked against tool calling, JSON Schema, and context needs |
+| **Tier 2** | `cross_provider_switch` | Cheaper hosting for the same canonical model (`--stay-in-cloud`, `--exclude-providers`) |
+
+</details>
+
+### Always Up to Date With the AI Market
+
+- **Auto-updated daily, zero CLI upgrades** — the CLI pulls a tiny read-only daily price & model list covering direct providers (OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral, Moonshot AI) and cloud hosts (Bedrock, Vertex AI, Microsoft Foundry / Azure, DeepInfra, Together AI, Fireworks, Groq, OpenRouter). Pass `--offline` in air-gapped environments.
+- **No-install browser tools** — non-engineers and teams can preview savings right now in the [**Savings Simulator**](https://jacqueskang.github.io/ashline/models/) or [**Model Compare**](https://jacqueskang.github.io/ashline/compare/) (same local engine running in your browser).
+- **Free public pricing feed** — use our daily-updated static JSON directly with zero auth: `curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head`
+
 ## How It Works (in 10 Seconds)
 
 Ashline has two small pieces: a **Python SDK** inside your app and a **CLI binary** on your machine.
 
 1. **Your app calls the LLM directly** (OpenAI, Anthropic, Gemini, Mistral, etc.) — no proxy in between.
 2. **The Python SDK writes metadata only** — model name, token counts, latency, and your `feature` label (never prompts or responses) — to a local file (`.ashline/events-YYYY-MM-DD.jsonl`) or `stdout`.
-3. **Run `ashline analyze`** in your terminal to see spend per feature and concrete savings tips (caching, Batch API, cheaper equivalent models).
+3. **Run `ashline analyze`** in your terminal to pair your local metadata with the daily-updated model intelligence pack — producing feature-level cost attribution, Tier 1 / Tier 2 savings recommendations, and FinOps FOCUS 1.5 exports.
 
 ## Try It in 5 Seconds (No API Key Required)
 
-Install the standalone CLI and test it against the bundled 7-day sample log:
+Install the standalone CLI and test it against the bundled 7-day sample log — or preview recommendations instantly with zero install in the [**Savings Simulator**](https://jacqueskang.github.io/ashline/models/).
 
 ```bash
 # Install the Go CLI binary (Linux / macOS, SHA-256 verified)
@@ -246,7 +298,8 @@ For multi-replica K8s, AWS Lambda, GCP Cloud Run, Azure, and OpenTelemetry Colle
 **Go Core CLI (`ashline`):**
 - **Ingest**: Recursive directory scan, auto gzip decompression, K8s / Docker / CloudWatch / Firehose / GCP log envelope unwrapping, and read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`)
 - **Analysis**: `O(groups)` streaming aggregation, `event_id` deduplication (`--no-dedupe`), `--since` / `--until` time windows, `--by feature,model,app_id,team,env`, `--format table|json|focus`, and `ashline prune --keep 30d`
-- **Pricing & Tips**: Prompt cache read/write cost calculation, deterministic Tier 1 / Tier 2 savings recommendations, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
+- **Pricing & Optimization**: Prompt cache read/write cost calculation, 10 deterministic Tier 1 / Tier 2 savings rules, `--stay-in-cloud` and `--exclude-providers` controls, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
+- **Browser Tools**: Zero-install [**Savings Simulator**](https://jacqueskang.github.io/ashline/models/) and [**Model Compare**](https://jacqueskang.github.io/ashline/compare/) powered by the same Go engine compiled to WebAssembly
 - **Install**: One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
 
 **Roadmap & Feedback:**
@@ -264,18 +317,8 @@ Need a TypeScript/Node SDK, additional providers, or real-bill reconciliation? O
 | Category | Strengths | Trade-off |
 | --- | --- | --- |
 | **LLM Proxies / Gateways** (LiteLLM, Helicone, Portkey) | Routing, retries, rate limits, spend caps | Traffic and API keys flow through an online proxy hop |
-| **Full Observability Platforms** (Langfuse, LangSmith, Phoenix) | Prompt debugging, traces, evals, dashboards | Captures prompt/response payloads and requires a backend/database |
-| **Ashline** | Zero proxy, zero payload, local JSONL + single Go CLI, feature-level attribution, daily-updated market intel & savings rules, FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
-
-## Daily LLM Market Intelligence & Free Pricing API
-
-LLM pricing and model lineups change every week. Ashline's CLI automatically pulls a lightweight, read-only daily intelligence pack synced against **OpenAI, Anthropic, Google, DeepSeek, xAI, and Mistral** (active text models, curated upgrade/downgrade paths, prompt caching rates, and Batch API discounts) — so your cost breakdown and savings advice stay current **without upgrading the CLI** (or pass `--offline` for strict zero-egress runs).
-
-The same zero-auth static JSON feed is free to consume directly:
-
-```bash
-curl -s https://jacqueskang.github.io/ashline/intel/v1/models.json | head
-```
+| **Full Observability Platforms** (Langfuse, LangSmith, Phoenix) | Prompt debugging, traces, evals, dashboards ("what you spent") | Captures prompt/response payloads, requires a backend/database, and focuses on tracing over market-aware optimization |
+| **Ashline** | Zero proxy, zero payload, local JSONL + single Go CLI, feature-level attribution **plus** a daily market-intelligence recommendation engine ("what to change next"), FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
 
 ## Repository Layout
 
