@@ -148,6 +148,36 @@ function main() {
   assert.equal(sharedUrl.searchParams.get('cache'), '50');
   assert.equal(sharedUrl.searchParams.get('batch'), '1');
 
+  // Anchor-model competitor matching & cloud hosts table tests.
+  const anchorHarness = createHarness('https://ashline.test/compare/?base=claude-opus-5-6');
+  const anchorApi = anchorHarness.api;
+  anchorApi.setTestData(pack); anchorApi.initElements(); anchorApi.populateProviders();
+  anchorApi.restoreUrlState();
+  const comps = anchorApi.findSameTierCompetitors('claude-opus-5-6');
+  assert.ok(comps.length >= 1 && comps.length <= 3, 'should return up to 3 same-tier competitors');
+  assert.ok(comps.every((id) => pack.models[id].provider !== 'anthropic'));
+  assert.ok(comps.every((id) => pack.models[id].tier === pack.models['claude-opus-5-6'].tier));
+  assert.ok(comps.every((id) => pack.models[id].status !== 'deprecated'));
+  assert.ok(comps.every((id) => anchorApi.isDirectProvider(pack.models[id].provider)));
+  assert.equal(new Set(comps.map((id) => pack.models[id].provider)).size, comps.length, 'distinct providers');
+  assert.equal(anchorApi.getState().selected[0], 'claude-opus-5-6');
+  anchorApi.renderMatrix();
+  const headerCells = anchorHarness.getElement('compareMatrix').thead.children[0].children;
+  assert.equal(headerCells[1].className, 'matrix-col-anchor');
+  assert.equal(headerCells[1].children[0].textContent, 'YOUR MODEL');
+  assert.ok(headerCells[2].children[0].textContent.match(/cheaper|pricier|Same price/));
+
+  // Price diff badge edge cases.
+  assert.equal(anchorApi.priceDiffBadge(sampleSpec({ input_per_1m: 4, output_per_1m: 12 }), sampleSpec({ input_per_1m: 4, output_per_1m: 12 })).label, 'Same price');
+  assert.equal(anchorApi.priceDiffBadge(sampleSpec({ input_per_1m: 2, output_per_1m: 6 }), sampleSpec({ input_per_1m: 4, output_per_1m: 12 })).label, '-50% cheaper');
+  assert.equal(anchorApi.priceDiffBadge(sampleSpec({ input_per_1m: 5, output_per_1m: 15 }), sampleSpec({ input_per_1m: 4, output_per_1m: 12 })).label, '+25% pricier');
+
+  // Cloud hosts table renders for multi-host canonical models.
+  const multiHostId = Object.keys(pack.models).find((id) => pack.models[id].canonical_model === multiHost.canonical_model);
+  hostsApi.selectAnchorModel(multiHostId);
+  assert.equal(hostsHarness.getElement('cloudHostsSection').hidden, false);
+  assert.ok(hostsHarness.getElement('cloudHostsRows').children.length >= 2);
+
   console.log('compare page unit tests passed');
 }
 

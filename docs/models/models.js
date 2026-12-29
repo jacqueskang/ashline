@@ -415,8 +415,8 @@
 
     const compareLink = document.createElement('a');
     compareLink.className = 'spec-compare-link';
-    compareLink.href = '../compare/';
-    compareLink.textContent = 'Compare all models & specs →';
+    compareLink.href = `../compare/?base=${encodeURIComponent(modelId)}`;
+    compareLink.textContent = 'Compare same-tier alternatives →';
     sections.push(compareLink);
 
     elements.modelDetailsBody.replaceChildren(...sections);

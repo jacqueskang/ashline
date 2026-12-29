@@ -3,6 +3,8 @@
 
   const DATA_URL = '../intel/v1/models.json';
   const MAX_COMPARE = 4;
+  const POPULAR_ANCHORS = ['claude-sonnet-5-6', 'claude-opus-5-6', 'gpt-5.6', 'gemini-3.8-flash'];
+  const SPECIALIZED_VARIANT_RE = /(?:-healthcare|-preview|-translate|deep-research)/i;
   const DIRECT_EXCLUDED = new Set(['bedrock', 'vertex', 'azure', 'openrouter', 'deepinfra', 'fireworks', 'together']);
   const RATIO_SHARES = { '3:1': [0.75, 0.25], '10:1': [10 / 11, 1 / 11], '1:1': [0.5, 0.5], '1:3': [0.25, 0.75] };
   const providerNames = {
@@ -46,6 +48,101 @@
     return `${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value)} tokens`;
   }
   function isDirectProvider(provider) { return !DIRECT_EXCLUDED.has(provider); }
+  function isSpecializedVariant(id) { return SPECIALIZED_VARIANT_RE.test(id); }
+  function priceDiffBadge(targetSpec, anchorSpec) {
+    const base = computeBlended(anchorSpec);
+    const val = computeBlended(targetSpec);
+    if (!Number.isFinite(base) || base <= 0 || !Number.isFinite(val)) return null;
+    const pct = ((val - base) / base) * 100;
+    if (Math.abs(pct) < 0.5) return { label: 'Same price', cls: 'badge-same' };
+    if (pct < 0) return { label: `${Math.round(pct)}% cheaper`, cls: 'badge-cheaper' };
+    return { label: `+${Math.round(pct)}% pricier`, cls: 'badge-pricier' };
+  }
+  function findSameTierCompetitors(anchorId, limit = MAX_COMPARE - 1) {
+    const anchor = pack?.models?.[anchorId];
+    if (!anchor || limit <= 0) return [];
+    const anchorBlended = computeBlended(anchor);
+    const pickBest = (pool) => {
+      const byProvider = new Map();
+      for (const item of pool) {
+        const [id, spec] = item;
+        const existing = byProvider.get(spec.provider);
+        if (!existing) { byProvider.set(spec.provider, item); continue; }
+        const [exId, exSpec] = existing;
+        const relA = spec.release_date || '';
+        const relB = exSpec.release_date || '';
+        if (relA !== relB) {
+          if (relA > relB) byProvider.set(spec.provider, item);
+          continue;
+        }
+        const diffA = Math.abs(computeBlended(spec) - anchorBlended);
+        const diffB = Math.abs(computeBlended(exSpec) - anchorBlended);
+        if (diffA < diffB || (diffA === diffB && id.localeCompare(exId, 'en-US') < 0)) {
+          byProvider.set(spec.provider, item);
+        }
+      }
+      return [...byProvider.values()].sort((a, b) => computeBlended(a[1]) - computeBlended(b[1]) || a[0].localeCompare(b[0], 'en-US'));
+    };
+    const eligible = entries.filter(([id, spec]) =>
+      id !== anchorId &&
+      spec.tier === anchor.tier &&
+      spec.provider !== anchor.provider &&
+      isDirectProvider(spec.provider) &&
+      spec.status !== 'deprecated' &&
+      !spec.lossless_replacement
+    );
+    const general = pickBest(eligible.filter(([id]) => !isSpecializedVariant(id)));
+    const chosen = general.slice(0, limit);
+    if (chosen.length < limit) {
+      const usedProviders = new Set(chosen.map(([, spec]) => spec.provider));
+      const fallback = pickBest(eligible.filter(([, spec]) => !usedProviders.has(spec.provider)));
+      for (const item of fallback) {
+        if (chosen.length >= limit) break;
+        chosen.push(item);
+      }
+    }
+    return chosen.map(([id]) => id);
+  }
+  function defaultAnchorModel() {
+    for (const candidate of POPULAR_ANCHORS) {
+      if (pack?.models?.[candidate] && hasPrices(pack.models[candidate])) return candidate;
+    }
+    const directActive = entries.find(([, spec]) => spec.status !== 'deprecated' && isDirectProvider(spec.provider));
+    return directActive?.[0] || entries[0]?.[0] || '';
+  }
+  function populateAnchorSelect() {
+    if (!elements.anchorModelSelect) return;
+    elements.anchorModelSelect.replaceChildren();
+    if (Array.isArray(elements.anchorModelSelect.options)) elements.anchorModelSelect.options.length = 0;
+    const directActive = entries.filter(([, spec]) => spec.status !== 'deprecated' && isDirectProvider(spec.provider))
+      .sort(([idA, a], [idB, b]) => providerLabel(a.provider).localeCompare(providerLabel(b.provider), 'en-US') || idA.localeCompare(idB, 'en-US'));
+    const restActive = entries.filter(([, spec]) => spec.status !== 'deprecated' && !isDirectProvider(spec.provider))
+      .sort(([idA, a], [idB, b]) => providerLabel(a.provider).localeCompare(providerLabel(b.provider), 'en-US') || idA.localeCompare(idB, 'en-US'));
+    for (const [id, spec] of [...directActive, ...restActive]) {
+      addOption(elements.anchorModelSelect, id, `${id} · ${providerLabel(spec.provider)} · ${spec.tier || '—'}`);
+    }
+    elements.anchorModelSelect.disabled = entries.length === 0;
+    if (selected[0] && pack?.models?.[selected[0]]) elements.anchorModelSelect.value = selected[0];
+  }
+  function renderQuickPicks() {
+    if (!elements.anchorQuickPicks) return;
+    const picks = POPULAR_ANCHORS.filter((id) => pack?.models?.[id] && hasPrices(pack.models[id]));
+    if (!picks.length) {
+      picks.push(...entries.filter(([, spec]) => spec.status !== 'deprecated' && isDirectProvider(spec.provider)).slice(0, 4).map(([id]) => id));
+    }
+    elements.anchorQuickPicks.replaceChildren(...picks.map((id) => {
+      const btn = el('button', 'quick-pick-btn', id);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(selected[0] === id));
+      btn.addEventListener('click', () => selectAnchorModel(id));
+      return btn;
+    }));
+  }
+  function selectAnchorModel(anchorId) {
+    if (!pack?.models?.[anchorId]) return;
+    selected = [anchorId, ...findSameTierCompetitors(anchorId)];
+    render();
+  }
   function el(tag, className, value) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -68,7 +165,16 @@
   function getSelectedIdsFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const ids = (params.get('models') || '').split(',').filter((id, index, all) => pack.models[id] && all.indexOf(id) === index);
-    selected = ids.slice(0, MAX_COMPARE);
+    if (ids.length) {
+      selected = ids.slice(0, MAX_COMPARE);
+      return;
+    }
+    const baseId = params.get('base') || params.get('model');
+    if (baseId && pack.models[baseId]) {
+      selected = [baseId, ...findSameTierCompetitors(baseId)];
+      return;
+    }
+    selected = [];
   }
   function updateUrlParam(url, key, value, defaultValue) {
     if (value === defaultValue) url.searchParams.delete(key);
@@ -99,7 +205,7 @@
     elements.tableTier.value = ['flagship', 'mid', 'mini', 'nano', 'reasoning'].includes(params.get('tier')) ? params.get('tier') : 'all';
     elements.tableSearch.value = params.get('q') || '';
     elements.filterDeprecated.checked = params.get('deprecated') === '1';
-    elements.filterDirectOnly.checked = params.get('direct') === '1';
+    elements.filterDirectOnly.checked = params.has('direct') ? params.get('direct') === '1' : false;
     batchOnly = params.get('batch') === '1';
     elements.filterBatch.checked = batchOnly;
     getSelectedIdsFromUrl();
@@ -321,8 +427,16 @@
     const specs = selected.map((id) => pack.models[id]);
     const thead = elements.compareMatrix.querySelector('thead'); const tbody = elements.compareMatrix.querySelector('tbody');
     const headRow = el('tr'); headRow.append(el('th', '', 'Spec'));
-    selected.forEach((id) => {
-      const cell = el('th'); const model = el('span', 'matrix-model', id);
+    selected.forEach((id, index) => {
+      const cell = el('th');
+      if (index === 0) {
+        cell.className = 'matrix-col-anchor';
+        cell.append(el('span', 'matrix-badge badge-anchor', 'YOUR MODEL'));
+      } else {
+        const diff = priceDiffBadge(specs[index], specs[0]);
+        if (diff) cell.append(el('span', `matrix-badge ${diff.cls}`, diff.label));
+      }
+      const model = el('span', 'matrix-model', id);
       model.append(makeButton('×', 'matrix-remove', () => toggleSelected(id, false))); cell.append(model);
       const links = el('div', 'matrix-links'); const link = el('a', '', 'Simulate →'); link.href = `../models/?model=${encodeURIComponent(id)}`; links.append(link); cell.append(links); headRow.append(cell);
     });
@@ -365,10 +479,48 @@
     selected.forEach((id) => { const cell = el('td'); const link = el('a', 'btn btn-primary btn-sm', 'Simulate →'); link.href = `../models/?model=${encodeURIComponent(id)}`; cell.append(link); actionRow.append(cell); });
     tbody.append(actionRow);
   }
+  function renderCloudHosts() {
+    if (!elements.cloudHostsSection || !elements.cloudHostsRows) return;
+    const anchorId = selected[0];
+    const anchor = anchorId ? pack?.models?.[anchorId] : null;
+    const canonical = anchor?.canonical_model;
+    const hosts = canonical ? hostsFor(canonical).sort((a, b) => computeBlended(a[1]) - computeBlended(b[1]) || a[0].localeCompare(b[0], 'en-US')) : [];
+    if (hosts.length < 2) {
+      elements.cloudHostsSection.hidden = true;
+      elements.cloudHostsRows.replaceChildren();
+      return;
+    }
+    elements.cloudHostsSection.hidden = false;
+    text(elements.cloudHostsTitle, `Same model on other cloud hosts (${canonical})`);
+    text(elements.cloudHostsSubtitle, `${hosts.length} hosting options sorted by estimated blended cost.`);
+    elements.cloudHostsRows.replaceChildren(...hosts.map(([id, spec]) => {
+      const row = el('tr');
+      row.append(el('td', '', providerLabel(spec.provider)));
+      row.append(el('td', 'model-name', id));
+      row.append(el('td', 'price-value', money(computeBlended(spec))));
+      row.append(el('td', 'price-value', `${formatPrice(spec, 'input_per_1m')} / ${formatPrice(spec, 'output_per_1m')}`));
+      const diffCell = el('td');
+      if (id === anchorId) {
+        diffCell.append(el('span', 'matrix-badge badge-anchor', 'Current'));
+      } else {
+        const diff = priceDiffBadge(spec, anchor);
+        if (diff) diffCell.append(el('span', `matrix-badge ${diff.cls}`, diff.label));
+        else diffCell.textContent = '—';
+      }
+      row.append(diffCell);
+      const actionCell = el('td');
+      const link = el('a', 'sim-link', 'Simulate →');
+      link.href = `../models/?model=${encodeURIComponent(id)}`;
+      actionCell.append(link);
+      row.append(actionCell);
+      return row;
+    }));
+  }
   function render() {
     if (!pack) return;
     document.querySelectorAll('[data-ratio]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.ratio === ratioKey)));
-    renderTray(); renderMatrix(); renderModelTable(); syncUrl();
+    if (elements.anchorModelSelect && selected[0] && pack.models[selected[0]]) elements.anchorModelSelect.value = selected[0];
+    renderQuickPicks(); renderTray(); renderMatrix(); renderCloudHosts(); renderModelTable(); syncUrl();
   }
   async function copyCompareLink() {
     syncUrl();
@@ -379,12 +531,13 @@
     } catch { if (button) { text(button, 'Copy failed'); window.setTimeout(() => text(button, 'Copy compare link'), 1400); } }
   }
   function initElements() {
-    ['packMeta', 'loadError', 'retryLoad', 'cacheRate', 'cacheRateValue', 'compareTray', 'compareMatrixWrap', 'compareMatrix', 'tableSearch', 'tableProvider', 'tableTier', 'tableSort', 'sortDirection', 'filterCaching', 'filterBatch', 'filterReasoning', 'filterTools', 'filterStructured', 'filterDirectOnly', 'filterDeprecated', 'modelRows', 'tableCount'].forEach((id) => { elements[id] = byId(id); });
+    ['packMeta', 'loadError', 'retryLoad', 'anchorModelSelect', 'anchorQuickPicks', 'cacheRate', 'cacheRateValue', 'compareTray', 'compareMatrixWrap', 'compareMatrix', 'cloudHostsSection', 'cloudHostsTitle', 'cloudHostsSubtitle', 'cloudHostsRows', 'tableSearch', 'tableProvider', 'tableTier', 'tableSort', 'sortDirection', 'filterCaching', 'filterBatch', 'filterReasoning', 'filterTools', 'filterStructured', 'filterDirectOnly', 'filterDeprecated', 'modelRows', 'tableCount'].forEach((id) => { elements[id] = byId(id); });
     elements.tableProvider.value ||= 'all';
     elements.tableTier.value ||= 'all';
     elements.tableSort.value ||= 'blended';
   }
   function bindEvents() {
+    elements.anchorModelSelect.addEventListener('change', () => selectAnchorModel(elements.anchorModelSelect.value));
     document.querySelectorAll('[data-ratio]').forEach((button) => button.addEventListener('click', () => setRatio(button.dataset.ratio)));
     elements.cacheRate.addEventListener('input', () => setCache(elements.cacheRate.value));
     elements.tableSearch.addEventListener('input', render);
@@ -405,7 +558,15 @@
       if (!data || data.schema_version !== '1' || !data.models) throw new Error('Pricing pack has an unsupported shape');
       pack = data;
       entries = Object.entries(pack.models).filter(([, spec]) => spec && typeof spec.provider === 'string' && hasPrices(spec)).sort(([a], [b]) => a.localeCompare(b, 'en-US'));
-      populateProviders(); restoreUrlState(); render();
+      populateProviders(); restoreUrlState();
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('direct')) elements.filterDirectOnly.checked = true;
+      if (!selected.length) {
+        const anchorId = defaultAnchorModel();
+        if (anchorId) selected = [anchorId, ...findSameTierCompetitors(anchorId)];
+      }
+      populateAnchorSelect();
+      render();
       const generated = pack.generated_at ? new Date(pack.generated_at) : null;
       const updated = generated && !Number.isNaN(generated.getTime()) ? generated.toLocaleString('en-US') : 'date unavailable';
       text(elements.packMeta, `Pricing pack ${pack.pack_version || 'unknown'} · ${entries.length.toLocaleString('en-US')} models · Updated ${updated} · USD`);
@@ -425,6 +586,7 @@
       populateProviders,
       syncUrl,
       applyPreset, quickCompareIds, createCompareCheckbox,
+      findSameTierCompetitors, selectAnchorModel, renderCloudHosts, priceDiffBadge,
       toggleSelected, selectFromTable, getState() { return { selected: [...selected], ratioKey, cachePct, pack, entries }; }, initElements,
       updateUrlParam,
       setDiffOnly(checked) { diffOnly = Boolean(checked); renderTray(); renderMatrix(); },
