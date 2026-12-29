@@ -103,10 +103,30 @@ func TestRule_LosslessUpgrade(t *testing.T) {
 		t.Fatalf("self-replacement should never trigger lossless_upgrade")
 	}
 
-	// Same-price replacement (claude-3-5-sonnet-20241022 -> claude-sonnet-4-5) should NOT trigger.
-	samePrice := makeEvents(1, "docs", "claude-3-5-sonnet-20241022", 100_000, 100_000, 0, false, "success", 0)
-	if _, ok := findRule(Generate(samePrice, pack), RuleLosslessUpgrade, "docs / claude-3-5-sonnet-20241022"); ok {
-		t.Fatalf("same-price replacement should not trigger lossless_upgrade")
+	// Same-price replacement with fewer than downgradeMinCalls calls should NOT trigger.
+	samePricePack := &intel.Pack{
+		SchemaVersion: "1",
+		PackVersion:   "test",
+		Currency:      "USD",
+		Models: map[string]intel.ModelSpec{
+			"old-model": {
+				Provider:            "anthropic",
+				Tier:                "mid",
+				InputPer1M:          3.0,
+				OutputPer1M:         15.0,
+				LosslessReplacement: "new-model",
+			},
+			"new-model": {
+				Provider:    "anthropic",
+				Tier:        "mid",
+				InputPer1M:  3.0,
+				OutputPer1M: 15.0,
+			},
+		},
+	}
+	samePrice := makeEvents(1, "docs", "old-model", 100_000, 100_000, 0, false, "success", 0)
+	if _, ok := findRule(Generate(samePrice, samePricePack), RuleLosslessUpgrade, "docs / old-model"); ok {
+		t.Fatalf("same-price replacement below call threshold should not trigger lossless_upgrade")
 	}
 }
 
