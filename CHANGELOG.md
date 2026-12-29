@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-29
+
+### Added
+
+- **Unique rule codes (`ASH101`–`ASH203`) & `--ignore` flag**: added static-analysis-style permanent codes in CLI output, JSON (`rule_code` alongside `rule_id`), and Simulator cards, plus `--ignore` rule suppression (supports codes or `rule_id`s, errors on unknown values) and full reference docs in `docs/rules.md`.
+- **Simulator model details panel**: added a rich left-column Selected Model panel displaying full standard & long-context pricing, specs/capabilities, lifecycle dates, and clickable upgrade/downgrade model switching.
+
+### Changed
+
+- **Plain-English grouped CLI recommendations**: replaced `[ASH105 · Tier 1]` prefixes with `Safe quick wins (no quality loss)` and `Worth testing (verify quality first)` sections, clean unbracketed rule codes, and a concise `--ignore` / docs tip footer.
+- **Modular recommendation rules**: refactored `cli/internal/recommend` into `helpers.go` and 10 self-contained `rule_ash*.go` files registered via `rules.go`.
+- **README & homepage sync**: rewrote `README.md` to highlight market-aware optimization for technical and non-technical readers and refreshed homepage sample outputs.
+
+### Removed
+
+- **Removed `--stay-in-cloud` flag**: removed hardcoded cloud-only filtering in favor of `--ignore ASH203` and `--exclude-providers`.
+
 ## [0.4.1] - 2026-12-29
 
 ### Added

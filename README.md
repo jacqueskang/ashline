@@ -57,7 +57,7 @@ Recommendations
   Tip: suppress rules with --ignore ASH105,ASH201 · docs: https://github.com/jacqueskang/ashline/blob/main/docs/rules.md
 ```
 
-> **Status:** Phase 1 (`v0.4.1`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.4.2`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## What Ashline Finds for You
 
