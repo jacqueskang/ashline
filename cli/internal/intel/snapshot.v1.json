@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T12:28:25Z",
+  "generated_at": "2026-12-29T15:51:18Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -2083,7 +2083,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
-        "claude-haiku-4-5"
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-3-5-sonnet-20241022",
       "min_cache_tokens": 1024,
@@ -2109,7 +2109,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
-        "claude-haiku-4-5"
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-3-7-sonnet",
       "min_cache_tokens": 1024,
@@ -2131,8 +2131,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-fable-5",
       "supports_reasoning": true,
@@ -2164,8 +2164,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-fable-5-1",
       "supports_reasoning": true,
@@ -2196,8 +2196,8 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-fable-5-2",
       "supports_reasoning": true,
@@ -2329,7 +2329,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-1",
       "min_cache_tokens": 1024,
@@ -2351,8 +2351,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
@@ -2391,8 +2391,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
@@ -2430,8 +2430,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-4-6",
       "supports_reasoning": true,
@@ -2463,8 +2463,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-4-7",
       "supports_reasoning": true,
@@ -2496,8 +2496,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-4-8",
       "supports_reasoning": true,
@@ -2529,8 +2529,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-5",
       "supports_reasoning": true,
@@ -2562,8 +2562,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-5-5",
       "supports_reasoning": true,
@@ -2594,8 +2594,8 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "claude-sonnet-4-5",
-        "claude-haiku-4-5"
+        "claude-sonnet-5-6",
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-opus-5-6",
       "supports_reasoning": true,
@@ -2627,7 +2627,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
-        "claude-haiku-4-5"
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-sonnet-4",
       "min_cache_tokens": 1024,
@@ -2649,7 +2649,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
-        "claude-haiku-4-5"
+        "claude-haiku-5-5"
       ],
       "canonical_model": "claude-sonnet-4-5",
       "supports_reasoning": true,
@@ -2687,7 +2687,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
-        "claude-haiku-4-5",
         "claude-haiku-5-5"
       ],
       "canonical_model": "claude-sonnet-4-6",
@@ -2720,7 +2719,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-sonnet-5-6",
       "downgrade_candidates": [
-        "claude-haiku-4-5",
         "claude-haiku-5-5"
       ],
       "canonical_model": "claude-sonnet-5",
@@ -3319,7 +3317,6 @@
       "cached_input_per_1m": 0.022,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "deepseek-v4-flash",
         "deepseek-flash"
       ],
       "canonical_model": "deepseek-v4-pro",
@@ -3784,8 +3781,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gemini-4-hydrogen",
-        "gemini-2.5-flash-lite"
+        "gemini-4-hydrogen"
       ],
       "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
@@ -3812,8 +3808,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gemini-4-hydrogen",
-        "gemini-2.5-flash-lite"
+        "gemini-4-hydrogen"
       ],
       "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
@@ -3864,8 +3859,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gemini-4-hydrogen",
-        "gemini-2.5-flash-lite"
+        "gemini-4-hydrogen"
       ],
       "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
@@ -4366,8 +4360,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-5.2",
-        "gpt-5-mini"
+        "gpt-5.2"
       ],
       "canonical_model": "gpt-5.2-pro",
       "supports_reasoning": true,
@@ -4431,8 +4424,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
@@ -4563,7 +4555,7 @@
       "lossless_replacement": "gpt-5.6",
       "downgrade_candidates": [
         "gpt-5.4-mini",
-        "gpt-5.6-luna"
+        "gpt-6-luna"
       ],
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
@@ -4596,7 +4588,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-5.5",
+        "gpt-5.6",
         "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.5-pro",
@@ -4631,8 +4623,8 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-5.6-terra",
-        "gpt-5.6-luna"
+        "gpt-6.1-terra",
+        "gpt-6-luna"
       ],
       "canonical_model": "gpt-5.6",
       "supports_reasoning": true,
@@ -4708,8 +4700,8 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
-        "gpt-5.6-terra",
-        "gpt-5.6-luna"
+        "gpt-6.1-terra",
+        "gpt-6-luna"
       ],
       "canonical_model": "gpt-5.6-sol",
       "supports_reasoning": true,
@@ -4747,7 +4739,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.1-terra",
       "downgrade_candidates": [
-        "gpt-5.6-luna"
+        "gpt-6-luna"
       ],
       "canonical_model": "gpt-5.6-terra",
       "supports_reasoning": true,
@@ -4785,7 +4777,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.3-astra",
       "downgrade_candidates": [
-        "gpt-6-sol",
+        "gpt-6.2-sol",
         "gpt-6-luna"
       ],
       "canonical_model": "gpt-6-astra",
@@ -5556,11 +5548,7 @@
       "cache_write_per_1m": 4.0,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "kimi-k3.1-pro",
-        "kimi-k3",
-        "kimi-k2.7-code-highspeed",
-        "kimi-k2.7-code",
-        "kimi-k2.6"
+        "kimi-k3.1-pro"
       ],
       "canonical_model": "kimi-k3.1-pro-highspeed",
       "supports_reasoning": true,
