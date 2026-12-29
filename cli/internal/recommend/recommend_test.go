@@ -203,12 +203,100 @@ func TestRule_BatchAPI(t *testing.T) {
 	if _, ok := findRule(Generate(tooLowCost, pack), RuleBatchAPI, "cheap / gpt-4.1-nano"); ok {
 		t.Errorf("spend < $0.10 should not trigger batch_api")
 	}
-	tooStream := append(
-		makeEvents(44, "live", "gpt-4.1", 2000, 500, 0, false, "success", 0),
-		makeEvents(6, "live", "gpt-4.1", 2000, 500, 0, true, "success", 0)...,
+	halfStream := append(
+		makeEvents(25, "live", "gpt-4.1", 2000, 500, 0, false, "success", 0),
+		makeEvents(25, "live", "gpt-4.1", 2000, 500, 0, true, "success", 0)...,
 	)
-	if _, ok := findRule(Generate(tooStream, pack), RuleBatchAPI, "live / gpt-4.1"); ok {
-		t.Errorf("88%% non-streaming should not trigger batch_api")
+	if _, ok := findRule(Generate(halfStream, pack), RuleBatchAPI, "live / gpt-4.1"); ok {
+		t.Errorf("50%% streaming should suppress batch_api")
+	}
+	underHalfStream := append(
+		makeEvents(26, "live", "gpt-4.1", 2000, 500, 0, false, "success", 0),
+		makeEvents(24, "live", "gpt-4.1", 2000, 500, 0, true, "success", 0)...,
+	)
+	if r, ok := findRule(Generate(underHalfStream, pack), RuleBatchAPI, "live / gpt-4.1"); !ok || !strings.Contains(r.Detail, "48% streaming") {
+		t.Errorf("less than 50%% streaming should remain eligible for batch_api, got %+v", r)
+	}
+}
+
+func TestRule_CacheWriteOverhead(t *testing.T) {
+	cacheRead := 1.0
+	cacheWrite := 20.0
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"cached-model": {
+			Provider: "openai", InputPer1M: 10, OutputPer1M: 20,
+			CachedInputPer1M: &cacheRead, CacheWritePer1M: &cacheWrite,
+			SupportsPromptCaching: true,
+		},
+	}}
+	events := makeEvents(10, "cache-heavy", "cached-model", 1_000_000, 0, 100_000, false, "success", 0)
+	for i := range events {
+		events[i].TokensCacheWrite = int64Ptr(200_000)
+	}
+	recs := Generate(events, pack)
+	r, ok := findRule(recs, RuleCacheWriteOverhead, "cache-heavy / cached-model")
+	if !ok {
+		t.Fatalf("expected cache_write_overhead recommendation, got %+v", recs)
+	}
+	// Per call: $2.00 write premium - $0.90 cache-read savings; 10 calls = $11.
+	if r.Tier != 1 || r.EstSavingsUSD == nil || !almostEqual(*r.EstSavingsUSD, 11) {
+		t.Fatalf("unexpected net cache overhead: %+v", r)
+	}
+	if !strings.Contains(r.Detail, "$20.00 in premiums") || !strings.Contains(r.Detail, "$9.00") {
+		t.Fatalf("detail should quantify write premium and read savings: %s", r.Detail)
+	}
+
+	profitable := makeEvents(10, "cache-profitable", "cached-model", 1_000_000, 0, 500_000, false, "success", 0)
+	for i := range profitable {
+		profitable[i].TokensCacheWrite = int64Ptr(200_000)
+	}
+	if got := Generate(profitable, pack); hasRule(got, RuleCacheWriteOverhead) {
+		t.Fatalf("net-positive cache workload must not trigger overhead: %+v", got)
+	}
+
+	noWrites := makeEvents(10, "no-cache-writes", "cached-model", 1_000_000, 0, 100_000, false, "success", 0)
+	if got := Generate(noWrites, pack); hasRule(got, RuleCacheWriteOverhead) {
+		t.Fatalf("cache_write_overhead requires cache writes: %+v", got)
+	}
+
+	tooFew := events[:9]
+	if got := Generate(tooFew, pack); hasRule(got, RuleCacheWriteOverhead) {
+		t.Fatalf("fewer than 10 calls must not trigger cache_write_overhead: %+v", got)
+	}
+}
+
+func TestRule_BatchAPISupportedAPIFilter(t *testing.T) {
+	discount := 50.0
+	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
+		"no-batch": {
+			Provider: "openai", InputPer1M: 10, OutputPer1M: 20,
+			SupportsBatch: true, BatchDiscountPct: &discount,
+			SupportedAPIs: []string{"chat.completions", "responses"},
+		},
+		"with-batch": {
+			Provider: "openai", InputPer1M: 10, OutputPer1M: 20,
+			SupportsBatch: true, BatchDiscountPct: &discount,
+			SupportedAPIs: []string{"chat.completions", "batch"},
+		},
+		"unspecified-apis": {
+			Provider: "openai", InputPer1M: 10, OutputPer1M: 20,
+			SupportsBatch: true, BatchDiscountPct: &discount,
+		},
+	}}
+
+	withoutBatch := makeEvents(50, "batch-filter", "no-batch", 1000, 200, 0, false, "success", 0)
+	if got := Generate(withoutBatch, pack); hasRule(got, RuleBatchAPI) {
+		t.Fatalf("non-empty supported_apis without batch must suppress the recommendation: %+v", got)
+	}
+
+	withBatch := makeEvents(50, "batch-allowed", "with-batch", 1000, 200, 0, false, "success", 0)
+	if got := Generate(withBatch, pack); !hasRule(got, RuleBatchAPI) {
+		t.Fatalf("supported_apis containing batch should allow the recommendation: %+v", got)
+	}
+
+	unspecified := makeEvents(50, "batch-unspecified", "unspecified-apis", 1000, 200, 0, false, "success", 0)
+	if got := Generate(unspecified, pack); !hasRule(got, RuleBatchAPI) {
+		t.Fatalf("empty supported_apis should retain the supports_batch fallback: %+v", got)
 	}
 }
 
@@ -397,7 +485,7 @@ func hasRule(recs []Recommendation, ruleID string) bool {
 }
 
 func TestAccumulatorAddAggregateMatchesRepeatedAdd(t *testing.T) {
-	stream := false
+	stream := true
 	reasoning := int64(3)
 	effort := "high"
 	tools := true
@@ -410,6 +498,10 @@ func TestAccumulatorAddAggregateMatchesRepeatedAdd(t *testing.T) {
 	}
 	aggregate := NewAccumulator(intel.Embedded())
 	aggregate.AddAggregate(ev, 100)
+	aggregateGroup := aggregate.groups[groupKey{feature: unattributedFeature, provider: ev.Provider, model: ev.Model}]
+	if aggregateGroup.streamCalls != 100 {
+		t.Fatalf("AddAggregate streamCalls = %d, want 100", aggregateGroup.streamCalls)
+	}
 	repeated := NewAccumulator(intel.Embedded())
 	for range 100 {
 		repeated.Add(ev)

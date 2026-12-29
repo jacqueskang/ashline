@@ -24,6 +24,7 @@ const (
 	RuleDeprecatedModel      = "deprecated_model"
 	RuleCrossProviderSwitch  = "cross_provider_switch"
 	RuleLongContextTierCliff = "long_context_tier_cliff"
+	RuleCacheWriteOverhead   = "cache_write_overhead"
 
 	// Rule thresholds.
 	cachingMinCalls        = 10
@@ -36,7 +37,7 @@ const (
 	retryWasteMinRetryCount = 5
 
 	batchMinCalls                 = 50
-	batchMinNonStream             = 0.90
+	batchMaxStreamRate            = 0.50
 	batchMinCostUSD               = 0.10
 	downgradeMinCalls             = 10
 	downgradeMaxAvgOut            = 300.0
@@ -51,6 +52,8 @@ const (
 	crossProviderMinSavingsPct    = 0.15
 	longContextCliffMinCalls      = 5
 	longContextCliffMinSavingsUSD = 1.0
+	cacheWriteOverheadMinCalls    = 10
+	cacheWriteOverheadMinUSD      = 1.0
 )
 
 // Options configures optional constraints for recommendation evaluation.
@@ -89,7 +92,7 @@ type groupStats struct {
 	errors                 int64
 	timeouts               int64
 	retries                int64
-	nonStreamCalls         int64
+	streamCalls            int64
 	tokensReasoning        int64
 	tokensOutWithReasoning int64
 	reasoningCalls         int64
@@ -244,8 +247,10 @@ func (a *Accumulator) Add(ev event.Event) {
 	if ev.RetryCount != nil {
 		g.retries += *ev.RetryCount
 	}
-	if ev.IsStream != nil && !*ev.IsStream {
-		g.nonStreamCalls++
+	if ev.IsStream != nil {
+		if *ev.IsStream {
+			g.streamCalls++
+		}
 	}
 }
 
@@ -318,8 +323,10 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 	if ev.RetryCount != nil {
 		g.retries += *ev.RetryCount * calls
 	}
-	if ev.IsStream == nil || !*ev.IsStream {
-		g.nonStreamCalls += calls
+	if ev.IsStream != nil {
+		if *ev.IsStream {
+			g.streamCalls += calls
+		}
 	}
 }
 
@@ -472,10 +479,35 @@ func (a *Accumulator) Build() []Recommendation {
 			}
 		}
 
+		// Rule: Tier 1 cache_write_overhead. Quantify write premiums net of
+		// observed cache-read savings for this (feature, provider, model) group.
+		if spec.CacheWritePer1M != nil && spec.CachedInputPer1M != nil &&
+			g.effCacheWrite > 0 && g.calls >= cacheWriteOverheadMinCalls {
+			readSavings := float64(g.effCached) / 1_000_000 * (spec.InputPer1M - *spec.CachedInputPer1M)
+			writePremium := float64(g.effCacheWrite) / 1_000_000 * (*spec.CacheWritePer1M - spec.InputPer1M)
+			netOverhead := writePremium - readSavings
+			if netOverhead >= cacheWriteOverheadMinUSD {
+				pct := 0.0
+				if currentCost > 0 {
+					pct = netOverhead / currentCost * 100
+				}
+				recs = append(recs, Recommendation{
+					Tier:   1,
+					RuleID: RuleCacheWriteOverhead,
+					Scope:  scope,
+					Title:  fmt.Sprintf("Review prompt-cache writes for %s", scope),
+					Detail: fmt.Sprintf("Across %d calls, cache writes added %s in premiums while cache reads saved %s, for an estimated net cache overhead of %s. Check whether timestamps or user-specific values change the system prompt prefix and cause frequent rewrites; adjust the cache strategy or TTL.",
+						g.calls, fmtUSD(writePremium), fmtUSD(readSavings), fmtUSD(netOverhead)),
+					EstSavingsUSD: ptrFloat(netOverhead),
+					EstSavingsPct: ptrFloat(pct),
+				})
+			}
+		}
+
 		// Rule: Tier 1 batch_api.
-		if spec.SupportsBatch && spec.BatchDiscountPct != nil && *spec.BatchDiscountPct > 0 {
-			nonStreamRate := float64(g.nonStreamCalls) / float64(g.calls)
-			if g.calls >= batchMinCalls && nonStreamRate >= batchMinNonStream && currentCost >= batchMinCostUSD {
+		if modelSupportsBatchAPI(spec) && spec.BatchDiscountPct != nil && *spec.BatchDiscountPct > 0 {
+			streamRate := float64(g.streamCalls) / float64(g.calls)
+			if g.calls >= batchMinCalls && streamRate < batchMaxStreamRate && currentCost >= batchMinCostUSD {
 				pct := *spec.BatchDiscountPct
 				savings := currentCost * (pct / 100.0)
 				recs = append(recs, Recommendation{
@@ -484,8 +516,8 @@ func (a *Accumulator) Build() []Recommendation {
 					Scope:  scope,
 					Title:  fmt.Sprintf("Consider Batch API for %s", scope),
 					Detail: fmt.Sprintf(
-						"%d calls (%.0f%% non-streaming, %s est. spend). If this workload is asynchronous / non-interactive, Batch API applies a %.0f%% discount (~%s savings).",
-						g.calls, nonStreamRate*100, fmtUSD(currentCost), pct, fmtUSD(savings),
+						"%d calls (%.0f%% streaming, %s est. spend). If this workload is asynchronous / non-interactive, Batch API applies a %.0f%% discount (~%s savings).",
+						g.calls, streamRate*100, fmtUSD(currentCost), pct, fmtUSD(savings),
 					),
 					EstSavingsUSD: ptrFloat(savings),
 					EstSavingsPct: ptrFloat(pct),
@@ -655,6 +687,21 @@ func (a *Accumulator) crossProviderRecommendation(g *groupStats, currentID strin
 
 func normalizeProvider(provider string) string {
 	return strings.ToLower(strings.TrimSpace(provider))
+}
+
+func modelSupportsBatchAPI(spec intel.ModelSpec) bool {
+	if !spec.SupportsBatch {
+		return false
+	}
+	if len(spec.SupportedAPIs) == 0 {
+		return true
+	}
+	for _, api := range spec.SupportedAPIs {
+		if strings.EqualFold(strings.TrimSpace(api), "batch") {
+			return true
+		}
+	}
+	return false
 }
 
 func isCloudProvider(provider string) bool {
