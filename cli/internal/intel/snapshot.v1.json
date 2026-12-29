@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T12:04:43Z",
+  "generated_at": "2026-12-29T12:28:25Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -7317,6 +7317,36 @@
       ],
       "release_date": "2026-10-23",
       "model_family": "moonshotai/kimi"
+    },
+    "openrouter/kimi-k3.2-flash": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.006,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3.2-flash",
+      "supports_reasoning": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-22",
+      "model_family": "moonshotai/kimi-flash",
+      "best_for_tags": [
+        "reasoning",
+        "long_context",
+        "multimodal"
+      ]
     },
     "openrouter/llama-3.3-70b-instruct": {
       "provider": "openrouter",
