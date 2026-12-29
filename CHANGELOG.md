@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-29
+
+### Changed
+
+- **Flat recommendation tables in CLI**: replaced nested recommendation lists with flat, dynamically aligned 3-column tables (`FEATURE`, `ACTION` with inline `[ASHxxx]` codes, and right-aligned `EST. SAVINGS`) under `Tier 1 recommendations (safe quick wins)` and `Tier 2 recommendations (verify quality first)`.
+- **Homepage & README sample outputs**: synced terminal previews with the new flat table layout.
+
 ## [0.4.2] - 2026-12-29
 
 ### Added
