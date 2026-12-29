@@ -3,6 +3,7 @@ package intel
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -543,7 +544,7 @@ func TestParse_ValidationErrors(t *testing.T) {
 }
 
 func TestParse_NewIntelFieldsAndValidation(t *testing.T) {
-	body := `{"schema_version":"1","pack_version":"new-fields","generated_at":"2026-12-26T00:00:00Z","currency":"USD","models":{"m":{"provider":"openai","tier":"reasoning","input_per_1m":1,"output_per_1m":2,"canonical_model":"base-m","region_scope":"regional","supports_reasoning":true,"reasoning_effort_levels":["low","high"],"min_cache_tokens":1024,"max_context_tokens":200000,"supports_tool_calling":true,"supports_structured_outputs":false,"supported_apis":["chat.completions","responses"],"status":"active","deprecated_at":"2027-01-01","best_for_tags":["coding","reasoning"]}}}`
+	body := `{"schema_version":"1","pack_version":"new-fields","generated_at":"2026-12-26T00:00:00Z","currency":"USD","models":{"m":{"provider":"openai","tier":"reasoning","input_per_1m":1,"output_per_1m":2,"canonical_model":"base-m","region_scope":"regional","supports_reasoning":true,"reasoning_effort_levels":["low","high"],"min_cache_tokens":1024,"max_context_tokens":200000,"supports_tool_calling":true,"supports_structured_outputs":false,"supported_apis":["chat.completions","responses"],"status":"active","deprecated_date":"2027-01-01","best_for_tags":["coding","reasoning"]}}}`
 	pack, err := Parse([]byte(body))
 	if err != nil {
 		t.Fatalf("Parse new fields: %v", err)
@@ -552,7 +553,7 @@ func TestParse_NewIntelFieldsAndValidation(t *testing.T) {
 	if spec.CanonicalModel != "base-m" || spec.RegionScope != "regional" || !spec.SupportsReasoning || *spec.MinCacheTokens != 1024 || *spec.MaxContextTokens != 200000 {
 		t.Fatalf("new scalar fields not parsed: %+v", spec)
 	}
-	if len(spec.ReasoningEffortLevels) != 2 || len(spec.SupportedAPIs) != 2 || len(spec.BestForTags) != 2 || spec.DeprecatedAt != "2027-01-01" {
+	if len(spec.ReasoningEffortLevels) != 2 || len(spec.SupportedAPIs) != 2 || len(spec.BestForTags) != 2 || spec.DeprecatedDate != "2027-01-01" {
 		t.Fatalf("new array/date fields not parsed: %+v", spec)
 	}
 
@@ -563,15 +564,15 @@ func TestParse_NewIntelFieldsAndValidation(t *testing.T) {
 		`"region_scope":"planetary"`,
 		`"supported_apis":["unknown"]`,
 		`"best_for_tags":["coding","reasoning","general","classification"]`,
-		`"deprecated_at":"tomorrow"`,
+		`"deprecated_date":"tomorrow"`,
 	}
 	for _, field := range invalid {
 		t.Run(field, func(t *testing.T) {
 			mutated := body
 			if strings.HasPrefix(field, `"best_for_tags"`) {
 				mutated = strings.Replace(mutated, `"best_for_tags":["coding","reasoning"]`, field, 1)
-			} else if strings.HasPrefix(field, `"deprecated_at"`) {
-				mutated = strings.Replace(mutated, `"deprecated_at":"2027-01-01"`, field, 1)
+			} else if strings.HasPrefix(field, `"deprecated_date"`) {
+				mutated = strings.Replace(mutated, `"deprecated_date":"2027-01-01"`, field, 1)
 			} else if strings.HasPrefix(field, `"max_context_tokens"`) {
 				mutated = strings.Replace(mutated, `"max_context_tokens":200000`, field, 1)
 			} else if strings.HasPrefix(field, `"supported_apis"`) {
@@ -581,6 +582,97 @@ func TestParse_NewIntelFieldsAndValidation(t *testing.T) {
 			}
 			if _, err := Parse([]byte(mutated)); err == nil {
 				t.Fatalf("expected invalid field to fail parsing: %s", field)
+			}
+		})
+	}
+}
+
+func TestParseV040LifecycleFamilyAndLongContextFields(t *testing.T) {
+	raw := `{
+		"schema_version": "1",
+		"pack_version": "2026-12-29",
+		"generated_at": "2026-12-29T00:00:00Z",
+		"currency": "USD",
+		"models": {
+			"gemini-pro": {
+				"provider": "google",
+				"tier": "flagship",
+				"input_per_1m": 1.25,
+				"output_per_1m": 10,
+				"release_date": "2026-06-15",
+				"model_family": "google/gemini-pro",
+				"long_context_threshold_tokens": 200000,
+				"long_context_input_per_1m": 2.5,
+				"long_context_output_per_1m": 15,
+				"long_context_cached_input_per_1m": 0.625,
+				"long_context_cache_write_per_1m": 3.0
+			},
+			"gpt-next": {
+				"provider": "openai",
+				"tier": "flagship",
+				"input_per_1m": 2.0,
+				"output_per_1m": 8.0,
+				"release_date": "2026-11-01T12:00:00Z",
+				"model_family": "openai/gpt-flagship"
+			}
+		}
+	}`
+	pack, err := Parse([]byte(raw))
+	if err != nil {
+		t.Fatalf("expected valid v0.4.0 fields to parse, got error: %v", err)
+	}
+	gp := pack.Models["gemini-pro"]
+	if gp.ReleaseDate != "2026-06-15" || gp.ModelFamily != "google/gemini-pro" {
+		t.Fatalf("unexpected metadata: release_date=%q model_family=%q", gp.ReleaseDate, gp.ModelFamily)
+	}
+	if gp.LongContextThresholdTokens == nil || *gp.LongContextThresholdTokens != 200000 {
+		t.Fatalf("expected threshold 200000, got %v", gp.LongContextThresholdTokens)
+	}
+	if gp.LongContextInputPer1M == nil || *gp.LongContextInputPer1M != 2.5 {
+		t.Fatalf("expected long_context_input_per_1m=2.5, got %v", gp.LongContextInputPer1M)
+	}
+	if gp.LongContextOutputPer1M == nil || *gp.LongContextOutputPer1M != 15 {
+		t.Fatalf("expected long_context_output_per_1m=15, got %v", gp.LongContextOutputPer1M)
+	}
+	if gp.LongContextCachedInputPer1M == nil || *gp.LongContextCachedInputPer1M != 0.625 {
+		t.Fatalf("expected long_context_cached_input_per_1m=0.625, got %v", gp.LongContextCachedInputPer1M)
+	}
+	if gp.LongContextCacheWritePer1M == nil || *gp.LongContextCacheWritePer1M != 3.0 {
+		t.Fatalf("expected long_context_cache_write_per_1m=3.0, got %v", gp.LongContextCacheWritePer1M)
+	}
+	if got := pack.Models["gpt-next"].ReleaseDate; got != "2026-11-01T12:00:00Z" {
+		t.Fatalf("expected RFC3339 release_date, got %q", got)
+	}
+}
+
+func TestParseV040RejectsInvalidAndPartialFields(t *testing.T) {
+	cases := []struct {
+		name  string
+		extra string
+	}{
+		{"invalid_release_date", `,"release_date":"2026/06/15"`},
+		{"invalid_model_family_uppercase", `,"model_family":"OpenAI/GPT"`},
+		{"invalid_model_family_space", `,"model_family":"openai gpt"`},
+		{"threshold_zero", `,"long_context_threshold_tokens":0,"long_context_input_per_1m":2,"long_context_output_per_1m":8`},
+		{"threshold_without_prices", `,"long_context_threshold_tokens":200000`},
+		{"threshold_missing_output", `,"long_context_threshold_tokens":200000,"long_context_input_per_1m":2`},
+		{"price_without_threshold", `,"long_context_input_per_1m":2,"long_context_output_per_1m":8`},
+		{"cached_price_without_threshold", `,"long_context_cached_input_per_1m":0.5`},
+		{"unknown_field_rejected", `,"future_field":123`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := fmt.Sprintf(`{
+				"schema_version": "1",
+				"pack_version": "2026-12-29",
+				"generated_at": "2026-12-29T00:00:00Z",
+				"currency": "USD",
+				"models": {
+					"m": {"provider":"openai","tier":"mid","input_per_1m":1,"output_per_1m":4%s}
+				}
+			}`, tc.extra)
+			if _, err := Parse([]byte(doc)); err == nil {
+				t.Fatalf("expected error for case %s", tc.name)
 			}
 		})
 	}

@@ -180,12 +180,51 @@
           "enum": ["active", "deprecated"],
           "description": "Model lifecycle status."
         },
-        "deprecated_at": {
+        "deprecated_date": {
           "type": "string",
           "minLength": 10,
           "maxLength": 64,
           "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2}))?$",
           "description": "Deprecation or retirement date/timestamp (YYYY-MM-DD or RFC 3339)."
+        },
+        "release_date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2}))?$",
+          "description": "Model release date/timestamp (YYYY-MM-DD or RFC 3339)."
+        },
+        "model_family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9._/-]*$",
+          "description": "Controlled product-line family identifier shared across generations (e.g., openai/gpt-flagship, anthropic/claude-sonnet)."
+        },
+        "long_context_threshold_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Input token threshold above which long-context tiered pricing applies."
+        },
+        "long_context_input_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Long-context tier input token price per 1,000,000 tokens."
+        },
+        "long_context_output_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Long-context tier output token price per 1,000,000 tokens."
+        },
+        "long_context_cached_input_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Long-context tier prompt cache read token price per 1,000,000 tokens."
+        },
+        "long_context_cache_write_per_1m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Long-context tier prompt cache write token price per 1,000,000 tokens."
         },
         "best_for_tags": {
           "type": "array",
@@ -206,6 +245,26 @@
           "uniqueItems": true,
           "description": "Controlled display tags indicating typical workloads (informational only, not used by hard CLI rules)."
         }
+      },
+      "dependentRequired": {
+        "long_context_threshold_tokens": [
+          "long_context_input_per_1m",
+          "long_context_output_per_1m"
+        ],
+        "long_context_input_per_1m": [
+          "long_context_threshold_tokens",
+          "long_context_output_per_1m"
+        ],
+        "long_context_output_per_1m": [
+          "long_context_threshold_tokens",
+          "long_context_input_per_1m"
+        ],
+        "long_context_cached_input_per_1m": [
+          "long_context_threshold_tokens"
+        ],
+        "long_context_cache_write_per_1m": [
+          "long_context_threshold_tokens"
+        ]
       }
     }
   }

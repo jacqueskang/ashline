@@ -326,7 +326,7 @@
         "messages"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-01",
+      "deprecated_date": "2026-12-01",
       "best_for_tags": [
         "coding",
         "general",
@@ -1367,7 +1367,7 @@
         "responses"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-11-19",
+      "deprecated_date": "2026-11-19",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -1398,7 +1398,7 @@
         "responses"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-11-19",
+      "deprecated_date": "2026-11-19",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -1430,7 +1430,7 @@
         "responses"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-11-19",
+      "deprecated_date": "2026-11-19",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -2153,7 +2153,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-22",
+      "deprecated_date": "2027-01-22",
       "best_for_tags": [
         "reasoning",
         "coding",
@@ -2191,7 +2191,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-22",
+      "deprecated_date": "2027-01-22",
       "best_for_tags": [
         "reasoning",
         "coding",
@@ -2432,7 +2432,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-11-30",
+      "deprecated_date": "2026-11-30",
       "best_for_tags": [
         "coding",
         "general",
@@ -2572,7 +2572,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2026-12-31"
+      "deprecated_date": "2026-12-31"
     },
     "codestral-latest": {
       "provider": "mistral",
@@ -2589,7 +2589,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2026-12-31"
+      "deprecated_date": "2026-12-31"
     },
     "deep-research-max-preview-04-2026": {
       "provider": "google",
@@ -3021,7 +3021,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2026-09-10"
+      "deprecated_date": "2026-09-10"
     },
     "deepseek-v4-pro": {
       "provider": "deepseek",
@@ -3077,7 +3077,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-08-14"
+      "deprecated_date": "2026-08-14"
     },
     "fireworks/deepseek-v4-pro": {
       "provider": "fireworks",
@@ -3095,7 +3095,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-08-27"
+      "deprecated_date": "2026-08-27"
     },
     "fireworks/kimi-k3": {
       "provider": "fireworks",
@@ -3141,7 +3141,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-20",
+      "deprecated_date": "2026-10-20",
       "best_for_tags": [
         "general",
         "extraction",
@@ -3173,7 +3173,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-20",
+      "deprecated_date": "2026-10-20",
       "best_for_tags": [
         "classification",
         "extraction"
@@ -3470,7 +3470,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-15"
+      "deprecated_date": "2026-12-15"
     },
     "gemini-4-carbon": {
       "provider": "google",
@@ -3637,7 +3637,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-14",
+      "deprecated_date": "2027-01-14",
       "best_for_tags": [
         "coding",
         "long_context",
@@ -3665,7 +3665,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-14",
+      "deprecated_date": "2027-01-14",
       "best_for_tags": [
         "extraction",
         "coding",
@@ -3692,7 +3692,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-23",
+      "deprecated_date": "2026-10-23",
       "best_for_tags": [
         "classification",
         "extraction"
@@ -3724,7 +3724,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-14",
+      "deprecated_date": "2027-01-14",
       "best_for_tags": [
         "general",
         "multimodal",
@@ -3757,7 +3757,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-14",
+      "deprecated_date": "2027-01-14",
       "best_for_tags": [
         "general",
         "multimodal",
@@ -3790,7 +3790,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-14",
+      "deprecated_date": "2027-01-14",
       "best_for_tags": [
         "general",
         "multimodal",
@@ -3818,7 +3818,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-01-14",
+      "deprecated_date": "2027-01-14",
       "best_for_tags": [
         "classification",
         "extraction",
@@ -3856,7 +3856,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-11",
+      "deprecated_date": "2026-12-11",
       "best_for_tags": [
         "reasoning",
         "coding",
@@ -3893,7 +3893,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-11",
+      "deprecated_date": "2026-12-11",
       "best_for_tags": [
         "coding",
         "extraction",
@@ -3927,7 +3927,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-11",
+      "deprecated_date": "2026-12-11",
       "best_for_tags": [
         "classification",
         "extraction"
@@ -3963,7 +3963,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-04-01"
+      "deprecated_date": "2027-04-01"
     },
     "gpt-5.2": {
       "provider": "openai",
@@ -4052,7 +4052,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-04-01"
+      "deprecated_date": "2027-04-01"
     },
     "gpt-5.4": {
       "provider": "openai",
@@ -4139,7 +4139,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2027-04-01"
+      "deprecated_date": "2027-04-01"
     },
     "gpt-5.4-pro": {
       "provider": "openai",
@@ -5023,7 +5023,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2026-07-31"
+      "deprecated_date": "2026-07-31"
     },
     "ministral-14b-2512": {
       "provider": "mistral",
@@ -5171,7 +5171,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2027-04-30"
+      "deprecated_date": "2027-04-30"
     },
     "mistral-large-4": {
       "provider": "mistral",
@@ -5226,7 +5226,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2027-04-30"
+      "deprecated_date": "2027-04-30"
     },
     "mistral-medium-latest": {
       "provider": "mistral",
@@ -5243,7 +5243,7 @@
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
       "status": "deprecated",
-      "deprecated_at": "2027-04-30"
+      "deprecated_date": "2027-04-30"
     },
     "mistral-small-2603": {
       "provider": "mistral",
@@ -5301,7 +5301,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-11",
+      "deprecated_date": "2026-12-11",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -5334,7 +5334,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-23",
+      "deprecated_date": "2026-10-23",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -5366,7 +5366,7 @@
         "batch"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-23",
+      "deprecated_date": "2026-10-23",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -6634,7 +6634,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-07-29",
+      "deprecated_date": "2026-07-29",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -6655,7 +6655,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-22"
+      "deprecated_date": "2026-10-22"
     },
     "together/deepseek-v4-pro": {
       "provider": "together",
@@ -6672,7 +6672,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-12-09"
+      "deprecated_date": "2026-12-09"
     },
     "together/kimi-k2.6": {
       "provider": "together",
@@ -6687,7 +6687,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-08-19"
+      "deprecated_date": "2026-08-19"
     },
     "together/kimi-k2.7-code": {
       "provider": "together",
@@ -6702,7 +6702,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-08-27"
+      "deprecated_date": "2026-08-27"
     },
     "together/kimi-k3": {
       "provider": "together",
@@ -6749,7 +6749,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-22",
+      "deprecated_date": "2026-10-22",
       "best_for_tags": [
         "general",
         "extraction"
@@ -6770,7 +6770,7 @@
         "messages"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-07-05"
+      "deprecated_date": "2026-07-05"
     },
     "vertex/claude-fable-5": {
       "provider": "vertex",
@@ -7117,7 +7117,7 @@
         "messages"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-11-30",
+      "deprecated_date": "2026-11-30",
       "best_for_tags": [
         "coding",
         "general",
@@ -7244,7 +7244,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-21",
+      "deprecated_date": "2026-10-21",
       "best_for_tags": [
         "reasoning",
         "coding"
@@ -7268,7 +7268,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-21",
+      "deprecated_date": "2026-10-21",
       "best_for_tags": [
         "coding",
         "general"
@@ -7571,7 +7571,7 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "deprecated_at": "2026-10-21",
+      "deprecated_date": "2026-10-21",
       "best_for_tags": [
         "general",
         "extraction"

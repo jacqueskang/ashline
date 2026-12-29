@@ -13,13 +13,14 @@ import (
 )
 
 var (
-	tsPattern           = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
-	deprecatedAtPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$`)
-	providerPattern     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
-	supportedAPIs       = map[string]struct{}{"chat.completions": {}, "responses": {}, "messages": {}, "batch": {}}
-	modelStatuses       = map[string]struct{}{"active": {}, "deprecated": {}}
-	regionScopes        = map[string]struct{}{"global": {}, "regional": {}}
-	bestForTags         = map[string]struct{}{"classification": {}, "extraction": {}, "coding": {}, "reasoning": {}, "long_context": {}, "multimodal": {}, "general": {}}
+	tsPattern          = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
+	dateOrTSPattern    = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$`)
+	providerPattern    = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	modelFamilyPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._/-]*$`)
+	supportedAPIs      = map[string]struct{}{"chat.completions": {}, "responses": {}, "messages": {}, "batch": {}}
+	modelStatuses      = map[string]struct{}{"active": {}, "deprecated": {}}
+	regionScopes       = map[string]struct{}{"global": {}, "regional": {}}
+	bestForTags        = map[string]struct{}{"classification": {}, "extraction": {}, "coding": {}, "reasoning": {}, "long_context": {}, "multimodal": {}, "general": {}}
 
 	validTiers = map[string]struct{}{
 		"flagship":  {},
@@ -39,29 +40,36 @@ type rawPack struct {
 }
 
 type rawModelSpec struct {
-	Provider                  json.RawMessage `json:"provider"`
-	Tier                      json.RawMessage `json:"tier"`
-	InputPer1M                json.RawMessage `json:"input_per_1m"`
-	OutputPer1M               json.RawMessage `json:"output_per_1m"`
-	CachedInputPer1M          json.RawMessage `json:"cached_input_per_1m"`
-	CacheWritePer1M           json.RawMessage `json:"cache_write_per_1m"`
-	SupportsPromptCaching     json.RawMessage `json:"supports_prompt_caching"`
-	SupportsBatch             json.RawMessage `json:"supports_batch"`
-	BatchDiscountPct          json.RawMessage `json:"batch_discount_pct"`
-	LosslessReplacement       json.RawMessage `json:"lossless_replacement"`
-	DowngradeCandidates       json.RawMessage `json:"downgrade_candidates"`
-	CanonicalModel            json.RawMessage `json:"canonical_model"`
-	RegionScope               json.RawMessage `json:"region_scope"`
-	SupportsReasoning         json.RawMessage `json:"supports_reasoning"`
-	ReasoningEffortLevels     json.RawMessage `json:"reasoning_effort_levels"`
-	MinCacheTokens            json.RawMessage `json:"min_cache_tokens"`
-	MaxContextTokens          json.RawMessage `json:"max_context_tokens"`
-	SupportsToolCalling       json.RawMessage `json:"supports_tool_calling"`
-	SupportsStructuredOutputs json.RawMessage `json:"supports_structured_outputs"`
-	SupportedAPIs             json.RawMessage `json:"supported_apis"`
-	Status                    json.RawMessage `json:"status"`
-	DeprecatedAt              json.RawMessage `json:"deprecated_at"`
-	BestForTags               json.RawMessage `json:"best_for_tags"`
+	Provider                    json.RawMessage `json:"provider"`
+	Tier                        json.RawMessage `json:"tier"`
+	InputPer1M                  json.RawMessage `json:"input_per_1m"`
+	OutputPer1M                 json.RawMessage `json:"output_per_1m"`
+	CachedInputPer1M            json.RawMessage `json:"cached_input_per_1m"`
+	CacheWritePer1M             json.RawMessage `json:"cache_write_per_1m"`
+	SupportsPromptCaching       json.RawMessage `json:"supports_prompt_caching"`
+	SupportsBatch               json.RawMessage `json:"supports_batch"`
+	BatchDiscountPct            json.RawMessage `json:"batch_discount_pct"`
+	LosslessReplacement         json.RawMessage `json:"lossless_replacement"`
+	DowngradeCandidates         json.RawMessage `json:"downgrade_candidates"`
+	CanonicalModel              json.RawMessage `json:"canonical_model"`
+	RegionScope                 json.RawMessage `json:"region_scope"`
+	SupportsReasoning           json.RawMessage `json:"supports_reasoning"`
+	ReasoningEffortLevels       json.RawMessage `json:"reasoning_effort_levels"`
+	MinCacheTokens              json.RawMessage `json:"min_cache_tokens"`
+	MaxContextTokens            json.RawMessage `json:"max_context_tokens"`
+	SupportsToolCalling         json.RawMessage `json:"supports_tool_calling"`
+	SupportsStructuredOutputs   json.RawMessage `json:"supports_structured_outputs"`
+	SupportedAPIs               json.RawMessage `json:"supported_apis"`
+	Status                      json.RawMessage `json:"status"`
+	DeprecatedDate              json.RawMessage `json:"deprecated_date"`
+	ReleaseDate                 json.RawMessage `json:"release_date"`
+	ModelFamily                 json.RawMessage `json:"model_family"`
+	LongContextThresholdTokens  json.RawMessage `json:"long_context_threshold_tokens"`
+	LongContextInputPer1M       json.RawMessage `json:"long_context_input_per_1m"`
+	LongContextOutputPer1M      json.RawMessage `json:"long_context_output_per_1m"`
+	LongContextCachedInputPer1M json.RawMessage `json:"long_context_cached_input_per_1m"`
+	LongContextCacheWritePer1M  json.RawMessage `json:"long_context_cache_write_per_1m"`
+	BestForTags                 json.RawMessage `json:"best_for_tags"`
 }
 
 // Parse strictly validates raw JSON bytes against schema/intel.v1.json.
@@ -277,12 +285,55 @@ func parseModelSpec(modelID string, data []byte) (ModelSpec, error) {
 	if err != nil {
 		return spec, err
 	}
-	spec.DeprecatedAt, err = decodeOptionalStringValue(prefix+"deprecated_at", raw.DeprecatedAt, 10, 64)
+	spec.DeprecatedDate, err = decodeOptionalStringValue(prefix+"deprecated_date", raw.DeprecatedDate, 10, 64)
 	if err != nil {
 		return spec, err
 	}
-	if spec.DeprecatedAt != "" && !deprecatedAtPattern.MatchString(spec.DeprecatedAt) {
-		return spec, fmt.Errorf("invalid %sdeprecated_at format: %q", prefix, spec.DeprecatedAt)
+	if spec.DeprecatedDate != "" && !dateOrTSPattern.MatchString(spec.DeprecatedDate) {
+		return spec, fmt.Errorf("invalid %sdeprecated_date format: %q", prefix, spec.DeprecatedDate)
+	}
+	spec.ReleaseDate, err = decodeOptionalStringValue(prefix+"release_date", raw.ReleaseDate, 10, 64)
+	if err != nil {
+		return spec, err
+	}
+	if spec.ReleaseDate != "" && !dateOrTSPattern.MatchString(spec.ReleaseDate) {
+		return spec, fmt.Errorf("invalid %srelease_date format: %q", prefix, spec.ReleaseDate)
+	}
+	spec.ModelFamily, err = decodeOptionalStringValue(prefix+"model_family", raw.ModelFamily, 1, 64)
+	if err != nil {
+		return spec, err
+	}
+	if spec.ModelFamily != "" && !modelFamilyPattern.MatchString(spec.ModelFamily) {
+		return spec, fmt.Errorf("invalid %smodel_family format: %q", prefix, spec.ModelFamily)
+	}
+	spec.LongContextThresholdTokens, err = decodeOptionalInt64(prefix+"long_context_threshold_tokens", raw.LongContextThresholdTokens, 1, math.MaxInt64)
+	if err != nil {
+		return spec, err
+	}
+	spec.LongContextInputPer1M, err = decodeOptionalFloat(prefix+"long_context_input_per_1m", raw.LongContextInputPer1M, 0, math.Inf(1))
+	if err != nil {
+		return spec, err
+	}
+	spec.LongContextOutputPer1M, err = decodeOptionalFloat(prefix+"long_context_output_per_1m", raw.LongContextOutputPer1M, 0, math.Inf(1))
+	if err != nil {
+		return spec, err
+	}
+	spec.LongContextCachedInputPer1M, err = decodeOptionalFloat(prefix+"long_context_cached_input_per_1m", raw.LongContextCachedInputPer1M, 0, math.Inf(1))
+	if err != nil {
+		return spec, err
+	}
+	spec.LongContextCacheWritePer1M, err = decodeOptionalFloat(prefix+"long_context_cache_write_per_1m", raw.LongContextCacheWritePer1M, 0, math.Inf(1))
+	if err != nil {
+		return spec, err
+	}
+	hasLongCtxPrice := spec.LongContextInputPer1M != nil ||
+		spec.LongContextOutputPer1M != nil ||
+		spec.LongContextCachedInputPer1M != nil ||
+		spec.LongContextCacheWritePer1M != nil
+	if spec.LongContextThresholdTokens != nil || hasLongCtxPrice {
+		if spec.LongContextThresholdTokens == nil || spec.LongContextInputPer1M == nil || spec.LongContextOutputPer1M == nil {
+			return spec, fmt.Errorf("model %q long_context pricing requires long_context_threshold_tokens, long_context_input_per_1m, and long_context_output_per_1m", modelID)
+		}
 	}
 	spec.BestForTags, err = decodeOptionalEnumSlice(prefix+"best_for_tags", raw.BestForTags, bestForTags, 1, 32, 3)
 	if err != nil {

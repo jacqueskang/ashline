@@ -261,7 +261,7 @@
     switch (rowName) {
       case 'Provider': return providerLabel(spec.provider);
       case 'Tier': return spec.tier || '—';
-      case 'Status': return spec.status === 'deprecated' ? `Deprecated (${spec.deprecated_at || 'date unavailable'})` : 'Active';
+      case 'Status': return spec.status === 'deprecated' ? `Deprecated (${spec.deprecated_date || 'date unavailable'})` : 'Active';
       case 'Region scope': return spec.region_scope || '—';
       case 'Best for': return spec.best_for_tags?.join(', ') || '—';
       case 'Blended / 1M': return money(computeBlended(spec));

@@ -44,29 +44,36 @@ var snapshotSuffixPattern = regexp.MustCompile(`(?:-\d{4}-\d{2}-\d{2}|-\d{8}|-la
 // ModelSpec describes pricing, caching/batching capabilities, and model
 // replacement hints for a single model ID.
 type ModelSpec struct {
-	Provider                  string
-	Tier                      string
-	InputPer1M                float64
-	OutputPer1M               float64
-	CachedInputPer1M          *float64
-	CacheWritePer1M           *float64
-	SupportsPromptCaching     bool
-	SupportsBatch             bool
-	BatchDiscountPct          *float64
-	LosslessReplacement       string
-	DowngradeCandidates       []string
-	CanonicalModel            string
-	RegionScope               string
-	SupportsReasoning         bool
-	ReasoningEffortLevels     []string
-	MinCacheTokens            *int64
-	MaxContextTokens          *int64
-	SupportsToolCalling       bool
-	SupportsStructuredOutputs bool
-	SupportedAPIs             []string
-	Status                    string
-	DeprecatedAt              string
-	BestForTags               []string
+	Provider                    string
+	Tier                        string
+	InputPer1M                  float64
+	OutputPer1M                 float64
+	CachedInputPer1M            *float64
+	CacheWritePer1M             *float64
+	SupportsPromptCaching       bool
+	SupportsBatch               bool
+	BatchDiscountPct            *float64
+	LosslessReplacement         string
+	DowngradeCandidates         []string
+	CanonicalModel              string
+	RegionScope                 string
+	SupportsReasoning           bool
+	ReasoningEffortLevels       []string
+	MinCacheTokens              *int64
+	MaxContextTokens            *int64
+	SupportsToolCalling         bool
+	SupportsStructuredOutputs   bool
+	SupportedAPIs               []string
+	Status                      string
+	DeprecatedDate              string
+	ReleaseDate                 string
+	ModelFamily                 string
+	LongContextThresholdTokens  *int64
+	LongContextInputPer1M       *float64
+	LongContextOutputPer1M      *float64
+	LongContextCachedInputPer1M *float64
+	LongContextCacheWritePer1M  *float64
+	BestForTags                 []string
 }
 
 // IndexedModel describes one intelligence entry for a canonical model.

@@ -456,7 +456,7 @@ func TestUS4_LosslessUpgradeRejectsIncompatibleCandidate(t *testing.T) {
 
 func TestUS4_DeprecatedModelTierOne(t *testing.T) {
 	pack := &intel.Pack{Currency: "USD", Models: map[string]intel.ModelSpec{
-		"old-model": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2, Status: "deprecated", DeprecatedAt: "2026-01-01"},
+		"old-model": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2, Status: "deprecated", DeprecatedDate: "2026-01-01"},
 		"new-model": {Provider: "openai", Tier: "mid", InputPer1M: 1, OutputPer1M: 2},
 	}}
 	recs := Generate(makeEvents(20, "task", "old-model", 100, 20, 0, false, "success", 0), pack)

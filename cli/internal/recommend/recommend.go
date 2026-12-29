@@ -348,8 +348,8 @@ func (a *Accumulator) Build() []Recommendation {
 				destination = "a supported replacement model"
 			}
 			when := ""
-			if spec.DeprecatedAt != "" {
-				when = " (deprecated at " + spec.DeprecatedAt + ")"
+			if spec.DeprecatedDate != "" {
+				when = " (deprecated at " + spec.DeprecatedDate + ")"
 			}
 			recs = append(recs, Recommendation{
 				Tier:   1,
