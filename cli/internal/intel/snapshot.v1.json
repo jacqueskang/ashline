@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "pack_version": "2026-12-27",
-  "generated_at": "2026-12-27T15:46:25Z",
+  "pack_version": "2026-12-29",
+  "generated_at": "2026-12-29T09:50:16Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -1504,6 +1504,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "claude-3-5-haiku",
       "min_cache_tokens": 2048,
       "supported_apis": [
         "messages",
@@ -1549,6 +1550,7 @@
       "downgrade_candidates": [
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-3-7-sonnet",
       "min_cache_tokens": 1024,
       "supported_apis": [
         "messages",
@@ -1570,6 +1572,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-fable-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1600,6 +1603,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-fable-5-1",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1629,6 +1633,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-fable-5-2",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1716,6 +1721,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "claude-haiku-5-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1744,6 +1750,7 @@
       "downgrade_candidates": [
         "claude-sonnet-4-5"
       ],
+      "canonical_model": "claude-opus-4-1",
       "min_cache_tokens": 1024,
       "supported_apis": [
         "messages",
@@ -1841,6 +1848,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-opus-4-6",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1871,6 +1879,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-opus-4-7",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1901,6 +1910,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-opus-4-8",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1931,6 +1941,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-opus-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1960,6 +1971,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-opus-5-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -1989,6 +2001,7 @@
         "claude-sonnet-4-5",
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-opus-5-6",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2018,6 +2031,7 @@
       "downgrade_candidates": [
         "claude-haiku-4-5"
       ],
+      "canonical_model": "claude-sonnet-4",
       "min_cache_tokens": 1024,
       "supported_apis": [
         "messages",
@@ -2074,6 +2088,7 @@
         "claude-haiku-4-5",
         "claude-haiku-5-5"
       ],
+      "canonical_model": "claude-sonnet-4-6",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2103,6 +2118,7 @@
         "claude-haiku-4-5",
         "claude-haiku-5-5"
       ],
+      "canonical_model": "claude-sonnet-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2131,6 +2147,7 @@
       "downgrade_candidates": [
         "claude-haiku-5-5"
       ],
+      "canonical_model": "claude-sonnet-5-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2159,6 +2176,7 @@
       "downgrade_candidates": [
         "claude-haiku-5-5"
       ],
+      "canonical_model": "claude-sonnet-5-6",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2183,6 +2201,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "codestral",
       "supports_reasoning": false,
       "max_context_tokens": 256000,
       "supports_tool_calling": true,
@@ -2199,6 +2218,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "codestral",
       "supports_reasoning": false,
       "max_context_tokens": 256000,
       "supports_tool_calling": true,
@@ -2215,6 +2235,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "deep-research-max-preview",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2229,6 +2250,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "deep-research-preview",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2578,6 +2600,7 @@
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
       "supports_prompt_caching": true,
+      "canonical_model": "deepseek-flash",
       "supports_reasoning": true,
       "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
@@ -2596,6 +2619,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "deepseek-v4-1-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2608,6 +2632,7 @@
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
       "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash",
       "supports_reasoning": true,
       "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
@@ -2625,6 +2650,7 @@
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.003,
       "supports_prompt_caching": true,
+      "canonical_model": "deepseek-v4-flash-vision-exp",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2643,6 +2669,7 @@
         "deepseek-v4-flash",
         "deepseek-flash"
       ],
+      "canonical_model": "deepseek-v4-pro",
       "supports_reasoning": true,
       "min_cache_tokens": 64,
       "max_context_tokens": 1048576,
@@ -2831,6 +2858,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-3-flash-preview",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2848,6 +2876,7 @@
       "downgrade_candidates": [
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-3.1-flash-lite",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2872,6 +2901,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-3.1-pro-preview",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2886,6 +2916,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-3.1-pro-preview-customtools",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -2904,6 +2935,7 @@
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-3.5-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2932,6 +2964,7 @@
       "downgrade_candidates": [
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-3.5-flash-lite",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -2954,6 +2987,7 @@
       "output_per_1m": 21.0,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-3.5-live-translate-preview",
       "supports_reasoning": false,
       "max_context_tokens": 16384,
       "supports_tool_calling": false,
@@ -2972,6 +3006,7 @@
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-3.6-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3000,6 +3035,7 @@
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-3.7-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3029,6 +3065,7 @@
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-3.8-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3057,6 +3094,7 @@
         "gemini-4-hydrogen",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
@@ -3082,6 +3120,7 @@
         "gemini-4-hydrogen",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
@@ -3105,6 +3144,7 @@
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
@@ -3128,6 +3168,7 @@
         "gemini-4-hydrogen",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
@@ -3147,6 +3188,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -3161,6 +3203,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-flash-lite",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -3179,6 +3222,7 @@
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite"
       ],
+      "canonical_model": "gemini-helium",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1048576,
@@ -3198,6 +3242,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gemini-pro",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -3536,6 +3581,7 @@
         "gpt-5-mini",
         "gpt-5-nano"
       ],
+      "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3567,6 +3613,7 @@
         "gpt-5-mini",
         "gpt-5-nano"
       ],
+      "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3594,6 +3641,7 @@
         "gpt-5.2",
         "gpt-5-mini"
       ],
+      "canonical_model": "gpt-5.2-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3622,6 +3670,7 @@
         "gpt-5-mini",
         "gpt-5-nano"
       ],
+      "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3653,6 +3702,7 @@
         "gpt-5.4-mini",
         "gpt-5.4-nano"
       ],
+      "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3681,6 +3731,7 @@
       "downgrade_candidates": [
         "gpt-5.4-nano"
       ],
+      "canonical_model": "gpt-5.4-mini",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3706,6 +3757,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-5.4-nano",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3735,6 +3787,7 @@
         "gpt-5.4",
         "gpt-5.4-mini"
       ],
+      "canonical_model": "gpt-5.4-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3763,6 +3816,7 @@
         "gpt-5.4-mini",
         "gpt-5.6-luna"
       ],
+      "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3790,6 +3844,7 @@
         "gpt-5.5",
         "gpt-5.4-mini"
       ],
+      "canonical_model": "gpt-5.5-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3819,6 +3874,7 @@
         "gpt-5.6-terra",
         "gpt-5.6-luna"
       ],
+      "canonical_model": "gpt-5.6",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3848,6 +3904,7 @@
       "downgrade_candidates": [
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-5.6-luna",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3878,6 +3935,7 @@
         "gpt-5.6-terra",
         "gpt-5.6-luna"
       ],
+      "canonical_model": "gpt-5.6-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3907,6 +3965,7 @@
       "downgrade_candidates": [
         "gpt-5.6-luna"
       ],
+      "canonical_model": "gpt-5.6-terra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3937,6 +3996,7 @@
         "gpt-6-sol",
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3960,6 +4020,7 @@
       "output_per_1m": 50.0,
       "cached_input_per_1m": 1.0,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-astra-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -3975,6 +4036,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "gpt-6-luna",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -3999,6 +4061,7 @@
       "cached_input_per_1m": 0.01,
       "cache_write_per_1m": 0.125,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6-luna-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4017,6 +4080,7 @@
       "downgrade_candidates": [
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -4047,6 +4111,7 @@
         "gpt-6.1-terra",
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6.1-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -4070,6 +4135,7 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 0.1,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.1-sol-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4088,6 +4154,7 @@
       "downgrade_candidates": [
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6.1-terra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -4112,6 +4179,7 @@
       "cached_input_per_1m": 0.05,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.1-terra-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4131,6 +4199,7 @@
         "gpt-6.2-sol",
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -4155,6 +4224,7 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.2-astra-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4173,6 +4243,7 @@
       "downgrade_candidates": [
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6.2-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -4197,6 +4268,7 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.2-sol-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4216,6 +4288,7 @@
         "gpt-6.2-sol",
         "gpt-6-luna"
       ],
+      "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
         "low",
@@ -4240,6 +4313,7 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-6.3-astra-healthcare",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4253,6 +4327,7 @@
       "cached_input_per_1m": 0.5,
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-daybreak-blue",
       "supports_reasoning": true,
       "max_context_tokens": 1050000,
       "supports_tool_calling": true,
@@ -4267,6 +4342,7 @@
       "cached_input_per_1m": 1.25,
       "cache_write_per_1m": 15.625,
       "supports_prompt_caching": true,
+      "canonical_model": "gpt-daybreak-red",
       "supports_reasoning": true,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
@@ -4282,6 +4358,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "canonical_model": "grok-4.20-0309-non-reasoning",
       "supports_reasoning": false,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
@@ -4300,6 +4377,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "canonical_model": "grok-4.20-0309-reasoning",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
@@ -4318,6 +4396,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "canonical_model": "grok-4.20-multi-agent",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
       "supports_tool_calling": false,
@@ -4336,6 +4415,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 20.0,
+      "canonical_model": "grok-4.3",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
       "supports_tool_calling": true,
@@ -4357,6 +4437,7 @@
       "downgrade_candidates": [
         "grok-4.3"
       ],
+      "canonical_model": "grok-4.5",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
       "supports_tool_calling": true,
@@ -4378,6 +4459,7 @@
       "downgrade_candidates": [
         "grok-4.3"
       ],
+      "canonical_model": "grok-4.6",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
       "supports_tool_calling": true,
@@ -4399,6 +4481,7 @@
       "downgrade_candidates": [
         "grok-4.3"
       ],
+      "canonical_model": "grok-4.7",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
       "supports_tool_calling": true,
@@ -4415,6 +4498,7 @@
       "output_per_1m": 4.0,
       "cached_input_per_1m": 0.16,
       "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.6",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4431,6 +4515,7 @@
       "output_per_1m": 4.0,
       "cached_input_per_1m": 0.19,
       "supports_prompt_caching": true,
+      "canonical_model": "kimi-k2.7-code",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4451,6 +4536,7 @@
         "kimi-k2.7-code",
         "kimi-k2.6"
       ],
+      "canonical_model": "kimi-k2.7-code-highspeed",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4473,6 +4559,7 @@
         "kimi-k2.7-code",
         "kimi-k2.6"
       ],
+      "canonical_model": "kimi-k3",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4493,6 +4580,7 @@
         "kimi-k2.7-code",
         "kimi-k2.6"
       ],
+      "canonical_model": "kimi-k3.1-pro",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4516,6 +4604,7 @@
         "kimi-k2.7-code",
         "kimi-k2.6"
       ],
+      "canonical_model": "kimi-k3.1-pro-highspeed",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4523,6 +4612,20 @@
       "supported_apis": [
         "chat.completions"
       ]
+    },
+    "kimi-k3.2-flash": {
+      "provider": "moonshotai",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.006,
+      "cache_write_per_1m": 0.3,
+      "supports_prompt_caching": true,
+      "canonical_model": "kimi-k3.2-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true
     },
     "magistral-medium-latest": {
       "provider": "mistral",
@@ -4533,6 +4636,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "magistral-medium",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4549,6 +4653,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "ministral-14b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4563,6 +4668,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "ministral-14b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4577,6 +4683,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "ministral-3b",
       "supports_reasoning": false,
       "max_context_tokens": 131072,
       "supports_tool_calling": true,
@@ -4591,6 +4698,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "ministral-3b",
       "supports_reasoning": false,
       "max_context_tokens": 131072,
       "supports_tool_calling": true,
@@ -4605,6 +4713,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "ministral-8b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4619,6 +4728,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "ministral-8b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4636,6 +4746,7 @@
       "downgrade_candidates": [
         "mistral-5-nano"
       ],
+      "canonical_model": "mistral-5-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4654,6 +4765,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-5-nano",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4672,6 +4784,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-large",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4692,6 +4805,7 @@
         "mistral-5-flash",
         "mistral-5-nano"
       ],
+      "canonical_model": "mistral-large-4",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4710,6 +4824,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-large",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -4724,6 +4839,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-medium",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4740,6 +4856,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-medium",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4756,6 +4873,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-small",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -4770,6 +4888,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "mistral-small",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
@@ -6766,6 +6885,7 @@
         "zai-glm-5-3-flash",
         "mistral-5-nano"
       ],
+      "canonical_model": "zai-glm-5-3",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -6784,6 +6904,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "canonical_model": "zai-glm-5-3-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
@@ -6806,6 +6927,7 @@
         "zai-glm-5-3-flash",
         "mistral-5-nano"
       ],
+      "canonical_model": "zai-glm-5-4",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
       "supports_tool_calling": true,
