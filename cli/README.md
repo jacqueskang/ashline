@@ -132,8 +132,9 @@ All recommendations are computed locally with zero token usage:
 - **Tier 1 (zero quality risk):**
   - `lossless_upgrade` — same-provider drop-in replacement that is strictly cheaper on observed tokens.
   - `prompt_caching` — groups with `>= 10` calls, avg `tokens_in >= 1000`, and `< 20%` cache hit rate (estimates savings using a conservative 50% cacheable-prefix assumption).
-  - `retry_error_waste` — groups with `>= 3` errors/timeouts and `>= 5%` failure rate, or `>= 5` total retries.
-  - `batch_api` — groups with `>= 50` calls, `>= 90%` non-streaming, `>= $0.10` estimated spend, and Batch API support.
+  - `cache_write_overhead` — groups with `>= 10` calls where cache-write premiums exceed observed cache-read savings by `>= $1.00`.
+  - `excessive_retries` — groups with `>= 10` calls and either `>= 5` retries at a `>= 15%` retry rate or `>= 5` failed calls at a `>= 5%` error rate; reports estimated cost only for failed calls with priced token usage.
+  - `batch_api` — groups with `>= 50` calls, `< 50%` streaming calls, `>= $0.10` estimated spend, and Batch API support (`supported_apis`, when provided, must include `batch`).
 - **Tier 2 (verify quality first):**
   - `downgrade_candidate` — `flagship` / `mid` groups with `>= 10` calls, avg `tokens_out <= 300`, and a lower-tier candidate saving `>= 30%`.
 

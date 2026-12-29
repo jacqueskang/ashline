@@ -165,7 +165,7 @@ func Evaluate(pack *intel.Pack, req Request) (Response, error) {
 		TierTwo: []recommend.Recommendation{}, ProviderComparison: []ProviderComparisonRow{},
 	}
 	for _, rec := range acc.Build() {
-		if rec.RuleID == recommend.RuleRetryErrorWaste || rec.RuleID == recommend.RuleCrossProviderSwitch {
+		if rec.RuleID == recommend.RuleExcessiveRetries || rec.RuleID == recommend.RuleCrossProviderSwitch {
 			continue
 		}
 		rec.Title = strings.ReplaceAll(rec.Title, "(unattributed) / ", "")

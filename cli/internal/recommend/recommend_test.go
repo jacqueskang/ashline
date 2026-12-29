@@ -144,36 +144,74 @@ func TestRule_PromptCaching(t *testing.T) {
 	}
 }
 
-func TestRule_RetryErrorWaste(t *testing.T) {
+func TestRule_ExcessiveRetries(t *testing.T) {
 	pack := intel.Embedded()
 
-	// Trigger by error count >= 3 and fail rate >= 5%.
-	events := append(
-		makeEvents(3, "ingest", "unknown-model", 100, 50, 0, false, "error", 0),
-		makeEvents(17, "ingest", "unknown-model", 100, 50, 0, false, "success", 0)...,
-	)
-	recs := Generate(events, pack)
-	r, ok := findRule(recs, RuleRetryErrorWaste, "ingest / unknown-model")
+	retries := makeEvents(10, "sync", "gpt-4.1-mini", 100, 50, 0, false, "success", 0)
+	for i := 0; i < 5; i++ {
+		retries[i].RetryCount = int64Ptr(1)
+	}
+	r, ok := findRule(Generate(retries, pack), RuleExcessiveRetries, "sync / gpt-4.1-mini")
+	if !ok || r.Tier != 1 || !strings.Contains(r.Detail, "5 retries (50.0% retries per call)") {
+		t.Fatalf("expected excessive retries at the 5/10 boundary, got %+v", r)
+	}
+	if r.EstSavingsUSD != nil || r.EstSavingsPct != nil {
+		t.Fatalf("retry-only data must not fabricate an estimated saving: %+v", r)
+	}
+
+	tooFewCalls := makeEvents(9, "sync", "gpt-4.1-mini", 100, 50, 0, false, "success", 1)
+	if got := Generate(tooFewCalls, pack); hasRule(got, RuleExcessiveRetries) {
+		t.Fatalf("fewer than 10 calls must not trigger excessive_retries: %+v", got)
+	}
+
+	tooFewRetries := makeEvents(10, "quiet-retries", "gpt-4.1-mini", 100, 50, 0, false, "success", 0)
+	for i := 0; i < 4; i++ {
+		tooFewRetries[i].RetryCount = int64Ptr(1)
+	}
+	if got := Generate(tooFewRetries, pack); hasRule(got, RuleExcessiveRetries) {
+		t.Fatalf("fewer than 5 retries must not trigger excessive_retries: %+v", got)
+	}
+
+	lowRate := makeEvents(100, "quiet-errors", "gpt-4.1-mini", 100, 50, 0, false, "success", 0)
+	for i := 0; i < 4; i++ {
+		lowRate[i].OutcomeStatus = strPtr("error")
+	}
+	if got := Generate(lowRate, pack); hasRule(got, RuleExcessiveRetries) {
+		t.Fatalf("4%% error rate should not trigger excessive_retries: %+v", got)
+	}
+}
+
+func TestRule_ExcessiveRetriesErrorCostAndMissingTokens(t *testing.T) {
+	pack := intel.Embedded()
+	errors := makeEvents(100, "gateway", "gpt-4.1", 0, 0, 0, false, "success", 0)
+	for i := 0; i < 5; i++ {
+		errors[i].TokensIn = 1_000_000
+		errors[i].TokensOut = 100_000
+		if i < 3 {
+			status := 429
+			errors[i].StatusCode = &status
+		} else {
+			errors[i].OutcomeStatus = strPtr("timeout")
+		}
+	}
+	r, ok := findRule(Generate(errors, pack), RuleExcessiveRetries, "gateway / gpt-4.1")
 	if !ok {
-		t.Fatalf("expected retry_error_waste trigger (3/20 = 15%%), got %+v", recs)
+		t.Fatal("5/100 429 and timeout calls should trigger excessive_retries")
 	}
-	if r.Tier != 1 || r.EstSavingsUSD != nil || r.EstSavingsPct != nil {
-		t.Fatalf("expected nil savings for retry_error_waste, got %+v", r)
+	if !strings.Contains(r.Detail, "5 failed calls (5.0%)") || !strings.Contains(r.Detail, "token-priced failed calls (5) cost an estimated $14.00") {
+		t.Fatalf("expected exact observable error-call cost, got %s", r.Detail)
 	}
-
-	// Trigger by total retry_count >= 5 even with 0 errors.
-	retriesOnly := makeEvents(5, "sync", "gpt-4.1-mini", 100, 50, 0, false, "success", 1)
-	if _, ok := findRule(Generate(retriesOnly, pack), RuleRetryErrorWaste, "sync / gpt-4.1-mini"); !ok {
-		t.Fatalf("expected retry_error_waste trigger for total retry_count=5")
+	if r.EstSavingsUSD != nil {
+		t.Fatalf("error call cost is not guaranteed savings; do not populate est_savings_usd: %+v", r)
 	}
 
-	// Boundary: 3 errors out of 100 (3% < 5%) and 0 retries -> should NOT trigger.
-	lowRate := append(
-		makeEvents(3, "quiet", "gpt-4.1-mini", 100, 50, 0, false, "error", 0),
-		makeEvents(97, "quiet", "gpt-4.1-mini", 100, 50, 0, false, "success", 0)...,
-	)
-	if _, ok := findRule(Generate(lowRate, pack), RuleRetryErrorWaste, "quiet / gpt-4.1-mini"); ok {
-		t.Fatalf("3%% fail rate should not trigger retry_error_waste")
+	noTokens := makeEvents(10, "no-token-errors", "gpt-4.1", 0, 0, 0, false, "success", 0)
+	for i := 0; i < 5; i++ {
+		noTokens[i].OutcomeStatus = strPtr("error")
+	}
+	r, ok = findRule(Generate(noTokens, pack), RuleExcessiveRetries, "no-token-errors / gpt-4.1")
+	if !ok || !strings.Contains(r.Detail, "failed calls had no priced token counts") || strings.Contains(r.Detail, "$0.00") {
+		t.Fatalf("missing token usage must not fabricate a cost: %+v", r)
 	}
 }
 
@@ -338,7 +376,7 @@ func TestRule_DowngradeCandidate(t *testing.T) {
 func TestDeterministicSortOrder(t *testing.T) {
 	pack := intel.Embedded()
 	var events []event.Event
-	// Generates Tier 1 lossless_upgrade (big), Tier 1 prompt_caching (small), Tier 1 retry_error_waste (nil), Tier 2 downgrade_candidate
+	// Generates Tier 1 lossless_upgrade (big), Tier 1 prompt_caching (small), Tier 1 excessive_retries (no estimated savings), Tier 2 downgrade_candidate.
 	events = append(events, makeEvents(10, "f1", "gpt-4o", 5000, 200, 0, true, "error", 0)...)
 	events = append(events, makeEvents(10, "f2", "gpt-4.1", 2000, 100, 0, true, "success", 0)...)
 
@@ -495,12 +533,16 @@ func TestAccumulatorAddAggregateMatchesRepeatedAdd(t *testing.T) {
 		TokensCached: int64Ptr(500), TokensCacheWrite: int64Ptr(200),
 		TokensReasoning: &reasoning, ReasoningEffort: &effort,
 		UsesTools: &tools, UsesStructuredOutput: &structured, IsStream: &stream,
+		OutcomeStatus: strPtr("timeout"),
 	}
 	aggregate := NewAccumulator(intel.Embedded())
 	aggregate.AddAggregate(ev, 100)
 	aggregateGroup := aggregate.groups[groupKey{feature: unattributedFeature, provider: ev.Provider, model: ev.Model}]
 	if aggregateGroup.streamCalls != 100 {
 		t.Fatalf("AddAggregate streamCalls = %d, want 100", aggregateGroup.streamCalls)
+	}
+	if aggregateGroup.errorCalls != 100 || aggregateGroup.pricedErrorCalls != 100 {
+		t.Fatalf("AddAggregate error counts = (%d total, %d priced), want (100, 100)", aggregateGroup.errorCalls, aggregateGroup.pricedErrorCalls)
 	}
 	repeated := NewAccumulator(intel.Embedded())
 	for range 100 {

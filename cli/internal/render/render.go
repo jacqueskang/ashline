@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
+	"github.com/jacqueskang/ashline/cli/internal/recommend"
 )
 
 // Format selects the output format for `ashline analyze`.
@@ -175,7 +176,7 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 			}
 			b.WriteByte('\n')
 			detail := rec.Detail
-			if rec.RuleID == "retry_error_waste" {
+			if rec.RuleID == recommend.RuleExcessiveRetries {
 				if prefix, rest, ok := strings.Cut(rec.Detail, "; "); ok {
 					detail = p.red(prefix) + "; " + rest
 				} else {

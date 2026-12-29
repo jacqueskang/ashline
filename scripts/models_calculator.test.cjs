@@ -122,7 +122,7 @@ async function main() {
   assert.ok(cacheResult.breakdown.total_usd > 0);
   const comparisonResult = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/deepseek-r1-0528', calls: 10, avg_in: 10000, avg_out: 2000, cache_pct: 50 })));
   assert.ok(comparisonResult.provider_comparison.length > 1);
-  assert.ok(!cacheResult.tier_one.concat(cacheResult.tier_two).some((rec) => ['retry_error_waste', 'cross_provider_switch'].includes(rec.rule_id)));
+  assert.ok(!cacheResult.tier_one.concat(cacheResult.tier_two).some((rec) => ['excessive_retries', 'cross_provider_switch'].includes(rec.rule_id)));
 
   const large = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/deepseek-r1-0528', calls: 100000000, avg_in: 1000, avg_out: 100, cache_pct: 0 })));
   assert.equal(large.breakdown.total_in, 100000000000);

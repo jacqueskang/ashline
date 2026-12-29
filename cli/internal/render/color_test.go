@@ -161,13 +161,13 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 		t.Errorf("ColorAlways output missing amber Tier 2 savings tag:\n%q", colored)
 	}
 
-	// Verify retry_error_waste detail highlights failure stats prefix in red.
+	// Verify excessive_retries detail highlights failure stats prefix in red.
 	rep.Recommendations = append(rep.Recommendations, recommend.Recommendation{
 		Tier:   1,
-		RuleID: recommend.RuleRetryErrorWaste,
+		RuleID: recommend.RuleExcessiveRetries,
 		Scope:  "refund-triage / gpt-4o",
-		Title:  "Investigate failures & retries on refund-triage / gpt-4o",
-		Detail: "8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls; fixing transient errors eliminates wasted spend with zero quality risk.",
+		Title:  "Investigate excessive retries or failures on refund-triage / gpt-4o",
+		Detail: "8 failed calls (8.7%) and 16 retries (12.7% retries per call) across 92 calls; token-priced failed calls (8) cost an estimated $24.00; check 429 backoff, timeout settings, and model capacity",
 	})
 	plainBuf.Reset()
 	colorBuf.Reset()
@@ -180,9 +180,9 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 	if stripped := stripANSI(colorBuf.String()); stripped != plainBuf.String() {
 		t.Fatalf("stripped retry ColorAlways output differs from ColorNever")
 	}
-	wantRedPrefix := ansiRed + "8 errors, 3 timeouts (8.7% failure rate), and 16 total retries across 126 calls" + ansiReset + "; fixing transient errors"
+	wantRedPrefix := ansiRed + "8 failed calls (8.7%) and 16 retries (12.7% retries per call) across 92 calls" + ansiReset + "; token-priced failed calls"
 	if !strings.Contains(colorBuf.String(), wantRedPrefix) {
-		t.Errorf("ColorAlways output missing red retry_error_waste prefix (%q)\n---\n%q", wantRedPrefix, colorBuf.String())
+		t.Errorf("ColorAlways output missing red excessive_retries prefix (%q)\n---\n%q", wantRedPrefix, colorBuf.String())
 	}
 }
 

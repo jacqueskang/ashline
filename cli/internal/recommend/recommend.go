@@ -17,7 +17,7 @@ const (
 
 	RuleLosslessUpgrade      = "lossless_upgrade"
 	RulePromptCaching        = "prompt_caching"
-	RuleRetryErrorWaste      = "retry_error_waste"
+	RuleExcessiveRetries     = "excessive_retries"
 	RuleBatchAPI             = "batch_api"
 	RuleDowngradeCandidate   = "downgrade_candidate"
 	RuleOverthinkingEffort   = "overthinking_effort"
@@ -32,9 +32,11 @@ const (
 	cachingMaxHitRate      = 0.20
 	cachingConservativePct = 0.50
 
-	retryWasteMinFailures   = 3
-	retryWasteMinFailRate   = 0.05
-	retryWasteMinRetryCount = 5
+	excessiveRetriesMinCalls      = 10
+	excessiveRetriesMinRetryCount = 5
+	excessiveRetriesMinRetryRate  = 0.15
+	excessiveRetriesMinErrorCalls = 5
+	excessiveRetriesMinErrorRate  = 0.05
 
 	batchMinCalls                 = 50
 	batchMaxStreamRate            = 0.50
@@ -89,9 +91,10 @@ type groupStats struct {
 	uncachedIn             int64
 	effCached              int64
 	effCacheWrite          int64
-	errors                 int64
-	timeouts               int64
-	retries                int64
+	totalRetries           int64
+	errorCalls             int64
+	errorCostUSD           float64
+	pricedErrorCalls       int64
 	streamCalls            int64
 	tokensReasoning        int64
 	tokensOutWithReasoning int64
@@ -236,17 +239,7 @@ func (a *Accumulator) Add(ev event.Event) {
 	g.effCacheWrite += cacheWrite
 	a.recordTieredUsage(g, ev, tokensIn, tokensOut, cached, cacheWrite, 1)
 
-	if ev.OutcomeStatus != nil {
-		switch *ev.OutcomeStatus {
-		case "error":
-			g.errors++
-		case "timeout":
-			g.timeouts++
-		}
-	}
-	if ev.RetryCount != nil {
-		g.retries += *ev.RetryCount
-	}
+	a.recordRetryErrorUsage(g, ev, 1)
 	if ev.IsStream != nil {
 		if *ev.IsStream {
 			g.streamCalls++
@@ -312,17 +305,7 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 	g.effCacheWrite += cacheWrite * calls
 	a.recordTieredUsage(g, ev, tokensIn, tokensOut, cached, cacheWrite, calls)
 
-	if ev.OutcomeStatus != nil {
-		switch *ev.OutcomeStatus {
-		case "error":
-			g.errors += calls
-		case "timeout":
-			g.timeouts += calls
-		}
-	}
-	if ev.RetryCount != nil {
-		g.retries += *ev.RetryCount * calls
-	}
+	a.recordRetryErrorUsage(g, ev, calls)
 	if ev.IsStream != nil {
 		if *ev.IsStream {
 			g.streamCalls += calls
@@ -355,19 +338,32 @@ func (a *Accumulator) Build() []Recommendation {
 	for _, g := range groups {
 		scope := fmt.Sprintf("%s / %s", g.key.feature, g.key.model)
 
-		// Rule: Tier 1 retry_error_waste (does not require model pricing).
-		failures := g.errors + g.timeouts
-		failRate := float64(failures) / float64(g.calls)
-		if (failures >= retryWasteMinFailures && failRate >= retryWasteMinFailRate) || g.retries >= retryWasteMinRetryCount {
+		// Rule: Tier 1 excessive_retries. Triggering depends on observed call
+		// ratios; cost is shown only for failed calls with priced token usage.
+		errorRate := float64(g.errorCalls) / float64(g.calls)
+		retryRate := float64(g.totalRetries) / float64(g.calls)
+		highRetryRate := g.totalRetries >= excessiveRetriesMinRetryCount && retryRate >= excessiveRetriesMinRetryRate
+		highErrorRate := g.errorCalls >= excessiveRetriesMinErrorCalls && errorRate >= excessiveRetriesMinErrorRate
+		if g.calls >= excessiveRetriesMinCalls && (highRetryRate || highErrorRate) {
+			detail := fmt.Sprintf("%d failed calls (%.1f%%) and %d retries (%.1f%% retries per call) across %d calls",
+				g.errorCalls, errorRate*100, g.totalRetries, retryRate*100, g.calls)
+			if g.pricedErrorCalls > 0 {
+				detail += fmt.Sprintf("; token-priced failed calls (%d) cost an estimated %s", g.pricedErrorCalls, fmtUSD(g.errorCostUSD))
+				if g.pricedErrorCalls < g.errorCalls {
+					detail += fmt.Sprintf("; %d other failed calls without priced token counts are excluded", g.errorCalls-g.pricedErrorCalls)
+				}
+			} else if g.errorCalls == 0 {
+				detail += "; no failed calls were observed, so no error-call cost estimate is available"
+			} else {
+				detail += "; failed calls had no priced token counts, so no error-call cost estimate is available"
+			}
+			detail += "; check 429 backoff, timeout settings, and model capacity"
 			recs = append(recs, Recommendation{
 				Tier:   1,
-				RuleID: RuleRetryErrorWaste,
+				RuleID: RuleExcessiveRetries,
 				Scope:  scope,
-				Title:  fmt.Sprintf("Investigate failures & retries on %s", scope),
-				Detail: fmt.Sprintf(
-					"%d errors, %d timeouts (%.1f%% failure rate), and %d total retries across %d calls; fixing transient errors eliminates wasted spend with zero quality risk.",
-					g.errors, g.timeouts, failRate*100, g.retries, g.calls,
-				),
+				Title:  fmt.Sprintf("Investigate excessive retries or failures on %s", scope),
+				Detail: detail,
 			})
 		}
 
@@ -767,6 +763,46 @@ func (a *Accumulator) recordTieredUsage(g *groupStats, ev event.Event, tokensIn,
 	base := intel.EstimateCostForSpecBaseDetailed(spec, tokensIn, tokensOut, cached, cacheWrite)
 	g.longContextActualUSD += actual * float64(calls)
 	g.longContextBaseUSD += base * float64(calls)
+}
+
+func (a *Accumulator) recordRetryErrorUsage(g *groupStats, ev event.Event, calls int64) {
+	if calls <= 0 {
+		return
+	}
+	if ev.RetryCount != nil && *ev.RetryCount > 0 {
+		g.totalRetries += *ev.RetryCount * calls
+	}
+	if !isErrorEvent(ev) {
+		return
+	}
+	g.errorCalls += calls
+	if ev.TokensIn <= 0 && ev.TokensOut <= 0 && !hasPositiveToken(ev.TokensCached) && !hasPositiveToken(ev.TokensCacheWrite) {
+		return
+	}
+	var cached, cacheWrite int64
+	if ev.TokensCached != nil {
+		cached = *ev.TokensCached
+	}
+	if ev.TokensCacheWrite != nil {
+		cacheWrite = *ev.TokensCacheWrite
+	}
+	cost, priced := a.pack.EstimateCostByProviderDetailed(ev.Provider, ev.Model, ev.TokensIn, ev.TokensOut, cached, cacheWrite)
+	if !priced {
+		return
+	}
+	g.errorCostUSD += cost * float64(calls)
+	g.pricedErrorCalls += calls
+}
+
+func isErrorEvent(ev event.Event) bool {
+	if ev.OutcomeStatus != nil && *ev.OutcomeStatus != "success" {
+		return true
+	}
+	return ev.StatusCode != nil && *ev.StatusCode >= 400
+}
+
+func hasPositiveToken(value *int64) bool {
+	return value != nil && *value > 0
 }
 
 func lookupCandidate(pack *intel.Pack, modelID, provider string) (intel.ModelSpec, string, bool) {
