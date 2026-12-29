@@ -4,6 +4,17 @@
   const DATA_URL = '../intel/v1/models.json';
   const MAX_COMPARE = 4;
   const POPULAR_ANCHORS = ['claude-sonnet-5-6', 'claude-opus-5-6', 'gpt-5.6', 'gemini-3.8-flash'];
+  const CORE_PROVIDERS = new Set(['openai', 'anthropic', 'google']);
+  const PROVIDER_PREFIXES = {
+    anthropic: ['claude'],
+    openai: ['gpt', 'o1', 'o3', 'o4', 'chatgpt'],
+    google: ['gemini', 'gemma'],
+    deepseek: ['deepseek'],
+    mistral: ['mistral', 'ministral', 'magistral', 'codestral', 'devstral', 'pixtral'],
+    xai: ['grok'],
+    moonshotai: ['kimi'],
+  };
+  const FOREIGN_ONLY_PREFIXES = ['zai-', 'llama', 'qwen'];
   const SPECIALIZED_VARIANT_RE = /(?:-healthcare|-preview|-translate|deep-research)/i;
   const DIRECT_EXCLUDED = new Set(['bedrock', 'vertex', 'azure', 'openrouter', 'deepinfra', 'fireworks', 'together']);
   const RATIO_SHARES = { '3:1': [0.75, 0.25], '10:1': [10 / 11, 1 / 11], '1:1': [0.5, 0.5], '1:3': [0.25, 0.75] };
@@ -49,6 +60,17 @@
   }
   function isDirectProvider(provider) { return !DIRECT_EXCLUDED.has(provider); }
   function isSpecializedVariant(id) { return SPECIALIZED_VARIANT_RE.test(id); }
+  function isThirdPartyHostedOnDirect(provider, id) {
+    const lower = id.toLowerCase();
+    if (FOREIGN_ONLY_PREFIXES.some((pfx) => lower.startsWith(pfx))) return true;
+    for (const [owner, prefixes] of Object.entries(PROVIDER_PREFIXES)) {
+      if (owner === provider) continue;
+      if (prefixes.some((pfx) => lower === pfx || lower.startsWith(`${pfx}-`) || lower.startsWith(`${pfx}.`))) {
+        return true;
+      }
+    }
+    return false;
+  }
   function priceDiffBadge(targetSpec, anchorSpec) {
     const base = computeBlended(anchorSpec);
     const val = computeBlended(targetSpec);
@@ -69,6 +91,12 @@
         const existing = byProvider.get(spec.provider);
         if (!existing) { byProvider.set(spec.provider, item); continue; }
         const [exId, exSpec] = existing;
+        const nativeA = !isThirdPartyHostedOnDirect(spec.provider, id);
+        const nativeB = !isThirdPartyHostedOnDirect(exSpec.provider, exId);
+        if (nativeA !== nativeB) {
+          if (nativeA) byProvider.set(spec.provider, item);
+          continue;
+        }
         const relA = spec.release_date || '';
         const relB = exSpec.release_date || '';
         if (relA !== relB) {
@@ -83,6 +111,11 @@
       }
       return [...byProvider.values()].sort((a, b) => computeBlended(a[1]) - computeBlended(b[1]) || a[0].localeCompare(b[0], 'en-US'));
     };
+    const rankAndPick = (reps) => {
+      const core = reps.filter(([, spec]) => CORE_PROVIDERS.has(spec.provider));
+      const others = reps.filter(([, spec]) => !CORE_PROVIDERS.has(spec.provider));
+      return [...core, ...others].slice(0, limit).sort((a, b) => computeBlended(a[1]) - computeBlended(b[1]) || a[0].localeCompare(b[0], 'en-US'));
+    };
     const eligible = entries.filter(([id, spec]) =>
       id !== anchorId &&
       spec.tier === anchor.tier &&
@@ -91,15 +124,16 @@
       spec.status !== 'deprecated' &&
       !spec.lossless_replacement
     );
-    const general = pickBest(eligible.filter(([id]) => !isSpecializedVariant(id)));
-    const chosen = general.slice(0, limit);
+    const generalReps = pickBest(eligible.filter(([id]) => !isSpecializedVariant(id)));
+    let chosen = rankAndPick(generalReps);
     if (chosen.length < limit) {
       const usedProviders = new Set(chosen.map(([, spec]) => spec.provider));
-      const fallback = pickBest(eligible.filter(([, spec]) => !usedProviders.has(spec.provider)));
+      const fallback = rankAndPick(pickBest(eligible.filter(([, spec]) => !usedProviders.has(spec.provider))));
       for (const item of fallback) {
         if (chosen.length >= limit) break;
         chosen.push(item);
       }
+      chosen.sort((a, b) => computeBlended(a[1]) - computeBlended(b[1]) || a[0].localeCompare(b[0], 'en-US'));
     }
     return chosen.map(([id]) => id);
   }

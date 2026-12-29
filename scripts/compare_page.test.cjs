@@ -161,6 +161,13 @@ function main() {
   assert.ok(comps.every((id) => anchorApi.isDirectProvider(pack.models[id].provider)));
   assert.equal(new Set(comps.map((id) => pack.models[id].provider)).size, comps.length, 'distinct providers');
   assert.equal(anchorApi.getState().selected[0], 'claude-opus-5-6');
+
+  // Core providers (openai, google) are prioritized for claude-sonnet-5-6, and native models beat third-party hosted ones.
+  const sonnetComps = anchorApi.findSameTierCompetitors('claude-sonnet-5-6');
+  const sonnetProviders = sonnetComps.map((id) => pack.models[id].provider);
+  assert.ok(sonnetProviders.includes('openai'), `expected openai in claude-sonnet-5-6 comps, got ${sonnetComps.join(', ')}`);
+  assert.ok(sonnetProviders.includes('google'), `expected google in claude-sonnet-5-6 comps, got ${sonnetComps.join(', ')}`);
+  assert.ok(!sonnetComps.includes('zai-glm-5-4'), `should not pick third-party hosted zai-glm-5-4 when mistral-large-4 exists, got ${sonnetComps.join(', ')}`);
   anchorApi.renderMatrix();
   const headerCells = anchorHarness.getElement('compareMatrix').thead.children[0].children;
   assert.equal(headerCells[1].className, 'matrix-col-anchor');
