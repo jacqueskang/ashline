@@ -36,11 +36,11 @@
       'packMeta', 'loadError', 'retryLoad', 'calculatorForm', 'providerFilter', 'modelSelect',
       'modelPriceHint', 'calls', 'callsSlider', 'avgIn', 'avgInSlider', 'avgOut', 'avgOutSlider', 'cachePct', 'cacheValue',
       'reasoningControls', 'reasoningPct', 'reasoningValue', 'reasoningEffortWrap', 'reasoningEffort',
-      'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost', 'annualCost',
+      'totalIn', 'totalOut', 'copyShare', 'copyStatus', 'currencyBadge', 'baselineCost',
       'uncachedCost', 'cachedCost', 'outputCost', 'reasoningCostRow', 'reasoningCost',
-      'modelCapabilities', 'modelDetailsPanel', 'modelDetailsTitle', 'modelDetailsSubtitle',
+      'modelDetailsPanel', 'modelDetailsTitle', 'modelDetailsSubtitle',
       'modelStatusBadge', 'modelDetailsBody', 'tierOne', 'tierTwo',
-      'engineShareBtn', 'ctaShareBtn',
+      'ctaShareBtn',
     ].forEach((id) => { elements[id] = byId(id); });
   }
 
@@ -158,31 +158,9 @@
     return providerNames[provider] || provider;
   }
 
-  function createBadge(label, extraClass = '') {
-    const badge = document.createElement('span');
-    badge.className = `capability-badge${extraClass ? ` ${extraClass}` : ''}`;
-    badge.textContent = label;
-    return badge;
-  }
-
   function titleCase(value) {
     if (!value) return '';
     return value.charAt(0).toUpperCase() + value.slice(1);
-  }
-
-  function renderCapabilities(spec, averageInput = 0) {
-    const alerts = [];
-    if (Number.isFinite(spec.long_context_threshold_tokens) && spec.long_context_threshold_tokens > 0 &&
-      Number.isFinite(averageInput) && averageInput > spec.long_context_threshold_tokens) {
-      alerts.push(`Long-context tier active (> ${formatCompact(spec.long_context_threshold_tokens)})`);
-    }
-    if (spec.status === 'deprecated') {
-      alerts.push(spec.deprecated_date ? `Deprecated: ${spec.deprecated_date}` : 'Deprecated');
-    }
-    elements.modelCapabilities.replaceChildren(
-      ...alerts.map((label) => createBadge(label, 'badge-warning')),
-    );
-    elements.modelCapabilities.hidden = alerts.length === 0;
   }
 
   function selectModelFromDetails(targetModel) {
@@ -274,8 +252,8 @@
 
   function renderModelDetails(modelId, spec, averageInput = 0) {
     elements.modelDetailsPanel.hidden = false;
-    text(elements.modelDetailsTitle, modelId);
     const subtitleParts = [
+      modelId,
       spec.provider ? `Provider: ${providerLabel(spec.provider)}` : '',
       spec.tier ? `Tier: ${titleCase(spec.tier)}` : '',
       spec.model_family ? `Family: ${spec.model_family}` : '',
@@ -426,49 +404,40 @@
     container.replaceChildren();
     if (!recommendations.length) {
       const empty = document.createElement('p');
-      empty.className = 'empty-state';
+      empty.className = 'has-text-grey is-size-7';
       empty.textContent = emptyMessage;
       container.append(empty);
       return;
     }
     for (const rec of recommendations) {
       const card = document.createElement('article');
-      card.className = `action-card ${rec.tier === 1 ? 'tier-one-card' : 'tier-two-card'}${rec.rule_id === 'deprecated_model' ? ' warning-card' : ''}`;
+      card.className = 'box is-shadowless p-3 mb-2';
+      const warning = rec.tier !== 1 || rec.rule_id === 'deprecated_model' || rec.rule_id === 'overthinking_effort';
       const top = document.createElement('div');
-      top.className = 'action-topline';
+      top.className = 'is-flex is-justify-content-space-between is-align-items-baseline is-flex-wrap-wrap';
       const titleWrap = document.createElement('span');
-      titleWrap.className = 'action-title-wrap';
+      titleWrap.className = 'is-flex is-align-items-baseline';
       if (rec.rule_code) {
         const code = document.createElement('span');
-        code.className = 'action-code';
+        code.className = `tag is-small is-dark mr-2 ${warning ? 'has-text-warning' : 'has-text-success'}`;
         code.textContent = rec.rule_code;
         titleWrap.append(code);
       }
       const name = document.createElement('span');
-      name.className = 'action-name';
+      name.className = 'has-text-weight-semibold';
       name.textContent = rec.title;
       titleWrap.append(name);
       top.append(titleWrap);
       if (Number.isFinite(rec.est_savings_usd)) {
         const savings = document.createElement('span');
-        savings.className = 'action-savings';
+        savings.className = `has-text-weight-semibold is-family-monospace is-size-7 ml-2 ${warning ? 'has-text-warning' : 'has-text-success'}`;
         const pctNum = totalUsd > 0 ? (rec.est_savings_usd / totalUsd) * 100 : rec.est_savings_pct;
         const pct = Number.isFinite(pctNum) ? ` (-${pctNum.toFixed(1)}%)` : '';
         savings.textContent = `-${money(rec.est_savings_usd)} / mo${pct}`;
         top.append(savings);
-      } else if (rec.rule_id === 'deprecated_model') {
-        const badge = document.createElement('span');
-        badge.className = 'action-savings action-warning';
-        badge.textContent = 'Deprecated';
-        top.append(badge);
-      } else if (rec.rule_id === 'overthinking_effort') {
-        const badge = document.createElement('span');
-        badge.className = 'action-savings action-warning';
-        badge.textContent = 'Thinking effort';
-        top.append(badge);
       }
       const detail = document.createElement('p');
-      detail.className = 'action-detail';
+      detail.className = 'is-size-7 has-text-grey mt-2 mb-0';
       detail.textContent = rec.detail;
       card.append(top, detail);
       container.append(card);
@@ -521,7 +490,6 @@
     text(elements.totalIn, `${formatCompact(breakdown.total_in)} tokens`);
     text(elements.totalOut, `${formatCompact(breakdown.total_out)} tokens`);
     text(elements.baselineCost, money(breakdown.total_usd));
-    text(elements.annualCost, `≈ ${money(breakdown.total_usd * 12)} / year`);
     text(elements.uncachedCost, money(breakdown.uncached_usd));
     text(elements.cachedCost, money(breakdown.cached_usd));
     text(elements.outputCost, money(breakdown.output_usd));
@@ -542,7 +510,6 @@
     } else {
       text(elements.modelPriceHint, `Input ${money(spec.input_per_1m)} / 1M · Output ${money(spec.output_per_1m)} / 1M${spec.supports_prompt_caching === true && Number.isFinite(spec.cached_input_per_1m) ? ` · Cached ${money(spec.cached_input_per_1m)} / 1M` : ''}`);
     }
-    renderCapabilities(spec, averageInput);
     renderModelDetails(model, spec, averageInput);
     const tierOne = result.tier_one || [];
     const tierTwo = result.tier_two || [];
@@ -681,7 +648,6 @@
     elements.providerFilter.addEventListener('change', () => populateModelSelect());
     elements.modelSelect.addEventListener('change', () => updateCalculator());
     elements.copyShare.addEventListener('click', () => copyShareLink(elements.copyShare));
-    elements.engineShareBtn.addEventListener('click', () => copyShareLink(elements.engineShareBtn));
     elements.ctaShareBtn.addEventListener('click', () => copyShareLink(elements.ctaShareBtn));
     document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
       const original = button.textContent;
@@ -805,7 +771,6 @@
 
   if (typeof module !== 'undefined' && module.exports && typeof process !== 'undefined' && process.env.ASHLINE_MODELS_TEST === '1') {
     module.exports = {
-      renderCapabilities,
       renderModelDetails,
       start,
       initElements,
