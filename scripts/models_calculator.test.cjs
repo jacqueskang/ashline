@@ -120,11 +120,11 @@ async function main() {
   const cacheResult = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'gpt-4o', calls: 10, avg_in: 10000, avg_out: 2000, cache_pct: 50 })));
   assert.equal(cacheResult.breakdown.total_in, 100000);
   assert.ok(cacheResult.breakdown.total_usd > 0);
-  const comparisonResult = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/deepseek-r1-0528', calls: 10, avg_in: 10000, avg_out: 2000, cache_pct: 50 })));
+  const comparisonResult = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/kimi-k3', calls: 10, avg_in: 10000, avg_out: 2000, cache_pct: 50 })));
   assert.ok(comparisonResult.provider_comparison.length > 1);
   assert.ok(!cacheResult.tier_one.concat(cacheResult.tier_two).some((rec) => ['excessive_retries', 'cross_provider_switch'].includes(rec.rule_id)));
 
-  const large = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/deepseek-r1-0528', calls: 100000000, avg_in: 1000, avg_out: 100, cache_pct: 0 })));
+  const large = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'deepinfra/kimi-k3', calls: 100000000, avg_in: 1000, avg_out: 100, cache_pct: 0 })));
   assert.equal(large.breakdown.total_in, 100000000000);
   assert.ok(Number.isFinite(large.breakdown.total_usd));
   const largeCached = JSON.parse(wasm.evaluate(JSON.stringify({ model: 'azure/gpt-4o', calls: 1, avg_in: 100000000000000, avg_out: 0, cache_pct: 50 })));
@@ -138,11 +138,11 @@ async function main() {
   getElement('avgIn').value = '10000';
   getElement('avgOut').value = '2000';
   getElement('cachePct').value = '50';
-  getElement('modelSelect').value = 'deepinfra/deepseek-r1-0528';
+  getElement('modelSelect').value = 'deepinfra/kimi-k3';
   api.setTestData(pack, rawPack);
   api.updateCalculator();
   assert.equal(getElement('totalIn').textContent, '100K tokens');
-  assert.match(window.location.href, /model=deepinfra%2Fdeepseek-r1-0528/);
+  assert.match(window.location.href, /model=deepinfra%2Fkimi-k3/);
 
   const collectText = (node) => {
     if (!node) return '';
