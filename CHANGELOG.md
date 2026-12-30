@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- **Zero-SDK standard `gen_ai.*` OpenTelemetry scanning (`--otel-genai`, `--otel-feature-attr`)**: scan existing OTLP JSON spans and logs from OpenLLMetry, OpenInference, Logfire, or any language's OTel SDK without installing an Ashline SDK or modifying app code. Supports both new and legacy `gen_ai.*` conventions, provider normalization (`gcp.vertex_ai` → `vertex`, `aws.bedrock` → `bedrock`, `azure.ai.openai` → `azure`, `google_genai` → `google`), leaf-LLM span filtering, error/HTTP status mapping for `ASH107`, and in-memory prompt/message payload stripping.
+- **Project config file (`ashline.toml` / `--config`)**: auto-load `./ashline.toml` (or pass `--config <file>`) for persistent `ignore`, `exclude_providers`, `otel_genai`, `otel_feature_attr`, `offline`, and `intel` settings with strict unknown-key validation and `CLI > ashline.toml > default` precedence.
+
+### Fixed
+
+- **Python SDK streaming & `instrument()` parity**: forward `reasoning_extractor` in `instrument()` streaming wrappers, default `request_metadata=kwargs` in `open_stream_manager`, and add fail-open protection around stream manager `config_resolver`.
+- **CLI UTF-8 table alignment & rule consistency**: compute main table column widths by rune count (`utf8.RuneCountInString`), unify `ASH106` scope format to `feature / model`, and deduplicate `recommend.Accumulator.Add` / `AddAggregate`.
+
+### Removed
+
+- **CLI surface cleanup**: removed the `prune` subcommand (`--keep`, `--before`, `--dry-run`), `--no-dedupe` (deduplication is now always enabled), and `--intel-url` flag (`ASHLINE_INTEL_URL` env var remains supported).
+
 ## [0.4.4] - 2026-12-29
 
 ### Changed

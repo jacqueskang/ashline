@@ -55,7 +55,7 @@ refund-triage  [ASH201] Downgrade gpt-4o-2024-08-06 → gpt-4o-mini  -$26.06 (-1
 Tip: use --format json for full details · --ignore ASH105,ASH201 to hide rules
 ```
 
-> **Status:** Phase 1 (`v0.4.4`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
+> **Status:** Phase 1 (`v0.5.0`). No account, no API key, no outbound telemetry, and no prompts/responses leave your machine.
 
 ## What Ashline Finds for You
 
