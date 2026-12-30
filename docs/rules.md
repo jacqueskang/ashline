@@ -2,7 +2,7 @@
 
 Every recommendation emitted by `ashline analyze` carries a stable, permanent rule code modeled after static analysis tools (e.g., Ruff, ShellCheck, Checkov), alongside its human-readable `rule_id` in JSON output.
 
-- **`ASH1xx` — Tier 1 (Safe Quick Wins / Waste Reduction)**: Deterministic, lossless, or operational optimizations that do not intentionally reduce output quality.
+- **`ASH1xx` — Tier 1 (Optimization and Waste Reduction)**: Operational findings and optimization candidates to check first. Evaluate model changes on your own samples before switching production traffic.
 - **`ASH2xx` — Tier 2 (Test Quality First)**: Higher-ROI candidates involving a model tier, reasoning effort, or hosting trade-off. Always evaluate on your own samples before switching production traffic.
 - **`ASH3xx` — Reserved**: Future rule categories.
 

@@ -218,18 +218,54 @@ ashline analyze /var/log/otel/ --since 30d --format focus > costs.focus.csv
 
 ### Zero-SDK scanning of standard `gen_ai.*` OTel exports (`--otel-genai`)
 
-Already exporting OpenTelemetry traces with **OpenLLMetry**, **OpenInference**, **Logfire**, **Langfuse OTel**, or any language's OTel SDK? You don't need to install the Ashline SDK or change application code:
+Use Ashline v0.5.0 or newer. The CLI reads newline-delimited OTLP JSON from any language when the spans carry `gen_ai.*` attributes for provider, model, and token usage. Exporters using only OpenInference `llm.*` attributes need to map them to the recognized fields before analysis.
+
+Try the [sample OTLP export](../examples/genai-otlp.jsonl) from the repository root:
+
+```bash
+ashline analyze examples/genai-otlp.jsonl --offline --otel-genai \
+  --otel-feature-attr app.feature --by feature,model
+```
+
+The report should show one priced `gpt-4.1` call under `support-triage`.
+
+For your own spans, this minimal OpenTelemetry Collector Contrib configuration receives OTLP on loopback and writes trace batches as newline-delimited JSON. Merge the file exporter into your existing traces pipeline when you already have a Collector. Use a local path with write access, and apply your existing content filters before writing any telemetry to disk.
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+      http:
+        endpoint: 127.0.0.1:4318
+
+exporters:
+  file/genai:
+    path: /var/log/otel/otel-traces.json
+    format: json
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [file/genai]
+```
+
+Point your OTLP exporter at the corresponding receiver endpoint, then analyze the file:
 
 ```bash
 # Scan standard gen_ai.* OTLP JSON exports (supports .gz and directories)
-ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model
+ashline analyze /var/log/otel/otel-traces.json --otel-genai --by app_id,model
 
 # Map your own span attribute to feature (defaults: ashline.feature → gen_ai.agent.name → traceloop.workflow.name)
-ashline analyze ./otel-traces.json.gz --otel-genai --otel-feature-attr app.feature --by feature,model
+ashline analyze /var/log/otel/otel-traces.json --otel-genai --otel-feature-attr app.feature --by feature,model
 
 # Export FinOps FOCUS 1.5 CSV directly
-ashline analyze ./otel-traces.json.gz --otel-genai --format focus > costs.focus.csv
+ashline analyze /var/log/otel/otel-traces.json --otel-genai --format focus > costs.focus.csv
 ```
+
+The report uses `(unattributed)` for calls without a feature label. If the report shows zero calls, check that each OTLP batch is on one line and contains provider, model, and token attributes listed below.
 
 How `--otel-genai` stays safe and accurate:
 - **Opt-in to prevent double counting**: disabled by default; if an input contains both Ashline-marked spans and generic `gen_ai.*` spans, the CLI prints a notice to `stderr`.

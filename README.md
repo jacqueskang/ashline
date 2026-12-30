@@ -10,10 +10,10 @@ Ashline tracks LLM spend by feature and uses **daily-updated AI market data** (m
 
 ## Why Ashline?
 
-- **See what each feature actually costs** — Stop staring at one giant OpenAI or Anthropic invoice. Know whether *Contract Review* or *Support Bot* is driving your bill.
+- **Estimate LLM spend by feature** — Use observed token usage and public model rates to see whether *Contract Review* or *Support Bot* accounts for more of your estimated spend.
 - **Get savings advice, not just charts** — Most tools only show *what you spent yesterday*. Ashline compares your usage against **daily-updated market intelligence** to tell you *what to change today* — split into **safe quick wins** and **ideas to test first**.
 - **Reuse your existing GenAI telemetry** — Already exporting standard OpenTelemetry `gen_ai.*` spans or logs? Scan the existing OTLP JSON with the CLI, with no app code changes or Ashline SDK to add.
-- **Zero privacy or uptime risk** — Runs locally with no proxy in your traffic path, no cloud account, and no prompts, responses, or API keys ever leaving your machine.
+- **Keep analysis local** — The CLI analyzes telemetry on your machine and may download public model rates. Use `--offline` to disable its network requests.
 
 ```text
 Ashline Cost Attribution  |  2026-12-17 02:05Z .. 2026-12-23 21:57Z
@@ -60,13 +60,13 @@ Tip: use --format json for full details · --ignore ASH105,ASH201 to hide rules
 
 ## What Ashline Finds for You
 
-AI pricing, model generations, and cloud rates change every week. Ashline checks your usage locally against a daily-updated model database and flags concrete savings:
+Ashline estimates spend from observed usage and daily-updated public model rates. The estimate can differ from provider invoices, especially for negotiated prices, usage gaps, or models without a matching hosting rate.
 
-**Safe Quick Wins (no quality loss)**
+**Optimization opportunities to check first**
 
-- **Newer, cheaper (or better same-price) models** — spots when a newer drop-in model from the same provider saves money or upgrades quality for free.
-- **Missed prompt caching** — catches repeated prompts that qualify for caching discounts, and warns if cache writes cost more than they save.
-- **50% Batch API discounts** — flags background/non-streaming jobs that don't need real-time replies.
+- **Newer models at lower or equal public rates** — finds same-provider candidates with compatible capabilities. Verify output quality on your own samples before switching.
+- **Prompt caching opportunities** — uses token lengths and observed cache hits to estimate potential savings. Check whether your workload has reusable prefixes. Ashline also flags cache writes that cost more than they save.
+- **Batch API discounts** — flags candidates based on call volume and streaming rate. Confirm that the workload can tolerate asynchronous completion.
 - **Hidden long-context price jumps** — catches requests crossing 200K+ token thresholds where per-token rates jump sharply.
 - **Retiring models & wasted retries** — warns before a model is shut down and highlights failed/retried calls burning budget.
 
@@ -112,7 +112,9 @@ Choose either of two ways to provide usage metadata. Both feed the same standalo
    ashline analyze ./otel-traces.json.gz --otel-genai --by feature,model
    ```
 
-   `--otel-genai` is opt-in; leave it off when Ashline SDK events already cover the same calls to avoid double-counting. Prompt and completion payload attributes are ignored in memory and never printed or stored. Works with OpenLLMetry, OpenInference, Logfire, and standard GenAI OTel exports from any language.
+   Ashline reads newline-delimited OTLP JSON with recognized `gen_ai.*` provider, model, and token attributes. Use `--by app_id,model` for service-level totals or `--otel-feature-attr app.feature` to map a custom span attribute. See the [sample export and Collector recipe](docs/production-recipes.md#zero-sdk-scanning-of-standard-gen_ai-otel-exports---otel-genai).
+
+   Enable `--otel-genai` for exports that cover calls outside the Ashline SDK to avoid counting the same calls twice. Ashline excludes prompt and completion content from reports.
 2. **No existing GenAI OTel data?** Add the optional Python SDK. Your app still calls the LLM directly (OpenAI, Anthropic, Gemini, Mistral, etc.) — no proxy in between. The SDK writes metadata only (model name, token counts, latency, and your `feature` label; never prompts or responses) to a local file (`.ashline/events-YYYY-MM-DD.jsonl`) or `stdout`.
 3. **Run `ashline analyze`** to pair either input with the daily-updated model intelligence pack — producing feature-level cost attribution, Tier 1 / Tier 2 savings recommendations, and FinOps FOCUS 1.5 exports.
 
