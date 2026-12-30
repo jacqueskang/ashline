@@ -1,203 +1,184 @@
 package event
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
+	"time"
 )
 
-func TestScanEvents_OTLPResourceSpans_AshlineScopeAndMarker(t *testing.T) {
-	// Scope "ashline" with Proto3 string intValues, resource fallbacks, and derived latency.
-	line1 := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"billing-api"}},{"key":"deployment.environment.name","value":{"stringValue":"prod"}}]},"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"abc","spanId":"001","startTimeUnixNano":"1766484000000000000","endTimeUnixNano":"1766484000250000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"gen_ai.provider.name","value":{"stringValue":"anthropic"}},{"key":"gen_ai.response.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":"2000"}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":300}},{"key":"gen_ai.usage.cache_read.input_tokens","value":{"intValue":"500"}},{"key":"gen_ai.usage.cache_creation.input_tokens","value":{"intValue":"200"}},{"key":"ashline.feature","value":{"stringValue":"invoice-qa"}},{"key":"ashline.team","value":{"stringValue":"finops"}},{"key":"ashline.status_code","value":{"intValue":200}},{"key":"ashline.is_stream","value":{"boolValue":true}},{"key":"ashline.outcome_status","value":{"stringValue":"success"}}]}]}]}]}`
-
-	// Custom scope carrying explicit ashline.marker == "event.v1" and ashline.event_id.
-	line2 := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"custom-bridge"},"spans":[{"traceId":"def","spanId":"002","endTimeUnixNano":1766484060000000000,"attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"ashline.event_id","value":{"stringValue":"evt-custom-2"}},{"key":"ashline.app_id","value":{"stringValue":"support-bot"}},{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4.1-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}}]}]}]}]}`
-
-	var got []Event
-	stats, err := ScanEvents(strings.NewReader(line1+"\n"+line2+"\n"), func(ev Event) {
-		got = append(got, ev)
-	})
+func otlpBatch(spans ...map[string]any) string {
+	resource := map[string]any{
+		"resource": map[string]any{"attributes": []any{
+			testAttr("service.name", "stringValue", "support-api"),
+			testAttr("deployment.environment.name", "stringValue", "production"),
+		}},
+		"scopeSpans": []any{map[string]any{"spans": spans}},
+	}
+	encoded, err := json.Marshal(map[string]any{"resourceSpans": []any{resource}})
 	if err != nil {
-		t.Fatalf("ScanEvents error: %v", err)
+		panic(err)
 	}
-	if len(got) != 2 || stats.ValidEvents != 2 || stats.SkippedLines != 0 || stats.IgnoredLines != 0 {
-		t.Fatalf("unexpected result: len=%d stats=%+v", len(got), stats)
-	}
+	return string(encoded)
+}
 
-	e0 := got[0]
-	if e0.EventID != "abc:001" || e0.AppID != "billing-api" || e0.Provider != "anthropic" || e0.Model != "claude-sonnet-4-5" {
-		t.Fatalf("unexpected span 0 mapping: %+v", e0)
-	}
-	if e0.TokensIn != 2000 || e0.TokensOut != 300 || e0.TokensCached == nil || *e0.TokensCached != 500 || e0.TokensCacheWrite == nil || *e0.TokensCacheWrite != 200 {
-		t.Fatalf("unexpected token mapping: %+v", e0)
-	}
-	if e0.Env == nil || *e0.Env != "prod" || e0.Feature == nil || *e0.Feature != "invoice-qa" || e0.Team == nil || *e0.Team != "finops" {
-		t.Fatalf("unexpected attribution mapping: %+v", e0)
-	}
-	if e0.LatencyMS == nil || *e0.LatencyMS != 250 || e0.IsStream == nil || !*e0.IsStream || e0.StatusCode == nil || *e0.StatusCode != 200 {
-		t.Fatalf("unexpected metadata mapping: %+v", e0)
-	}
+func testAttr(key, field string, value any) map[string]any {
+	return map[string]any{"key": key, "value": map[string]any{field: value}}
+}
 
-	e1 := got[1]
-	if e1.EventID != "evt-custom-2" || e1.AppID != "support-bot" || e1.Provider != "openai" {
-		t.Fatalf("unexpected span 1 mapping: %+v", e1)
+func testSpan(id string, attrs ...map[string]any) map[string]any {
+	return map[string]any{
+		"traceId":           "a218ad69cb3a0ed3b5f04634b45fd001",
+		"spanId":            id,
+		"startTimeUnixNano": "1798632000000000000",
+		"endTimeUnixNano":   "1798632000400000000",
+		"attributes":        attrs,
 	}
 }
 
-func TestScanEvents_OTLPResourceLogs_AttributesAndBodyJSON(t *testing.T) {
-	bodyJSON := `{\"ashline\":\"event.v1\",\"schema_version\":\"1\",\"event_id\":\"log-body-1\",\"ts\":\"2026-12-23T10:00:00Z\",\"app_id\":\"worker\",\"provider\":\"openai\",\"model\":\"gpt-4.1-mini\",\"tokens_in\":50,\"tokens_out\":10}`
-	line := `{"resourceLogs":[{"scopeLogs":[{"scope":{"name":"filelog"},"logRecords":[{"body":{"stringValue":"` + bodyJSON + `"}},{"body":{"stringValue":"INFO normal app log"}}]},{"scope":{"name":"ashline"},"logRecords":[{"timeUnixNano":"1766484120000000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"ashline.event_id","value":{"stringValue":"log-attr-1"}},{"key":"ashline.app_id","value":{"stringValue":"api"}},{"key":"gen_ai.provider.name","value":{"stringValue":"mistral"}},{"key":"gen_ai.response.model","value":{"stringValue":"mistral-5-nano"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":80}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":15}}]}]}]}]}`
-
-	var got []Event
-	stats, err := ScanEvents(strings.NewReader(line+"\n"), func(ev Event) {
-		got = append(got, ev)
-	})
-	if err != nil {
-		t.Fatalf("ScanEvents error: %v", err)
-	}
-	if len(got) != 2 || stats.SkippedLines != 0 || stats.IgnoredLines != 1 {
-		t.Fatalf("expected 2 valid, 0 skipped, 1 ignored; got len=%d stats=%+v", len(got), stats)
-	}
-	if got[0].EventID != "log-body-1" || got[1].EventID != "log-attr-1" || got[1].Provider != "mistral" {
-		t.Fatalf("unexpected log events: %+v", got)
+func inferenceAttrs(operation string) []map[string]any {
+	return []map[string]any{
+		testAttr("gen_ai.operation.name", "stringValue", operation),
+		testAttr("gen_ai.provider.name", "stringValue", "anthropic"),
+		testAttr("gen_ai.response.model", "stringValue", "claude-sonnet-4-5"),
+		testAttr("gen_ai.usage.input_tokens", "intValue", "10000"),
+		testAttr("gen_ai.usage.output_tokens", "intValue", 100),
 	}
 }
 
-func TestScanEvents_OTLPIgnoresNonAshlineAndThirdPartyGenAI(t *testing.T) {
-	// HTTP span, Vercel AI SDK span, and OpenLLMetry span must all be ignored (not parsed, not skipped).
-	line := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"opentelemetry.instrumentation.http"},"spans":[{"traceId":"t1","spanId":"s1","attributes":[{"key":"http.method","value":{"stringValue":"GET"}}]}]},{"scope":{"name":"ai"},"spans":[{"traceId":"t2","spanId":"s2","attributes":[{"key":"ai.model.id","value":{"stringValue":"gpt-4o"}},{"key":"ai.usage.promptTokens","value":{"intValue":500}},{"key":"ai.usage.completionTokens","value":{"intValue":100}}]}]},{"scope":{"name":"openllmetry"},"spans":[{"traceId":"t3","spanId":"s3","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":500}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":100}}]}]}]}]}`
-
-	var got int
-	stats, err := ScanEvents(strings.NewReader(line+"\n"), func(ev Event) {
-		got++
-	})
-	if err != nil {
-		t.Fatalf("ScanEvents error: %v", err)
-	}
-	if got != 0 || stats.ValidEvents != 0 || stats.SkippedLines != 0 || stats.IgnoredLines != 3 {
-		t.Fatalf("expected 0 valid, 0 skipped, 3 ignored; got valid=%d stats=%+v", got, stats)
-	}
-}
-
-func TestScanEvents_OTLPZeroPayloadAndValidation(t *testing.T) {
-	// Span with forbidden prompt attribute must be rejected (skipped).
-	badPrompt := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"b1","spanId":"s1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":10}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":5}},{"key":"gen_ai.prompt","value":{"stringValue":"TOP_SECRET_PROMPT"}}]}]}]}]}`
-	// Bad marker version must be rejected.
-	badMarker := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"b2","spanId":"s2","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v2"}},{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":10}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":5}}]}]}]}]}`
-	// Negative tokens must be rejected.
-	badTokens := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"b3","spanId":"s3","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":-1}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":5}}]}]}]}]}`
-	// Secret inside span.events must never be decoded or leaked (event itself still valid if attributes are clean).
-	withEvents := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"ok1","spanId":"s1","endTimeUnixNano":"1766484000000000000","events":[{"name":"gen_ai.content.prompt","attributes":[{"key":"gen_ai.prompt","value":{"stringValue":"IGNORED_SPAN_EVENT"}}]}],"attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4.1-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":10}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":5}}]}]}]}]}`
-
-	input := strings.Join([]string{badPrompt, badMarker, badTokens, withEvents}, "\n")
-	var got []Event
-	stats, err := ScanEvents(strings.NewReader(input), func(ev Event) {
-		got = append(got, ev)
-	})
-	if err != nil {
-		t.Fatalf("ScanEvents error: %v", err)
-	}
-	if len(got) != 1 || got[0].EventID != "ok1:s1" || stats.SkippedLines != 3 {
-		t.Fatalf("expected 1 valid (ok1:s1) and 3 skipped, got len=%d stats=%+v", len(got), stats)
-	}
-}
-
-func TestParseOTLPLine_ReasoningMetadata(t *testing.T) {
-	line := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r1","spanId":"s1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"gen_ai.usage.reasoning_tokens","value":{"intValue":12}},{"key":"gen_ai.request.reasoning_effort","value":{"stringValue":"high"}},{"key":"ashline.uses_tools","value":{"boolValue":true}},{"key":"ashline.uses_structured_output","value":{"boolValue":false}}]}]}]}]}`
-	events, skipped, ignored := ParseOTLPLine([]byte(line))
-	if skipped != 0 || ignored != 0 || len(events) != 1 {
-		t.Fatalf("unexpected parse result: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+func TestScanEvents_StandardInferenceMapping(t *testing.T) {
+	attrs := append(inferenceAttrs("chat"),
+		testAttr("gen_ai.request.model", "stringValue", "requested"),
+		testAttr("gen_ai.usage.cache_read.input_tokens", "intValue", 1000),
+		testAttr("gen_ai.usage.cache_write.input_tokens", "intValue", 8000),
+		testAttr("gen_ai.usage.cache_creation.input_tokens", "intValue", 100),
+		testAttr("gen_ai.usage.reasoning.output_tokens", "intValue", 0),
+		testAttr("gen_ai.usage.reasoning_tokens", "intValue", 40),
+		testAttr("gen_ai.request.reasoning.level", "stringValue", "high"),
+		testAttr("gen_ai.request.reasoning_effort", "stringValue", "low"),
+		testAttr("gen_ai.request.stream", "boolValue", false),
+		testAttr("gen_ai.agent.name", "stringValue", "refund-review"),
+		testAttr("app.feature", "stringValue", "custom-feature"),
+		testAttr("http.response.status_code", "intValue", 429),
+		testAttr("gen_ai.input.messages", "intValue", "NOT_A_NUMBER"),
+	)
+	span := testSpan("aab4109f31846001", attrs...)
+	span["events"] = []any{map[string]any{"name": "gen_ai.content.prompt", "attributes": "secret"}}
+	var events []Event
+	stats, err := ScanEvents(strings.NewReader(otlpBatch(span)), "", func(ev Event) { events = append(events, ev) })
+	if err != nil || stats != (ScanStats{ValidEvents: 1}) || len(events) != 1 {
+		t.Fatalf("unexpected scan: stats=%+v events=%+v err=%v", stats, events, err)
 	}
 	ev := events[0]
-	if ev.TokensReasoning == nil || *ev.TokensReasoning != 12 || ev.ReasoningEffort == nil || *ev.ReasoningEffort != "high" || ev.UsesTools == nil || !*ev.UsesTools || ev.UsesStructuredOutput == nil || *ev.UsesStructuredOutput {
-		t.Fatalf("unexpected reasoning metadata: %+v", ev)
+	if ev.EventID != "a218ad69cb3a0ed3b5f04634b45fd001:aab4109f31846001" || ev.AppID != "support-api" ||
+		ev.Provider != "anthropic" || ev.Model != "claude-sonnet-4-5" || ev.TokensIn != 10000 || ev.TokensOut != 100 ||
+		ev.TS != time.Unix(0, 1798632000400000000).UTC() || ev.LatencyMS == nil || *ev.LatencyMS != 400 {
+		t.Fatalf("unexpected event: %+v", ev)
+	}
+	if ev.Env == nil || *ev.Env != "production" || ev.Feature == nil || *ev.Feature != "refund-review" ||
+		ev.TokensCached == nil || *ev.TokensCached != 1000 || ev.TokensCacheWrite == nil || *ev.TokensCacheWrite != 8000 ||
+		ev.TokensReasoning == nil || *ev.TokensReasoning != 0 || ev.ReasoningEffort == nil || *ev.ReasoningEffort != "high" ||
+		ev.IsStream == nil || *ev.IsStream || ev.OutcomeStatus == nil || *ev.OutcomeStatus != "error" {
+		t.Fatalf("unexpected optional metadata: %+v", ev)
 	}
 }
 
-func TestParseOTLPLine_UnknownAttributeIgnoredSafely(t *testing.T) {
-	// Non-sensitive extra host attributes (e.g. thread.id) must not drop a valid Ashline span.
-	validExtra := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r3","spanId":"s3","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"thread.id","value":{"stringValue":"42"}}]}]}]}]}`
-	events, skipped, ignored := ParseOTLPLine([]byte(validExtra))
-	if len(events) != 1 || skipped != 0 || ignored != 0 {
-		t.Fatalf("non-sensitive extra host attribute should be ignored safely: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+func TestScanEvents_LegacyUsageAndFeatureScope(t *testing.T) {
+	attrs := []map[string]any{
+		testAttr("gen_ai.system", "stringValue", "gcp.vertex_ai"),
+		testAttr("gen_ai.request.model", "stringValue", "gemini-2.5-pro"),
+		testAttr("gen_ai.usage.prompt_tokens", "intValue", "10000"),
+		testAttr("gen_ai.usage.completion_tokens", "intValue", "100"),
+		testAttr("gen_ai.usage.cache_creation.input_tokens", "intValue", 8000),
+		testAttr("gen_ai.usage.reasoning_tokens", "intValue", 40),
+		testAttr("gen_ai.agent.name", "stringValue", "default-agent"),
 	}
-
-	line := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"r2","spanId":"s2","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"o4-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":40}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}},{"key":"ashline.uses_tools","value":{"stringValue":"not-bool"}}]}]}]}]}`
-	events, skipped, ignored = ParseOTLPLine([]byte(line))
-	if len(events) != 0 || skipped != 1 || ignored != 0 {
-		t.Fatalf("invalid optional attribute should reject Ashline event: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	span := testSpan("aab4109f31846001", attrs...)
+	parent := testSpan("aab4109f31846002", append(inferenceAttrs("invoke_workflow"),
+		testAttr("app.feature", "stringValue", "parent-only"))...)
+	span["parentSpanId"] = parent["spanId"]
+	var events []Event
+	stats, err := ScanEvents(strings.NewReader(otlpBatch(parent, span)), "app.feature", func(ev Event) { events = append(events, ev) })
+	if err != nil || stats != (ScanStats{ValidEvents: 1, IgnoredLines: 1}) || len(events) != 1 {
+		t.Fatalf("unexpected scan: stats=%+v events=%+v err=%v", stats, events, err)
 	}
-}
-
-func TestParseOTLPLineWithOptions_GenericGenAI(t *testing.T) {
-	line := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"checkout-api"}},{"key":"deployment.environment.name","value":{"stringValue":"prod"}}]},"scopeSpans":[{"scope":{"name":"openllmetry"},"spans":[` +
-		// 1. OTel 1.30+ span with prompt payload (ignored in memory, not leaked) and numeric error status.
-		`{"traceId":"g1","spanId":"s1","startTimeUnixNano":"1766484000000000000","endTimeUnixNano":"1766484000400000000","status":{"code":2},"attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"gcp.vertex_ai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gemini-2.5-flash"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":1000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":200}},{"key":"gen_ai.prompt","value":{"stringValue":"TOP_SECRET_PROMPT"}},{"key":"http.response.status_code","value":{"intValue":429}},{"key":"app.feature","value":{"stringValue":"order-help"}}]},` +
-		// 2. Legacy OpenLLMetry span (gen_ai.system, gen_ai.request.model, prompt_tokens/completion_tokens) with agent name fallback.
-		`{"traceId":"g2","spanId":"s2","endTimeUnixNano":"1766484060000000000","status":{"code":"STATUS_CODE_ERROR"},"attributes":[{"key":"gen_ai.system","value":{"stringValue":"aws.bedrock"}},{"key":"gen_ai.request.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":"500"}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":"120"}},{"key":"gen_ai.agent.name","value":{"stringValue":"support-agent"}},{"key":"gen_ai.input.messages","value":{"stringValue":"SECRET_MSG"}}]},` +
-		// 3. Azure & google_genai normalization + traceloop.workflow.name fallback.
-		`{"traceId":"g3","spanId":"s3","endTimeUnixNano":"1766484090000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"azure.ai.openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":300}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":50}},{"key":"traceloop.workflow.name","value":{"stringValue":"refund-flow"}},{"key":"error.type","value":{"stringValue":"RateLimitError"}}]},` +
-		// 4. google_genai provider normalization.
-		`{"traceId":"g4","spanId":"s4","endTimeUnixNano":"1766484100000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"google_genai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gemini-2.5-pro"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}}]},` +
-		// 5. Wrapper spans that MUST be ignored (execute_tool, invoke_agent, missing tokens).
-		`{"traceId":"g5","spanId":"s5","endTimeUnixNano":"1766484110000000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"execute_tool"}},{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}}]},` +
-		`{"traceId":"g6","spanId":"s6","endTimeUnixNano":"1766484120000000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"invoke_agent"}},{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}}]},` +
-		`{"traceId":"g7","spanId":"s7","endTimeUnixNano":"1766484130000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}}]}]}]}]}`
-
-	// Default strict mode must ignore every third-party span.
-	events, skipped, ignored := ParseOTLPLine([]byte(line))
-	if len(events) != 0 || skipped != 0 || ignored != 7 {
-		t.Fatalf("strict mode expected 0 events / 0 skipped / 7 ignored, got events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
-	}
-
-	// Generic GenAI mode extracts the 4 LLM spans and ignores the 3 wrapper/no-token spans.
-	events, skipped, ignored = ParseOTLPLineWithOptions([]byte(line), OTLPParseOptions{
-		AllowGenericGenAI: true,
-		FeatureAttr:       "app.feature",
-	})
-	if len(events) != 4 || skipped != 0 || ignored != 3 {
-		t.Fatalf("generic mode expected 4 events / 0 skipped / 3 ignored, got events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
-	}
-
-	if events[0].Provider != "vertex" || events[0].Model != "gemini-2.5-flash" || events[0].AppID != "checkout-api" ||
-		events[0].Env == nil || *events[0].Env != "prod" || events[0].Feature == nil || *events[0].Feature != "order-help" ||
-		events[0].StatusCode == nil || *events[0].StatusCode != 429 || events[0].OutcomeStatus == nil || *events[0].OutcomeStatus != "error" ||
-		events[0].LatencyMS == nil || *events[0].LatencyMS != 400 {
-		t.Fatalf("unexpected event[0]: %+v", events[0])
-	}
-	if events[1].Provider != "bedrock" || events[1].Model != "claude-sonnet-4-5" ||
-		events[1].TokensIn != 500 || events[1].TokensOut != 120 ||
-		events[1].Feature == nil || *events[1].Feature != "support-agent" ||
-		events[1].OutcomeStatus == nil || *events[1].OutcomeStatus != "error" {
-		t.Fatalf("unexpected event[1]: %+v", events[1])
-	}
-	if events[2].Provider != "azure" || events[2].Feature == nil || *events[2].Feature != "refund-flow" ||
-		events[2].OutcomeStatus == nil || *events[2].OutcomeStatus != "error" {
-		t.Fatalf("unexpected event[2]: %+v", events[2])
-	}
-	if events[3].Provider != "google" || events[3].Feature != nil {
-		t.Fatalf("unexpected event[3]: %+v", events[3])
+	ev := events[0]
+	if ev.Provider != "vertex" || ev.Model != "gemini-2.5-pro" ||
+		ev.TokensCacheWrite == nil || *ev.TokensCacheWrite != 8000 || ev.TokensReasoning == nil || *ev.TokensReasoning != 40 ||
+		ev.Feature != nil || ev.IsStream != nil {
+		t.Fatalf("unexpected event: %+v", ev)
 	}
 }
 
-func TestParseOTLPLineWithOptions_GenericGenAIResourceLogs(t *testing.T) {
-	line := `{"resourceLogs":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"agent-svc"}}]},"scopeLogs":[{"scope":{"name":"openllmetry"},"logRecords":[` +
-		`{"traceId":"lt1","spanId":"ls1","timeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":200}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":50}}]},` +
-		`{"timeUnixNano":"1766484001000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"anthropic"}},{"key":"gen_ai.request.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":300}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":80}}]}]}]}` +
-		`]}`
+func TestScanEvents_IncompleteInvalidAndNonInference(t *testing.T) {
+	attrs := inferenceAttrs("text_completion")
+	partial := testSpan("aab4109f31846001", attrs[:len(attrs)-1]...)
+	invalid := testSpan("aab4109f31846002", append(inferenceAttrs("chat"),
+		testAttr("gen_ai.usage.input_tokens", "intValue", -1),
+		testAttr("gen_ai.usage.prompt_tokens", "intValue", 100))...)
+	agent := testSpan("aab4109f31846003", inferenceAttrs("invoke_agent")...)
+	embedding := testSpan("aab4109f31846004", inferenceAttrs("embeddings")...)
+	retired := testSpan("aab4109f31846006", append(inferenceAttrs("chat"),
+		testAttr("ashline.marker", "stringValue", "event.v1"))...)
+	zero := testSpan("aab4109f31846005", append(inferenceAttrs("generate_content"),
+		testAttr("gen_ai.usage.output_tokens", "intValue", 0))...)
+	noID := testSpan("", inferenceAttrs("chat")...)
+	noise := `{"resourceLogs":[{"scopeLogs":[]}]}\n{"event_id":"legacy","tokens_in":1,"tokens_out":0}\n`
+	var events []Event
+	stats, err := ScanEvents(strings.NewReader(strings.ReplaceAll(noise, "\\n", "\n")+otlpBatch(partial, invalid, agent, embedding, zero, noID, retired)), "",
+		func(ev Event) { events = append(events, ev) })
+	want := ScanStats{ValidEvents: 1, SkippedLines: 3, IgnoredLines: 5, MissingUsageSpans: 1}
+	if err != nil || stats != want || len(events) != 1 || events[0].TokensOut != 0 {
+		t.Fatalf("unexpected scan: stats=%+v events=%+v err=%v", stats, events, err)
+	}
+}
 
-	events, skipped, ignored := ParseOTLPLineWithOptions([]byte(line), OTLPParseOptions{AllowGenericGenAI: true})
-	if len(events) != 2 || skipped != 0 || ignored != 0 {
-		t.Fatalf("expected 2 log events / 0 skipped / 0 ignored, got events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+func TestScanEvents_RejectContentKeys(t *testing.T) {
+	for _, key := range []string{"gen_ai.input.messages.0.content", "gen_ai.system_instructions", "http.request.header.authorization", "api_key"} {
+		t.Run(key, func(t *testing.T) {
+			_, err := ScanEvents(strings.NewReader(""), key, nil)
+			if err == nil {
+				t.Fatal("expected content key to be rejected")
+			}
+		})
 	}
-	if events[0].EventID != "lt1:ls1" || events[0].AppID != "agent-svc" {
-		t.Fatalf("expected traceId:spanId event_id for log[0], got %+v", events[0])
+}
+
+func TestScanEvents_OversizedLineIsSkipped(t *testing.T) {
+	input := strings.Repeat("x", MaxLineBytes+1) + "\n" + otlpBatch(testSpan("aab4109f31846001", inferenceAttrs("chat")...))
+	stats, err := ScanEvents(strings.NewReader(input), "", nil)
+	if err != nil || stats != (ScanStats{ValidEvents: 1, SkippedLines: 1}) {
+		t.Fatalf("unexpected scan: %+v, %v", stats, err)
 	}
-	if !strings.HasPrefix(events[1].EventID, "otel:") || events[1].Provider != "anthropic" {
-		t.Fatalf("expected deterministic otel: fallback event_id for log[1], got %+v", events[1])
+}
+
+func TestScanEvents_SupportedTraceEnvelopes(t *testing.T) {
+	batch := otlpBatch(testSpan("aab4109f31846001", inferenceAttrs("chat")...))
+	quote := func(value string) string {
+		encoded, _ := json.Marshal(value)
+		return string(encoded)
 	}
-	// Re-parsing produces the exact same deterministic fallback event_id.
-	events2, _, _ := ParseOTLPLineWithOptions([]byte(line), OTLPParseOptions{AllowGenericGenAI: true})
-	if len(events2) != 2 || events2[1].EventID != events[1].EventID {
-		t.Fatalf("fallback event_id must be deterministic across parses: %q vs %q", events[1].EventID, events2[1].EventID)
+	for name, input := range map[string]string{
+		"docker":           fmt.Sprintf(`{"log":%s}`, quote(batch)),
+		"gcp struct":       fmt.Sprintf(`{"jsonPayload":%s}`, batch),
+		"gcp text":         fmt.Sprintf(`{"textPayload":%s}`, quote(batch)),
+		"azure struct":     fmt.Sprintf(`{"properties":%s}`, batch),
+		"azure text":       fmt.Sprintf(`{"ResultDescription":%s}`, quote(batch)),
+		"cloudwatch":       fmt.Sprintf(`{"messageType":"DATA_MESSAGE","logEvents":[{"message":%s}]}`, quote(batch)),
+		"cri full":         "2026-12-30T12:00:00Z stdout F " + batch,
+		"timestamp prefix": "2026-12-30T12:00:00Z " + batch,
+	} {
+		t.Run(name, func(t *testing.T) {
+			stats, err := ScanEvents(strings.NewReader(input), "", nil)
+			if err != nil || stats != (ScanStats{ValidEvents: 1}) {
+				t.Fatalf("unexpected scan: %+v, %v", stats, err)
+			}
+		})
+	}
+	stats, err := ScanEvents(bytes.NewBufferString(batch+batch), "", nil)
+	if err != nil || stats != (ScanStats{ValidEvents: 2}) {
+		t.Fatalf("unexpected concatenated batch scan: %+v, %v", stats, err)
 	}
 }

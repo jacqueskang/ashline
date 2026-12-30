@@ -38,7 +38,7 @@ func evalASH201(ctx *evalContext) *Recommendation {
 	)
 	for _, cand := range spec.DowngradeCandidates {
 		candSpec, candID, candOK := lookupCandidate(ctx.pack, cand, spec.Provider)
-		if !candOK || !candidateCompatible(ctx.g, candSpec) {
+		if !candOK || !candidateCompatible(ctx.g, ctx.spec, candSpec) {
 			continue
 		}
 		if candSpec.Tier != "mid" && visibleAvgOut > downgradeMaxAvgOut {

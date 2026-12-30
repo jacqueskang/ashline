@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -12,7 +13,7 @@ import (
 )
 
 func makeEventLine(id, ts, feature string) string {
-	return `{"schema_version":"1","event_id":"` + id + `","ts":"` + ts + `","app_id":"app","provider":"openai","model":"gpt-4.1-mini","tokens_in":1000,"tokens_out":200,"feature":"` + feature + `"}` + "\n"
+	return makeRichTraceLine(id, ts, "app", "test", feature)
 }
 
 func writeFile(t *testing.T, dir, name, content string) string {
@@ -32,7 +33,7 @@ func TestCLI_AnalyzeDirectoryAndSince(t *testing.T) {
 	writeFile(t, dir, "events-2026-12-23.jsonl", makeEventLine("new", "2026-12-23T08:00:00Z", "new-feat"))
 	writeFile(t, dir, "notes.txt", "not jsonl\n")
 
-	// Full directory scan ignores unrelated notes.txt and reads legacy + all daily files.
+	// Full directory scan ignores unrelated notes.txt and reads all daily files and the undated trace export.
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"analyze", dir, "--format", "json", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
@@ -60,33 +61,12 @@ func TestCLI_AnalyzeDirectoryAndSince(t *testing.T) {
 		t.Fatalf("expected 3 calls with --since 2026-12-20, got %d", rep.Totals.Calls)
 	}
 
-	// Default path (no positional arg) scans .ashline/ directory in cwd.
-	prevWD, err := os.Getwd()
-	if err != nil {
-		t.Fatalf("getwd: %v", err)
-	}
-	tmpRoot := t.TempDir()
-	ashDir := filepath.Join(tmpRoot, ".ashline")
-	if err := os.MkdirAll(ashDir, 0o755); err != nil {
-		t.Fatalf("mkdir .ashline: %v", err)
-	}
-	writeFile(t, ashDir, "events-2026-12-23.jsonl", makeEventLine("cwd1", "2026-12-23T09:00:00Z", "cwd-feat"))
-	if err := os.Chdir(tmpRoot); err != nil {
-		t.Fatalf("chdir: %v", err)
-	}
-	t.Cleanup(func() { _ = os.Chdir(prevWD) })
-
+	// No positional arg requires an explicit trace source.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", "--format", "json", "--offline"}, nil, &stdout, &stderr)
-	if code != 0 {
-		t.Fatalf("analyze default cwd dir exit=%d stderr=%s", code, stderr.String())
-	}
-	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
-		t.Fatalf("decode cwd report: %v", err)
-	}
-	if rep.Totals.Calls != 1 {
-		t.Fatalf("expected 1 call from default .ashline/, got %d", rep.Totals.Calls)
+	if code := run([]string{"analyze", "--offline"}, nil, &stdout, &stderr); code != 2 ||
+		!strings.Contains(stderr.String(), "specify an OTLP JSON trace file") {
+		t.Fatalf("missing input path exit=%d stderr=%s", code, stderr.String())
 	}
 }
 
@@ -116,7 +96,7 @@ func TestParseSince(t *testing.T) {
 func TestCLI_SinceExitCodes(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	for _, badArgs := range [][]string{
-		{"analyze", "--since", "bad", "--offline"},
+		{"analyze", "-", "--since", "bad", "--offline"},
 		{"analyze", "--since"},
 	} {
 		stdout.Reset()

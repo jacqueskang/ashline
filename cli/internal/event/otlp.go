@@ -4,318 +4,173 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 )
 
-const (
-	// OTLPScopeName is the InstrumentationScope name emitted by Ashline SDKs.
-	OTLPScopeName = "ashline"
-	// OTLPMarkerAttr is the attribute key holding EventMarkerV1.
-	OTLPMarkerAttr = "ashline.marker"
-)
-
-var (
-	resourceSpansNeedle = []byte(`"resourceSpans"`)
-	resourceLogsNeedle  = []byte(`"resourceLogs"`)
-)
+var resourceSpansNeedle = []byte(`"resourceSpans"`)
 
 type otlpPayload struct {
 	ResourceSpans []otlpResourceSpans `json:"resourceSpans"`
-	ResourceLogs  []otlpResourceLogs  `json:"resourceLogs"`
 }
 
 type otlpResourceSpans struct {
-	Resource   otlpResource     `json:"resource"`
-	ScopeSpans []otlpScopeSpans `json:"scopeSpans"`
+	Resource struct {
+		Attributes []otlpKV `json:"attributes"`
+	} `json:"resource"`
+	ScopeSpans []struct {
+		Scope struct {
+			Name string `json:"name"`
+		} `json:"scope"`
+		Spans []otlpSpan `json:"spans"`
+	} `json:"scopeSpans"`
 }
 
-type otlpResourceLogs struct {
-	Resource  otlpResource    `json:"resource"`
-	ScopeLogs []otlpScopeLogs `json:"scopeLogs"`
-}
-
-type otlpResource struct {
-	Attributes []otlpKV `json:"attributes"`
-}
-
-type otlpScope struct {
-	Name string `json:"name"`
-}
-
-type otlpScopeSpans struct {
-	Scope otlpScope  `json:"scope"`
-	Spans []otlpSpan `json:"spans"`
-}
-
-type otlpScopeLogs struct {
-	Scope      otlpScope       `json:"scope"`
-	LogRecords []otlpLogRecord `json:"logRecords"`
-}
-
-// OTLPParseOptions controls optional non-Ashline standard gen_ai.* parsing.
-type OTLPParseOptions struct {
-	// AllowGenericGenAI enables read-only scanning of third-party standard
-	// gen_ai.* OTLP spans and logs without requiring Ashline markers.
-	// Forbidden payload attributes (prompt/completion/messages) are ignored
-	// in memory rather than rejecting the event.
-	AllowGenericGenAI bool
-	// FeatureAttr specifies an OTel attribute key to map to Event.Feature
-	// before falling back to ashline.feature, gen_ai.agent.name, or
-	// traceloop.workflow.name.
-	FeatureAttr string
-}
-
-type otlpSpanStatus struct {
-	Code otlpStatusCode `json:"code"`
-}
-
-type otlpStatusCode string
-
-func (c *otlpStatusCode) UnmarshalJSON(data []byte) error {
-	s := strings.TrimSpace(string(data))
-	if s == "" || s == "null" {
-		*c = ""
-		return nil
-	}
-	if s[0] == '"' {
-		var str string
-		if err := json.Unmarshal(data, &str); err != nil {
-			return err
-		}
-		*c = otlpStatusCode(strings.TrimSpace(str))
-		return nil
-	}
-	*c = otlpStatusCode(s)
-	return nil
-}
-
-func (c otlpStatusCode) isError() bool {
-	switch strings.ToUpper(string(c)) {
-	case "2", "STATUS_CODE_ERROR", "ERROR":
-		return true
-	default:
-		return false
-	}
-}
-
-// otlpSpan intentionally omits events and links so span event payloads are never decoded.
+// Omit events and links. Attribute values are decoded only when used by the
+// conversion, so an unrelated attribute with an incompatible type is harmless.
 type otlpSpan struct {
-	TraceID           string          `json:"traceId"`
-	SpanID            string          `json:"spanId"`
-	StartTimeUnixNano otlpUint64      `json:"startTimeUnixNano"`
-	EndTimeUnixNano   otlpUint64      `json:"endTimeUnixNano"`
-	Attributes        []otlpKV        `json:"attributes"`
-	Status            *otlpSpanStatus `json:"status"`
+	TraceID    string          `json:"traceId"`
+	SpanID     string          `json:"spanId"`
+	StartTime  json.RawMessage `json:"startTimeUnixNano"`
+	EndTime    json.RawMessage `json:"endTimeUnixNano"`
+	Attributes []otlpKV        `json:"attributes"`
+	Status     struct {
+		Code json.RawMessage `json:"code"`
+	} `json:"status"`
 }
 
-type otlpLogRecord struct {
-	TraceID              string      `json:"traceId"`
-	SpanID               string      `json:"spanId"`
-	TimeUnixNano         otlpUint64  `json:"timeUnixNano"`
-	ObservedTimeUnixNano otlpUint64  `json:"observedTimeUnixNano"`
-	Body                 *otlpAnyVal `json:"body"`
-	Attributes           []otlpKV    `json:"attributes"`
+func (s otlpSpan) isError() bool {
+	code := strings.Trim(strings.ToUpper(string(s.Status.Code)), `" `)
+	return code == "2" || code == "STATUS_CODE_ERROR" || code == "ERROR"
 }
 
 type otlpKV struct {
-	Key   string     `json:"key"`
-	Value otlpAnyVal `json:"value"`
+	Key   string          `json:"key"`
+	Value json.RawMessage `json:"value"`
 }
 
-type otlpAnyVal struct {
-	StringValue *string    `json:"stringValue"`
-	IntValue    *otlpInt64 `json:"intValue"`
-	BoolValue   *bool      `json:"boolValue"`
-}
+type otlpAttributes map[string]json.RawMessage
 
-type otlpInt64 int64
-
-func (v *otlpInt64) UnmarshalJSON(data []byte) error {
-	s := strings.TrimSpace(string(data))
-	if s == "" || s == "null" {
-		return errors.New("empty intValue")
+func indexOTLPAttrs(kvs []otlpKV) otlpAttributes {
+	values := make(otlpAttributes, len(kvs))
+	for _, attr := range kvs {
+		values[attr.Key] = attr.Value
 	}
-	if s[0] == '"' {
-		var str string
-		if err := json.Unmarshal(data, &str); err != nil {
-			return err
+	return values
+}
+
+func (attrs otlpAttributes) firstString(keys ...string) string {
+	for _, key := range keys {
+		raw, present := attrs[key]
+		if !present {
+			continue
 		}
-		n, err := strconv.ParseInt(strings.TrimSpace(str), 10, 64)
-		if err != nil {
-			return err
+		var value struct {
+			String *string `json:"stringValue"`
 		}
-		*v = otlpInt64(n)
+		if json.Unmarshal(raw, &value) == nil && value.String != nil && strings.TrimSpace(*value.String) != "" {
+			return *value.String
+		}
+	}
+	return ""
+}
+
+func (attrs otlpAttributes) stringValue(maxLen int, keys ...string) *string {
+	s := attrs.firstString(keys...)
+	if !validLen(s, 1, maxLen) {
 		return nil
 	}
-	if strings.ContainsAny(s, ".eE") {
-		return fmt.Errorf("non-integer intValue: %s", s)
-	}
-	n, err := strconv.ParseInt(s, 10, 64)
-	if err != nil {
-		return err
-	}
-	*v = otlpInt64(n)
-	return nil
+	return &s
 }
 
-type otlpUint64 uint64
-
-func (v *otlpUint64) UnmarshalJSON(data []byte) error {
-	s := strings.TrimSpace(string(data))
-	if s == "" || s == "null" {
-		*v = 0
-		return nil
-	}
-	if s[0] == '"' {
-		var str string
-		if err := json.Unmarshal(data, &str); err != nil {
-			return err
+func (attrs otlpAttributes) firstNonNegativeInt(keys ...string) (*int64, error) {
+	for _, key := range keys {
+		raw, present := attrs[key]
+		if !present {
+			continue
 		}
-		str = strings.TrimSpace(str)
-		if str == "" {
-			*v = 0
-			return nil
+		var value struct {
+			Int json.RawMessage `json:"intValue"`
 		}
-		n, err := strconv.ParseUint(str, 10, 64)
-		if err != nil {
-			return err
+		if json.Unmarshal(raw, &value) != nil {
+			return nil, errors.New("invalid integer attribute")
 		}
-		*v = otlpUint64(n)
-		return nil
+		n, err := parseOTLPInteger(value.Int)
+		if err != nil || n < 0 {
+			return nil, errors.New("invalid non-negative integer attribute")
+		}
+		return &n, nil
 	}
-	n, err := strconv.ParseUint(s, 10, 64)
-	if err != nil {
-		return err
+	return nil, nil
+}
+
+func (attrs otlpAttributes) optionalBool(key string) (*bool, error) {
+	raw, present := attrs[key]
+	if !present {
+		return nil, nil
 	}
-	*v = otlpUint64(n)
-	return nil
-}
-
-func isOTLPLine(trimmed []byte) bool {
-	if len(trimmed) == 0 || trimmed[0] != '{' {
-		return false
+	var value struct {
+		Bool *bool `json:"boolValue"`
 	}
-	return bytes.Contains(trimmed, resourceSpansNeedle) || bytes.Contains(trimmed, resourceLogsNeedle)
+	if json.Unmarshal(raw, &value) != nil || value.Bool == nil {
+		return nil, errors.New("invalid boolean attribute")
+	}
+	return value.Bool, nil
 }
 
-// ParseOTLPLine decodes a single OTLP JSON NDJSON line (resourceSpans or
-// resourceLogs), strictly accepting only Ashline-emitted telemetry identified
-// by scope.name == "ashline" or attribute ashline.marker == "event.v1" (plus
-// OTel Collector filelog records whose body.stringValue is an Ashline event.v1
-// JSON line). Non-Ashline spans/logs (including third-party GenAI OTel probes)
-// are counted as ignored and never processed.
-func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
-	return ParseOTLPLineWithOptions(line, OTLPParseOptions{})
+func parseOTLPInteger(raw json.RawMessage) (int64, error) {
+	s := strings.TrimSpace(string(raw))
+	if strings.HasPrefix(s, `"`) {
+		if err := json.Unmarshal(raw, &s); err != nil {
+			return 0, err
+		}
+	}
+	return strconv.ParseInt(s, 10, 64)
 }
 
-// ParseOTLPLineWithOptions decodes a single OTLP JSON NDJSON line with optional
-// read-only support for third-party standard gen_ai.* telemetry.
-func ParseOTLPLineWithOptions(line []byte, opts OTLPParseOptions) (events []Event, skipped int, ignored int) {
-	events, skipped, ignored, _, _ = parseOTLPLineDetailed(line, opts)
-	return events, skipped, ignored
+func hasResourceSpans(line []byte) bool {
+	return bytes.Contains(line, resourceSpansNeedle)
 }
 
-func parseOTLPLineDetailed(line []byte, opts OTLPParseOptions) (events []Event, skipped int, ignored int, ashlineCount int, genericCount int) {
+// parseOTLPLine consumes a single trace batch. It returns false when the
+// resourceSpans key is nested inside an application-specific envelope.
+func parseOTLPLine(line []byte, featureAttr string, stats *ScanStats, emit func(Event)) bool {
 	var payload otlpPayload
 	if err := json.Unmarshal(line, &payload); err != nil {
-		if LooksLikeAshline(line) {
-			return nil, 1, 0, 0, 0
-		}
-		return nil, 0, 1, 0, 0
+		stats.SkippedLines++
+		return true
 	}
-
-	if len(payload.ResourceSpans) == 0 && len(payload.ResourceLogs) == 0 {
-		return nil, 0, 1, 0, 0
+	if payload.ResourceSpans == nil {
+		return false
 	}
-
-	for _, rs := range payload.ResourceSpans {
-		resAttrs := indexOTLPAttrs(rs.Resource.Attributes)
-		for _, ss := range rs.ScopeSpans {
-			for _, sp := range ss.Spans {
-				attrs, hasForbidden := indexAndCheckOTLPAttrs(sp.Attributes)
-				isAshline := isAshlineOTLP(ss.Scope.Name, attrs)
-				if !isAshline {
-					if !opts.AllowGenericGenAI || !isGenericGenAICandidate(attrs) {
-						ignored++
-						continue
-					}
-				} else if hasForbidden {
-					skipped++
+	for _, resource := range payload.ResourceSpans {
+		resourceAttrs := indexOTLPAttrs(resource.Resource.Attributes)
+		for _, scope := range resource.ScopeSpans {
+			// The retired SDK exported a private OTLP format under this scope.
+			if scope.Scope.Name == "ashline" {
+				stats.IgnoredLines += len(scope.Spans)
+				continue
+			}
+			for _, span := range scope.Spans {
+				attrs := indexOTLPAttrs(span.Attributes)
+				if !isInferenceSpan(attrs) {
+					stats.IgnoredLines++
 					continue
 				}
-				ev, err := buildEventFromOTLP(attrs, resAttrs, sp.TraceID, sp.SpanID, uint64(sp.StartTimeUnixNano), uint64(sp.EndTimeUnixNano), sp.Status, isAshline, opts)
+				ev, err := buildEventFromOTLP(span, attrs, resourceAttrs, featureAttr)
 				if err != nil {
-					if isAshline {
-						skipped++
-					} else {
-						ignored++
+					stats.SkippedLines++
+					if errors.Is(err, errMissingUsage) {
+						stats.MissingUsageSpans++
 					}
 					continue
 				}
-				events = append(events, ev)
-				if isAshline {
-					ashlineCount++
-				} else {
-					genericCount++
+				stats.ValidEvents++
+				if emit != nil {
+					emit(ev)
 				}
 			}
 		}
 	}
-
-	for _, rl := range payload.ResourceLogs {
-		resAttrs := indexOTLPAttrs(rl.Resource.Attributes)
-		for _, sl := range rl.ScopeLogs {
-			for _, lr := range sl.LogRecords {
-				// Support OTel Collector filelog receiver wrapping an Ashline JSONL line in body.stringValue.
-				if lr.Body != nil && lr.Body.StringValue != nil {
-					rawBody := bytes.TrimSpace([]byte(*lr.Body.StringValue))
-					if len(rawBody) > 0 && rawBody[0] == '{' && LooksLikeAshline(rawBody) {
-						ev, err := ParseLine(rawBody)
-						if err != nil {
-							skipped++
-						} else {
-							events = append(events, ev)
-							ashlineCount++
-						}
-						continue
-					}
-				}
-
-				attrs, hasForbidden := indexAndCheckOTLPAttrs(lr.Attributes)
-				isAshline := isAshlineOTLP(sl.Scope.Name, attrs)
-				if !isAshline {
-					if !opts.AllowGenericGenAI || !isGenericGenAICandidate(attrs) {
-						ignored++
-						continue
-					}
-				} else if hasForbidden {
-					skipped++
-					continue
-				}
-				tsNano := uint64(lr.TimeUnixNano)
-				if tsNano == 0 {
-					tsNano = uint64(lr.ObservedTimeUnixNano)
-				}
-				ev, err := buildEventFromOTLP(attrs, resAttrs, lr.TraceID, lr.SpanID, 0, tsNano, nil, isAshline, opts)
-				if err != nil {
-					if isAshline {
-						skipped++
-					} else {
-						ignored++
-					}
-					continue
-				}
-				events = append(events, ev)
-				if isAshline {
-					ashlineCount++
-				} else {
-					genericCount++
-				}
-			}
-		}
-	}
-
-	return events, skipped, ignored, ashlineCount, genericCount
+	return true
 }

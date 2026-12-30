@@ -85,9 +85,8 @@ func TestRule_LosslessUpgrade(t *testing.T) {
 
 	// Self-replacement guard: if canonicalID == lossless_replacement, never recommend self.
 	selfPack := &intel.Pack{
-		SchemaVersion: "1",
-		PackVersion:   "test",
-		Currency:      "USD",
+		PackVersion: "test",
+		Currency:    "USD",
 		Models: map[string]intel.ModelSpec{
 			"gpt-4.1": {
 				Provider:            "openai",
@@ -105,9 +104,8 @@ func TestRule_LosslessUpgrade(t *testing.T) {
 
 	// Same-price replacement with fewer than downgradeMinCalls calls should NOT trigger.
 	samePricePack := &intel.Pack{
-		SchemaVersion: "1",
-		PackVersion:   "test",
-		Currency:      "USD",
+		PackVersion: "test",
+		Currency:    "USD",
 		Models: map[string]intel.ModelSpec{
 			"old-model": {
 				Provider:            "anthropic",
@@ -360,9 +358,8 @@ func TestRule_BatchAPISupportedAPIFilter(t *testing.T) {
 
 func TestRule_DowngradeCandidate(t *testing.T) {
 	pack := &intel.Pack{
-		SchemaVersion: "1",
-		PackVersion:   "test",
-		Currency:      "USD",
+		PackVersion: "test",
+		Currency:    "USD",
 		Models: map[string]intel.ModelSpec{
 			"gpt-4o": {
 				Provider:            "openai",
@@ -427,9 +424,8 @@ func TestRule_DowngradeCandidate(t *testing.T) {
 
 func TestRule_DowngradeCandidate_OneTierStepAndReasoningVisibleOut(t *testing.T) {
 	pack := &intel.Pack{
-		SchemaVersion: "1",
-		PackVersion:   "test",
-		Currency:      "USD",
+		PackVersion: "test",
+		Currency:    "USD",
 		Models: map[string]intel.ModelSpec{
 			"claude-opus-5-6": {
 				Provider:            "anthropic",
@@ -461,7 +457,6 @@ func TestRule_DowngradeCandidate_OneTierStepAndReasoningVisibleOut(t *testing.T)
 			f := feature
 			tr := tokensReasoning
 			out = append(out, event.Event{
-				SchemaVersion:   "1",
 				EventID:         "e",
 				TS:              ts,
 				Provider:        "anthropic",
@@ -1054,9 +1049,8 @@ func TestLosslessUpgradeSamePriceAndDeprecatedFallback(t *testing.T) {
 
 func TestRule_DowngradeCandidate_PrefersActiveOverDeprecated(t *testing.T) {
 	pack := &intel.Pack{
-		SchemaVersion: "1",
-		PackVersion:   "test",
-		Currency:      "USD",
+		PackVersion: "test",
+		Currency:    "USD",
 		Models: map[string]intel.ModelSpec{
 			"flagship": {
 				Provider:            "anthropic",

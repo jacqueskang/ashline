@@ -2,8 +2,38 @@ package recommend
 
 import (
 	"regexp"
+	"strings"
 	"testing"
+
+	"github.com/jacqueskang/ashline/cli/internal/intel"
 )
+
+func TestBatchDoesNotTreatUnknownStreamingAsNonStreaming(t *testing.T) {
+	events := makeEvents(50, "summary", "gpt-4.1", 2000, 500, 0, false, "success", 0)
+	for i := range 25 {
+		events[i].IsStream = nil
+	}
+	if hasRule(Generate(events, intel.Embedded()), RuleBatchAPI) {
+		t.Fatal("half of calls could be streaming; batch eligibility is unknown")
+	}
+	events[24].IsStream = boolPtr(false)
+	rec, found := findRule(Generate(events, intel.Embedded()), RuleBatchAPI, "summary / gpt-4.1")
+	if !found || !strings.Contains(rec.Detail, "up to 48% streaming") {
+		t.Fatalf("expected a bounded streaming estimate, got %+v", rec)
+	}
+}
+
+func TestCandidatePreservesKnownSourceCapabilitiesWhenUsageIsUnknown(t *testing.T) {
+	group := &groupStats{toolUsageUnknown: true, structuredUsageUnknown: true}
+	source := intel.ModelSpec{SupportsToolCalling: true, SupportsStructuredOutputs: true}
+	toolOnly := intel.ModelSpec{SupportsToolCalling: true}
+	if candidateCompatible(group, source, toolOnly) {
+		t.Fatal("candidate without structured output could regress unknown requirements")
+	}
+	if !candidateCompatible(group, source, source) {
+		t.Fatal("a candidate with the same known capabilities should remain eligible")
+	}
+}
 
 func TestRuleRegistry(t *testing.T) {
 	codePattern := regexp.MustCompile(`^ASH[1-9][0-9]{2}$`)

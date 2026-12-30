@@ -82,7 +82,7 @@ func TestWriteTable_MatchesDXSpec(t *testing.T) {
 		"n/a",
 		"TOTAL",
 		"Summary",
-		"Skipped: 2 invalid lines",
+		"Skipped: 2 invalid records",
 		"Unpriced models: mystery-model",
 		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
 		"Recommendations",
@@ -189,7 +189,7 @@ func TestWriteTable_EmptyReport(t *testing.T) {
 	if !strings.Contains(out, "No valid usage events found in empty.jsonl.") {
 		t.Fatalf("unexpected empty table output:\n%s", out)
 	}
-	if !strings.Contains(out, "Skipped: 1 invalid line") {
+	if !strings.Contains(out, "Skipped: 1 invalid record") {
 		t.Fatalf("expected singular skipped message:\n%s", out)
 	}
 }

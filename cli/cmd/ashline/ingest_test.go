@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 	"github.com/jacqueskang/ashline/cli/internal/event"
@@ -28,12 +29,56 @@ func gzipBytes(t *testing.T, data string) []byte {
 	return buf.Bytes()
 }
 
-func makeRichEventLine(id, ts, appID, team, env, feature string) string {
-	return `{"schema_version":"1","event_id":"` + id +
-		`","ts":"` + ts +
-		`","app_id":"` + appID +
-		`","provider":"openai","model":"gpt-4.1-mini","tokens_in":1000,"tokens_out":200` +
-		`,"team":"` + team + `","env":"` + env + `","feature":"` + feature + `"}` + "\n"
+func makeTraceLine(id, timestamp, appID, env, feature, model string, tokensIn, tokensOut int64, extra ...testAttribute) string {
+	ts, err := time.Parse(time.RFC3339Nano, timestamp)
+	if err != nil {
+		panic(err)
+	}
+	attrs := []testAttribute{
+		{"gen_ai.operation.name", "stringValue", "chat"},
+		{"gen_ai.provider.name", "stringValue", "openai"},
+		{"gen_ai.response.model", "stringValue", model},
+		{"gen_ai.usage.input_tokens", "intValue", tokensIn},
+		{"gen_ai.usage.output_tokens", "intValue", tokensOut},
+	}
+	if feature != "" {
+		attrs = append(attrs, testAttribute{"gen_ai.agent.name", "stringValue", feature})
+	}
+	span := map[string]any{
+		"traceId":         "a218ad69cb3a0ed3b5f04634b45fd001",
+		"spanId":          id,
+		"endTimeUnixNano": fmt.Sprint(ts.UnixNano()),
+		"attributes":      testAttrs(append(attrs, extra...)...),
+	}
+	resource := map[string]any{
+		"resource": map[string]any{"attributes": testAttrs(
+			testAttribute{"service.name", "stringValue", appID},
+			testAttribute{"deployment.environment.name", "stringValue", env},
+		)},
+		"scopeSpans": []any{map[string]any{"spans": []any{span}}},
+	}
+	encoded, err := json.Marshal(map[string]any{"resourceSpans": []any{resource}})
+	if err != nil {
+		panic(err)
+	}
+	return string(encoded) + "\n"
+}
+
+type testAttribute struct {
+	key, kind string
+	value     any
+}
+
+func testAttrs(attrs ...testAttribute) []any {
+	out := make([]any, 0, len(attrs))
+	for _, attr := range attrs {
+		out = append(out, map[string]any{"key": attr.key, "value": map[string]any{attr.kind: attr.value}})
+	}
+	return out
+}
+
+func makeRichTraceLine(id, ts, appID, env, feature string) string {
+	return makeTraceLine(id, ts, appID, env, feature, "gpt-4.1-mini", 1000, 200)
 }
 
 func writeBytes(t *testing.T, path string, data []byte) {
@@ -53,32 +98,33 @@ func TestCLI_RecursiveArchiveGzipEnvelopesAndMultiPath(t *testing.T) {
 
 	// Nested plain file with K8s CRI prefix + business noise.
 	cri := "2026-12-20T10:00:00Z INFO healthcheck ok\n" +
-		"2026-12-20T10:01:00Z stdout F " + makeRichEventLine("e1", "2026-12-20T10:01:00Z", "svc-a", "core", "prod", "rag")
+		"2026-12-20T10:01:00Z stdout F " + makeRichTraceLine("e1", "2026-12-20T10:01:00Z", "svc-a", "prod", "rag")
 	writeBytes(t, filepath.Join(root, "2026", "12", "20", "pod-a.jsonl"), []byte(cri))
 
 	// Nested .jsonl.gz with duplicate e1 and new e2 (Docker wrapper).
 	dockerJSON, err := json.Marshal(map[string]string{
-		"log": makeRichEventLine("e2", "2026-12-21T09:00:00Z", "svc-b", "growth", "prod", "summary"),
+		"log": makeRichTraceLine("e2", "2026-12-21T09:00:00Z", "svc-b", "prod", "summary"),
 	})
 	if err != nil {
 		t.Fatalf("marshal docker: %v", err)
 	}
-	gzContent := makeRichEventLine("e1", "2026-12-20T10:01:00Z", "svc-a", "core", "prod", "rag") + string(dockerJSON) + "\n"
+	gzContent := makeRichTraceLine("e1", "2026-12-20T10:01:00Z", "svc-a", "prod", "rag") + string(dockerJSON) + "\n"
 	writeBytes(t, filepath.Join(root, "2026", "12", "21", "pod-b.jsonl.gz"), gzipBytes(t, gzContent))
 
 	// Extensionless Firehose gzip file with concatenated JSON objects.
-	fh := strings.TrimSpace(makeRichEventLine("e3", "2026-12-21T23:59:50Z", "svc-a", "core", "staging", "triage")) +
-		strings.TrimSpace(makeRichEventLine("e4", "2026-12-22T00:05:00Z", "svc-b", "growth", "prod", "summary"))
+	fh := strings.TrimSpace(makeRichTraceLine("e3", "2026-12-21T23:59:50Z", "svc-a", "staging", "triage")) +
+		strings.TrimSpace(makeRichTraceLine("e4", "2026-12-22T00:05:00Z", "svc-b", "prod", "summary"))
 	// Cross-midnight event e3 sits in 2026/12/22 folder; e4 is on/after --until 2026-12-22.
 	writeBytes(t, filepath.Join(root, "2026", "12", "22", "firehose-batch"), gzipBytes(t, fh))
 
 	// Unrelated file & hidden dir should be ignored.
 	writeBytes(t, filepath.Join(root, "README.md"), []byte("ignore me\n"))
-	writeBytes(t, filepath.Join(root, ".hidden", "events.jsonl"), []byte(makeRichEventLine("eh", "2026-12-21T01:00:00Z", "h", "h", "h", "h")))
+	writeBytes(t, filepath.Join(root, ".hidden", "events.jsonl"), []byte(makeRichTraceLine("eh", "2026-12-21T01:00:00Z", "h", "h", "h")))
 
-	// Separate positional file with e5 + wrapped zero-payload violation.
-	badPrompt := `{"schema_version":"1","event_id":"bad","ts":"2026-12-21T12:00:00Z","app_id":"x","provider":"openai","model":"gpt-4o","tokens_in":1,"tokens_out":1,"prompt":"TOP_SECRET"}` + "\n"
-	writeBytes(t, extraFile, []byte(makeRichEventLine("e5", "2026-12-21T12:00:00Z", "svc-a", "core", "prod", "rag")+badPrompt))
+	// A separate file also contains an incomplete inference span with private content.
+	badPrompt := makeTraceLine("bad", "2026-12-21T12:00:00Z", "svc-a", "prod", "rag", "gpt-4.1-mini", 1000, 200,
+		testAttribute{"gen_ai.usage.output_tokens", "stringValue", "TOP_SECRET"})
+	writeBytes(t, extraFile, []byte(makeRichTraceLine("e5", "2026-12-21T12:00:00Z", "svc-a", "prod", "rag")+badPrompt))
 
 	// Run with --since 2026-12-20 --until 2026-12-22:
 	// expects e1, e2, e3 (cross-midnight kept!), e5 (4 unique calls); e4 excluded; e1 deduped; bad skipped.
@@ -109,21 +155,21 @@ func TestCLI_RecursiveArchiveGzipEnvelopesAndMultiPath(t *testing.T) {
 		t.Fatalf("expected 1 duplicate skipped, got %d", rep.DuplicatesSkipped)
 	}
 	if rep.SkippedLines != 1 {
-		t.Fatalf("expected 1 skipped violation, got %d", rep.SkippedLines)
+		t.Fatalf("expected 1 skipped invalid span, got %d", rep.SkippedLines)
 	}
 	if rep.IgnoredLines != 1 {
 		t.Fatalf("expected 1 ignored business line, got %d", rep.IgnoredLines)
 	}
 
-	// Verify table output for --by team,env and duplicates summary line.
+	// Verify table output for --by app_id,env and duplicates summary line.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", root, "--by", "team,env", "--format", "table", "--offline"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", root, "--by", "app_id,env", "--format", "table", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
-		t.Fatalf("analyze table team,env exit=%d stderr=%s", code, stderr.String())
+		t.Fatalf("analyze table app_id,env exit=%d stderr=%s", code, stderr.String())
 	}
 	out := stdout.String()
-	for _, want := range []string{"TEAM", "ENV", "core", "growth", "Duplicates skipped: 1"} {
+	for _, want := range []string{"APP_ID", "ENV", "svc-a", "svc-b", "Duplicates skipped: 1"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected %q in table output:\n%s", want, out)
 		}
@@ -147,7 +193,7 @@ func TestCLI_RecursiveArchiveGzipEnvelopesAndMultiPath(t *testing.T) {
 
 func TestCLI_GzipStdinAndInvalidUntil(t *testing.T) {
 	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
-	gz := gzipBytes(t, makeRichEventLine("s1", "2026-12-23T10:00:00Z", "app", "core", "prod", "chat"))
+	gz := gzipBytes(t, makeRichTraceLine("s1", "2026-12-23T10:00:00Z", "app", "prod", "chat"))
 
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"analyze", "-", "--format", "json", "--offline"}, bytes.NewReader(gz), &stdout, &stderr)
@@ -173,17 +219,18 @@ func TestCLI_GzipStdinAndInvalidUntil(t *testing.T) {
 
 func TestCLI_StreamingEquivalenceOnDemo(t *testing.T) {
 	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
-	demoPath := filepath.Join("..", "..", "..", "examples", "demo.jsonl")
+	demoPath := filepath.Join("..", "..", "..", "examples", "demo-otlp.jsonl")
 	f, err := os.Open(demoPath)
 	if err != nil {
-		t.Fatalf("open demo.jsonl: %v", err)
+		t.Fatalf("open demo-otlp.jsonl: %v", err)
 	}
 	defer f.Close()
-	parsed, err := event.ParseJSONL(f)
-	if err != nil {
-		t.Fatalf("ParseJSONL demo: %v", err)
+	var events []event.Event
+	stats, err := event.ScanEvents(f, "", func(ev event.Event) { events = append(events, ev) })
+	if err != nil || stats != (event.ScanStats{ValidEvents: 454}) {
+		t.Fatalf("scan demo: %+v, %v", stats, err)
 	}
-	want := analyze.Run(demoPath, parsed.Events, parsed.SkippedLines, analyze.GroupByFeature)
+	want := analyze.Run(demoPath, events, stats.SkippedLines, analyze.GroupByFeature)
 
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"analyze", demoPath, "--by", "feature", "--format", "json", "--offline"}, nil, &stdout, &stderr)
@@ -210,44 +257,6 @@ func TestCLI_StreamingEquivalenceOnDemo(t *testing.T) {
 	}
 }
 
-func TestCLI_OTLPGzipArchiveAndCrossFormatDedupe(t *testing.T) {
-	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
-	dir := t.TempDir()
-
-	// Regular JSONL file containing shared-1.
-	writeBytes(t, filepath.Join(dir, "events.jsonl"), []byte(makeRichEventLine("shared-1", "2026-12-23T10:00:00Z", "svc-a", "core", "prod", "rag")))
-
-	// Gzipped OTLP NDJSON containing duplicate shared-1, new otlp-2, and a third-party GenAI span (ignored).
-	otlpLine := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-b"}}]},"scopeSpans":[{"scope":{"name":"ashline"},"spans":[{"traceId":"t1","spanId":"1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"ashline.event_id","value":{"stringValue":"shared-1"}},{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4.1-mini"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":1000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":200}},{"key":"ashline.feature","value":{"stringValue":"rag"}}]},{"traceId":"t2","spanId":"2","endTimeUnixNano":"1766484060000000000","attributes":[{"key":"ashline.marker","value":{"stringValue":"event.v1"}},{"key":"ashline.event_id","value":{"stringValue":"otlp-2"}},{"key":"gen_ai.provider.name","value":{"stringValue":"anthropic"}},{"key":"gen_ai.response.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":2000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":400}},{"key":"ashline.feature","value":{"stringValue":"summary"}}]}]},{"scope":{"name":"openllmetry"},"spans":[{"traceId":"t3","spanId":"3","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":9999}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":9999}}]}]}]}]}` + "\n"
-	writeBytes(t, filepath.Join(dir, "otel-export.json.gz"), gzipBytes(t, otlpLine))
-
-	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", dir, "--by", "app_id,feature", "--format", "json", "--offline"}, nil, &stdout, &stderr)
-	if code != 0 {
-		t.Fatalf("analyze mixed otlp exit=%d stderr=%s", code, stderr.String())
-	}
-	var rep analyze.Report
-	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
-		t.Fatalf("decode json: %v", err)
-	}
-	if rep.Totals.Calls != 2 || rep.DuplicatesSkipped != 1 || rep.SkippedLines != 0 || rep.IgnoredLines != 1 {
-		t.Fatalf("unexpected mixed otlp report: calls=%d dupes=%d skipped=%d ignored=%d",
-			rep.Totals.Calls, rep.DuplicatesSkipped, rep.SkippedLines, rep.IgnoredLines)
-	}
-
-	// Verify FOCUS 1.5 CSV export also succeeds cleanly over mixed JSONL + OTLP.
-	stdout.Reset()
-	stderr.Reset()
-	code = run([]string{"analyze", dir, "--format", "focus", "--offline"}, nil, &stdout, &stderr)
-	if code != 0 {
-		t.Fatalf("analyze mixed otlp focus exit=%d stderr=%s", code, stderr.String())
-	}
-	rows, err := csv.NewReader(strings.NewReader(stdout.String())).ReadAll()
-	if err != nil || len(rows) != 3 {
-		t.Fatalf("expected header + 2 focus rows, got len=%d err=%v", len(rows), err)
-	}
-}
-
 func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 	dir := t.TempDir()
 	// Third-party OpenLLMetry OTLP export (no Ashline SDK markers) with a parent workflow span and a prompt payload.
@@ -261,7 +270,7 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 	otlpLine := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"support-api"}}]},"scopeSpans":[{"scope":{"name":"openllmetry"},"spans":[` + strings.Join(spans, ",") + `]}]}]}` + "\n"
 	writeBytes(t, filepath.Join(dir, "openllmetry.json.gz"), gzipBytes(t, otlpLine))
 
-	// Default mode ignores third-party spans completely.
+	// OTLP inference spans are consumed by default and grouped by service/model.
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"analyze", dir, "--format", "json", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
@@ -271,16 +280,18 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &defaultRep); err != nil {
 		t.Fatalf("decode default json: %v", err)
 	}
-	if defaultRep.Totals.Calls != 0 || defaultRep.IgnoredLines != 13 {
-		t.Fatalf("default mode expected 0 calls / 13 ignored, got calls=%d ignored=%d", defaultRep.Totals.Calls, defaultRep.IgnoredLines)
+	if defaultRep.Totals.Calls != 12 || defaultRep.IgnoredLines != 1 ||
+		defaultRep.GroupBy != analyze.GroupByAppModel || len(defaultRep.Rows) != 1 ||
+		defaultRep.Rows[0].AppID != "support-api" {
+		t.Fatalf("unexpected default report: %+v", defaultRep)
 	}
 
-	// --otel-genai parses all 12 LLM spans, ignores the parent workflow span, never leaks prompts, and triggers ASH101.
+	// Custom feature mapping preserves totals and does not surface payloads.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", dir, "--otel-genai", "--otel-feature-attr", "app.feature", "--by", "feature,model", "--format", "json", "--offline"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", dir, "--otel-feature-attr", "app.feature", "--by", "feature,model", "--format", "json", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
-		t.Fatalf("otel-genai analyze exit=%d stderr=%s", code, stderr.String())
+		t.Fatalf("OTLP analyze exit=%d stderr=%s", code, stderr.String())
 	}
 	if strings.Contains(stdout.String(), "NEVER_LEAK_ME") || strings.Contains(stderr.String(), "NEVER_LEAK_ME") {
 		t.Fatalf("prompt payload leaked in output!")
@@ -290,7 +301,7 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 		t.Fatalf("decode json: %v", err)
 	}
 	if rep.Totals.Calls != 12 || rep.IgnoredLines != 1 || rep.SkippedLines != 0 {
-		t.Fatalf("unexpected otel-genai report: calls=%d ignored=%d skipped=%d", rep.Totals.Calls, rep.IgnoredLines, rep.SkippedLines)
+		t.Fatalf("unexpected OTLP report: calls=%d ignored=%d skipped=%d", rep.Totals.Calls, rep.IgnoredLines, rep.SkippedLines)
 	}
 	if len(rep.Rows) != 1 || rep.Rows[0].Feature != "ticket-triage" || rep.Rows[0].Model != "gpt-4o" {
 		t.Fatalf("unexpected rows: %+v", rep.Rows)
@@ -306,12 +317,15 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 		t.Fatalf("expected ASH101 recommendation for gpt-4o, got: %+v", rep.Recommendations)
 	}
 
-	// FOCUS 1.5 export also works with --otel-genai.
+	// FOCUS also supports the same feature mapping.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", dir, "--otel-genai", "--otel-feature-attr", "app.feature", "--format", "focus", "--offline"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", dir, "--otel-feature-attr", "app.feature", "--format", "focus", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
-		t.Fatalf("otel-genai focus exit=%d stderr=%s", code, stderr.String())
+		t.Fatalf("OTLP focus exit=%d stderr=%s", code, stderr.String())
+	}
+	if strings.Contains(stdout.String(), "NEVER_LEAK_ME") || strings.Contains(stderr.String(), "NEVER_LEAK_ME") {
+		t.Fatal("prompt payload leaked from FOCUS export")
 	}
 	rows, err := csv.NewReader(strings.NewReader(stdout.String())).ReadAll()
 	if err != nil || len(rows) != 2 {

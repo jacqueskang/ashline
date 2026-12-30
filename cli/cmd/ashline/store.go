@@ -16,11 +16,6 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/event"
 )
 
-const (
-	defaultDir        = ".ashline"
-	defaultLegacyFile = ".ashline/events.jsonl"
-)
-
 var (
 	slashDatePattern  = regexp.MustCompile(`(?:^|/)(\d{4})/(\d{2})/(\d{2})(?:/|$)`)
 	hyphenDatePattern = regexp.MustCompile(`(?:^|[^0-9])(\d{4}-\d{2}-\d{2})(?:[^0-9]|$)`)
@@ -29,17 +24,16 @@ var (
 type streamOptions struct {
 	since       *time.Time
 	until       *time.Time
-	otelGenAI   bool
 	featureAttr string
 }
 
 type streamSummary struct {
-	Source             string
-	SkippedLines       int
-	IgnoredLines       int
-	DuplicatesSkipped  int
-	AshlineOTLPEvents  int
-	GenericGenAIEvents int
+	Source            string
+	SkippedLines      int
+	IgnoredLines      int
+	DuplicatesSkipped int
+	MissingUsageSpans int
+	MatchedSpans      int
 }
 
 func parseSince(raw string, now time.Time) (time.Time, error) {
@@ -87,20 +81,8 @@ type argError struct{ msg string }
 
 func (e *argError) Error() string { return e.msg }
 
-// resolveTargets validates and expands input paths (defaulting to .ashline
-// when empty, falling back to .ashline/events.jsonl so missing-default errors
-// stay informative).
+// resolveTargets validates the explicit files, directories, and stdin targets.
 func resolveTargets(paths []string) (targets []string, source string, err error) {
-	if len(paths) == 0 {
-		if info, statErr := os.Stat(defaultDir); statErr == nil && info.IsDir() {
-			return []string{defaultDir}, defaultDir, nil
-		}
-		if _, statErr := os.Stat(defaultLegacyFile); statErr != nil {
-			return nil, defaultLegacyFile, statErr
-		}
-		return []string{defaultLegacyFile}, defaultLegacyFile, nil
-	}
-
 	labels := make([]string, 0, len(paths))
 	targets = make([]string, 0, len(paths))
 	for _, p := range paths {
@@ -130,6 +112,7 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 			summary.DuplicatesSkipped++
 			return
 		}
+		summary.MatchedSpans++
 		if emit != nil {
 			emit(ev)
 		}
@@ -297,16 +280,10 @@ func streamFromReader(r io.Reader, opts streamOptions, summary *streamSummary, h
 	}
 	defer closeFn()
 
-	stats, err := event.ScanEventsWithOptions(reader, event.ScanOptions{
-		OTLP: event.OTLPParseOptions{
-			AllowGenericGenAI: opts.otelGenAI,
-			FeatureAttr:       opts.featureAttr,
-		},
-	}, handle)
+	stats, err := event.ScanEvents(reader, opts.featureAttr, handle)
 	summary.SkippedLines += stats.SkippedLines
 	summary.IgnoredLines += stats.IgnoredLines
-	summary.AshlineOTLPEvents += stats.AshlineOTLPEvents
-	summary.GenericGenAIEvents += stats.GenericGenAIEvents
+	summary.MissingUsageSpans += stats.MissingUsageSpans
 	return err
 }
 

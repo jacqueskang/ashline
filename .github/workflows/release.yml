@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify Tag, Schemas, SDK & CLI
+    name: Verify Tag, Intel Schema & CLI
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -27,54 +27,21 @@ jobs:
           go-version: "1.27"
           cache: false
 
-      - name: Verify tag matches Python SDK version
+      - name: Verify release tag format
         env:
-          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
         run: |
-          python3 - <<'PY'
-          import os
-          import re
-          import sys
-          import tomllib
-          from pathlib import Path
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Release tag must use the vX.Y.Z format" >&2
+            exit 1
+          fi
 
-          tag = os.environ["GITHUB_REF_NAME"]
-          match = re.fullmatch(r"v(\d+\.\d+\.\d+)", tag)
-          if not match:
-              sys.exit(f"Tag {tag!r} does not match strict SemVer format vX.Y.Z")
+      - name: Install jsonschema
+        run: python -m pip install --disable-pip-version-check jsonschema
 
-          tag_version = match.group(1)
-          pyproject = tomllib.loads(
-              Path("sdks/python/pyproject.toml").read_text(encoding="utf-8")
-          )
-          pkg_version = pyproject["project"]["version"]
-          if tag_version != pkg_version:
-              sys.exit(
-                  f"Tag version ({tag_version}) does not match "
-                  f"sdks/python/pyproject.toml version ({pkg_version})"
-              )
-          print(f"OK: tag {tag} matches sdks/python/pyproject.toml ({pkg_version})")
-          PY
-
-      - name: Install Python test and static analysis tools
-        run: python -m pip install --disable-pip-version-check jsonschema ruff mypy
-
-      - name: Validate schemas and intel snapshot
+      - name: Validate Intel schema and snapshot
         run: python3 scripts/validate_schema.py
-
-      - name: Run Ruff lint
-        run: ruff check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
-
-      - name: Run Ruff format check
-        run: ruff format --check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
-
-      - name: Run mypy type check
-        run: mypy --config-file sdks/python/pyproject.toml sdks/python/src
-
-      - name: Run Python SDK unit tests
-        env:
-          PYTHONPATH: sdks/python/src
-        run: python3 -m unittest discover -s sdks/python/tests -v
 
       - name: Check Go CLI formatting
         working-directory: cli
@@ -120,36 +87,3 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  release-python-sdk:
-    name: Publish Python SDK to PyPI
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    environment:
-      name: pypi
-      url: https://pypi.org/p/ashline
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-
-      - name: Install build and check tools
-        run: python -m pip install --disable-pip-version-check build twine
-
-      - name: Build Python SDK distributions
-        run: python -m build sdks/python
-
-      - name: Check distribution metadata
-        run: twine check sdks/python/dist/*
-
-      - name: Publish package to PyPI via Trusted Publishing (OIDC)
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
-        with:
-          packages-dir: sdks/python/dist/

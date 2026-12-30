@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+### Changed
+
+- `ashline analyze` reads OTLP JSON GenAI model-call spans directly from a path or stdin. Reports default to service and model, using `service.name`. Feature reports default to `gen_ai.agent.name` on the model-call span.
+- GenAI attribute mapping recognizes standard cache-write, reasoning-token, reasoning-level, and streaming fields.
+- GitHub Releases distributes the Go CLI, and the quickstart uses OTLP demo exports and OpenTelemetry's OpenAI and Anthropic instrumentation.
+
+### Removed
+
+- The Ashline Python SDK and public `event.v1.json` input, native Ashline JSONL, marked Ashline OTLP, and OTLP log input. Use `v0.5.1` to analyze existing legacy files.
+- The `--otel-genai` option, its `otel_genai` configuration key, and the implicit `.ashline` input path.
+- Python SDK publishing from the release workflow. Previously published packages remain available.
+
 ## [0.5.1] - 2026-12-30
 
 ### Changed
