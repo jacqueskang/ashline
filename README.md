@@ -316,7 +316,7 @@ For multi-replica K8s, AWS Lambda, GCP Cloud Run, Azure, and OpenTelemetry Colle
 **Go Core CLI (`ashline`):**
 - **Ingest**: Recursive directory scan, auto gzip decompression, K8s / Docker / CloudWatch / Firehose / GCP log envelope unwrapping, and read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`)
 - **Analysis**: `O(groups)` streaming aggregation, `event_id` deduplication, `--since` / `--until` time windows, `--by feature,model,app_id,team,env`, and `--format table|json|focus`
-- **Pricing & Optimization**: Prompt cache read/write cost calculation, 10 deterministic Tier 1 / Tier 2 savings rules, `--ignore` and `--exclude-providers` controls, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
+- **Pricing & Optimization**: Prompt cache read/write cost calculation, 10 deterministic Tier 1 / Tier 2 savings rules, `ashline.toml` project config (`--config`), `--ignore` and `--exclude-providers` controls, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
 - **Browser Tools**: Zero-install [**Savings Simulator**](https://jacqueskang.github.io/ashline/models/) and [**Model Compare**](https://jacqueskang.github.io/ashline/compare/) powered by the same Go engine compiled to WebAssembly
 - **Install**: One-line SHA-256-verified installer (`scripts/install.sh`) for Linux & macOS
 

@@ -21,12 +21,13 @@ var version = "0.4.4"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--otel-feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
+  ashline analyze [path...] [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--otel-feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
   ashline version
   ashline help
 
 Defaults:
   path     .ashline directory (recursive scan; supports .gz, cloud log envelopes & OTLP JSON; use "-" for stdin)
+  --config ./ashline.toml if present (CLI flags override config values)
   --by     feature (comma-separated: feature, model, app_id, team, env)
   --format table
   --color  auto (auto-detects TTY; respects NO_COLOR, CLICOLOR_FORCE, TERM=dumb)
@@ -79,6 +80,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("analyze", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 
+	configPath := fs.String("config", "", "path to ashline.toml config file (auto-loads ./ashline.toml if present)")
 	byStr := fs.String("by", string(analyze.GroupByFeature), "grouping dimension(s): comma-separated feature, model, app_id, team, env")
 	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
 	colorStr := fs.String("color", string(render.ColorAuto), "color mode for table output: auto, always, or never")
@@ -107,6 +109,39 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	// Any remaining args after flag parsing (e.g. after `--`) are positional.
 	posArgs = append(posArgs, fs.Args()...)
 
+	setFlags := make(map[string]bool)
+	fs.Visit(func(f *flag.Flag) {
+		setFlags[f.Name] = true
+	})
+
+	cfg, _, err := loadConfig(strings.TrimSpace(*configPath))
+	if err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
+		return 2
+	}
+
+	if !setFlags["otel-genai"] && cfg.OtelGenAI != nil {
+		*otelGenAI = *cfg.OtelGenAI
+	}
+	if !setFlags["otel-feature-attr"] && cfg.OtelFeatureAttr != nil {
+		*featureAttr = *cfg.OtelFeatureAttr
+	}
+	if !setFlags["offline"] && cfg.Offline != nil {
+		*offline = *cfg.Offline
+	}
+	if !setFlags["intel"] && cfg.Intel != nil {
+		*intelFile = *cfg.Intel
+	}
+
+	excludeRaw := *excludeProviders
+	if !setFlags["exclude-providers"] && len(cfg.ExcludeProviders) > 0 {
+		excludeRaw = strings.Join(cfg.ExcludeProviders, ",")
+	}
+	ignoreRaw := *ignoreRules
+	if !setFlags["ignore"] && len(cfg.Ignore) > 0 {
+		ignoreRaw = strings.Join(cfg.Ignore, ",")
+	}
+
 	groupBy, err := analyze.ParseGroupBy(*byStr)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
@@ -122,12 +157,12 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 2
 	}
-	excludedProviders, err := parseProviderList(*excludeProviders)
+	excludedProviders, err := parseProviderList(excludeRaw)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 2
 	}
-	ignoredRules, err := parseIgnoreRules(*ignoreRules)
+	ignoredRules, err := parseIgnoreRules(ignoreRaw)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 2
@@ -294,7 +329,7 @@ func parseIgnoreRules(value string) ([]string, error) {
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "otel-feature-attr":
+	case "config", "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "otel-feature-attr":
 		return true
 	default:
 		return false

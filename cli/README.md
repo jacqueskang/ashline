@@ -1,6 +1,6 @@
 # Ashline CLI (Go)
 
-Zero-daemon local CLI for deterministic LLM cost attribution and optimization recommendations. Built with the Go standard library (zero external dependencies) and consumes local JSONL usage events conforming to [`schema/event.v1.json`](../schema/event.v1.json).
+Zero-daemon local CLI for deterministic LLM cost attribution and optimization recommendations. Distributed as a single static binary and consumes local JSONL usage events conforming to [`schema/event.v1.json`](../schema/event.v1.json).
 
 ## Install
 
@@ -32,6 +32,7 @@ ashline help
 | Option | Default | Description |
 | --- | --- | --- |
 | `[path...]` | `.ashline` | One or more files, directories (scanned recursively; transparent gzip by magic bytes, cloud log envelopes & OTLP JSON), or `-` for `stdin`. |
+| `--config <file>` | `./ashline.toml` *(if present)* | Path to a TOML project config file. CLI flags always override config values. |
 | `--by` | `feature` | Comma-separated grouping dimension(s): `feature`, `model`, `app_id`, `team`, `env` (ignored for `--format focus`). |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
 | `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
@@ -41,6 +42,24 @@ ashline help
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
 | `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack (override URL via `ASHLINE_INTEL_URL`). |
+
+### Configuration (`ashline.toml`)
+
+Keep team-wide defaults in a git-tracked `ashline.toml` (auto-loaded from the current directory, or passed via `--config <file>`). Unknown keys are rejected to catch typos early, and CLI flags always win over config values:
+
+```toml
+# Persistent rule suppressions and provider policies
+ignore = ["ASH105"]
+exclude_providers = ["deepseek", "xai"]
+
+# Zero-SDK OpenTelemetry scanning defaults
+otel_genai = true
+otel_feature_attr = "app.feature"
+
+# Optional air-gapped intel settings
+offline = false
+# intel = "./models.json"
+```
 
 ### Exit Codes
 
