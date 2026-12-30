@@ -66,6 +66,7 @@ fi
 
 if [[ "$run_go" -eq 1 ]]; then
   echo "pre-commit: [go] gofmt, go vet, go test"
+  cp docs/intel/v1/models.json cli/internal/intel/snapshot.v1.json
   unformatted="$(cd cli && gofmt -l .)"
   if [[ -n "$unformatted" ]]; then
     echo "pre-commit: unformatted Go files (run gofmt -w):" >&2

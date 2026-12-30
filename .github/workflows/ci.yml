@@ -87,6 +87,10 @@ jobs:
       - name: Check gofmt formatting
         run: test -z "$(gofmt -l .)"
 
+      - name: Sync embedded intel snapshot
+        working-directory: .
+        run: cp docs/intel/v1/models.json cli/internal/intel/snapshot.v1.json
+
       - name: Run go vet
         run: go vet ./...
 

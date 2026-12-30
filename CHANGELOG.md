@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-30
+
+### Changed
+- **`ASH201` one-tier downgrade & visible output**: Relies on the intel pack's single-tier `downgrade_candidates`, removes the 300-token output cap for `mid` targets (e.g., `Opus → Sonnet`), and uses visible output tokens (excluding reasoning tokens) for `mini`/`nano` targets.
+- **Model Intel single source of truth**: Moved the tracked intel pack to `docs/intel/v1/models.json`; CLI builds, WASM builds, GoReleaser, CI, and pre-commit sync `cli/internal/intel/snapshot.v1.json` on the fly.
+- **`/models/` Simulator UX**: Explicitly labeled `Provider`, `Tier`, `Family`, and `Region` in model details, and updated recommendation cards to show monthly-only negative savings and negative percentage of total cost.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
