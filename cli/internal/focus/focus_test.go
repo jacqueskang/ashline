@@ -127,8 +127,7 @@ func TestWriteCSV_MultiDimensionalAggregationAndTagsOrder(t *testing.T) {
 			EventID:      "1",
 			TS:           ts1,
 			AppID:        "bot",
-			Feature:      strPtr("rag"),
-			Team:         strPtr("platform"),
+			Agent:        strPtr("rag"),
 			Env:          strPtr("prod"),
 			Provider:     "openai",
 			Model:        "gpt-4.1",
@@ -140,8 +139,7 @@ func TestWriteCSV_MultiDimensionalAggregationAndTagsOrder(t *testing.T) {
 			EventID:      "2",
 			TS:           ts2,
 			AppID:        "bot",
-			Feature:      strPtr("rag"),
-			Team:         strPtr("platform"),
+			Agent:        strPtr("rag"),
 			Env:          strPtr("prod"),
 			Provider:     "openai",
 			Model:        "gpt-4.1",
@@ -154,8 +152,7 @@ func TestWriteCSV_MultiDimensionalAggregationAndTagsOrder(t *testing.T) {
 			EventID:   "3",
 			TS:        ts2,
 			AppID:     "bot",
-			Feature:   strPtr("rag"),
-			Team:      strPtr("platform"),
+			Agent:     strPtr("rag"),
 			Env:       strPtr("staging"),
 			Provider:  "openai",
 			Model:     "gpt-4.1",
@@ -167,7 +164,7 @@ func TestWriteCSV_MultiDimensionalAggregationAndTagsOrder(t *testing.T) {
 			EventID:   "4",
 			TS:        ts1,
 			AppID:     "bot",
-			Feature:   strPtr(""),
+			Agent:     strPtr(""),
 			Provider:  "openai",
 			Model:     "gpt-4.1",
 			TokensIn:  2_000,
@@ -185,12 +182,12 @@ func TestWriteCSV_MultiDimensionalAggregationAndTagsOrder(t *testing.T) {
 	}
 
 	// Verify deterministic tag order and sorting by Tags:
-	// `{"app_id":"bot","feature":"rag","team":"platform","env":"prod"}`
-	// `{"app_id":"bot","feature":"rag","team":"platform","env":"staging"}`
+	// `{"app_id":"bot","agent":"rag","env":"prod"}`
+	// `{"app_id":"bot","agent":"rag","env":"staging"}`
 	// `{"app_id":"bot"}`  ('}' > ',' in ASCII so last).
 	wantTags := []string{
-		`{"app_id":"bot","feature":"rag","team":"platform","env":"prod"}`,
-		`{"app_id":"bot","feature":"rag","team":"platform","env":"staging"}`,
+		`{"app_id":"bot","agent":"rag","env":"prod"}`,
+		`{"app_id":"bot","agent":"rag","env":"staging"}`,
 		`{"app_id":"bot"}`,
 	}
 	for i, wt := range wantTags {
@@ -313,7 +310,7 @@ func TestWriteCSV_AccountsForTokensCacheWrite(t *testing.T) {
 			EventID:          "cw-1",
 			TS:               ts,
 			AppID:            "docs",
-			Feature:          strPtr("summary"),
+			Agent:            strPtr("summary"),
 			Provider:         "anthropic",
 			Model:            "claude-sonnet-4-5",
 			TokensIn:         1_000_000, // 300k uncached + 500k read + 200k write

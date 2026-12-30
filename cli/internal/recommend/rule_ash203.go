@@ -59,7 +59,7 @@ func evalASH203(ctx *evalContext) *Recommendation {
 		return nil
 	}
 	return &Recommendation{
-		Scope: fmt.Sprintf("%s / %s", g.key.feature, g.key.model),
+		Scope: ctx.scope,
 		Title: fmt.Sprintf("Consider moving %s from %s to %s", g.key.model, g.provider, best.Spec.Provider),
 		Detail: fmt.Sprintf("%d calls on %s/%s are estimated at %s. Hosting the same canonical model (%s) with %s is estimated at %s, saving %s (%.1f%%). Same canonical model weights; verify quantization, latency, compliance, and cloud commit constraints before switching.",
 			g.calls, g.provider, g.key.model, fmtUSD(ctx.currentCost), canonicalModel, best.Spec.Provider, fmtUSD(bestCost), fmtUSD(savings), savingsPct*100),

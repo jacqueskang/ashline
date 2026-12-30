@@ -22,9 +22,8 @@ var (
 )
 
 type streamOptions struct {
-	since       *time.Time
-	until       *time.Time
-	featureAttr string
+	since *time.Time
+	until *time.Time
 }
 
 type streamSummary struct {
@@ -280,7 +279,7 @@ func streamFromReader(r io.Reader, opts streamOptions, summary *streamSummary, h
 	}
 	defer closeFn()
 
-	stats, err := event.ScanEvents(reader, opts.featureAttr, handle)
+	stats, err := event.ScanEvents(reader, handle)
 	summary.SkippedLines += stats.SkippedLines
 	summary.IgnoredLines += stats.IgnoredLines
 	summary.MissingUsageSpans += stats.MissingUsageSpans

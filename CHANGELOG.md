@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-30
+
+### Changed
+
+- Cost and recommendation reports share the grouping selected by `--by`. Recommendations show their full scope and evaluate each provider and model separately.
+- `--by agent` groups by standard `gen_ai.agent.name` on the model-call span. Use `agent` in place of `feature` in CLI commands, JSON rows, and FOCUS tags.
+
+### Removed
+
+- Custom feature mapping (`--otel-feature-attr` and `otel_feature_attr`), the legacy `team` grouping, and the global unattributed summary. Agent reports show `(unnamed)` when the span has no agent name.
+
 ## [0.6.0] - 2026-12-30
 
 ### Changed

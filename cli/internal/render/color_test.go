@@ -89,7 +89,7 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 			TokensIn:      2000,
 			TokensOut:     150,
 			TokensCached:  int64Ptr(0),
-			Feature:       strPtr("support-reply"),
+			Agent:         strPtr("support-reply"),
 			OutcomeStatus: strPtr("success"),
 		})
 	}
@@ -115,7 +115,7 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 			OutcomeStatus: strPtr("timeout"),
 		},
 	)
-	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByFeature)
+	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByAgent)
 
 	var plainBuf, colorBuf bytes.Buffer
 	if err := WriteWithOptions(&plainBuf, rep, FormatTable, Options{Color: ColorNever}); err != nil {
@@ -140,9 +140,8 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 		label string
 		want  string
 	}{
-		{"header bold", ansiBold + "FEATURE"},
+		{"header bold", ansiBold + "AGENT"},
 		{"total bold", ansiBold + "TOTAL"},
-		{"unattributed amber row", ansiAmber + "(unattributed)"},
 		{"errors/timeouts red", ansiRed + "errors: 1, timeouts: 1" + ansiReset},
 		{"tier 1 heading green", ansiGreen + "Tier 1 recommendations (safe quick wins)" + ansiReset},
 		{"tier 1 code green", ansiGreen + "[ASH101]" + ansiReset},
@@ -189,7 +188,7 @@ func TestWriteTable_ColorNeverAndAlways(t *testing.T) {
 
 func TestWriteJSON_ColorAlwaysIgnored(t *testing.T) {
 	var buf bytes.Buffer
-	rep := sampleReport(analyze.GroupByFeature, 0, false)
+	rep := sampleReport(analyze.GroupByAgent, 0, false)
 	if err := WriteWithOptions(&buf, rep, FormatJSON, Options{Color: ColorAlways}); err != nil {
 		t.Fatalf("WriteWithOptions(json, always) error: %v", err)
 	}

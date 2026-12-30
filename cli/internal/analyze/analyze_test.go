@@ -28,7 +28,7 @@ func sampleEvents() []event.Event {
 			Model:         "gpt-4.1", // $2 / $0.50 / $8
 			TokensIn:      1_000_000,
 			TokensOut:     100_000,
-			Feature:       strPtr("alpha"),
+			Agent:         strPtr("alpha"),
 			OutcomeStatus: strPtr("success"),
 		},
 		{
@@ -40,7 +40,7 @@ func sampleEvents() []event.Event {
 			TokensIn:      1_000_000,
 			TokensOut:     200_000,
 			TokensCached:  int64Ptr(500_000),
-			Feature:       strPtr("beta"),
+			Agent:         strPtr("beta"),
 			OutcomeStatus: strPtr("error"),
 		},
 		{
@@ -51,7 +51,7 @@ func sampleEvents() []event.Event {
 			Model:         "gpt-4o-mini", // $0.15 / $0.075 / $0.60
 			TokensIn:      500_000,
 			TokensOut:     100_000,
-			Feature:       nil, // (unattributed)
+			Agent:         nil, // (unnamed)
 			OutcomeStatus: strPtr("timeout"),
 		},
 		{
@@ -62,7 +62,7 @@ func sampleEvents() []event.Event {
 			Model:         "mystery-z",
 			TokensIn:      10_000,
 			TokensOut:     5_000,
-			Feature:       strPtr("gamma"),
+			Agent:         strPtr("gamma"),
 			OutcomeStatus: strPtr("cancelled"),
 		},
 		{
@@ -73,14 +73,14 @@ func sampleEvents() []event.Event {
 			Model:         "mystery-a",
 			TokensIn:      20_000,
 			TokensOut:     5_000,
-			Feature:       strPtr("delta"),
+			Agent:         strPtr("delta"),
 			OutcomeStatus: strPtr("success"),
 		},
 	}
 }
 
-func TestRun_GroupByFeatureAndSorting(t *testing.T) {
-	rep := Run("test.jsonl", sampleEvents(), 2, GroupByFeature)
+func TestRun_GroupByAgentAndSorting(t *testing.T) {
+	rep := Run("test.jsonl", sampleEvents(), 2, GroupByAgent)
 
 	if rep.SkippedLines != 2 {
 		t.Fatalf("expected skipped=2, got %d", rep.SkippedLines)
@@ -88,20 +88,17 @@ func TestRun_GroupByFeatureAndSorting(t *testing.T) {
 	if rep.Totals.Calls != 5 || rep.Totals.Errors != 1 || rep.Totals.Timeouts != 1 || rep.Totals.Cancelled != 1 {
 		t.Fatalf("unexpected totals: %+v", rep.Totals)
 	}
-	if rep.Unattributed.Calls != 1 {
-		t.Fatalf("expected 1 unattributed call, got %d", rep.Unattributed.Calls)
-	}
 	if !reflect.DeepEqual(rep.UnpricedModels, []string{"mystery-a", "mystery-z"}) {
 		t.Fatalf("unexpected unpriced models: %v", rep.UnpricedModels)
 	}
 
 	// Deterministic order:
-	// Priced desc: alpha ($2.80), beta ($0.57), (unattributed) ($0.135)
-	// Unpriced (both 1 call) -> feature asc: delta, gamma
-	wantOrder := []string{"alpha", "beta", UnattributedFeature, "delta", "gamma"}
+	// Priced desc: alpha ($2.80), beta ($0.57), (unnamed) ($0.135)
+	// Unpriced (both 1 call) -> agent asc: delta, gamma
+	wantOrder := []string{"alpha", "beta", UnnamedAgent, "delta", "gamma"}
 	var gotOrder []string
 	for _, r := range rep.Rows {
-		gotOrder = append(gotOrder, r.Feature)
+		gotOrder = append(gotOrder, r.Agent)
 	}
 	if !reflect.DeepEqual(gotOrder, wantOrder) {
 		t.Fatalf("expected row order %v, got %v", wantOrder, gotOrder)
@@ -114,7 +111,7 @@ func TestRun_GroupByFeatureAndSorting(t *testing.T) {
 	}
 }
 
-func TestRun_GroupByModelAndFeatureModel(t *testing.T) {
+func TestRun_GroupByModelAndAgentModel(t *testing.T) {
 	events := sampleEvents()[:3] // all priced
 
 	repModel := Run("test.jsonl", events, 0, GroupByModel)
@@ -128,28 +125,28 @@ func TestRun_GroupByModelAndFeatureModel(t *testing.T) {
 		t.Fatalf("expected non-nil share_pct when all events priced")
 	}
 
-	repFM := Run("test.jsonl", events, 0, GroupByFeatureModel)
+	repFM := Run("test.jsonl", events, 0, GroupByAgentModel)
 	if len(repFM.Rows) != 3 {
-		t.Fatalf("expected 3 feature,model rows, got %d", len(repFM.Rows))
+		t.Fatalf("expected 3 agent,model rows, got %d", len(repFM.Rows))
 	}
-	if repFM.Rows[2].Feature != UnattributedFeature || repFM.Rows[2].Model != "gpt-4o-mini" {
-		t.Fatalf("unexpected third feature,model row: %+v", repFM.Rows[2])
+	if repFM.Rows[2].Agent != UnnamedAgent || repFM.Rows[2].Model != "gpt-4o-mini" {
+		t.Fatalf("unexpected third agent,model row: %+v", repFM.Rows[2])
 	}
 }
 
 func TestRun_TieBreakByCallsThenKey(t *testing.T) {
 	ts := time.Date(2026, 12, 23, 10, 0, 0, 0, time.UTC)
 	events := []event.Event{
-		{EventID: "1", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Feature: strPtr("z-feat")},
-		{EventID: "2", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Feature: strPtr("a-feat")},
-		{EventID: "3", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Feature: strPtr("m-feat")},
-		{EventID: "4", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Feature: strPtr("m-feat")},
+		{EventID: "1", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Agent: strPtr("z-feat")},
+		{EventID: "2", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Agent: strPtr("a-feat")},
+		{EventID: "3", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Agent: strPtr("m-feat")},
+		{EventID: "4", TS: ts, AppID: "a", Provider: "openai", Model: "gpt-4o", TokensIn: 0, TokensOut: 0, Agent: strPtr("m-feat")},
 	}
-	rep := Run("tie.jsonl", events, 0, GroupByFeature)
+	rep := Run("tie.jsonl", events, 0, GroupByAgent)
 	want := []string{"m-feat", "a-feat", "z-feat"}
 	var got []string
 	for _, r := range rep.Rows {
-		got = append(got, r.Feature)
+		got = append(got, r.Agent)
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("expected tie-break order %v, got %v", want, got)
@@ -157,12 +154,12 @@ func TestRun_TieBreakByCallsThenKey(t *testing.T) {
 }
 
 func TestParseGroupBy(t *testing.T) {
-	for _, ok := range []string{"feature", "model", "feature,model", "app_id", "team", "env", "app_id,feature", "team,env,model"} {
+	for _, ok := range []string{"agent", "model", "agent,model", "app_id", "env", "app_id,agent", "agent,env,model"} {
 		if _, err := ParseGroupBy(ok); err != nil {
 			t.Errorf("expected %q to be valid: %v", ok, err)
 		}
 	}
-	for _, bad := range []string{"", "unknown", "feature,feature", "feature,bogus"} {
+	for _, bad := range []string{"", "unknown", "agent,agent", "agent,bogus", "feature", "team"} {
 		if _, err := ParseGroupBy(bad); err == nil {
 			t.Errorf("expected invalid --by error for %q", bad)
 		}
@@ -184,10 +181,10 @@ func TestRun_AccountsForTokensCacheWrite(t *testing.T) {
 			TokensOut:        100_000,
 			TokensCached:     &cacheRead,
 			TokensCacheWrite: &cacheWrite,
-			Feature:          strPtr("doc-summary"),
+			Agent:            strPtr("doc-summary"),
 		},
 	}
-	rep := Run("cw.jsonl", events, 0, GroupByFeature)
+	rep := Run("cw.jsonl", events, 0, GroupByAgent)
 	// 0.3*3.00 + 0.5*0.30 + 0.2*3.75 + 0.1*15.00 = 0.90 + 0.15 + 0.75 + 1.50 = 3.30
 	want := 3.30
 	if rep.Totals.EstCostUSD == nil || math.Abs(*rep.Totals.EstCostUSD-want) > 1e-12 {
@@ -209,7 +206,7 @@ func TestRunWithIntel_LongContextTierCost(t *testing.T) {
 		TS:       time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC),
 		Provider: "openai", Model: "long-model", TokensIn: 101, TokensOut: 10,
 	}}
-	report := RunWithIntel("tier.jsonl", events, 0, GroupByFeature, pack, intel.SourceFile)
+	report := RunWithIntel("tier.jsonl", events, 0, GroupByAgent, pack, intel.SourceFile)
 	if report.Totals.EstCostUSD == nil || math.Abs(*report.Totals.EstCostUSD-0.000353) > 1e-12 {
 		t.Fatalf("analysis total did not apply long-context rates: %+v", report.Totals)
 	}

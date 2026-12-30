@@ -4,7 +4,6 @@
 package recommend
 
 import (
-	"fmt"
 	"sort"
 	"strings"
 
@@ -13,8 +12,6 @@ import (
 )
 
 const (
-	unattributedFeature = "(unattributed)"
-
 	RuleLosslessUpgrade      = "lossless_upgrade"
 	RulePromptCaching        = "prompt_caching"
 	RuleExcessiveRetries     = "excessive_retries"
@@ -39,16 +36,35 @@ type Recommendation struct {
 	RuleCode      string   `json:"rule_code"`
 	RuleID        string   `json:"rule_id"`
 	Scope         string   `json:"scope"`
+	Provider      string   `json:"provider,omitempty"`
 	Title         string   `json:"title"`
 	Detail        string   `json:"detail"`
 	EstSavingsUSD *float64 `json:"est_savings_usd,omitempty"`
 	EstSavingsPct *float64 `json:"est_savings_pct,omitempty"`
 }
 
+// Attribution holds the report dimensions selected for a usage bucket.
+// Provider and model are always evaluated separately by the rules.
+type Attribution struct {
+	AppID string
+	Agent string
+	Env   string
+}
+
 type groupKey struct {
-	feature  string
-	provider string
-	model    string
+	attribution Attribution
+	provider    string
+	model       string
+}
+
+func (k groupKey) scope() string {
+	var dimensions []string
+	for _, value := range []string{k.attribution.AppID, k.attribution.Agent, k.attribution.Env, k.model} {
+		if value != "" {
+			dimensions = append(dimensions, value)
+		}
+	}
+	return strings.Join(dimensions, " / ")
 }
 
 type groupStats struct {
@@ -91,7 +107,7 @@ type tierUsage struct {
 	tokensCacheWrite int64
 }
 
-// Accumulator incrementally collects per-(feature, model) statistics in O(groups)
+// Accumulator incrementally collects per-(attribution, provider, model) statistics in O(groups)
 // memory and evaluates deterministic Tier 1 / Tier 2 recommendations on Build.
 type Accumulator struct {
 	pack                  *intel.Pack
@@ -153,14 +169,23 @@ func (a *Accumulator) Add(ev event.Event) {
 // AddAggregate folds a synthetic workload summary of identical calls into the
 // accumulator in O(1) time (used by the WASM calculator).
 func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
+	var agent string
+	if ev.Agent != nil {
+		agent = *ev.Agent
+	}
+	a.addAggregate(ev, calls, Attribution{Agent: agent})
+}
+
+// AddAttributed uses the same attribution bucket as the spend report.
+func (a *Accumulator) AddAttributed(ev event.Event, attribution Attribution) {
+	a.addAggregate(ev, 1, attribution)
+}
+
+func (a *Accumulator) addAggregate(ev event.Event, calls int64, attribution Attribution) {
 	if calls <= 0 {
 		return
 	}
-	feature := unattributedFeature
-	if ev.Feature != nil && *ev.Feature != "" {
-		feature = *ev.Feature
-	}
-	k := groupKey{feature: feature, provider: ev.Provider, model: ev.Model}
+	k := groupKey{attribution: attribution, provider: ev.Provider, model: ev.Model}
 	g, ok := a.groups[k]
 	if !ok {
 		g = &groupStats{key: k, provider: ev.Provider}
@@ -221,7 +246,7 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 }
 
 // Generate evaluates all Tier 1 and Tier 2 rules over events grouped by
-// (feature, model) and returns deterministically sorted recommendations.
+// (agent, provider, model) and returns deterministically sorted recommendations.
 func Generate(events []event.Event, pack *intel.Pack) []Recommendation {
 	if len(events) == 0 {
 		return []Recommendation{}
@@ -245,7 +270,7 @@ func (a *Accumulator) Build() []Recommendation {
 		ctx := &evalContext{
 			pack:             a.pack,
 			g:                g,
-			scope:            fmt.Sprintf("%s / %s", g.key.feature, g.key.model),
+			scope:            g.key.scope(),
 			hasCatalog:       hasCatalog,
 			canonicalID:      canonicalID,
 			spec:             spec,
@@ -267,6 +292,7 @@ func (a *Accumulator) Build() []Recommendation {
 			rec.Tier = entry.Spec.Tier
 			rec.RuleID = entry.Spec.ID
 			rec.RuleCode = entry.Spec.Code
+			rec.Provider = g.key.provider
 			ctx.emitted[entry.Spec.ID] = true
 			if _, ignored := a.ignoreRules[entry.Spec.ID]; ignored {
 				continue
@@ -290,7 +316,10 @@ func (a *Accumulator) Build() []Recommendation {
 		if a.RuleID != b.RuleID {
 			return a.RuleID < b.RuleID
 		}
-		return a.Scope < b.Scope
+		if a.Scope != b.Scope {
+			return a.Scope < b.Scope
+		}
+		return a.Provider < b.Provider
 	})
 
 	return recs

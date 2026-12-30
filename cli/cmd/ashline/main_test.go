@@ -53,11 +53,11 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 
 	// valid.jsonl with table format, path before flags.
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", validPath, "--by", "feature", "--format", "table", "--offline"}, nil, &stdout, &stderr)
+	code := run([]string{"analyze", validPath, "--by", "agent", "--format", "table", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("analyze valid.jsonl exit=%d stderr=%s", code, stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "(unattributed)") || !strings.Contains(stdout.String(), "rag-answer") {
+	if !strings.Contains(stdout.String(), "(unnamed)") || !strings.Contains(stdout.String(), "rag-answer") {
 		t.Fatalf("unexpected table output:\n%s", stdout.String())
 	}
 	if !strings.Contains(stdout.String(), "Intel: "+intel.Embedded().PackVersion+" (embedded)") {
@@ -99,7 +99,7 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 func TestCLI_StdinAndEmptyInput(t *testing.T) {
 	line := makeRichTraceLine("s1", "2026-12-23T15:30:00Z", "pipe", "test", "chat")
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", "-", "--by", "feature,model", "--format", "table", "--offline"}, strings.NewReader(line), &stdout, &stderr)
+	code := run([]string{"analyze", "-", "--by", "agent,model", "--format", "table", "--offline"}, strings.NewReader(line), &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("stdin exit=%d stderr=%s", code, stderr.String())
 	}
@@ -145,7 +145,9 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"bogus"},
 		{"analyze", "-", "--unknown"},
 		{"analyze", "-", "--otel-genai"},
-		{"analyze", "-", "--otel-feature-attr", "Gen_Ai.Input.Messages.0.content"},
+		{"analyze", "-", "--otel-feature-attr", "gen_ai.agent.name"},
+		{"analyze", "-", "--by", "feature"},
+		{"analyze", "-", "--by", "team"},
 		{"analyze", "-", "--by", "invalid"},
 		{"analyze", "-", "--format", "xml"},
 		{"analyze", "-", "--color", "invalid"},
@@ -373,7 +375,7 @@ func TestCLI_PricesOfficialInstrumentorExports(t *testing.T) {
 	pack := `{"schema_version":"1","pack_version":"fixture","generated_at":"2026-12-30T00:00:00Z","currency":"USD","models":{"gpt-4.1":{"provider":"openai","tier":"mid","input_per_1m":2,"output_per_1m":8,"cached_input_per_1m":0.5},"claude-sonnet-4-5":{"provider":"anthropic","tier":"mid","input_per_1m":3,"output_per_1m":15,"cached_input_per_1m":0.3,"cache_write_per_1m":3.75}}}`
 	intelPath := writeFile(t, t.TempDir(), "models.json", pack)
 	for _, tt := range []struct {
-		file, model, feature        string
+		file, model, agent          string
 		tokensIn, tokensOut, cached int64
 		cost                        float64
 	}{
@@ -383,7 +385,7 @@ func TestCLI_PricesOfficialInstrumentorExports(t *testing.T) {
 		t.Run(tt.file, func(t *testing.T) {
 			input := filepath.Join("..", "..", "..", "examples", tt.file)
 			var stdout, stderr bytes.Buffer
-			code := run([]string{"analyze", input, "--intel", intelPath, "--by", "app_id,feature,model", "--format", "json"}, nil, &stdout, &stderr)
+			code := run([]string{"analyze", input, "--intel", intelPath, "--by", "app_id,agent,model", "--format", "json"}, nil, &stdout, &stderr)
 			if code != 0 || stderr.Len() != 0 {
 				t.Fatalf("exit=%d stderr=%q", code, stderr.String())
 			}
@@ -395,7 +397,7 @@ func TestCLI_PricesOfficialInstrumentorExports(t *testing.T) {
 				t.Fatalf("unexpected report: %+v", rep)
 			}
 			got := rep.Rows[0]
-			if got.AppID != "support-api" || got.Feature != tt.feature || got.Model != tt.model ||
+			if got.AppID != "support-api" || got.Agent != tt.agent || got.Model != tt.model ||
 				got.TokensIn != tt.tokensIn || got.TokensOut != tt.tokensOut || got.TokensCached != tt.cached ||
 				got.EstCostUSD == nil || math.Abs(*got.EstCostUSD-tt.cost) > 1e-9 {
 				t.Fatalf("unexpected attribution: %+v, want %+v", got, tt)

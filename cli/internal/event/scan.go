@@ -20,14 +20,8 @@ type ScanStats struct {
 }
 
 // ScanEvents streams newline-delimited OTLP trace batches with bounded memory.
-func ScanEvents(r io.Reader, featureAttr string, emit func(Event)) (ScanStats, error) {
+func ScanEvents(r io.Reader, emit func(Event)) (ScanStats, error) {
 	var stats ScanStats
-	if err := ValidateFeatureAttr(featureAttr); err != nil {
-		return stats, err
-	}
-	if featureAttr == "" {
-		featureAttr = DefaultFeatureAttr
-	}
 	br := bufio.NewReaderSize(r, 64*1024)
 	for {
 		line, oversized, err := readBoundedLine(br, MaxLineBytes)
@@ -36,7 +30,7 @@ func ScanEvents(r io.Reader, featureAttr string, emit func(Event)) (ScanStats, e
 			stats.SkippedLines++
 		default:
 			if line := bytes.TrimSpace(line); len(line) > 0 {
-				scanLine(line, featureAttr, &stats, emit)
+				scanLine(line, &stats, emit)
 			}
 		}
 		if errors.Is(err, io.EOF) {
@@ -48,11 +42,11 @@ func ScanEvents(r io.Reader, featureAttr string, emit func(Event)) (ScanStats, e
 	}
 }
 
-func scanLine(line []byte, featureAttr string, stats *ScanStats, emit func(Event)) {
+func scanLine(line []byte, stats *ScanStats, emit func(Event)) {
 	// Valid single-line OTLP batches avoid the envelope decoder. The JSON
 	// validity check lets concatenated export batches reach the envelope parser.
 	if line[0] == '{' && hasResourceSpans(line) && json.Valid(line) &&
-		parseOTLPLine(line, featureAttr, stats, emit) {
+		parseOTLPLine(line, stats, emit) {
 		return
 	}
 	batches := extractOTLPBatches(line, 0)
@@ -65,7 +59,7 @@ func scanLine(line []byte, featureAttr string, stats *ScanStats, emit func(Event
 		return
 	}
 	for _, batch := range batches {
-		if !parseOTLPLine(batch, featureAttr, stats, emit) {
+		if !parseOTLPLine(batch, stats, emit) {
 			stats.IgnoredLines++
 		}
 	}

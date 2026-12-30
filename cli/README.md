@@ -20,7 +20,7 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze <path...|-> [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-feature-attr <key>] [intel flags]
+ashline analyze <path...|-> [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [intel flags]
 ashline version
 ashline help
 ```
@@ -31,11 +31,10 @@ ashline help
 | --- | --- | --- |
 | `<path...\|->` | Required | OTLP JSON trace files, directories scanned recursively, gzip archives, or `-` for stdin. Each line contains a complete `resourceSpans` object. |
 | `--config <file>` | `./ashline.toml` *(if present)* | Path to a TOML project config file. CLI flags always override config values. |
-| `--by` | `app_id,model` | Comma-separated dimensions. `app_id` is Resource `service.name`; `feature` uses the selected span attribute. Other dimensions include `model` and `env`. The legacy `team` dimension has no default OTLP mapping. FOCUS uses fixed daily groups. |
+| `--by` | `app_id,model` | Comma-separated dimensions: `app_id` (Resource `service.name`), `model` (GenAI model and provider), `agent` (model-call span `gen_ai.agent.name`), and `env` (Resource `deployment.environment.name`). FOCUS uses fixed daily groups. |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
 | `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
 | `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window with +1 day conservative date-path pruning buffer). |
-| `--otel-feature-attr <key>` | `gen_ai.agent.name` | Model-call span attribute used for `feature`, such as `app.feature`. |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
 | `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack (override URL via `ASHLINE_INTEL_URL`). |
@@ -48,9 +47,6 @@ Keep team-wide defaults in a git-tracked `ashline.toml` (auto-loaded from the cu
 # Persistent rule suppressions and provider policies
 ignore = ["ASH105"]
 exclude_providers = ["deepseek", "xai"]
-
-# Optional custom business label on model-call spans
-# otel_feature_attr = "app.feature"
 
 # Optional air-gapped intel settings
 offline = false
@@ -72,7 +68,7 @@ Run from the `cli/` directory after building `./ashline`.
 ./ashline analyze ../examples/demo-otlp.jsonl --offline
 
 # Group by agent/workflow using gen_ai.agent.name on the model-call span
-./ashline analyze ../examples/demo-otlp.jsonl --by feature,model --offline
+./ashline analyze ../examples/demo-otlp.jsonl --by agent,model --offline
 
 # Use a fixed price pack or pipe a gzip export
 ./ashline analyze ../examples/genai-otlp.jsonl --intel ../docs/intel/v1/models.json --format json
@@ -82,13 +78,13 @@ gzip -dc ./otel-traces.jsonl.gz | ./ashline analyze - --offline
 ./ashline analyze ../examples/demo-otlp.jsonl --format focus --offline > focus.csv
 ```
 
-The estimate covers observed spans with valid provider, model, and usage fields. Sampling and missing token counts affect coverage. Model calls without a workflow label still count in service reports and are `(unattributed)` in feature reports.
+The estimate covers observed spans with valid provider, model, and usage fields. Sampling and missing token counts affect coverage. Calls without an agent name on the model-call span still count in service reports and appear as `(unnamed)` when grouped by agent.
 
 See the [production recipes](../docs/production-recipes.md) for export configuration and [Python setup](../docs/framework-recipes.md) for official instrumentation. CLI v0.6.0 uses standard GenAI spans by default. For historical Ashline SDK JSONL or marked OTLP events, continue using [v0.5.1](https://github.com/jacqueskang/ashline/releases/tag/v0.5.1).
 
 ## FOCUS 1.5 CSV Export (`--format focus`)
 
-Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, model)` and writes RFC 4180 CSV sorted ascending by `(ChargePeriodStart, ServiceProviderName, SkuId, ResourceName, Tags)`. Empty input still emits the header row and exits `0`. Diagnostics use stderr.
+Aggregates valid events by `(UTC Day, app_id, agent, env, provider, model)` and writes RFC 4180 CSV sorted ascending by `(ChargePeriodStart, ServiceProviderName, SkuId, ResourceName, Tags)`. Empty input still emits the header row and exits `0`. Diagnostics use stderr.
 
 | Column | Semantics |
 | --- | --- |
@@ -105,7 +101,7 @@ Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, mode
 | `EffectiveCost` | Estimated USD formatted to 6 decimal places when priced (`""` when fully unpriced; priced subtotal when `partial`). |
 | `ConsumedQuantity` | `tokens_in + tokens_out`. |
 | `ConsumedUnit` | `"Tokens"`. |
-| `Tags` | Deterministic JSON object with non-empty tags in fixed key order: `app_id`, `feature`, `team`, `env`. |
+| `Tags` | Deterministic JSON object with non-empty tags in fixed key order: `app_id`, `agent`, `env`. |
 | `x_AshlineCostBasis` | `estimated`, `unpriced`, or `partial`. |
 | `x_AshlineCalls` | Total call count in the rollup. |
 | `x_AshlineTokensIn` | Sum of `tokens_in`. |
@@ -127,7 +123,7 @@ Models absent from the pack (even after normalizing snapshot suffixes such as `-
 
 ## Deterministic Optimization Rules
 
-Recommendations use observed usage and public model prices. Before applying a model switch, verify application quality and any capabilities absent from the telemetry. See the [rules reference](../docs/rules.md) for thresholds and data requirements.
+Recommendations use the dimensions selected by `--by`. Rules evaluate each provider and model separately inside those groups, and the `SCOPE` column identifies the usage behind each suggestion. Estimates use observed usage and public model prices. Before applying a model switch, verify application quality and any capabilities absent from the telemetry. See the [rules reference](../docs/rules.md) for thresholds and data requirements.
 
 ## Tests & Checks
 

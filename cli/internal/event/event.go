@@ -18,8 +18,7 @@ type Event struct {
 	ReasoningEffort      *string
 	UsesTools            *bool
 	UsesStructuredOutput *bool
-	Feature              *string
-	Team                 *string
+	Agent                *string
 	Env                  *string
 	LatencyMS            *int64
 	StatusCode           *int

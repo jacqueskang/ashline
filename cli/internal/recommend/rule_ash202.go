@@ -40,8 +40,8 @@ func evalASH202(ctx *evalContext) *Recommendation {
 	return &Recommendation{
 		Scope: ctx.scope,
 		Title: fmt.Sprintf("Evaluate lower reasoning effort for %s", ctx.scope),
-		Detail: fmt.Sprintf("%s averages %.0f reasoning tokens for ~%.0f visible output tokens (%.0f%% reasoning overhead; effort observed: %s). %s Verify accuracy on edge cases before changing production settings.",
-			g.key.feature, avgReasoning, avgVisibleOut, reasoningShare*100, effortSummary, suggestion),
+		Detail: fmt.Sprintf("This workload averages %.0f reasoning tokens for ~%.0f visible output tokens (%.0f%% reasoning overhead; effort observed: %s). %s Verify accuracy on edge cases before changing production settings.",
+			avgReasoning, avgVisibleOut, reasoningShare*100, effortSummary, suggestion),
 	}
 }
 

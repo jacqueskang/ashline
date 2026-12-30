@@ -87,48 +87,15 @@ Call `shutdown()` at the end of a short script. In a long-running app, shut down
 ashline analyze ./otel-traces.jsonl --offline
 ```
 
-## Optional Business Attribution
+## Optional Agent Grouping
 
-Ashline reads `gen_ai.agent.name` when it appears on a model-call span. If you need a business label independent of the agent name, set a fixed value in local OTel Context and copy it onto spans within that context. Register this processor on the existing `provider` before making model calls:
-
-```python
-from contextlib import contextmanager
-
-from opentelemetry import context
-from opentelemetry.sdk.trace import SpanProcessor
-
-feature_key = context.create_key("app.feature")
-
-
-class FeatureSpanProcessor(SpanProcessor):
-    def on_start(self, span, parent_context=None):
-        feature = context.get_value(feature_key, parent_context)
-        if feature is not None:
-            span.set_attribute("app.feature", feature)
-
-
-@contextmanager
-def business_feature(name):
-    token = context.attach(context.set_value(feature_key, name))
-    try:
-        yield
-    finally:
-        context.detach(token)
-
-
-provider.add_span_processor(FeatureSpanProcessor())
-
-with business_feature("refund-review"):
-    # Make your model call here. Consume a streaming response inside this block.
-    pass
-```
-
-Choose stable names such as `refund-review` without user identifiers or payload text. The processor copies the value onto spans created in the active context. Verify the value is present on a model-call span if your framework dispatches work into a separate context or worker.
+If your model-call spans carry `gen_ai.agent.name`, group costs by Agent or workflow:
 
 ```bash
-ashline analyze ./otel-traces.jsonl --offline --by feature,model \
-  --otel-feature-attr app.feature
+ashline analyze ./otel-traces.jsonl --offline --by agent,model
 ```
+
+Check the exported model-call span when a framework emits the name on a parent Agent span. Ashline reports calls without a name on the model-call span as `(unnamed)` in this view. They still count in the default service and model report.
 
 ## Verify Both Providers Without an API Key
 

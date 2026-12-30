@@ -67,7 +67,7 @@ func TestScanEvents_StandardInferenceMapping(t *testing.T) {
 	span := testSpan("aab4109f31846001", attrs...)
 	span["events"] = []any{map[string]any{"name": "gen_ai.content.prompt", "attributes": "secret"}}
 	var events []Event
-	stats, err := ScanEvents(strings.NewReader(otlpBatch(span)), "", func(ev Event) { events = append(events, ev) })
+	stats, err := ScanEvents(strings.NewReader(otlpBatch(span)), func(ev Event) { events = append(events, ev) })
 	if err != nil || stats != (ScanStats{ValidEvents: 1}) || len(events) != 1 {
 		t.Fatalf("unexpected scan: stats=%+v events=%+v err=%v", stats, events, err)
 	}
@@ -77,7 +77,7 @@ func TestScanEvents_StandardInferenceMapping(t *testing.T) {
 		ev.TS != time.Unix(0, 1798632000400000000).UTC() || ev.LatencyMS == nil || *ev.LatencyMS != 400 {
 		t.Fatalf("unexpected event: %+v", ev)
 	}
-	if ev.Env == nil || *ev.Env != "production" || ev.Feature == nil || *ev.Feature != "refund-review" ||
+	if ev.Env == nil || *ev.Env != "production" || ev.Agent == nil || *ev.Agent != "refund-review" ||
 		ev.TokensCached == nil || *ev.TokensCached != 1000 || ev.TokensCacheWrite == nil || *ev.TokensCacheWrite != 8000 ||
 		ev.TokensReasoning == nil || *ev.TokensReasoning != 0 || ev.ReasoningEffort == nil || *ev.ReasoningEffort != "high" ||
 		ev.IsStream == nil || *ev.IsStream || ev.OutcomeStatus == nil || *ev.OutcomeStatus != "error" {
@@ -85,7 +85,7 @@ func TestScanEvents_StandardInferenceMapping(t *testing.T) {
 	}
 }
 
-func TestScanEvents_LegacyUsageAndFeatureScope(t *testing.T) {
+func TestScanEvents_LegacyUsageAndAgentScope(t *testing.T) {
 	attrs := []map[string]any{
 		testAttr("gen_ai.system", "stringValue", "gcp.vertex_ai"),
 		testAttr("gen_ai.request.model", "stringValue", "gemini-2.5-pro"),
@@ -93,21 +93,21 @@ func TestScanEvents_LegacyUsageAndFeatureScope(t *testing.T) {
 		testAttr("gen_ai.usage.completion_tokens", "intValue", "100"),
 		testAttr("gen_ai.usage.cache_creation.input_tokens", "intValue", 8000),
 		testAttr("gen_ai.usage.reasoning_tokens", "intValue", 40),
-		testAttr("gen_ai.agent.name", "stringValue", "default-agent"),
+		testAttr("app.feature", "stringValue", "must-not-be-an-agent"),
 	}
 	span := testSpan("aab4109f31846001", attrs...)
 	parent := testSpan("aab4109f31846002", append(inferenceAttrs("invoke_workflow"),
-		testAttr("app.feature", "stringValue", "parent-only"))...)
+		testAttr("gen_ai.agent.name", "stringValue", "parent-only"))...)
 	span["parentSpanId"] = parent["spanId"]
 	var events []Event
-	stats, err := ScanEvents(strings.NewReader(otlpBatch(parent, span)), "app.feature", func(ev Event) { events = append(events, ev) })
+	stats, err := ScanEvents(strings.NewReader(otlpBatch(parent, span)), func(ev Event) { events = append(events, ev) })
 	if err != nil || stats != (ScanStats{ValidEvents: 1, IgnoredLines: 1}) || len(events) != 1 {
 		t.Fatalf("unexpected scan: stats=%+v events=%+v err=%v", stats, events, err)
 	}
 	ev := events[0]
 	if ev.Provider != "vertex" || ev.Model != "gemini-2.5-pro" ||
 		ev.TokensCacheWrite == nil || *ev.TokensCacheWrite != 8000 || ev.TokensReasoning == nil || *ev.TokensReasoning != 40 ||
-		ev.Feature != nil || ev.IsStream != nil {
+		ev.Agent != nil || ev.IsStream != nil {
 		t.Fatalf("unexpected event: %+v", ev)
 	}
 }
@@ -127,7 +127,7 @@ func TestScanEvents_IncompleteInvalidAndNonInference(t *testing.T) {
 	noID := testSpan("", inferenceAttrs("chat")...)
 	noise := `{"resourceLogs":[{"scopeLogs":[]}]}\n{"event_id":"legacy","tokens_in":1,"tokens_out":0}\n`
 	var events []Event
-	stats, err := ScanEvents(strings.NewReader(strings.ReplaceAll(noise, "\\n", "\n")+otlpBatch(partial, invalid, agent, embedding, zero, noID, retired)), "",
+	stats, err := ScanEvents(strings.NewReader(strings.ReplaceAll(noise, "\\n", "\n")+otlpBatch(partial, invalid, agent, embedding, zero, noID, retired)),
 		func(ev Event) { events = append(events, ev) })
 	want := ScanStats{ValidEvents: 1, SkippedLines: 3, IgnoredLines: 5, MissingUsageSpans: 1}
 	if err != nil || stats != want || len(events) != 1 || events[0].TokensOut != 0 {
@@ -135,20 +135,9 @@ func TestScanEvents_IncompleteInvalidAndNonInference(t *testing.T) {
 	}
 }
 
-func TestScanEvents_RejectContentKeys(t *testing.T) {
-	for _, key := range []string{"gen_ai.input.messages.0.content", "gen_ai.system_instructions", "http.request.header.authorization", "api_key"} {
-		t.Run(key, func(t *testing.T) {
-			_, err := ScanEvents(strings.NewReader(""), key, nil)
-			if err == nil {
-				t.Fatal("expected content key to be rejected")
-			}
-		})
-	}
-}
-
 func TestScanEvents_OversizedLineIsSkipped(t *testing.T) {
 	input := strings.Repeat("x", MaxLineBytes+1) + "\n" + otlpBatch(testSpan("aab4109f31846001", inferenceAttrs("chat")...))
-	stats, err := ScanEvents(strings.NewReader(input), "", nil)
+	stats, err := ScanEvents(strings.NewReader(input), nil)
 	if err != nil || stats != (ScanStats{ValidEvents: 1, SkippedLines: 1}) {
 		t.Fatalf("unexpected scan: %+v, %v", stats, err)
 	}
@@ -171,13 +160,13 @@ func TestScanEvents_SupportedTraceEnvelopes(t *testing.T) {
 		"timestamp prefix": "2026-12-30T12:00:00Z " + batch,
 	} {
 		t.Run(name, func(t *testing.T) {
-			stats, err := ScanEvents(strings.NewReader(input), "", nil)
+			stats, err := ScanEvents(strings.NewReader(input), nil)
 			if err != nil || stats != (ScanStats{ValidEvents: 1}) {
 				t.Fatalf("unexpected scan: %+v, %v", stats, err)
 			}
 		})
 	}
-	stats, err := ScanEvents(bytes.NewBufferString(batch+batch), "", nil)
+	stats, err := ScanEvents(bytes.NewBufferString(batch+batch), nil)
 	if err != nil || stats != (ScanStats{ValidEvents: 2}) {
 		t.Fatalf("unexpected concatenated batch scan: %+v, %v", stats, err)
 	}
