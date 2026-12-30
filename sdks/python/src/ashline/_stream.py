@@ -13,9 +13,6 @@ from ._core import (
     ModelExtractor,
     UsageExtractor,
     UsageTuple,
-    _request_reasoning_effort,
-    _request_uses_structured_output,
-    _request_uses_tools,
     _WrapConfig,
     safe_emit_event,
     safe_emit_exception,
@@ -116,9 +113,6 @@ class _UsageStreamState:
             outcome_status="success",
             tokens_reasoning=self._tokens_reasoning,
             request_metadata=self._request_metadata,
-            reasoning_effort=_request_reasoning_effort(self._request_metadata),
-            uses_tools=_request_uses_tools(self._request_metadata),
-            uses_structured_output=_request_uses_structured_output(self._request_metadata),
         )
 
     def finalize_error(self, exc: BaseException, outcome_status: str) -> None:

@@ -178,3 +178,26 @@ func TestParseOTLPLineWithOptions_GenericGenAI(t *testing.T) {
 		t.Fatalf("unexpected event[3]: %+v", events[3])
 	}
 }
+
+func TestParseOTLPLineWithOptions_GenericGenAIResourceLogs(t *testing.T) {
+	line := `{"resourceLogs":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"agent-svc"}}]},"scopeLogs":[{"scope":{"name":"openllmetry"},"logRecords":[` +
+		`{"traceId":"lt1","spanId":"ls1","timeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":200}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":50}}]},` +
+		`{"timeUnixNano":"1766484001000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"anthropic"}},{"key":"gen_ai.request.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":300}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":80}}]}]}]}` +
+		`]}`
+
+	events, skipped, ignored := ParseOTLPLineWithOptions([]byte(line), OTLPParseOptions{AllowGenericGenAI: true})
+	if len(events) != 2 || skipped != 0 || ignored != 0 {
+		t.Fatalf("expected 2 log events / 0 skipped / 0 ignored, got events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	}
+	if events[0].EventID != "lt1:ls1" || events[0].AppID != "agent-svc" {
+		t.Fatalf("expected traceId:spanId event_id for log[0], got %+v", events[0])
+	}
+	if !strings.HasPrefix(events[1].EventID, "otel:") || events[1].Provider != "anthropic" {
+		t.Fatalf("expected deterministic otel: fallback event_id for log[1], got %+v", events[1])
+	}
+	// Re-parsing produces the exact same deterministic fallback event_id.
+	events2, _, _ := ParseOTLPLineWithOptions([]byte(line), OTLPParseOptions{AllowGenericGenAI: true})
+	if len(events2) != 2 || events2[1].EventID != events[1].EventID {
+		t.Fatalf("fallback event_id must be deterministic across parses: %q vs %q", events[1].EventID, events2[1].EventID)
+	}
+}

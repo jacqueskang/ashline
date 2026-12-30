@@ -19,14 +19,18 @@ from ._providers._google import (
     _safe_google_request_model,
     extract_google_genai_model,
     extract_google_genai_usage,
+    extract_google_reasoning_tokens,
 )
 from ._providers._mistral import _extract_chunk_model as _extract_mistral_chunk_model
 from ._providers._mistral import _extract_chunk_usage as _extract_mistral_chunk_usage
 from ._providers._mistral import extract_mistral_usage
 from ._providers._openai import (
     _extract_responses_chunk_model,
+    _extract_responses_chunk_reasoning_tokens,
     _extract_responses_chunk_usage,
+    extract_chat_reasoning_tokens,
     extract_chat_usage,
+    extract_responses_reasoning_tokens,
     extract_responses_usage,
 )
 from ._stream_manager import open_stream_manager
@@ -71,6 +75,7 @@ def _instrument_openai() -> bool:
                     is_async=is_async,
                     extract_usage=extract_chat_usage,
                     extract_model_fn=extract_model,
+                    reasoning_extractor=extract_chat_reasoning_tokens,
                     is_stream_fn=is_stream_fn,
                     config_resolver=_resolve_openai_config,
                 ):
@@ -87,6 +92,7 @@ def _instrument_openai() -> bool:
                 is_async=is_async,
                 extract_usage=extract_chat_usage,
                 extract_model_fn=extract_model,
+                reasoning_extractor=extract_chat_reasoning_tokens,
                 config_resolver=_resolve_openai_config,
             ):
                 patched = True
@@ -108,6 +114,8 @@ def _instrument_openai() -> bool:
                     extract_model_fn=extract_model,
                     stream_extract_usage=_extract_responses_chunk_usage,
                     stream_extract_model=_extract_responses_chunk_model,
+                    reasoning_extractor=extract_responses_reasoning_tokens,
+                    stream_reasoning_extractor=_extract_responses_chunk_reasoning_tokens,
                     is_stream_fn=is_stream_fn,
                     config_resolver=_resolve_openai_config,
                 ):
@@ -125,6 +133,8 @@ def _instrument_openai() -> bool:
                     final_attr="get_final_response",
                     extract_usage=extract_responses_usage,
                     label="openai responses",
+                    request_metadata=kw,
+                    reasoning_extractor=extract_responses_reasoning_tokens,
                 ),
                 is_async=is_async,
                 config_resolver=_resolve_openai_config,
@@ -189,6 +199,7 @@ def _instrument_google() -> bool:
                 is_async=is_async,
                 extract_usage=extract_google_genai_usage,
                 extract_model_fn=extract_google_genai_model,
+                reasoning_extractor=extract_google_reasoning_tokens,
                 is_stream_fn=is_stream_fn,
                 request_model_fn=_safe_google_request_model,
             ):

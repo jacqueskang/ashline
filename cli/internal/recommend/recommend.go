@@ -144,83 +144,7 @@ func NewAccumulatorWithOptions(pack *intel.Pack, options Options) *Accumulator {
 
 // Add folds a single event into the accumulator without retaining the event slice.
 func (a *Accumulator) Add(ev event.Event) {
-	feature := unattributedFeature
-	if ev.Feature != nil && *ev.Feature != "" {
-		feature = *ev.Feature
-	}
-	k := groupKey{feature: feature, provider: ev.Provider, model: ev.Model}
-	g, ok := a.groups[k]
-	if !ok {
-		g = &groupStats{key: k, provider: ev.Provider}
-		a.groups[k] = g
-	}
-	g.calls++
-
-	tokensIn := ev.TokensIn
-	if tokensIn < 0 {
-		tokensIn = 0
-	}
-	tokensOut := ev.TokensOut
-	if tokensOut < 0 {
-		tokensOut = 0
-	}
-	g.tokensIn += ev.TokensIn
-	g.tokensOut += ev.TokensOut
-	if tokensIn > g.maxTokensIn {
-		g.maxTokensIn = tokensIn
-	}
-	if ev.TokensReasoning != nil && *ev.TokensReasoning >= 0 {
-		g.tokensReasoning += *ev.TokensReasoning
-		g.tokensOutWithReasoning += tokensOut
-		g.reasoningCalls++
-	}
-	if ev.ReasoningEffort != nil && strings.TrimSpace(*ev.ReasoningEffort) != "" {
-		if g.reasoningEffortCounts == nil {
-			g.reasoningEffortCounts = make(map[string]int64)
-		}
-		g.reasoningEffortCounts[strings.ToLower(strings.TrimSpace(*ev.ReasoningEffort))]++
-	}
-	if ev.UsesTools != nil && *ev.UsesTools {
-		g.usesTools = true
-	}
-	if ev.UsesStructuredOutput != nil && *ev.UsesStructuredOutput {
-		g.usesStructuredOutput = true
-	}
-
-	var cached int64
-	if ev.TokensCached != nil {
-		cached = *ev.TokensCached
-	}
-	if cached < 0 {
-		cached = 0
-	}
-	if cached > tokensIn {
-		cached = tokensIn
-	}
-	g.effectiveCache += cached
-
-	remaining := tokensIn - cached
-	var cacheWrite int64
-	if ev.TokensCacheWrite != nil {
-		cacheWrite = *ev.TokensCacheWrite
-	}
-	if cacheWrite < 0 {
-		cacheWrite = 0
-	}
-	if cacheWrite > remaining {
-		cacheWrite = remaining
-	}
-	g.uncachedIn += remaining - cacheWrite
-	g.effCached += cached
-	g.effCacheWrite += cacheWrite
-	a.recordTieredUsage(g, ev, tokensIn, tokensOut, cached, cacheWrite, 1)
-
-	a.recordRetryErrorUsage(g, ev, 1)
-	if ev.IsStream != nil {
-		if *ev.IsStream {
-			g.streamCalls++
-		}
-	}
+	a.AddAggregate(ev, 1)
 }
 
 // AddAggregate folds a synthetic workload summary of identical calls into the
@@ -243,8 +167,8 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 
 	tokensIn := max(ev.TokensIn, 0)
 	tokensOut := max(ev.TokensOut, 0)
-	g.tokensIn += ev.TokensIn * calls
-	g.tokensOut += ev.TokensOut * calls
+	g.tokensIn += tokensIn * calls
+	g.tokensOut += tokensOut * calls
 	g.maxTokensIn = max(g.maxTokensIn, tokensIn)
 	if ev.TokensReasoning != nil && *ev.TokensReasoning >= 0 {
 		g.tokensReasoning += *ev.TokensReasoning * calls

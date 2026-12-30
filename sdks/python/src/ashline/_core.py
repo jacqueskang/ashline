@@ -254,21 +254,60 @@ def _emit_response_usage(
                 is_stream=False,
                 outcome_status="success",
                 tokens_reasoning=tokens_reasoning,
-                reasoning_effort=_request_reasoning_effort(request_metadata),
-                uses_tools=(
-                    request_uses_tools(request_metadata) if request_metadata is not None else None
-                ),
-                uses_structured_output=(
-                    request_uses_structured_output(request_metadata)
-                    if request_metadata is not None
-                    else None
-                ),
                 request_metadata=request_metadata,
             )
         else:
             logger.debug(missing_usage_msg)
     except Exception:
         logger.debug(inspect_error_msg, exc_info=True)
+
+
+def _finalize_call(
+    config: _WrapConfig,
+    response: Any,
+    *,
+    ctx: Mapping[str, str],
+    start_ns: int,
+    request_model: str | None,
+    is_stream: bool,
+    extract_usage: UsageExtractor,
+    extract_model: ModelExtractor,
+    wrap_stream: Callable[[Any, Mapping[str, str], int, str | None], Any] | None,
+    missing_usage_msg: str,
+    inspect_error_msg: str,
+    request_metadata: Mapping[str, Any],
+    reasoning_extractor: Callable[[Any], int | None] | None,
+    stream_label: str,
+) -> Any:
+    if is_stream and wrap_stream is not None:
+        try:
+            wrapped = wrap_stream(response, ctx, start_ns, request_model)
+            state = getattr(wrapped, "_ashline_state", None)
+            if state is not None and hasattr(state, "_request_metadata"):
+                state._request_metadata = request_metadata
+            return wrapped
+        except Exception:
+            logger.debug("ashline: failed to wrap %s stream", stream_label, exc_info=True)
+            return response
+
+    _emit_response_usage(
+        config,
+        ctx=ctx,
+        start_ns=start_ns,
+        request_model=request_model,
+        response=response,
+        extract_usage=extract_usage,
+        extract_model=extract_model,
+        missing_usage_msg=missing_usage_msg,
+        inspect_error_msg=inspect_error_msg,
+        request_metadata=request_metadata,
+        tokens_reasoning=(
+            reasoning_extractor(response)
+            if reasoning_extractor is not None
+            else _extract_reasoning_tokens(response)
+        ),
+    )
+    return response
 
 
 def invoke_sync(
@@ -309,37 +348,22 @@ def invoke_sync(
     finally:
         _in_flight.reset(token)
 
-    if is_stream and wrap_stream is not None:
-        try:
-            wrapped = wrap_stream(response, ctx, start_ns, request_model)
-            state = getattr(wrapped, "_ashline_state", None)
-            if state is not None and hasattr(state, "_request_metadata"):
-                state._request_metadata = (
-                    request_metadata if request_metadata is not None else kwargs
-                )
-            return wrapped
-        except Exception:
-            logger.debug("ashline: failed to wrap sync stream", exc_info=True)
-            return response
-
-    _emit_response_usage(
+    return _finalize_call(
         config,
+        response,
         ctx=ctx,
         start_ns=start_ns,
         request_model=request_model,
-        response=response,
+        is_stream=is_stream,
         extract_usage=extract_usage,
         extract_model=extract_model,
+        wrap_stream=wrap_stream,
         missing_usage_msg=missing_usage_msg,
         inspect_error_msg=inspect_error_msg,
         request_metadata=request_metadata if request_metadata is not None else kwargs,
-        tokens_reasoning=(
-            reasoning_extractor(response)
-            if reasoning_extractor is not None
-            else _extract_reasoning_tokens(response)
-        ),
+        reasoning_extractor=reasoning_extractor,
+        stream_label="sync",
     )
-    return response
 
 
 async def invoke_async(
@@ -391,37 +415,22 @@ async def invoke_async(
     finally:
         _in_flight.reset(token)
 
-    if is_stream and wrap_stream is not None:
-        try:
-            wrapped = wrap_stream(response, ctx, start_ns, request_model)
-            state = getattr(wrapped, "_ashline_state", None)
-            if state is not None and hasattr(state, "_request_metadata"):
-                state._request_metadata = (
-                    request_metadata if request_metadata is not None else kwargs
-                )
-            return wrapped
-        except Exception:
-            logger.debug("ashline: failed to wrap async stream", exc_info=True)
-            return response
-
-    _emit_response_usage(
+    return _finalize_call(
         config,
+        response,
         ctx=ctx,
         start_ns=start_ns,
         request_model=request_model,
-        response=response,
+        is_stream=is_stream,
         extract_usage=extract_usage,
         extract_model=extract_model,
+        wrap_stream=wrap_stream,
         missing_usage_msg=missing_usage_msg,
         inspect_error_msg=inspect_error_msg,
         request_metadata=request_metadata if request_metadata is not None else kwargs,
-        tokens_reasoning=(
-            reasoning_extractor(response)
-            if reasoning_extractor is not None
-            else _extract_reasoning_tokens(response)
-        ),
+        reasoning_extractor=reasoning_extractor,
+        stream_label="async",
     )
-    return response
 
 
 class _BaseClientProxy:

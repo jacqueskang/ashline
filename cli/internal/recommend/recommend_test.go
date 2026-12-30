@@ -485,7 +485,7 @@ func TestUS2_LongContextTierCliffUsesPerRequestBoundaries(t *testing.T) {
 		events = append(events, event.Event{Provider: "openai", Model: "long-model", TokensIn: threshold + 1})
 	}
 	recs := Generate(events, pack)
-	r, ok := findRule(recs, RuleLongContextTierCliff, "(unattributed) / openai/long-model")
+	r, ok := findRule(recs, RuleLongContextTierCliff, "(unattributed) / long-model")
 	if !ok {
 		t.Fatalf("expected long-context tier cliff, got %+v", recs)
 	}

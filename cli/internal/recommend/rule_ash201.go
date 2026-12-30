@@ -21,7 +21,7 @@ func evalASH201(ctx *evalContext) *Recommendation {
 		return nil
 	}
 	fallbackProfile := ctx.g.reasoningCalls == 0 && ctx.g.calls >= overthinkingFallbackMinCalls &&
-		avgOut <= overthinkingFallbackMaxOut && (spec.Tier == "reasoning" || spec.Tier == "flagship")
+		avgOut <= overthinkingFallbackMaxOut && spec.Tier == "flagship"
 	var (
 		bestCand   string
 		bestCost   float64

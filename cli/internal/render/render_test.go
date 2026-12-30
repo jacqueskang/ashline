@@ -288,3 +288,38 @@ func TestWriteTable_RecommendationSavingsPctUsesTotalBill(t *testing.T) {
 		t.Fatalf("expected model-level percentage (50.0%%) not to be rendered in table:\n%s", out)
 	}
 }
+
+func TestWriteTable_NonASCIIFeatureAlignment(t *testing.T) {
+	ts := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	events := []event.Event{
+		{
+			EventID:       "zh1",
+			TS:            ts,
+			AppID:         "bot",
+			Provider:      "openai",
+			Model:         "gpt-4.1-mini",
+			TokensIn:      1000,
+			TokensOut:     200,
+			Feature:       strPtr("客服退款助手"),
+			OutcomeStatus: strPtr("success"),
+		},
+	}
+	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByFeature)
+	var buf bytes.Buffer
+	if err := Write(&buf, rep, FormatTable); err != nil {
+		t.Fatalf("Write(table) error: %v", err)
+	}
+	lines := strings.Split(buf.String(), "\n")
+	var headerLen, sepLen int
+	for _, line := range lines {
+		if strings.HasPrefix(line, "FEATURE") {
+			headerLen = len([]rune(line))
+		}
+		if strings.HasPrefix(line, "---") && sepLen == 0 {
+			sepLen = len([]rune(line))
+		}
+	}
+	if headerLen == 0 || sepLen != headerLen {
+		t.Fatalf("expected separator rune length (%d) to match header rune length (%d):\n%s", sepLen, headerLen, buf.String())
+	}
+}

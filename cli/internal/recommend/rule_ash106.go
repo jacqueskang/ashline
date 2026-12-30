@@ -24,7 +24,7 @@ func evalASH106(ctx *evalContext) *Recommendation {
 		pct = savings / ctx.currentCost * 100
 	}
 	return &Recommendation{
-		Scope: fmt.Sprintf("%s / %s/%s", ctx.g.key.feature, ctx.g.provider, ctx.g.key.model),
+		Scope: ctx.scope,
 		Title: fmt.Sprintf("Reduce long-context threshold crossings for %s/%s", ctx.g.provider, ctx.g.key.model),
 		Detail: fmt.Sprintf("%s on %s/%s has %.1f%% (%d/%d) requests above the %d-token threshold, adding an estimated %s in long-context charges. Trim conversation history, use RAG chunking, or summarize context to keep requests below the threshold.",
 			ctx.g.key.feature, ctx.g.provider, ctx.g.key.model, share, ctx.g.longContextCalls, ctx.g.calls, *spec.LongContextThresholdTokens, fmtUSD(savings)),

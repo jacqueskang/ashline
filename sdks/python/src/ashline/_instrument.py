@@ -96,6 +96,8 @@ def _make_sync_wrapper(
     extract_model_fn: ModelExtractor,
     stream_extract_usage: UsageExtractor | None = None,
     stream_extract_model: ModelExtractor | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
+    stream_reasoning_extractor: Callable[[Any], int | None] | None = None,
     is_stream_fn: IsStreamFn | None = None,
     request_model_fn: RequestModelFn | None = None,
     config_resolver: ConfigResolver | None = None,
@@ -127,6 +129,7 @@ def _make_sync_wrapper(
                 extract_model=stream_extract_model or extract_model_fn,
                 is_async=False,
                 state_factory=state_factory,
+                reasoning_extractor=stream_reasoning_extractor or reasoning_extractor,
             )
             if is_stream
             else None
@@ -141,6 +144,7 @@ def _make_sync_wrapper(
             extract_usage=extract_usage,
             extract_model=extract_model_fn,
             wrap_stream=wrap_stream,
+            reasoning_extractor=reasoning_extractor,
         )
 
     return wrapper
@@ -154,6 +158,8 @@ def _make_async_wrapper(
     extract_model_fn: ModelExtractor,
     stream_extract_usage: UsageExtractor | None = None,
     stream_extract_model: ModelExtractor | None = None,
+    reasoning_extractor: Callable[[Any], int | None] | None = None,
+    stream_reasoning_extractor: Callable[[Any], int | None] | None = None,
     is_stream_fn: IsStreamFn | None = None,
     request_model_fn: RequestModelFn | None = None,
     config_resolver: ConfigResolver | None = None,
@@ -185,6 +191,7 @@ def _make_async_wrapper(
                 extract_model=stream_extract_model or extract_model_fn,
                 is_async=True,
                 state_factory=state_factory,
+                reasoning_extractor=stream_reasoning_extractor or reasoning_extractor,
             )
             if is_stream
             else None
@@ -199,6 +206,7 @@ def _make_async_wrapper(
             extract_usage=extract_usage,
             extract_model=extract_model_fn,
             wrap_stream=wrap_stream,
+            reasoning_extractor=reasoning_extractor,
         )
 
     return wrapper
@@ -255,7 +263,13 @@ def _patch_stream_manager(
         base_cfg = _ACTIVE_CONFIGS.get(provider_name)
         if base_cfg is None:
             return original(self, *args, **kwargs)
-        cfg = config_resolver(self, base_cfg) if config_resolver is not None else base_cfg
+        cfg = base_cfg
+        if config_resolver is not None:
+            try:
+                cfg = config_resolver(self, base_cfg)
+            except Exception:
+                logger.debug("ashline: failed to resolve stream manager config", exc_info=True)
+                cfg = base_cfg
         return opener(_BoundStreamTarget(self), cfg, args, kwargs, is_async)
 
     return _patch_attr(cls, method_name, provider_name, wrapper)

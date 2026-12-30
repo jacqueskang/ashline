@@ -21,9 +21,6 @@ from ._core import (
 from ._event import (
     classify_exception,
     extract_model,
-    extract_reasoning_effort,
-    request_uses_structured_output,
-    request_uses_tools,
 )
 
 logger = logging.getLogger("ashline")
@@ -61,15 +58,7 @@ def _emit_final_stream_event(
         tokens_reasoning=(
             reasoning_extractor(final_obj) if reasoning_extractor is not None else None
         ),
-        reasoning_effort=(
-            extract_reasoning_effort(request_metadata) if request_metadata is not None else None
-        ),
-        uses_tools=request_uses_tools(request_metadata) if request_metadata is not None else None,
-        uses_structured_output=(
-            request_uses_structured_output(request_metadata)
-            if request_metadata is not None
-            else None
-        ),
+        request_metadata=request_metadata,
     )
 
 
@@ -315,6 +304,7 @@ def open_stream_manager(
     finally:
         _in_flight.reset(token)
     proxy_cls = _AsyncFinalStreamManagerProxy if is_async else _SyncFinalStreamManagerProxy
+    resolved_metadata = kwargs if request_metadata is None else request_metadata
     return proxy_cls(
         manager,
         config,
@@ -324,6 +314,6 @@ def open_stream_manager(
         final_attr=final_attr,
         extract_usage=extract_usage,
         label=label,
-        request_metadata=request_metadata,
+        request_metadata=resolved_metadata,
         reasoning_extractor=reasoning_extractor,
     )
