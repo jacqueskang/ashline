@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-30",
-  "generated_at": "2026-12-30T12:15:10Z",
+  "generated_at": "2026-12-30T17:01:34Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -1637,6 +1637,51 @@
       "release_date": "2026-10-23",
       "model_family": "moonshotai/kimi"
     },
+    "azure/llama-3.3-70b-instruct": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 0.71,
+      "output_per_1m": 0.71,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-12-06",
+      "model_family": "meta/llama-flagship"
+    },
+    "azure/llama-4-maverick": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 0.25,
+      "output_per_1m": 1.0,
+      "canonical_model": "llama-4-maverick",
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-flagship"
+    },
+    "azure/llama-4-scout": {
+      "provider": "azure",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 0.78,
+      "canonical_model": "llama-4-scout",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-mini"
+    },
     "azure/mistral-large-4": {
       "provider": "azure",
       "tier": "mid",
@@ -1668,6 +1713,60 @@
       "status": "deprecated",
       "release_date": "2025-03-01",
       "model_family": "mistral/mistral-small"
+    },
+    "azure/muse-ember-1.1": {
+      "provider": "azure",
+      "tier": "nano",
+      "input_per_1m": 0.07,
+      "output_per_1m": 0.35,
+      "canonical_model": "muse-ember-1.1",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-08",
+      "model_family": "meta/muse-ember"
+    },
+    "azure/muse-spark-1.3": {
+      "provider": "azure",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "downgrade_candidates": [
+        "azure/muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-09-02",
+      "model_family": "meta/muse-spark"
+    },
+    "azure/muse-wonder-1.0": {
+      "provider": "azure",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "downgrade_candidates": [
+        "azure/muse-spark-1.3"
+      ],
+      "canonical_model": "muse-wonder-1.0",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-10-12",
+      "model_family": "meta/muse-wonder"
     },
     "bedrock/claude-fable-5": {
       "provider": "bedrock",
@@ -2684,6 +2783,154 @@
       "release_date": "2026-07-16",
       "model_family": "moonshotai/kimi"
     },
+    "bedrock/llama-3.1-70b-instruct": {
+      "provider": "bedrock",
+      "tier": "mid",
+      "input_per_1m": 0.72,
+      "output_per_1m": 0.72,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "lossless_replacement": "bedrock/llama-3.3-70b-instruct",
+      "downgrade_candidates": [
+        "bedrock/llama-4-scout"
+      ],
+      "canonical_model": "llama-3.1-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_date": "2027-03-30",
+      "release_date": "2024-07-23",
+      "model_family": "meta/llama-flagship"
+    },
+    "bedrock/llama-3.1-8b-instruct": {
+      "provider": "bedrock",
+      "tier": "mini",
+      "input_per_1m": 0.22,
+      "output_per_1m": 0.22,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "llama-3.1-8b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_date": "2027-03-30",
+      "release_date": "2024-07-23",
+      "model_family": "meta/llama-mini"
+    },
+    "bedrock/llama-3.3-70b-instruct": {
+      "provider": "bedrock",
+      "tier": "mid",
+      "input_per_1m": 0.72,
+      "output_per_1m": 0.72,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "bedrock/llama-4-scout"
+      ],
+      "canonical_model": "llama-3.3-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 128000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_date": "2027-03-30",
+      "release_date": "2024-12-06",
+      "model_family": "meta/llama-flagship"
+    },
+    "bedrock/llama-4-maverick": {
+      "provider": "bedrock",
+      "tier": "mid",
+      "input_per_1m": 0.24,
+      "output_per_1m": 0.97,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "bedrock/llama-4-scout"
+      ],
+      "canonical_model": "llama-4-maverick",
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_date": "2027-03-30",
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-flagship"
+    },
+    "bedrock/llama-4-scout": {
+      "provider": "bedrock",
+      "tier": "mini",
+      "input_per_1m": 0.17,
+      "output_per_1m": 0.66,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "llama-4-scout",
+      "supports_reasoning": false,
+      "max_context_tokens": 10000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_date": "2027-03-30",
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-mini"
+    },
+    "bedrock/qwen3-coder-480b-a35b": {
+      "provider": "bedrock",
+      "tier": "mid",
+      "input_per_1m": 0.45,
+      "output_per_1m": 1.8,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "qwen3-coder-480b-a35b",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "deprecated_date": "2027-03-30",
+      "release_date": "2025-07-23",
+      "model_family": "alibaba/qwen-coder"
+    },
+    "bedrock/qwen3-coder-next": {
+      "provider": "bedrock",
+      "tier": "mid",
+      "input_per_1m": 0.5,
+      "output_per_1m": 1.2,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "canonical_model": "qwen3-coder-next",
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-03",
+      "model_family": "alibaba/qwen-coder"
+    },
     "claude-3-5-haiku-20241022": {
       "provider": "anthropic",
       "tier": "nano",
@@ -3611,6 +3858,237 @@
       "release_date": "2026-10-23",
       "model_family": "moonshotai/kimi"
     },
+    "deepinfra/llama-3.1-8b-instruct": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.02,
+      "output_per_1m": 0.04,
+      "canonical_model": "llama-3.1-8b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-07-23",
+      "model_family": "meta/llama-mini"
+    },
+    "deepinfra/llama-3.3-70b-instruct": {
+      "provider": "deepinfra",
+      "tier": "mid",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.32,
+      "downgrade_candidates": [
+        "deepinfra/llama-4-scout"
+      ],
+      "canonical_model": "llama-3.3-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-12-06",
+      "model_family": "meta/llama-flagship"
+    },
+    "deepinfra/llama-4-scout": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.3,
+      "canonical_model": "llama-4-scout",
+      "supports_reasoning": false,
+      "max_context_tokens": 327680,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-mini"
+    },
+    "deepinfra/qwen3.5-27b": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.26,
+      "output_per_1m": 2.6,
+      "lossless_replacement": "deepinfra/qwen4-35b-a3b",
+      "canonical_model": "qwen3.5-27b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "deepinfra/qwen3.5-35b-a3b": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.14,
+      "output_per_1m": 1.0,
+      "cached_input_per_1m": 0.05,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "deepinfra/qwen4-35b-a3b",
+      "canonical_model": "qwen3.5-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "deepinfra/qwen3.5-397b-a17b": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.45,
+      "output_per_1m": 3.0,
+      "cached_input_per_1m": 0.22,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "deepinfra/qwen4-35b-a3b",
+      "canonical_model": "qwen3.5-397b-a17b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-15",
+      "model_family": "alibaba/qwen-open"
+    },
+    "deepinfra/qwen3.6-27b": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.32,
+      "output_per_1m": 3.2,
+      "lossless_replacement": "deepinfra/qwen4-35b-a3b",
+      "canonical_model": "qwen3.6-27b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-22",
+      "model_family": "alibaba/qwen-open"
+    },
+    "deepinfra/qwen3.6-35b-a3b": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.95,
+      "lossless_replacement": "deepinfra/qwen4-35b-a3b",
+      "canonical_model": "qwen3.6-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-17",
+      "model_family": "alibaba/qwen-open"
+    },
+    "deepinfra/qwen3.7-max": {
+      "provider": "deepinfra",
+      "tier": "flagship",
+      "input_per_1m": 2.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "deepinfra/qwen4-max",
+      "canonical_model": "qwen3.7-max",
+      "supports_reasoning": false,
+      "max_context_tokens": 256000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-05-21",
+      "model_family": "alibaba/qwen-max"
+    },
+    "deepinfra/qwen3.8-flash": {
+      "provider": "deepinfra",
+      "tier": "nano",
+      "input_per_1m": 0.113,
+      "output_per_1m": 0.382,
+      "cached_input_per_1m": 0.0141,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3.8-flash",
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-26",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "deepinfra/qwen3.8-max": {
+      "provider": "deepinfra",
+      "tier": "flagship",
+      "input_per_1m": 1.65,
+      "output_per_1m": 4.951,
+      "cached_input_per_1m": 0.206,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "deepinfra/qwen4-max",
+      "canonical_model": "qwen3.8-max",
+      "supports_reasoning": false,
+      "max_context_tokens": 256000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-03",
+      "model_family": "alibaba/qwen-max"
+    },
+    "deepinfra/qwen4-35b-a3b": {
+      "provider": "deepinfra",
+      "tier": "mini",
+      "input_per_1m": 0.048,
+      "output_per_1m": 0.288,
+      "cached_input_per_1m": 0.0024,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen4-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-04",
+      "model_family": "alibaba/qwen-open"
+    },
+    "deepinfra/qwen4-max": {
+      "provider": "deepinfra",
+      "tier": "flagship",
+      "input_per_1m": 1.413,
+      "output_per_1m": 4.24,
+      "cached_input_per_1m": 0.071,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen4-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-11-16",
+      "model_family": "alibaba/qwen-max"
+    },
     "deepseek-flash": {
       "provider": "deepseek",
       "tier": "nano",
@@ -3710,6 +4188,62 @@
       ],
       "release_date": "2026-07-16",
       "model_family": "moonshotai/kimi"
+    },
+    "fireworks/qwen-max": {
+      "provider": "fireworks",
+      "tier": "flagship",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "fireworks/qwen4-max",
+      "canonical_model": "qwen-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-03",
+      "model_family": "alibaba/qwen-max"
+    },
+    "fireworks/qwen3.8-max": {
+      "provider": "fireworks",
+      "tier": "flagship",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "fireworks/qwen4-max",
+      "canonical_model": "qwen3.8-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-03",
+      "model_family": "alibaba/qwen-max"
+    },
+    "fireworks/qwen4-max": {
+      "provider": "fireworks",
+      "tier": "flagship",
+      "input_per_1m": 1.5,
+      "output_per_1m": 4.5,
+      "cached_input_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen4-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048573,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-11-16",
+      "model_family": "alibaba/qwen-max"
     },
     "gemini-2.5-flash": {
       "provider": "google",
@@ -5876,6 +6410,133 @@
       "release_date": "2026-03-16",
       "model_family": "mistral/mistral-small"
     },
+    "muse-ember-1.0": {
+      "provider": "meta",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.5,
+      "cached_input_per_1m": 0.004,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "muse-ember-1.1",
+      "canonical_model": "muse-ember-1.0",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-11-09",
+      "model_family": "meta/muse-ember",
+      "long_context_threshold_tokens": 200000,
+      "long_context_input_per_1m": 0.3,
+      "long_context_output_per_1m": 1.5,
+      "long_context_cached_input_per_1m": 0.012
+    },
+    "muse-ember-1.1": {
+      "provider": "meta",
+      "tier": "nano",
+      "input_per_1m": 0.07,
+      "output_per_1m": 0.35,
+      "cached_input_per_1m": 0.002,
+      "supports_prompt_caching": true,
+      "canonical_model": "muse-ember-1.1",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-08",
+      "model_family": "meta/muse-ember"
+    },
+    "muse-spark-1.1": {
+      "provider": "meta",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "muse-spark-1.3",
+      "downgrade_candidates": [
+        "muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.1",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-08",
+      "model_family": "meta/muse-spark"
+    },
+    "muse-spark-1.2": {
+      "provider": "meta",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "muse-spark-1.3",
+      "downgrade_candidates": [
+        "muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.2",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-05",
+      "model_family": "meta/muse-spark"
+    },
+    "muse-spark-1.3": {
+      "provider": "meta",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-09-02",
+      "model_family": "meta/muse-spark"
+    },
+    "muse-wonder-1.0": {
+      "provider": "meta",
+      "tier": "flagship",
+      "input_per_1m": 4.0,
+      "output_per_1m": 20.0,
+      "cached_input_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "muse-spark-1.3"
+      ],
+      "canonical_model": "muse-wonder-1.0",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-10-12",
+      "model_family": "meta/muse-wonder"
+    },
     "o3": {
       "provider": "openai",
       "tier": "reasoning",
@@ -6115,9 +6776,9 @@
     "openrouter/deepseek-v4-pro": {
       "provider": "openrouter",
       "tier": "mini",
-      "input_per_1m": 0.89,
-      "output_per_1m": 1.5069,
-      "cached_input_per_1m": 0.2,
+      "input_per_1m": 0.9,
+      "output_per_1m": 1.7,
+      "cached_input_per_1m": 0.08,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/deepseek-flash"
@@ -7450,6 +8111,93 @@
         "multimodal"
       ]
     },
+    "openrouter/llama-3.1-70b-instruct": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.72,
+      "output_per_1m": 0.72,
+      "downgrade_candidates": [
+        "openrouter/llama-4-scout"
+      ],
+      "canonical_model": "llama-3.1-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-07-23",
+      "model_family": "meta/llama-flagship"
+    },
+    "openrouter/llama-3.1-8b-instruct": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.02,
+      "output_per_1m": 0.04,
+      "canonical_model": "llama-3.1-8b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-07-23",
+      "model_family": "meta/llama-mini"
+    },
+    "openrouter/llama-3.3-70b-instruct": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.59,
+      "output_per_1m": 0.79,
+      "cached_input_per_1m": 0.295,
+      "supports_prompt_caching": true,
+      "canonical_model": "llama-3.3-70b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-12-06",
+      "model_family": "meta/llama-flagship"
+    },
+    "openrouter/llama-4-maverick": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.35,
+      "output_per_1m": 1.0,
+      "cached_input_per_1m": 0.17,
+      "supports_prompt_caching": true,
+      "canonical_model": "llama-4-maverick",
+      "supports_reasoning": false,
+      "max_context_tokens": 524288,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-flagship"
+    },
+    "openrouter/llama-4-scout": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.3,
+      "canonical_model": "llama-4-scout",
+      "supports_reasoning": false,
+      "max_context_tokens": 327680,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-mini"
+    },
     "openrouter/ministral-14b": {
       "provider": "openrouter",
       "tier": "mini",
@@ -7584,6 +8332,978 @@
       ],
       "release_date": "2026-03-16",
       "model_family": "mistral/mistral-small"
+    },
+    "openrouter/muse-ember-1.1": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.07,
+      "output_per_1m": 0.35,
+      "cached_input_per_1m": 0.002,
+      "supports_prompt_caching": true,
+      "canonical_model": "muse-ember-1.1",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-08",
+      "model_family": "meta/muse-ember"
+    },
+    "openrouter/muse-spark-1.1": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/muse-spark-1.3",
+      "downgrade_candidates": [
+        "openrouter/muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.1",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-08",
+      "model_family": "meta/muse-spark"
+    },
+    "openrouter/muse-spark-1.2": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/muse-spark-1.3",
+      "downgrade_candidates": [
+        "openrouter/muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.2",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-05",
+      "model_family": "meta/muse-spark"
+    },
+    "openrouter/muse-spark-1.3": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 1.25,
+      "output_per_1m": 4.25,
+      "cached_input_per_1m": 0.15,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/muse-ember-1.1"
+      ],
+      "canonical_model": "muse-spark-1.3",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-09-02",
+      "model_family": "meta/muse-spark"
+    },
+    "openrouter/qwen-plus": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.26,
+      "output_per_1m": 0.78,
+      "cached_input_per_1m": 0.052,
+      "cache_write_per_1m": 0.325,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen-plus",
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2024-01-25",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "openrouter/qwen3-coder-30b-a3b-instruct": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.07,
+      "output_per_1m": 0.28,
+      "canonical_model": "qwen3-coder-30b-a3b-instruct",
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-07-31",
+      "model_family": "alibaba/qwen-coder"
+    },
+    "openrouter/qwen3-coder-flash": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.195,
+      "output_per_1m": 0.975,
+      "cached_input_per_1m": 0.039,
+      "cache_write_per_1m": 0.24375,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3-coder-flash",
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-07-28",
+      "model_family": "alibaba/qwen-coder"
+    },
+    "openrouter/qwen3-coder-next": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.12,
+      "output_per_1m": 0.8,
+      "cached_input_per_1m": 0.07,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3-coder-next",
+      "supports_reasoning": false,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-03",
+      "model_family": "alibaba/qwen-coder"
+    },
+    "openrouter/qwen3.5-122b-a10b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.26,
+      "output_per_1m": 2.08,
+      "lossless_replacement": "openrouter/qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-122b-a10b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen3.5-27b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.26,
+      "output_per_1m": 2.6,
+      "lossless_replacement": "openrouter/qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-27b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen3.5-35b-a3b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.14,
+      "output_per_1m": 1.0,
+      "cached_input_per_1m": 0.05,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen4-35b-a3b",
+      "canonical_model": "qwen3.5-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen3.5-397b-a17b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.5,
+      "output_per_1m": 3.6,
+      "cached_input_per_1m": 0.3,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-397b-a17b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-02-15",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen3.5-plus": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.3,
+      "output_per_1m": 1.8,
+      "cached_input_per_1m": 0.03,
+      "cache_write_per_1m": 0.375,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-27",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "openrouter/qwen3.6-27b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.45,
+      "output_per_1m": 3.2,
+      "cached_input_per_1m": 0.1,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.6-27b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-22",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen3.6-35b-a3b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.12,
+      "output_per_1m": 0.9,
+      "cached_input_per_1m": 0.108,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen4-35b-a3b",
+      "canonical_model": "qwen3.6-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-17",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen3.6-flash": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.1875,
+      "output_per_1m": 1.125,
+      "cached_input_per_1m": 0.01875,
+      "cache_write_per_1m": 0.234375,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen3.8-flash",
+      "canonical_model": "qwen3.6-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-27",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "openrouter/qwen3.6-plus": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.325,
+      "output_per_1m": 1.95,
+      "cached_input_per_1m": 0.0325,
+      "cache_write_per_1m": 0.40625,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen3.7-plus",
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.6-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-02",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "openrouter/qwen3.7-flash": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.03,
+      "output_per_1m": 0.13,
+      "cached_input_per_1m": 0.006,
+      "cache_write_per_1m": 0.038,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3.7-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-07-15",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "openrouter/qwen3.7-max": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 1.475,
+      "output_per_1m": 4.425,
+      "cached_input_per_1m": 0.295,
+      "cache_write_per_1m": 1.84375,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen4-max",
+      "downgrade_candidates": [
+        "openrouter/qwen3.7-plus"
+      ],
+      "canonical_model": "qwen3.7-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-05-21",
+      "model_family": "alibaba/qwen-max"
+    },
+    "openrouter/qwen3.7-plus": {
+      "provider": "openrouter",
+      "tier": "mid",
+      "input_per_1m": 0.32,
+      "output_per_1m": 1.28,
+      "cached_input_per_1m": 0.064,
+      "cache_write_per_1m": 0.4,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.7-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-06-02",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "openrouter/qwen3.8-flash": {
+      "provider": "openrouter",
+      "tier": "nano",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.47,
+      "cached_input_per_1m": 0.016,
+      "cache_write_per_1m": 0.2,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3.8-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-26",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "openrouter/qwen3.8-max": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.25,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/qwen4-max",
+      "downgrade_candidates": [
+        "openrouter/qwen3.7-plus"
+      ],
+      "canonical_model": "qwen3.8-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-09-02",
+      "model_family": "alibaba/qwen-max"
+    },
+    "openrouter/qwen4-35b-a3b": {
+      "provider": "openrouter",
+      "tier": "mini",
+      "input_per_1m": 0.06,
+      "output_per_1m": 0.36,
+      "cached_input_per_1m": 0.003,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen4-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 1048576,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-04",
+      "model_family": "alibaba/qwen-open"
+    },
+    "openrouter/qwen4-max": {
+      "provider": "openrouter",
+      "tier": "flagship",
+      "input_per_1m": 1.425,
+      "output_per_1m": 4.275,
+      "cached_input_per_1m": 0.07125,
+      "cache_write_per_1m": 1.78125,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/qwen3.7-plus"
+      ],
+      "canonical_model": "qwen4-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-11-16",
+      "model_family": "alibaba/qwen-max"
+    },
+    "qwen-flash": {
+      "provider": "alibaba",
+      "tier": "nano",
+      "input_per_1m": 0.05,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.0625,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen3.7-flash",
+      "canonical_model": "qwen-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2025-07-28",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "qwen-max": {
+      "provider": "alibaba",
+      "tier": "flagship",
+      "input_per_1m": 1.6,
+      "output_per_1m": 6.4,
+      "cached_input_per_1m": 0.32,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen4-max",
+      "downgrade_candidates": [
+        "qwen3.7-plus"
+      ],
+      "canonical_model": "qwen-max",
+      "supports_reasoning": false,
+      "max_context_tokens": 32768,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2024-04-03",
+      "model_family": "alibaba/qwen-max"
+    },
+    "qwen-plus": {
+      "provider": "alibaba",
+      "tier": "mid",
+      "input_per_1m": 0.4,
+      "output_per_1m": 1.2,
+      "cached_input_per_1m": 0.08,
+      "cache_write_per_1m": 0.5,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen3.7-plus",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2024-01-25",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "qwen3-coder-flash": {
+      "provider": "alibaba",
+      "tier": "mid",
+      "input_per_1m": 0.3,
+      "output_per_1m": 1.5,
+      "cached_input_per_1m": 0.06,
+      "cache_write_per_1m": 0.375,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3-coder-flash",
+      "supports_reasoning": false,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2025-07-28",
+      "model_family": "alibaba/qwen-coder"
+    },
+    "qwen3-vl-30b-a3b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 0.8,
+      "canonical_model": "qwen3-vl-30b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 131072,
+      "supports_tool_calling": true,
+      "status": "deprecated"
+    },
+    "qwen3-vl-plus": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.2,
+      "output_per_1m": 1.6,
+      "cached_input_per_1m": 0.04,
+      "cache_write_per_1m": 0.25,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3-vl-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "status": "deprecated",
+      "release_date": "2025-09-23"
+    },
+    "qwen3.5-122b-a10b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.4,
+      "output_per_1m": 3.2,
+      "lossless_replacement": "qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-122b-a10b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen3.5-27b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.3,
+      "output_per_1m": 2.4,
+      "lossless_replacement": "qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-27b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen3.5-35b-a3b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 2.0,
+      "lossless_replacement": "qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen3.5-397b-a17b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.6,
+      "output_per_1m": 3.6,
+      "lossless_replacement": "qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-397b-a17b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2026-02-15",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen3.5-flash": {
+      "provider": "alibaba",
+      "tier": "nano",
+      "input_per_1m": 0.1,
+      "output_per_1m": 0.4,
+      "cached_input_per_1m": 0.01,
+      "cache_write_per_1m": 0.125,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen3.7-flash",
+      "canonical_model": "qwen3.5-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2026-02-23",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "qwen3.5-plus": {
+      "provider": "alibaba",
+      "tier": "mid",
+      "input_per_1m": 0.4,
+      "output_per_1m": 2.4,
+      "cache_write_per_1m": 0.5,
+      "lossless_replacement": "qwen3.7-plus",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.5-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "status": "deprecated",
+      "release_date": "2026-02-16",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "qwen3.6-27b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.6,
+      "output_per_1m": 3.6,
+      "lossless_replacement": "qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.6-27b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-22",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen3.6-35b-a3b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.375,
+      "output_per_1m": 2.25,
+      "lossless_replacement": "qwen4-35b-a3b",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.6-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 262144,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-17",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen3.6-flash": {
+      "provider": "alibaba",
+      "tier": "nano",
+      "input_per_1m": 0.25,
+      "output_per_1m": 1.5,
+      "cached_input_per_1m": 0.025,
+      "cache_write_per_1m": 0.3125,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen3.8-flash",
+      "canonical_model": "qwen3.6-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-27",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "qwen3.6-plus": {
+      "provider": "alibaba",
+      "tier": "mid",
+      "input_per_1m": 0.5,
+      "output_per_1m": 3.0,
+      "cached_input_per_1m": 0.05,
+      "cache_write_per_1m": 0.625,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen3.7-plus",
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.6-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-04-02",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "qwen3.7-flash": {
+      "provider": "alibaba",
+      "tier": "nano",
+      "input_per_1m": 0.03,
+      "output_per_1m": 0.13,
+      "cached_input_per_1m": 0.006,
+      "cache_write_per_1m": 0.0375,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3.7-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-07-15",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "qwen3.7-max": {
+      "provider": "alibaba",
+      "tier": "flagship",
+      "input_per_1m": 2.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 3.125,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen4-max",
+      "downgrade_candidates": [
+        "qwen3.7-plus"
+      ],
+      "canonical_model": "qwen3.7-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-05-21",
+      "model_family": "alibaba/qwen-max"
+    },
+    "qwen3.7-plus": {
+      "provider": "alibaba",
+      "tier": "mid",
+      "input_per_1m": 0.276,
+      "output_per_1m": 1.101,
+      "cached_input_per_1m": 0.056,
+      "cache_write_per_1m": 0.344,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "qwen3.8-flash"
+      ],
+      "canonical_model": "qwen3.7-plus",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-06-02",
+      "model_family": "alibaba/qwen-plus"
+    },
+    "qwen3.8-flash": {
+      "provider": "alibaba",
+      "tier": "nano",
+      "input_per_1m": 0.113,
+      "output_per_1m": 0.382,
+      "cached_input_per_1m": 0.014,
+      "cache_write_per_1m": 0.177,
+      "supports_prompt_caching": true,
+      "canonical_model": "qwen3.8-flash",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-26",
+      "model_family": "alibaba/qwen-flash"
+    },
+    "qwen3.8-max": {
+      "provider": "alibaba",
+      "tier": "flagship",
+      "input_per_1m": 2.0,
+      "output_per_1m": 6.0,
+      "cached_input_per_1m": 0.25,
+      "cache_write_per_1m": 2.5,
+      "supports_prompt_caching": true,
+      "lossless_replacement": "qwen4-max",
+      "downgrade_candidates": [
+        "qwen3.7-plus"
+      ],
+      "canonical_model": "qwen3.8-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-08-03",
+      "model_family": "alibaba/qwen-max"
+    },
+    "qwen4-35b-a3b": {
+      "provider": "alibaba",
+      "tier": "mini",
+      "input_per_1m": 0.06,
+      "output_per_1m": 0.36,
+      "cached_input_per_1m": 0.003,
+      "cache_write_per_1m": 0.075,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "qwen3.7-flash"
+      ],
+      "canonical_model": "qwen4-35b-a3b",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-12-04",
+      "model_family": "alibaba/qwen-open"
+    },
+    "qwen4-max": {
+      "provider": "alibaba",
+      "tier": "flagship",
+      "input_per_1m": 1.413,
+      "output_per_1m": 4.24,
+      "cached_input_per_1m": 0.071,
+      "cache_write_per_1m": 1.767,
+      "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "qwen3.7-plus"
+      ],
+      "canonical_model": "qwen4-max",
+      "supports_reasoning": true,
+      "max_context_tokens": 1000000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2026-11-16",
+      "model_family": "alibaba/qwen-max"
     },
     "together/kimi-k3": {
       "provider": "together",
@@ -8044,6 +9764,41 @@
       "long_context_input_per_1m": 4.0,
       "long_context_output_per_1m": 12.0,
       "long_context_cached_input_per_1m": 1.0
+    },
+    "vertex/llama-4-maverick": {
+      "provider": "vertex",
+      "tier": "mid",
+      "input_per_1m": 0.35,
+      "output_per_1m": 1.15,
+      "downgrade_candidates": [
+        "vertex/llama-4-scout"
+      ],
+      "canonical_model": "llama-4-maverick",
+      "supports_reasoning": false,
+      "max_context_tokens": 524288,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-29",
+      "model_family": "meta/llama-flagship"
+    },
+    "vertex/llama-4-scout": {
+      "provider": "vertex",
+      "tier": "mini",
+      "input_per_1m": 0.25,
+      "output_per_1m": 0.7,
+      "canonical_model": "llama-4-scout",
+      "supports_reasoning": false,
+      "max_context_tokens": 1310720,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions"
+      ],
+      "release_date": "2025-04-05",
+      "model_family": "meta/llama-mini"
     },
     "vertex/mistral-small": {
       "provider": "vertex",
