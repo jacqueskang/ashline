@@ -125,6 +125,16 @@ curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/d
 ```
 
 > **CLI vs Python SDK:** The CLI (`ashline`) is a standalone binary that *reads* log files and prints reports. The Python package (`pip install ashline`) is a tiny library you install *inside your app* to record token metadata. Use `--offline` with the CLI in air-gapped environments to use the embedded pricing snapshot.
+>
+> **Already have OpenTelemetry `gen_ai.*` traces? Skip the SDK entirely:**
+> ```bash
+> # Works with OpenLLMetry, OpenInference, Logfire, or any language OTel SDK (no code changes)
+> ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model
+>
+> # Map a custom span attribute to feature (falls back to gen_ai.agent.name / traceloop.workflow.name)
+> ashline analyze ./otel-traces.json.gz --otel-genai --feature-attr app.feature --by feature,model
+> ```
+> `--otel-genai` is opt-in to prevent double-counting if you also run the Ashline SDK; prompt/completion payload attributes are ignored in memory and never printed or stored.
 
 ## Add to Your App in 3 Steps
 

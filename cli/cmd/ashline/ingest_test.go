@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -266,5 +267,76 @@ func TestCLI_OTLPGzipArchiveAndCrossFormatDedupe(t *testing.T) {
 	rows, err := csv.NewReader(strings.NewReader(stdout.String())).ReadAll()
 	if err != nil || len(rows) != 3 {
 		t.Fatalf("expected header + 2 focus rows, got len=%d err=%v", len(rows), err)
+	}
+}
+
+func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
+	dir := t.TempDir()
+	// Third-party OpenLLMetry OTLP export (no Ashline SDK markers) with a parent workflow span and a prompt payload.
+	var spans []string
+	// Parent workflow span without tokens (must be ignored).
+	spans = append(spans, `{"traceId":"parent","spanId":"p0","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"workflow"}},{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}}]}`)
+	// 12 calls on gpt-4o (legacy OpenLLMetry fields + custom feature attribute + prompt payload).
+	for i := 0; i < 12; i++ {
+		spans = append(spans, fmt.Sprintf(`{"traceId":"t%d","spanId":"s%d","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":2000}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":200}},{"key":"gen_ai.prompt","value":{"stringValue":"NEVER_LEAK_ME"}},{"key":"app.feature","value":{"stringValue":"ticket-triage"}}]}`, i, i))
+	}
+	otlpLine := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"support-api"}}]},"scopeSpans":[{"scope":{"name":"openllmetry"},"spans":[` + strings.Join(spans, ",") + `]}]}]}` + "\n"
+	writeBytes(t, filepath.Join(dir, "openllmetry.json.gz"), gzipBytes(t, otlpLine))
+
+	// Default mode ignores third-party spans completely.
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"analyze", dir, "--format", "json", "--offline"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("default analyze exit=%d stderr=%s", code, stderr.String())
+	}
+	var defaultRep analyze.Report
+	if err := json.Unmarshal(stdout.Bytes(), &defaultRep); err != nil {
+		t.Fatalf("decode default json: %v", err)
+	}
+	if defaultRep.Totals.Calls != 0 || defaultRep.IgnoredLines != 13 {
+		t.Fatalf("default mode expected 0 calls / 13 ignored, got calls=%d ignored=%d", defaultRep.Totals.Calls, defaultRep.IgnoredLines)
+	}
+
+	// --otel-genai parses all 12 LLM spans, ignores the parent workflow span, never leaks prompts, and triggers ASH101.
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", dir, "--otel-genai", "--feature-attr", "app.feature", "--by", "feature,model", "--format", "json", "--offline"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("otel-genai analyze exit=%d stderr=%s", code, stderr.String())
+	}
+	if strings.Contains(stdout.String(), "NEVER_LEAK_ME") || strings.Contains(stderr.String(), "NEVER_LEAK_ME") {
+		t.Fatalf("prompt payload leaked in output!")
+	}
+	var rep analyze.Report
+	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+		t.Fatalf("decode json: %v", err)
+	}
+	if rep.Totals.Calls != 12 || rep.IgnoredLines != 1 || rep.SkippedLines != 0 {
+		t.Fatalf("unexpected otel-genai report: calls=%d ignored=%d skipped=%d", rep.Totals.Calls, rep.IgnoredLines, rep.SkippedLines)
+	}
+	if len(rep.Rows) != 1 || rep.Rows[0].Feature != "ticket-triage" || rep.Rows[0].Model != "gpt-4o" {
+		t.Fatalf("unexpected rows: %+v", rep.Rows)
+	}
+	foundASH101 := false
+	for _, r := range rep.Recommendations {
+		if r.RuleCode == "ASH101" {
+			foundASH101 = true
+			break
+		}
+	}
+	if !foundASH101 {
+		t.Fatalf("expected ASH101 recommendation for gpt-4o, got: %+v", rep.Recommendations)
+	}
+
+	// FOCUS 1.5 export also works with --otel-genai.
+	stdout.Reset()
+	stderr.Reset()
+	code = run([]string{"analyze", dir, "--otel-genai", "--feature-attr", "app.feature", "--format", "focus", "--offline"}, nil, &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("otel-genai focus exit=%d stderr=%s", code, stderr.String())
+	}
+	rows, err := csv.NewReader(strings.NewReader(stdout.String())).ReadAll()
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("expected header + 1 focus row, got len=%d err=%v", len(rows), err)
 	}
 }

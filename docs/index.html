@@ -119,8 +119,8 @@
       </h1>
 
       <p class="lead">
-        Attribute LLM spend by feature from local traces and get <strong>daily-updated savings advice</strong> —
-        zero proxy, zero prompt capture, 100% local-first.
+        Attribute LLM spend by feature using our <strong>tiny Python SDK</strong> or <strong>zero-SDK OpenTelemetry (<code>gen_ai.*</code>)</strong> —
+        daily-updated savings advice, zero proxy, zero prompt capture.
       </p>
 
       <div class="cta-row">
@@ -282,10 +282,11 @@ pip install ashline</pre>
 
         <div class="step-card">
           <div class="step-head">
-            <div class="step-left"><span class="step-num">2</span>Wrap a client or instrument frameworks &amp; tag features</div>
+            <div class="step-left"><span class="step-num">2</span>Capture events: thin Python SDK — or zero-SDK OpenTelemetry</div>
             <div class="step-right">
               <div class="tabs" role="tablist" aria-label="SDK provider example">
                 <button class="tab-btn active" type="button" data-sdk="openai">OpenAI</button>
+                <button class="tab-btn" type="button" data-sdk="otel_genai">OTel (No SDK)</button>
                 <button class="tab-btn" type="button" data-sdk="langchain">LangChain</button>
                 <button class="tab-btn" type="button" data-sdk="maf">MAF</button>
                 <button class="tab-btn" type="button" data-sdk="anthropic">Anthropic</button>
@@ -437,10 +438,10 @@ ashline analyze --format focus &gt; costs.focus.csv</pre>
         </article>
 
         <article class="bento-card span-4">
-          <span class="bento-kicker" style="color: var(--indigo);">Python SDK · PyPI</span>
-          <div class="stat-num">4 SDKs</div>
-          <h3>Zero mandatory deps</h3>
-          <p><code>wrap(client)</code> for OpenAI, Anthropic, Gemini &amp; Mistral, one-line <code>instrument()</code> for LangChain, MAF &amp; multi-client apps, plus <code>record()</code>. Outputs to local files, <code>stdout</code>, OpenTelemetry, or your own callback.</p>
+          <span class="bento-kicker" style="color: var(--indigo);">SDK + Zero-SDK OTel</span>
+          <div class="stat-num">Any Lang</div>
+          <h3>Python SDK or OTel <code>gen_ai.*</code></h3>
+          <p>Use the zero-dep Python SDK (<code>wrap()</code> / <code>instrument()</code> / <code>record()</code>) for OpenAI, Anthropic, Gemini &amp; Mistral — or skip the SDK entirely and scan existing <code>gen_ai.*</code> OTLP exports with <code>--otel-genai</code> (TS, Go, Java, .NET, Python).</p>
         </article>
 
         <article class="bento-card span-4">

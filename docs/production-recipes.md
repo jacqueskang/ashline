@@ -216,6 +216,27 @@ ashline analyze /var/log/otel/ --since 30d --format focus > costs.focus.csv
 
 > Ashline CLI reads `resourceSpans` and `resourceLogs` strictly for `scope.name == "ashline"` or `ashline.marker == "event.v1"` (plus `filelog`-wrapped `event.v1` JSON bodies). HTTP, DB, and unrelated spans are silently ignored, and any forbidden payload attributes are rejected.
 
+### Zero-SDK scanning of standard `gen_ai.*` OTel exports (`--otel-genai`)
+
+Already exporting OpenTelemetry traces with **OpenLLMetry**, **OpenInference**, **Logfire**, **Langfuse OTel**, or any language's OTel SDK? You don't need to install the Ashline SDK or change application code:
+
+```bash
+# Scan standard gen_ai.* OTLP JSON exports (supports .gz and directories)
+ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model
+
+# Map your own span attribute to feature (defaults: ashline.feature → gen_ai.agent.name → traceloop.workflow.name)
+ashline analyze ./otel-traces.json.gz --otel-genai --feature-attr app.feature --by feature,model
+
+# Export FinOps FOCUS 1.5 CSV directly
+ashline analyze ./otel-traces.json.gz --otel-genai --format focus > costs.focus.csv
+```
+
+How `--otel-genai` stays safe and accurate:
+- **Opt-in to prevent double counting**: disabled by default; if an input contains both Ashline-marked spans and generic `gen_ai.*` spans, the CLI prints a notice to `stderr`.
+- **Zero-payload in read-only mode**: prompt/completion/messages attributes (and span events) are ignored in memory and never stored, printed, or exported.
+- **New & legacy conventions**: accepts both `gen_ai.provider.name` / `gen_ai.response.model` / `gen_ai.usage.input_tokens` and legacy `gen_ai.system` / `gen_ai.request.model` / `gen_ai.usage.prompt_tokens`, normalizing providers (`gcp.vertex_ai` → `vertex`, `aws.bedrock` → `bedrock`, `azure.ai.openai` → `azure`, `google_genai` → `google`).
+- **Leaf LLM spans only**: skips wrapper spans (`execute_tool`, `invoke_agent`, `workflow`, `chain`, `task`, or spans without token counts) and maps `span.status.code == ERROR`, `error.type`, and `http.response.status_code` so `ASH107` reliability checks work out of the box.
+
 ---
 
 ## Custom Destinations (Python Hook)

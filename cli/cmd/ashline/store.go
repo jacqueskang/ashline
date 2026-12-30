@@ -28,16 +28,20 @@ var (
 )
 
 type streamOptions struct {
-	since    *time.Time
-	until    *time.Time
-	noDedupe bool
+	since       *time.Time
+	until       *time.Time
+	noDedupe    bool
+	otelGenAI   bool
+	featureAttr string
 }
 
 type streamSummary struct {
-	Source            string
-	SkippedLines      int
-	IgnoredLines      int
-	DuplicatesSkipped int
+	Source             string
+	SkippedLines       int
+	IgnoredLines       int
+	DuplicatesSkipped  int
+	AshlineOTLPEvents  int
+	GenericGenAIEvents int
 }
 
 func parseSince(raw string, now time.Time) (time.Time, error) {
@@ -160,7 +164,7 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 
 	for _, target := range targets {
 		if target == "-" {
-			if err := streamFromReader(stdin, &summary, handleEvent); err != nil {
+			if err := streamFromReader(stdin, opts, &summary, handleEvent); err != nil {
 				summary.Source = "stdin"
 				return summary, err
 			}
@@ -173,7 +177,7 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 			return summary, err
 		}
 		if !info.IsDir() {
-			if err := streamFromFile(target, &summary, handleEvent); err != nil {
+			if err := streamFromFile(target, opts, &summary, handleEvent); err != nil {
 				summary.Source = target
 				return summary, err
 			}
@@ -186,7 +190,7 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 			return summary, err
 		}
 		for _, fp := range files {
-			if err := streamFromFile(fp, &summary, handleEvent); err != nil {
+			if err := streamFromFile(fp, opts, &summary, handleEvent); err != nil {
 				summary.Source = fp
 				return summary, err
 			}
@@ -304,25 +308,32 @@ func inWindow(ts time.Time, since, until *time.Time) bool {
 	return true
 }
 
-func streamFromFile(path string, summary *streamSummary, handle func(event.Event)) error {
+func streamFromFile(path string, opts streamOptions, summary *streamSummary, handle func(event.Event)) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	return streamFromReader(f, summary, handle)
+	return streamFromReader(f, opts, summary, handle)
 }
 
-func streamFromReader(r io.Reader, summary *streamSummary, handle func(event.Event)) error {
+func streamFromReader(r io.Reader, opts streamOptions, summary *streamSummary, handle func(event.Event)) error {
 	reader, closeFn, err := openMaybeGzip(r)
 	if err != nil {
 		return err
 	}
 	defer closeFn()
 
-	stats, err := event.ScanEvents(reader, handle)
+	stats, err := event.ScanEventsWithOptions(reader, event.ScanOptions{
+		OTLP: event.OTLPParseOptions{
+			AllowGenericGenAI: opts.otelGenAI,
+			FeatureAttr:       opts.featureAttr,
+		},
+	}, handle)
 	summary.SkippedLines += stats.SkippedLines
 	summary.IgnoredLines += stats.IgnoredLines
+	summary.AshlineOTLPEvents += stats.AshlineOTLPEvents
+	summary.GenericGenAIEvents += stats.GenericGenAIEvents
 	return err
 }
 

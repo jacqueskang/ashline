@@ -74,13 +74,60 @@ type otlpScopeLogs struct {
 	LogRecords []otlpLogRecord `json:"logRecords"`
 }
 
+// OTLPParseOptions controls optional non-Ashline standard gen_ai.* parsing.
+type OTLPParseOptions struct {
+	// AllowGenericGenAI enables read-only scanning of third-party standard
+	// gen_ai.* OTLP spans and logs without requiring Ashline markers.
+	// Forbidden payload attributes (prompt/completion/messages) are ignored
+	// in memory rather than rejecting the event.
+	AllowGenericGenAI bool
+	// FeatureAttr specifies an OTel attribute key to map to Event.Feature
+	// before falling back to ashline.feature, gen_ai.agent.name, or
+	// traceloop.workflow.name.
+	FeatureAttr string
+}
+
+type otlpSpanStatus struct {
+	Code otlpStatusCode `json:"code"`
+}
+
+type otlpStatusCode string
+
+func (c *otlpStatusCode) UnmarshalJSON(data []byte) error {
+	s := strings.TrimSpace(string(data))
+	if s == "" || s == "null" {
+		*c = ""
+		return nil
+	}
+	if s[0] == '"' {
+		var str string
+		if err := json.Unmarshal(data, &str); err != nil {
+			return err
+		}
+		*c = otlpStatusCode(strings.TrimSpace(str))
+		return nil
+	}
+	*c = otlpStatusCode(s)
+	return nil
+}
+
+func (c otlpStatusCode) isError() bool {
+	switch strings.ToUpper(string(c)) {
+	case "2", "STATUS_CODE_ERROR", "ERROR":
+		return true
+	default:
+		return false
+	}
+}
+
 // otlpSpan intentionally omits events and links so span event payloads are never decoded.
 type otlpSpan struct {
-	TraceID           string     `json:"traceId"`
-	SpanID            string     `json:"spanId"`
-	StartTimeUnixNano otlpUint64 `json:"startTimeUnixNano"`
-	EndTimeUnixNano   otlpUint64 `json:"endTimeUnixNano"`
-	Attributes        []otlpKV   `json:"attributes"`
+	TraceID           string          `json:"traceId"`
+	SpanID            string          `json:"spanId"`
+	StartTimeUnixNano otlpUint64      `json:"startTimeUnixNano"`
+	EndTimeUnixNano   otlpUint64      `json:"endTimeUnixNano"`
+	Attributes        []otlpKV        `json:"attributes"`
+	Status            *otlpSpanStatus `json:"status"`
 }
 
 type otlpLogRecord struct {
@@ -178,16 +225,27 @@ func isOTLPLine(trimmed []byte) bool {
 // JSON line). Non-Ashline spans/logs (including third-party GenAI OTel probes)
 // are counted as ignored and never processed.
 func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
+	return ParseOTLPLineWithOptions(line, OTLPParseOptions{})
+}
+
+// ParseOTLPLineWithOptions decodes a single OTLP JSON NDJSON line with optional
+// read-only support for third-party standard gen_ai.* telemetry.
+func ParseOTLPLineWithOptions(line []byte, opts OTLPParseOptions) (events []Event, skipped int, ignored int) {
+	events, skipped, ignored, _, _ = parseOTLPLineDetailed(line, opts)
+	return events, skipped, ignored
+}
+
+func parseOTLPLineDetailed(line []byte, opts OTLPParseOptions) (events []Event, skipped int, ignored int, ashlineCount int, genericCount int) {
 	var payload otlpPayload
 	if err := json.Unmarshal(line, &payload); err != nil {
 		if LooksLikeAshline(line) {
-			return nil, 1, 0
+			return nil, 1, 0, 0, 0
 		}
-		return nil, 0, 1
+		return nil, 0, 1, 0, 0
 	}
 
 	if len(payload.ResourceSpans) == 0 && len(payload.ResourceLogs) == 0 {
-		return nil, 0, 1
+		return nil, 0, 1, 0, 0
 	}
 
 	for _, rs := range payload.ResourceSpans {
@@ -195,20 +253,31 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 		for _, ss := range rs.ScopeSpans {
 			for _, sp := range ss.Spans {
 				attrs, hasForbidden := indexAndCheckOTLPAttrs(sp.Attributes)
-				if !isAshlineOTLP(ss.Scope.Name, attrs) {
-					ignored++
-					continue
-				}
-				if hasForbidden {
+				isAshline := isAshlineOTLP(ss.Scope.Name, attrs)
+				if !isAshline {
+					if !opts.AllowGenericGenAI || !isGenericGenAICandidate(attrs) {
+						ignored++
+						continue
+					}
+				} else if hasForbidden {
 					skipped++
 					continue
 				}
-				ev, err := buildEventFromOTLP(attrs, resAttrs, sp.TraceID, sp.SpanID, uint64(sp.StartTimeUnixNano), uint64(sp.EndTimeUnixNano))
+				ev, err := buildEventFromOTLP(attrs, resAttrs, sp.TraceID, sp.SpanID, uint64(sp.StartTimeUnixNano), uint64(sp.EndTimeUnixNano), sp.Status, isAshline, opts)
 				if err != nil {
-					skipped++
+					if isAshline {
+						skipped++
+					} else {
+						ignored++
+					}
 					continue
 				}
 				events = append(events, ev)
+				if isAshline {
+					ashlineCount++
+				} else {
+					genericCount++
+				}
 			}
 		}
 	}
@@ -226,17 +295,20 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 							skipped++
 						} else {
 							events = append(events, ev)
+							ashlineCount++
 						}
 						continue
 					}
 				}
 
 				attrs, hasForbidden := indexAndCheckOTLPAttrs(lr.Attributes)
-				if !isAshlineOTLP(sl.Scope.Name, attrs) {
-					ignored++
-					continue
-				}
-				if hasForbidden {
+				isAshline := isAshlineOTLP(sl.Scope.Name, attrs)
+				if !isAshline {
+					if !opts.AllowGenericGenAI || !isGenericGenAICandidate(attrs) {
+						ignored++
+						continue
+					}
+				} else if hasForbidden {
 					skipped++
 					continue
 				}
@@ -244,17 +316,80 @@ func ParseOTLPLine(line []byte) (events []Event, skipped int, ignored int) {
 				if tsNano == 0 {
 					tsNano = uint64(lr.ObservedTimeUnixNano)
 				}
-				ev, err := buildEventFromOTLP(attrs, resAttrs, "", "", 0, tsNano)
+				ev, err := buildEventFromOTLP(attrs, resAttrs, "", "", 0, tsNano, nil, isAshline, opts)
 				if err != nil {
-					skipped++
+					if isAshline {
+						skipped++
+					} else {
+						ignored++
+					}
 					continue
 				}
 				events = append(events, ev)
+				if isAshline {
+					ashlineCount++
+				} else {
+					genericCount++
+				}
 			}
 		}
 	}
 
-	return events, skipped, ignored
+	return events, skipped, ignored, ashlineCount, genericCount
+}
+
+var nonLLMGenAIOperations = map[string]struct{}{
+	"execute_tool": {},
+	"invoke_agent": {},
+	"create_agent": {},
+	"retrieval":    {},
+	"workflow":     {},
+	"chain":        {},
+	"task":         {},
+}
+
+func isGenericGenAICandidate(attrs map[string]otlpAnyVal) bool {
+	if len(attrs) == 0 {
+		return false
+	}
+	if op := strings.ToLower(strings.TrimSpace(firstOTLPString(attrs, "gen_ai.operation.name"))); op != "" {
+		if _, skip := nonLLMGenAIOperations[op]; skip {
+			return false
+		}
+	}
+	if firstOTLPString(attrs, "gen_ai.provider.name", "gen_ai.system") == "" {
+		return false
+	}
+	if firstOTLPString(attrs, "gen_ai.response.model", "gen_ai.request.model") == "" {
+		return false
+	}
+	for _, k := range []string{
+		"gen_ai.usage.input_tokens",
+		"gen_ai.usage.prompt_tokens",
+		"gen_ai.usage.output_tokens",
+		"gen_ai.usage.completion_tokens",
+	} {
+		if _, ok := attrs[k]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func normalizeGenAIProvider(raw string) string {
+	p := strings.ToLower(strings.TrimSpace(raw))
+	switch p {
+	case "gcp.vertex_ai", "vertex_ai":
+		return "vertex"
+	case "aws.bedrock":
+		return "bedrock"
+	case "azure.ai.openai", "azure_openai":
+		return "azure"
+	case "google_genai", "gemini":
+		return "google"
+	default:
+		return p
+	}
 }
 
 func isAshlineOTLP(scopeName string, attrs map[string]otlpAnyVal) bool {
@@ -293,7 +428,7 @@ func indexAndCheckOTLPAttrs(kvs []otlpKV) (map[string]otlpAnyVal, bool) {
 	return m, hasForbidden
 }
 
-func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID string, startNano, endNano uint64) (Event, error) {
+func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID string, startNano, endNano uint64, spanStatus *otlpSpanStatus, isAshline bool, opts OTLPParseOptions) (Event, error) {
 	var ev Event
 	ev.SchemaVersion = SchemaVersionV1
 
@@ -336,28 +471,59 @@ func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID s
 	}
 	ev.AppID = appID
 
-	provider := firstOTLPString(attrs, "gen_ai.provider.name", "ashline.provider")
+	var provider string
+	if isAshline {
+		provider = firstOTLPString(attrs, "gen_ai.provider.name", "ashline.provider")
+	} else {
+		provider = normalizeGenAIProvider(firstOTLPString(attrs, "gen_ai.provider.name", "gen_ai.system", "ashline.provider"))
+	}
 	if !validLen(provider, 1, 64) || !providerPattern.MatchString(provider) {
 		return ev, errors.New("missing or invalid provider")
 	}
 	ev.Provider = provider
 
-	model := firstOTLPString(attrs, "gen_ai.response.model", "ashline.model")
+	var model string
+	if isAshline {
+		model = firstOTLPString(attrs, "gen_ai.response.model", "ashline.model")
+	} else {
+		model = firstOTLPString(attrs, "gen_ai.response.model", "gen_ai.request.model", "ashline.model")
+	}
 	if !validLen(model, 1, 128) {
 		return ev, errors.New("missing or invalid model")
 	}
 	ev.Model = model
 
-	tokensIn, err := reqOTLPNonNegInt(attrs, "gen_ai.usage.input_tokens")
-	if err != nil {
-		return ev, err
+	var tokensIn, tokensOut int64
+	var err error
+	if isAshline {
+		tokensIn, err = reqOTLPNonNegInt(attrs, "gen_ai.usage.input_tokens")
+		if err != nil {
+			return ev, err
+		}
+		tokensOut, err = reqOTLPNonNegInt(attrs, "gen_ai.usage.output_tokens")
+		if err != nil {
+			return ev, err
+		}
+	} else {
+		ti, err := firstOTLPNonNegInt(attrs, "gen_ai.usage.input_tokens", "gen_ai.usage.prompt_tokens")
+		if err != nil {
+			return ev, err
+		}
+		to, err := firstOTLPNonNegInt(attrs, "gen_ai.usage.output_tokens", "gen_ai.usage.completion_tokens")
+		if err != nil {
+			return ev, err
+		}
+		if ti == nil && to == nil {
+			return ev, errors.New("missing gen_ai usage tokens")
+		}
+		if ti != nil {
+			tokensIn = *ti
+		}
+		if to != nil {
+			tokensOut = *to
+		}
 	}
 	ev.TokensIn = tokensIn
-
-	tokensOut, err := reqOTLPNonNegInt(attrs, "gen_ai.usage.output_tokens")
-	if err != nil {
-		return ev, err
-	}
 	ev.TokensOut = tokensOut
 
 	if ev.TokensCached, err = optOTLPNonNegInt(attrs, "gen_ai.usage.cache_read.input_tokens"); err != nil {
@@ -380,7 +546,15 @@ func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID s
 		return ev, err
 	}
 
-	ev.Feature = optOTLPString(attrs, "ashline.feature", 128)
+	if opts.FeatureAttr != "" {
+		ev.Feature = optOTLPString(attrs, opts.FeatureAttr, 128)
+	}
+	if ev.Feature == nil {
+		ev.Feature = optOTLPString(attrs, "ashline.feature", 128)
+	}
+	if ev.Feature == nil && !isAshline {
+		ev.Feature = firstOTLPStringOpt(attrs, 128, "gen_ai.agent.name", "traceloop.workflow.name")
+	}
 	ev.Team = optOTLPString(attrs, "ashline.team", 128)
 	ev.Env = optOTLPString(attrs, "ashline.env", 64)
 	if ev.Env == nil {
@@ -398,7 +572,13 @@ func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID s
 		ev.LatencyMS = &lat
 	}
 
-	if sc, err := optOTLPNonNegInt(attrs, "ashline.status_code"); err != nil {
+	var sc *int64
+	if isAshline {
+		sc, err = optOTLPNonNegInt(attrs, "ashline.status_code")
+	} else {
+		sc, err = firstOTLPNonNegInt(attrs, "ashline.status_code", "http.response.status_code")
+	}
+	if err != nil {
 		return ev, err
 	} else if sc != nil {
 		if *sc > 599 {
@@ -420,6 +600,11 @@ func buildEventFromOTLP(attrs, resAttrs map[string]otlpAnyVal, traceID, spanID s
 			return ev, errors.New("invalid outcome_status")
 		}
 		ev.OutcomeStatus = outcome
+	} else if !isAshline {
+		if (spanStatus != nil && spanStatus.Code.isError()) || firstOTLPString(attrs, "error.type") != "" {
+			errStatus := "error"
+			ev.OutcomeStatus = &errStatus
+		}
 	}
 	ev.SDK = optOTLPString(attrs, "ashline.sdk", 64)
 

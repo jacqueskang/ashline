@@ -21,7 +21,7 @@ var version = "0.4.4"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [--otel-genai] [--feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
   ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
   ashline version
   ashline help
@@ -36,6 +36,8 @@ Filtering & retention:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
   --until <range>    Exclude events on/after range (half-open [since, until))
   --no-dedupe        Disable event_id deduplication while scanning archives
+  --otel-genai       Also scan third-party standard gen_ai.* OTLP spans/logs (no SDK required)
+  --feature-attr <k> OTel attribute key mapped to feature in --otel-genai mode (e.g. app.feature)
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
   --ignore <rules>  Comma-separated rule codes or IDs to suppress (e.g. ASH105,batch_api)
   --keep <Nd>        Prune daily event files older than the most recent N UTC days
@@ -91,6 +93,8 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
+	otelGenAI := fs.Bool("otel-genai", false, "also scan third-party standard gen_ai.* OTLP spans/logs without an Ashline SDK")
+	featureAttr := fs.String("feature-attr", "", "OTel attribute key to map to feature in --otel-genai mode (e.g. app.feature)")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
 	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
@@ -183,9 +187,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	opts := streamOptions{
-		since:    since,
-		until:    until,
-		noDedupe: *noDedupe,
+		since:       since,
+		until:       until,
+		noDedupe:    *noDedupe,
+		otelGenAI:   *otelGenAI,
+		featureAttr: strings.TrimSpace(*featureAttr),
 	}
 
 	if format == render.FormatFocus {
@@ -194,6 +200,9 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if err != nil {
 			fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
 			return 1
+		}
+		if summary.AshlineOTLPEvents > 0 && summary.GenericGenAIEvents > 0 {
+			fmt.Fprintln(stderr, "ashline analyze: notice: input contains both Ashline-marked spans and generic gen_ai.* spans; verify the same LLM calls are not double-counted.")
 		}
 		if err := focusAcc.WriteCSV(stdout); err != nil {
 			fmt.Fprintf(stderr, "ashline analyze: failed to render focus CSV: %v\n", err)
@@ -210,6 +219,9 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
 		return 1
+	}
+	if summary.AshlineOTLPEvents > 0 && summary.GenericGenAIEvents > 0 {
+		fmt.Fprintln(stderr, "ashline analyze: notice: input contains both Ashline-marked spans and generic gen_ai.* spans; verify the same LLM calls are not double-counted.")
 	}
 	acc.SetScanStats(summary.SkippedLines, summary.IgnoredLines, summary.DuplicatesSkipped)
 	report := acc.Build()
@@ -294,7 +306,7 @@ func parseIgnoreRules(value string) ([]string, error) {
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before", "exclude-providers", "ignore":
+	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before", "exclude-providers", "ignore", "feature-attr":
 		return true
 	default:
 		return false

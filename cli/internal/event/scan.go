@@ -11,17 +11,29 @@ import (
 // (valid Ashline events are < 2 KiB; OTel Collector NDJSON batches can reach a few MiB).
 const MaxLineBytes = 4 << 20 // 4 MiB
 
+// ScanOptions configures optional parsing behaviors while streaming log input.
+type ScanOptions struct {
+	OTLP OTLPParseOptions
+}
+
 // ScanStats summarizes line classification while streaming log input.
 type ScanStats struct {
-	ValidEvents  int
-	SkippedLines int // Looked like an Ashline event (or failed validation)
-	IgnoredLines int // Non-Ashline business log noise or oversized line
+	ValidEvents        int
+	SkippedLines       int // Looked like an Ashline event (or failed validation)
+	IgnoredLines       int // Non-Ashline business log noise or oversized line
+	AshlineOTLPEvents  int
+	GenericGenAIEvents int
 }
 
 // ScanEvents streams lines from r with a bounded per-line buffer, unwraps
 // supported container/cloud log envelopes, validates every candidate strictly
 // against schema/event.v1.json via ParseLine, and invokes fn for each valid event.
 func ScanEvents(r io.Reader, fn func(Event)) (ScanStats, error) {
+	return ScanEventsWithOptions(r, ScanOptions{}, fn)
+}
+
+// ScanEventsWithOptions streams lines from r using opts.
+func ScanEventsWithOptions(r io.Reader, opts ScanOptions, fn func(Event)) (ScanStats, error) {
 	var stats ScanStats
 	br := bufio.NewReaderSize(r, 64*1024)
 
@@ -33,9 +45,11 @@ func ScanEvents(r io.Reader, fn func(Event)) (ScanStats, error) {
 			trimmed := bytes.TrimSpace(line)
 			if len(trimmed) > 0 {
 				if isOTLPLine(trimmed) {
-					events, skipped, ignored := ParseOTLPLine(trimmed)
+					events, skipped, ignored, ashlineCount, genericCount := parseOTLPLineDetailed(trimmed, opts.OTLP)
 					stats.SkippedLines += skipped
 					stats.IgnoredLines += ignored
+					stats.AshlineOTLPEvents += ashlineCount
+					stats.GenericGenAIEvents += genericCount
 					for _, ev := range events {
 						stats.ValidEvents++
 						if fn != nil {

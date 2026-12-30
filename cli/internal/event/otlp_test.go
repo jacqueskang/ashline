@@ -127,3 +127,54 @@ func TestParseOTLPLine_UnknownAttributeIgnoredSafely(t *testing.T) {
 		t.Fatalf("invalid optional attribute should reject Ashline event: events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
 	}
 }
+
+func TestParseOTLPLineWithOptions_GenericGenAI(t *testing.T) {
+	line := `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"checkout-api"}},{"key":"deployment.environment.name","value":{"stringValue":"prod"}}]},"scopeSpans":[{"scope":{"name":"openllmetry"},"spans":[` +
+		// 1. OTel 1.30+ span with prompt payload (ignored in memory, not leaked) and numeric error status.
+		`{"traceId":"g1","spanId":"s1","startTimeUnixNano":"1766484000000000000","endTimeUnixNano":"1766484000400000000","status":{"code":2},"attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"gcp.vertex_ai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gemini-2.5-flash"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":1000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":200}},{"key":"gen_ai.prompt","value":{"stringValue":"TOP_SECRET_PROMPT"}},{"key":"http.response.status_code","value":{"intValue":429}},{"key":"app.feature","value":{"stringValue":"order-help"}}]},` +
+		// 2. Legacy OpenLLMetry span (gen_ai.system, gen_ai.request.model, prompt_tokens/completion_tokens) with agent name fallback.
+		`{"traceId":"g2","spanId":"s2","endTimeUnixNano":"1766484060000000000","status":{"code":"STATUS_CODE_ERROR"},"attributes":[{"key":"gen_ai.system","value":{"stringValue":"aws.bedrock"}},{"key":"gen_ai.request.model","value":{"stringValue":"claude-sonnet-4-5"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":"500"}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":"120"}},{"key":"gen_ai.agent.name","value":{"stringValue":"support-agent"}},{"key":"gen_ai.input.messages","value":{"stringValue":"SECRET_MSG"}}]},` +
+		// 3. Azure & google_genai normalization + traceloop.workflow.name fallback.
+		`{"traceId":"g3","spanId":"s3","endTimeUnixNano":"1766484090000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"azure.ai.openai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":300}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":50}},{"key":"traceloop.workflow.name","value":{"stringValue":"refund-flow"}},{"key":"error.type","value":{"stringValue":"RateLimitError"}}]},` +
+		// 4. google_genai provider normalization.
+		`{"traceId":"g4","spanId":"s4","endTimeUnixNano":"1766484100000000000","attributes":[{"key":"gen_ai.provider.name","value":{"stringValue":"google_genai"}},{"key":"gen_ai.response.model","value":{"stringValue":"gemini-2.5-pro"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":20}}]},` +
+		// 5. Wrapper spans that MUST be ignored (execute_tool, invoke_agent, missing tokens).
+		`{"traceId":"g5","spanId":"s5","endTimeUnixNano":"1766484110000000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"execute_tool"}},{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}}]},` +
+		`{"traceId":"g6","spanId":"s6","endTimeUnixNano":"1766484120000000000","attributes":[{"key":"gen_ai.operation.name","value":{"stringValue":"invoke_agent"}},{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.input_tokens","value":{"intValue":100}}]},` +
+		`{"traceId":"g7","spanId":"s7","endTimeUnixNano":"1766484130000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}}]}]}]}]}`
+
+	// Default strict mode must ignore every third-party span.
+	events, skipped, ignored := ParseOTLPLine([]byte(line))
+	if len(events) != 0 || skipped != 0 || ignored != 7 {
+		t.Fatalf("strict mode expected 0 events / 0 skipped / 7 ignored, got events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	}
+
+	// Generic GenAI mode extracts the 4 LLM spans and ignores the 3 wrapper/no-token spans.
+	events, skipped, ignored = ParseOTLPLineWithOptions([]byte(line), OTLPParseOptions{
+		AllowGenericGenAI: true,
+		FeatureAttr:       "app.feature",
+	})
+	if len(events) != 4 || skipped != 0 || ignored != 3 {
+		t.Fatalf("generic mode expected 4 events / 0 skipped / 3 ignored, got events=%d skipped=%d ignored=%d", len(events), skipped, ignored)
+	}
+
+	if events[0].Provider != "vertex" || events[0].Model != "gemini-2.5-flash" || events[0].AppID != "checkout-api" ||
+		events[0].Env == nil || *events[0].Env != "prod" || events[0].Feature == nil || *events[0].Feature != "order-help" ||
+		events[0].StatusCode == nil || *events[0].StatusCode != 429 || events[0].OutcomeStatus == nil || *events[0].OutcomeStatus != "error" ||
+		events[0].LatencyMS == nil || *events[0].LatencyMS != 400 {
+		t.Fatalf("unexpected event[0]: %+v", events[0])
+	}
+	if events[1].Provider != "bedrock" || events[1].Model != "claude-sonnet-4-5" ||
+		events[1].TokensIn != 500 || events[1].TokensOut != 120 ||
+		events[1].Feature == nil || *events[1].Feature != "support-agent" ||
+		events[1].OutcomeStatus == nil || *events[1].OutcomeStatus != "error" {
+		t.Fatalf("unexpected event[1]: %+v", events[1])
+	}
+	if events[2].Provider != "azure" || events[2].Feature == nil || *events[2].Feature != "refund-flow" ||
+		events[2].OutcomeStatus == nil || *events[2].OutcomeStatus != "error" {
+		t.Fatalf("unexpected event[2]: %+v", events[2])
+	}
+	if events[3].Provider != "google" || events[3].Feature != nil {
+		t.Fatalf("unexpected event[3]: %+v", events[3])
+	}
+}
