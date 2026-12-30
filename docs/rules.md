@@ -80,7 +80,7 @@ Unknown codes or IDs return an error so typos never fail silently.
 ## ASH201 — downgrade_candidate
 
 - **Tier**: 2 (Verify Quality First)
-- **What it detects**: Flagship or mid-tier workloads with `≥ 10` calls and short average outputs (`≤ 300` tokens) where a capability-compatible lower-tier candidate saves `≥ 30%`.
+- **What it detects**: Flagship, reasoning, or mid-tier workloads with `≥ 10` calls where a capability-compatible lower-tier candidate saves `≥ 30%`. Recommends a single-tier step-down at a time (preferring `mid` over `mini`/`nano`, and `mini` over `nano`). Stepping down to `mid` (e.g., `Opus → Sonnet`) has no output-length cap; stepping down to `mini`/`nano` requires average visible output (excluding reasoning tokens) `≤ 300` tokens.
 - **Savings estimate**: `current_cost - candidate_cost` (USD & percentage).
 - **When to ignore**: Output quality, nuance, or reasoning depth on your eval set requires the larger model tier.
 

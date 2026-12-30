@@ -425,6 +425,89 @@ func TestRule_DowngradeCandidate(t *testing.T) {
 	}
 }
 
+func TestRule_DowngradeCandidate_OneTierStepAndReasoningVisibleOut(t *testing.T) {
+	pack := &intel.Pack{
+		SchemaVersion: "1",
+		PackVersion:   "test",
+		Currency:      "USD",
+		Models: map[string]intel.ModelSpec{
+			"claude-opus-5-6": {
+				Provider:            "anthropic",
+				Tier:                "flagship",
+				InputPer1M:          4.0,
+				OutputPer1M:         20.0,
+				DowngradeCandidates: []string{"claude-sonnet-5-6", "claude-haiku-5-5"},
+			},
+			"claude-sonnet-5-6": {
+				Provider:            "anthropic",
+				Tier:                "mid",
+				InputPer1M:          2.0,
+				OutputPer1M:         10.0,
+				DowngradeCandidates: []string{"claude-haiku-5-5"},
+			},
+			"claude-haiku-5-5": {
+				Provider:    "anthropic",
+				Tier:        "nano",
+				InputPer1M:  0.1,
+				OutputPer1M: 0.5,
+			},
+		},
+	}
+
+	ts := time.Date(2026, 12, 30, 10, 0, 0, 0, time.UTC)
+	makeReasoningEvents := func(calls int, feature, model string, tokensOut, tokensReasoning int64) []event.Event {
+		out := make([]event.Event, 0, calls)
+		for i := 0; i < calls; i++ {
+			f := feature
+			tr := tokensReasoning
+			out = append(out, event.Event{
+				SchemaVersion:   "1",
+				EventID:         "e",
+				TS:              ts,
+				Provider:        "anthropic",
+				Model:           model,
+				TokensIn:        4000,
+				TokensOut:       tokensOut,
+				TokensReasoning: &tr,
+				Feature:         &f,
+				OutcomeStatus:   strPtr("success"),
+			})
+		}
+		return out
+	}
+
+	// 1. flagship -> mid step-down (not jumping to nano) with reasoning tokens.
+	recs1 := Generate(makeReasoningEvents(50, "analysis", "claude-opus-5-6", 800, 600), pack)
+	r1, ok := findRule(recs1, RuleDowngradeCandidate, "analysis / claude-opus-5-6")
+	if !ok {
+		t.Fatalf("expected ASH201 for claude-opus-5-6, got %+v", recs1)
+	}
+	if !strings.Contains(r1.Title, "claude-sonnet-5-6") {
+		t.Fatalf("expected single-tier downgrade to claude-sonnet-5-6, got %q", r1.Title)
+	}
+	if r1.EstSavingsPct == nil || !almostEqual(*r1.EstSavingsPct, 50.0) {
+		t.Fatalf("expected 50%% savings for opus->sonnet, got %+v", r1.EstSavingsPct)
+	}
+
+	// 2. flagship -> mid still triggers on long non-reasoning output (1500 tokens).
+	recs2 := Generate(makeReasoningEvents(50, "longform", "claude-opus-5-6", 1500, 0), pack)
+	r2, ok := findRule(recs2, RuleDowngradeCandidate, "longform / claude-opus-5-6")
+	if !ok || !strings.Contains(r2.Title, "claude-sonnet-5-6") {
+		t.Fatalf("expected opus->sonnet even at out=1500, got %+v", recs2)
+	}
+
+	// 3. mid -> nano respects visible output <= 300.
+	recs3Long := Generate(makeReasoningEvents(50, "draft", "claude-sonnet-5-6", 800, 0), pack)
+	if _, ok := findRule(recs3Long, RuleDowngradeCandidate, "draft / claude-sonnet-5-6"); ok {
+		t.Fatalf("expected no sonnet->haiku downgrade at visibleAvgOut=800, got %+v", recs3Long)
+	}
+	recs3ShortVis := Generate(makeReasoningEvents(50, "route", "claude-sonnet-5-6", 800, 600), pack)
+	r3, ok := findRule(recs3ShortVis, RuleDowngradeCandidate, "route / claude-sonnet-5-6")
+	if !ok || !strings.Contains(r3.Title, "claude-haiku-5-5") {
+		t.Fatalf("expected sonnet->haiku downgrade at visibleAvgOut=200 (800-600), got %+v", recs3ShortVis)
+	}
+}
+
 func TestDeterministicSortOrder(t *testing.T) {
 	pack := intel.Embedded()
 	var events []event.Event
