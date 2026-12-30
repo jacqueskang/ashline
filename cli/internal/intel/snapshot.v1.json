@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "pack_version": "2026-12-29",
-  "generated_at": "2026-12-29T16:17:35Z",
+  "pack_version": "2026-12-30",
+  "generated_at": "2026-12-30T10:08:33Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -13,6 +13,10 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-fable-5-2",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -40,6 +44,10 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-fable-5-2",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5-1",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -66,6 +74,10 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5-2",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -151,6 +163,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-opus-5-6",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -183,6 +199,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-opus-5-6",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -210,6 +230,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-opus-5-6",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-7",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -237,6 +261,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-opus-5-6",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-8",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -264,6 +292,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-opus-5-6",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -291,6 +323,10 @@
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-opus-5-6",
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -317,6 +353,10 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/claude-sonnet-5-6",
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -344,6 +384,9 @@
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -377,6 +420,9 @@
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -404,6 +450,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -431,6 +480,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -457,6 +509,9 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -539,17 +594,24 @@
       "output_per_1m": 8.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-4.1-mini"
+      ],
       "canonical_model": "gpt-4.1",
       "region_scope": "global",
       "supports_reasoning": false,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
       "status": "deprecated",
+      "deprecated_date": "2027-04-14",
       "release_date": "2025-04-14",
       "model_family": "openai/gpt-flagship",
       "best_for_tags": [
@@ -565,17 +627,21 @@
       "output_per_1m": 1.6,
       "cached_input_per_1m": 0.1,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "canonical_model": "gpt-4.1-mini",
       "region_scope": "global",
       "supports_reasoning": false,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
       "status": "deprecated",
+      "deprecated_date": "2027-04-14",
       "release_date": "2025-04-14",
       "model_family": "openai/gpt-mini",
       "best_for_tags": [
@@ -591,17 +657,21 @@
       "output_per_1m": 0.4,
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "canonical_model": "gpt-4.1-nano",
       "region_scope": "global",
       "supports_reasoning": false,
       "min_cache_tokens": 1024,
       "max_context_tokens": 1047576,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
       "status": "deprecated",
+      "deprecated_date": "2027-04-14",
       "release_date": "2025-04-14",
       "model_family": "openai/gpt-nano",
       "best_for_tags": [
@@ -619,18 +689,24 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-4.1",
+      "downgrade_candidates": [
+        "azure/gpt-4.1-mini",
+        "azure/gpt-4o-mini"
+      ],
       "canonical_model": "gpt-4o",
       "region_scope": "global",
       "supports_reasoning": false,
       "min_cache_tokens": 1024,
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses",
         "batch"
       ],
       "status": "deprecated",
+      "deprecated_date": "2027-04-14",
       "release_date": "2024-05-13",
       "model_family": "openai/gpt-flagship",
       "best_for_tags": [
@@ -646,17 +722,21 @@
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "canonical_model": "gpt-4o-mini",
       "region_scope": "global",
       "supports_reasoning": false,
       "min_cache_tokens": 1024,
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
       "status": "deprecated",
+      "deprecated_date": "2027-04-14",
       "release_date": "2024-07-18",
       "model_family": "openai/gpt-mini",
       "best_for_tags": [
@@ -672,6 +752,12 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5-mini",
+        "azure/gpt-5-nano"
+      ],
       "canonical_model": "gpt-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -684,10 +770,13 @@
       "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-02-09",
       "release_date": "2025-08-07",
       "model_family": "openai/gpt-flagship",
       "best_for_tags": [
@@ -703,6 +792,11 @@
       "output_per_1m": 2.0,
       "cached_input_per_1m": 0.025,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5-nano"
+      ],
       "canonical_model": "gpt-5-mini",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -715,10 +809,13 @@
       "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-07-13",
       "release_date": "2025-08-07",
       "model_family": "openai/gpt-mini",
       "best_for_tags": [
@@ -734,6 +831,8 @@
       "output_per_1m": 0.4,
       "cached_input_per_1m": 0.005,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "canonical_model": "gpt-5-nano",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -746,10 +845,13 @@
       "min_cache_tokens": 1024,
       "max_context_tokens": 400000,
       "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-02-09",
       "release_date": "2025-08-07",
       "model_family": "openai/gpt-nano",
       "best_for_tags": [
@@ -764,6 +866,12 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5-mini",
+        "azure/gpt-5-nano"
+      ],
       "canonical_model": "gpt-5.1",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -780,6 +888,8 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-07-13",
       "release_date": "2025-11-14",
       "model_family": "openai/gpt-flagship"
     },
@@ -790,6 +900,12 @@
       "output_per_1m": 14.0,
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5-mini",
+        "azure/gpt-5-nano"
+      ],
       "canonical_model": "gpt-5.2",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -806,6 +922,8 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-06-08",
       "release_date": "2025-12-11",
       "model_family": "openai/gpt-flagship"
     },
@@ -816,6 +934,9 @@
       "output_per_1m": 168.0,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5.2"
+      ],
       "canonical_model": "gpt-5.2-pro",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -840,6 +961,12 @@
       "output_per_1m": 14.0,
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5-mini",
+        "azure/gpt-5-nano"
+      ],
       "canonical_model": "gpt-5.3-codex",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -856,6 +983,8 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-08-24",
       "release_date": "2026-02-24",
       "model_family": "openai/gpt-codex"
     },
@@ -866,6 +995,8 @@
       "output_per_1m": 15.0,
       "cached_input_per_1m": 0.25,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "canonical_model": "gpt-5.4",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -882,8 +1013,14 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-09-02",
       "release_date": "2026-03-05",
-      "model_family": "openai/gpt-flagship"
+      "model_family": "openai/gpt-flagship",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 5.0,
+      "long_context_output_per_1m": 22.5,
+      "long_context_cached_input_per_1m": 0.5
     },
     "azure/gpt-5.4-mini": {
       "provider": "azure",
@@ -892,6 +1029,11 @@
       "output_per_1m": 4.5,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-5.4-nano"
+      ],
       "canonical_model": "gpt-5.4-mini",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -908,6 +1050,8 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-09-21",
       "release_date": "2026-03-17",
       "model_family": "openai/gpt-mini"
     },
@@ -918,6 +1062,8 @@
       "output_per_1m": 1.25,
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "canonical_model": "gpt-5.4-nano",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -934,6 +1080,8 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-09-21",
       "release_date": "2026-03-17",
       "model_family": "openai/gpt-nano"
     },
@@ -942,7 +1090,12 @@
       "tier": "flagship",
       "input_per_1m": 30.0,
       "output_per_1m": 180.0,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-5.5-pro",
+      "downgrade_candidates": [
+        "azure/gpt-5.4"
+      ],
       "canonical_model": "gpt-5.4-pro",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -958,8 +1111,14 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-09-07",
       "release_date": "2026-03-05",
-      "model_family": "openai/gpt-pro"
+      "model_family": "openai/gpt-pro",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 60.0,
+      "long_context_output_per_1m": 270.0,
+      "long_context_cached_input_per_1m": 6.0
     },
     "azure/gpt-5.5": {
       "provider": "azure",
@@ -968,6 +1127,11 @@
       "output_per_1m": 30.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "supports_batch": true,
+      "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -984,8 +1148,14 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-10-26",
       "release_date": "2026-04-24",
-      "model_family": "openai/gpt-flagship"
+      "model_family": "openai/gpt-flagship",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 10.0,
+      "long_context_output_per_1m": 45.0,
+      "long_context_cached_input_per_1m": 1.0
     },
     "azure/gpt-5.5-pro": {
       "provider": "azure",
@@ -1023,6 +1193,10 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/gpt-6.1-terra",
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1055,6 +1229,9 @@
       "cache_write_per_1m": 0.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6-luna",
+      "downgrade_candidates": [
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6-luna",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1071,8 +1248,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-01-11",
       "release_date": "2026-07-09",
-      "model_family": "openai/gpt-luna"
+      "model_family": "openai/gpt-luna",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 0.4,
+      "long_context_output_per_1m": 1.8,
+      "long_context_cached_input_per_1m": 0.04,
+      "long_context_cache_write_per_1m": 0.5
     },
     "azure/gpt-5.6-sol": {
       "provider": "azure",
@@ -1083,6 +1267,10 @@
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6.2-sol",
+      "downgrade_candidates": [
+        "azure/gpt-6.1-terra",
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1099,8 +1287,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-01-11",
       "release_date": "2026-07-09",
-      "model_family": "openai/gpt-sol"
+      "model_family": "openai/gpt-sol",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 8.0,
+      "long_context_output_per_1m": 30.0,
+      "long_context_cached_input_per_1m": 0.8,
+      "long_context_cache_write_per_1m": 10.0
     },
     "azure/gpt-5.6-terra": {
       "provider": "azure",
@@ -1111,6 +1306,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6.1-terra",
+      "downgrade_candidates": [
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6-terra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1127,8 +1325,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-01-11",
       "release_date": "2026-07-09",
-      "model_family": "openai/gpt-terra"
+      "model_family": "openai/gpt-terra",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 4.0,
+      "long_context_output_per_1m": 18.0,
+      "long_context_cached_input_per_1m": 0.4,
+      "long_context_cache_write_per_1m": 5.0
     },
     "azure/gpt-6-astra": {
       "provider": "azure",
@@ -1139,6 +1344,10 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6.3-astra",
+      "downgrade_candidates": [
+        "azure/gpt-6.2-sol",
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6-astra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1155,8 +1364,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-01-11",
       "release_date": "2026-09-04",
-      "model_family": "openai/gpt-astra"
+      "model_family": "openai/gpt-astra",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 20.0,
+      "long_context_output_per_1m": 75.0,
+      "long_context_cached_input_per_1m": 2.0,
+      "long_context_cache_write_per_1m": 25.0
     },
     "azure/gpt-6-luna": {
       "provider": "azure",
@@ -1182,8 +1398,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-03-11",
       "release_date": "2026-09-22",
-      "model_family": "openai/gpt-luna"
+      "model_family": "openai/gpt-luna",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 0.2,
+      "long_context_output_per_1m": 0.75,
+      "long_context_cached_input_per_1m": 0.02,
+      "long_context_cache_write_per_1m": 0.25
     },
     "azure/gpt-6-sol": {
       "provider": "azure",
@@ -1194,6 +1417,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6.2-sol",
+      "downgrade_candidates": [
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1210,8 +1436,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-03-11",
       "release_date": "2026-09-22",
-      "model_family": "openai/gpt-sol"
+      "model_family": "openai/gpt-sol",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 4.0,
+      "long_context_output_per_1m": 15.0,
+      "long_context_cached_input_per_1m": 0.4,
+      "long_context_cache_write_per_1m": 5.0
     },
     "azure/gpt-6.1-sol": {
       "provider": "azure",
@@ -1222,6 +1455,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6.2-sol",
+      "downgrade_candidates": [
+        "azure/gpt-6.1-terra",
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.1-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1238,8 +1475,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2028-03-11",
       "release_date": "2026-09-29",
-      "model_family": "openai/gpt-sol"
+      "model_family": "openai/gpt-sol",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 4.0,
+      "long_context_output_per_1m": 15.0,
+      "long_context_cached_input_per_1m": 0.2,
+      "long_context_cache_write_per_1m": 5.0
     },
     "azure/gpt-6.1-terra": {
       "provider": "azure",
@@ -1249,6 +1493,9 @@
       "cached_input_per_1m": 0.05,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.1-terra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1265,8 +1512,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-10-26",
       "release_date": "2026-10-26",
-      "model_family": "openai/gpt-terra"
+      "model_family": "openai/gpt-terra",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 2.0,
+      "long_context_output_per_1m": 7.5,
+      "long_context_cached_input_per_1m": 0.1,
+      "long_context_cache_write_per_1m": 2.5
     },
     "azure/gpt-6.2-astra": {
       "provider": "azure",
@@ -1277,6 +1531,10 @@
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/gpt-6.3-astra",
+      "downgrade_candidates": [
+        "azure/gpt-6.2-sol",
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.2-astra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1293,8 +1551,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-11-17",
       "release_date": "2026-11-17",
-      "model_family": "openai/gpt-astra"
+      "model_family": "openai/gpt-astra",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 16.0,
+      "long_context_output_per_1m": 60.0,
+      "long_context_cached_input_per_1m": 0.8,
+      "long_context_cache_write_per_1m": 20.0
     },
     "azure/gpt-6.2-sol": {
       "provider": "azure",
@@ -1304,6 +1569,9 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.2-sol",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1320,8 +1588,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-11-17",
       "release_date": "2026-11-17",
-      "model_family": "openai/gpt-sol"
+      "model_family": "openai/gpt-sol",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 4.0,
+      "long_context_output_per_1m": 15.0,
+      "long_context_cached_input_per_1m": 0.2,
+      "long_context_cache_write_per_1m": 5.0
     },
     "azure/gpt-6.3-astra": {
       "provider": "azure",
@@ -1331,6 +1606,10 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "azure/gpt-6.2-sol",
+        "azure/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.3-astra",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1347,8 +1626,15 @@
         "chat.completions",
         "responses"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-12-11",
       "release_date": "2026-12-15",
-      "model_family": "openai/gpt-astra"
+      "model_family": "openai/gpt-astra",
+      "long_context_threshold_tokens": 272000,
+      "long_context_input_per_1m": 16.0,
+      "long_context_output_per_1m": 60.0,
+      "long_context_cached_input_per_1m": 0.8,
+      "long_context_cache_write_per_1m": 20.0
     },
     "azure/grok-4.3": {
       "provider": "azure",
@@ -1376,6 +1662,9 @@
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "azure/grok-4.7",
+      "downgrade_candidates": [
+        "azure/grok-4.3"
+      ],
       "canonical_model": "grok-4.6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1591,6 +1880,10 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-fable-5-2",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1618,6 +1911,10 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-fable-5-2",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5-1",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1644,6 +1941,10 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5-2",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1729,6 +2030,9 @@
       "cache_write_per_1m": 18.75,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-opus-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6"
+      ],
       "canonical_model": "claude-opus-4-1",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1751,6 +2055,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-opus-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1784,6 +2092,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-opus-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-7",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1811,6 +2123,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-opus-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-8",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1838,6 +2154,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-opus-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1865,6 +2185,10 @@
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-opus-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1891,6 +2215,10 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 5.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "bedrock/claude-sonnet-5-6",
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1920,6 +2248,9 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1954,6 +2285,9 @@
       "cache_write_per_1m": 3.75,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -1981,6 +2315,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -2008,6 +2345,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -2034,6 +2374,9 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "bedrock/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -2064,11 +2407,17 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-haiku-5-5",
       "canonical_model": "claude-3-5-haiku",
+      "supports_reasoning": false,
       "min_cache_tokens": 2048,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
       "supported_apis": [
         "messages",
         "batch"
       ],
+      "status": "deprecated",
+      "release_date": "2024-10-22",
       "model_family": "anthropic/claude-haiku"
     },
     "claude-3-5-sonnet-20241022": {
@@ -2086,11 +2435,17 @@
         "claude-haiku-5-5"
       ],
       "canonical_model": "claude-3-5-sonnet-20241022",
+      "supports_reasoning": false,
       "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
       "supported_apis": [
         "messages",
         "batch"
       ],
+      "status": "deprecated",
+      "release_date": "2024-10-22",
       "model_family": "anthropic/claude-sonnet",
       "best_for_tags": [
         "coding",
@@ -2112,11 +2467,17 @@
         "claude-haiku-5-5"
       ],
       "canonical_model": "claude-3-7-sonnet",
+      "supports_reasoning": true,
       "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": false,
       "supported_apis": [
         "messages",
         "batch"
       ],
+      "status": "deprecated",
+      "release_date": "2025-02-24",
       "model_family": "anthropic/claude-sonnet"
     },
     "claude-fable-5": {
@@ -2278,6 +2639,7 @@
         "batch"
       ],
       "release_date": "2025-10-15",
+      "model_family": "anthropic/claude-haiku",
       "best_for_tags": [
         "classification",
         "extraction",
@@ -2332,11 +2694,16 @@
         "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-1",
+      "supports_reasoning": true,
       "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "messages",
         "batch"
       ],
+      "release_date": "2025-08-05",
       "model_family": "anthropic/claude-opus"
     },
     "claude-opus-4-5": {
@@ -2412,6 +2779,7 @@
       "status": "deprecated",
       "deprecated_date": "2027-01-22",
       "release_date": "2025-11-24",
+      "model_family": "anthropic/claude-opus",
       "best_for_tags": [
         "reasoning",
         "coding",
@@ -2630,11 +2998,16 @@
         "claude-haiku-5-5"
       ],
       "canonical_model": "claude-sonnet-4",
+      "supports_reasoning": true,
       "min_cache_tokens": 1024,
+      "max_context_tokens": 200000,
+      "supports_tool_calling": true,
+      "supports_structured_outputs": true,
       "supported_apis": [
         "messages",
         "batch"
       ],
+      "release_date": "2025-05-22",
       "model_family": "anthropic/claude-sonnet"
     },
     "claude-sonnet-4-5": {
@@ -2837,38 +3210,6 @@
       "status": "deprecated",
       "deprecated_date": "2026-12-31",
       "release_date": "2024-05-29"
-    },
-    "deep-research-max-preview-04-2026": {
-      "provider": "google",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 12.0,
-      "cached_input_per_1m": 0.2,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "deep-research-max-preview",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": false,
-      "release_date": "2026-04-21"
-    },
-    "deep-research-preview-04-2026": {
-      "provider": "google",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 12.0,
-      "cached_input_per_1m": 0.2,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "deep-research-preview",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": false,
-      "release_date": "2026-04-21"
     },
     "deepinfra/claude-fable-5": {
       "provider": "deepinfra",
@@ -3087,6 +3428,9 @@
       "tier": "mid",
       "input_per_1m": 1.25,
       "output_per_1m": 10.0,
+      "downgrade_candidates": [
+        "deepinfra/gemini-2.5-flash"
+      ],
       "canonical_model": "gemini-2.5-pro",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
@@ -3122,6 +3466,9 @@
       "tier": "mid",
       "input_per_1m": 1.5,
       "output_per_1m": 9.0,
+      "downgrade_candidates": [
+        "deepinfra/gemini-2.5-flash"
+      ],
       "canonical_model": "gemini-3.5-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
@@ -3137,6 +3484,9 @@
       "tier": "mid",
       "input_per_1m": 0.75,
       "output_per_1m": 3.75,
+      "downgrade_candidates": [
+        "deepinfra/gemini-2.5-flash"
+      ],
       "canonical_model": "gemini-3.7-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1000000,
@@ -3256,22 +3606,6 @@
       "release_date": "2026-12-14",
       "model_family": "deepseek/deepseek-flash"
     },
-    "deepseek-v4-1-flash-1017": {
-      "provider": "mistral",
-      "tier": "mini",
-      "input_per_1m": 0.3,
-      "output_per_1m": 1.2,
-      "cached_input_per_1m": 0.007,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "deepseek-v4-1-flash",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-10-17"
-    },
     "deepseek-v4-flash": {
       "provider": "deepseek",
       "tier": "nano",
@@ -3290,24 +3624,9 @@
         "chat.completions"
       ],
       "status": "deprecated",
+      "deprecated_date": "2026-09-10",
       "release_date": "2026-12-14",
       "model_family": "deepseek/deepseek-flash"
-    },
-    "deepseek-v4-flash-vision-exp": {
-      "provider": "deepseek",
-      "tier": "nano",
-      "input_per_1m": 0.15,
-      "output_per_1m": 0.6,
-      "cached_input_per_1m": 0.003,
-      "supports_prompt_caching": true,
-      "canonical_model": "deepseek-v4-flash-vision-exp",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "status": "deprecated",
-      "deprecated_date": "2026-09-10",
-      "release_date": "2026-12-14"
     },
     "deepseek-v4-pro": {
       "provider": "deepseek",
@@ -3414,9 +3733,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-2.5-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3484,10 +3800,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-2.5-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3504,29 +3816,18 @@
         "batch"
       ],
       "status": "deprecated",
+      "deprecated_date": "2026-10-20",
       "release_date": "2025-06-17",
       "model_family": "google/gemini-pro",
+      "long_context_threshold_tokens": 200000,
+      "long_context_input_per_1m": 2.5,
+      "long_context_output_per_1m": 15.0,
+      "long_context_cached_input_per_1m": 0.25,
       "best_for_tags": [
         "reasoning",
         "long_context",
         "multimodal"
       ]
-    },
-    "gemini-3-flash-preview": {
-      "provider": "google",
-      "tier": "mini",
-      "input_per_1m": 0.5,
-      "output_per_1m": 3.0,
-      "cached_input_per_1m": 0.05,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-3-flash-preview",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2025-12-17"
     },
     "gemini-3.1-flash-lite": {
       "provider": "google",
@@ -3537,9 +3838,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-3.1-flash-lite",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3558,46 +3856,6 @@
       "release_date": "2026-05-07",
       "model_family": "google/gemini-flash-lite"
     },
-    "gemini-3.1-pro-preview": {
-      "provider": "google",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 12.0,
-      "cached_input_per_1m": 0.2,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-3.1-pro-preview",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-02-19",
-      "long_context_threshold_tokens": 200000,
-      "long_context_input_per_1m": 4.0,
-      "long_context_output_per_1m": 18.0,
-      "long_context_cached_input_per_1m": 0.4
-    },
-    "gemini-3.1-pro-preview-customtools": {
-      "provider": "google",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 12.0,
-      "cached_input_per_1m": 0.2,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-3.1-pro-preview-customtools",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-02-19",
-      "long_context_threshold_tokens": 200000,
-      "long_context_input_per_1m": 4.0,
-      "long_context_output_per_1m": 18.0,
-      "long_context_cached_input_per_1m": 0.4
-    },
     "gemini-3.5-flash": {
       "provider": "google",
       "tier": "mid",
@@ -3608,10 +3866,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-3.8-flash",
-      "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-3.5-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3640,9 +3894,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-3.5-flash-lite",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3661,20 +3912,6 @@
       "release_date": "2026-07-21",
       "model_family": "google/gemini-flash-lite"
     },
-    "gemini-3.5-live-translate-preview": {
-      "provider": "google",
-      "tier": "flagship",
-      "input_per_1m": 3.5,
-      "output_per_1m": 21.0,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-3.5-live-translate-preview",
-      "supports_reasoning": false,
-      "max_context_tokens": 16384,
-      "supports_tool_calling": false,
-      "supports_structured_outputs": false,
-      "release_date": "2026-06-09"
-    },
     "gemini-3.6-flash": {
       "provider": "google",
       "tier": "mid",
@@ -3685,10 +3922,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-3.8-flash",
-      "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-3.6-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3704,6 +3937,8 @@
         "chat.completions",
         "batch"
       ],
+      "status": "deprecated",
+      "deprecated_date": "2027-01-28",
       "release_date": "2026-07-21",
       "model_family": "google/gemini-flash"
     },
@@ -3717,10 +3952,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-3.8-flash",
-      "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-3.7-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -3737,6 +3968,7 @@
         "batch"
       ],
       "status": "deprecated",
+      "deprecated_date": "2027-01-28",
       "release_date": "2026-08-13",
       "model_family": "google/gemini-flash"
     },
@@ -3831,10 +4063,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -3914,10 +4142,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-      ],
       "canonical_model": "gemini-helium",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -4104,6 +4328,7 @@
       "status": "deprecated",
       "deprecated_date": "2027-01-14",
       "release_date": "2024-08-06",
+      "model_family": "openai/gpt-flagship",
       "best_for_tags": [
         "general",
         "multimodal",
@@ -4138,6 +4363,7 @@
       "status": "deprecated",
       "deprecated_date": "2027-01-14",
       "release_date": "2024-11-20",
+      "model_family": "openai/gpt-flagship",
       "best_for_tags": [
         "general",
         "multimodal",
@@ -4183,10 +4409,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gpt-5-mini",
-        "gpt-5-nano"
-      ],
       "canonical_model": "gpt-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -4222,9 +4444,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gpt-5-nano"
-      ],
       "canonical_model": "gpt-5-mini",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -4294,10 +4513,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gpt-5-mini",
-        "gpt-5-nano"
-      ],
       "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -4328,10 +4543,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gpt-5-mini",
-        "gpt-5-nano"
-      ],
       "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -4388,10 +4599,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gpt-5-mini",
-        "gpt-5-nano"
-      ],
       "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -4803,24 +5010,6 @@
       "long_context_cached_input_per_1m": 2.0,
       "long_context_cache_write_per_1m": 25.0
     },
-    "gpt-6-astra-healthcare": {
-      "provider": "openai",
-      "tier": "flagship",
-      "input_per_1m": 10.0,
-      "output_per_1m": 50.0,
-      "cached_input_per_1m": 1.0,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6-astra-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-11-24",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 20.0,
-      "long_context_output_per_1m": 75.0,
-      "long_context_cached_input_per_1m": 2.0
-    },
     "gpt-6-luna": {
       "provider": "openai",
       "tier": "nano",
@@ -4849,26 +5038,6 @@
       ],
       "release_date": "2026-09-22",
       "model_family": "openai/gpt-luna",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 0.2,
-      "long_context_output_per_1m": 0.75,
-      "long_context_cached_input_per_1m": 0.02,
-      "long_context_cache_write_per_1m": 0.25
-    },
-    "gpt-6-luna-healthcare": {
-      "provider": "openai",
-      "tier": "nano",
-      "input_per_1m": 0.1,
-      "output_per_1m": 0.5,
-      "cached_input_per_1m": 0.01,
-      "cache_write_per_1m": 0.125,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6-luna-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-12-11",
       "long_context_threshold_tokens": 272000,
       "long_context_input_per_1m": 0.2,
       "long_context_output_per_1m": 0.75,
@@ -4952,24 +5121,6 @@
       "long_context_cached_input_per_1m": 0.2,
       "long_context_cache_write_per_1m": 5.0
     },
-    "gpt-6.1-sol-healthcare": {
-      "provider": "openai",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 10.0,
-      "cached_input_per_1m": 0.1,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6.1-sol-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-11-24",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 4.0,
-      "long_context_output_per_1m": 15.0,
-      "long_context_cached_input_per_1m": 0.2
-    },
     "gpt-6.1-terra": {
       "provider": "openai",
       "tier": "mini",
@@ -5001,26 +5152,6 @@
       ],
       "release_date": "2026-10-26",
       "model_family": "openai/gpt-terra",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 2.0,
-      "long_context_output_per_1m": 7.5,
-      "long_context_cached_input_per_1m": 0.1,
-      "long_context_cache_write_per_1m": 2.5
-    },
-    "gpt-6.1-terra-healthcare": {
-      "provider": "openai",
-      "tier": "mini",
-      "input_per_1m": 1.0,
-      "output_per_1m": 5.0,
-      "cached_input_per_1m": 0.05,
-      "cache_write_per_1m": 1.25,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6.1-terra-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-12-11",
       "long_context_threshold_tokens": 272000,
       "long_context_input_per_1m": 2.0,
       "long_context_output_per_1m": 7.5,
@@ -5066,26 +5197,6 @@
       "long_context_cached_input_per_1m": 0.8,
       "long_context_cache_write_per_1m": 20.0
     },
-    "gpt-6.2-astra-healthcare": {
-      "provider": "openai",
-      "tier": "flagship",
-      "input_per_1m": 8.0,
-      "output_per_1m": 40.0,
-      "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 10.0,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6.2-astra-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-11-24",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 16.0,
-      "long_context_output_per_1m": 60.0,
-      "long_context_cached_input_per_1m": 0.8,
-      "long_context_cache_write_per_1m": 20.0
-    },
     "gpt-6.2-sol": {
       "provider": "openai",
       "tier": "mid",
@@ -5117,26 +5228,6 @@
       ],
       "release_date": "2026-11-17",
       "model_family": "openai/gpt-sol",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 4.0,
-      "long_context_output_per_1m": 15.0,
-      "long_context_cached_input_per_1m": 0.2,
-      "long_context_cache_write_per_1m": 5.0
-    },
-    "gpt-6.2-sol-healthcare": {
-      "provider": "openai",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 10.0,
-      "cached_input_per_1m": 0.1,
-      "cache_write_per_1m": 2.5,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6.2-sol-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-11-24",
       "long_context_threshold_tokens": 272000,
       "long_context_input_per_1m": 4.0,
       "long_context_output_per_1m": 15.0,
@@ -5175,26 +5266,6 @@
       ],
       "release_date": "2026-12-11",
       "model_family": "openai/gpt-astra",
-      "long_context_threshold_tokens": 272000,
-      "long_context_input_per_1m": 16.0,
-      "long_context_output_per_1m": 60.0,
-      "long_context_cached_input_per_1m": 0.8,
-      "long_context_cache_write_per_1m": 20.0
-    },
-    "gpt-6.3-astra-healthcare": {
-      "provider": "openai",
-      "tier": "flagship",
-      "input_per_1m": 8.0,
-      "output_per_1m": 40.0,
-      "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 10.0,
-      "supports_prompt_caching": true,
-      "canonical_model": "gpt-6.3-astra-healthcare",
-      "supports_reasoning": true,
-      "max_context_tokens": 1050000,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-12-11",
       "long_context_threshold_tokens": 272000,
       "long_context_input_per_1m": 16.0,
       "long_context_output_per_1m": 60.0,
@@ -5475,10 +5546,6 @@
       "output_per_1m": 8.0,
       "cached_input_per_1m": 0.38,
       "supports_prompt_caching": true,
-      "downgrade_candidates": [
-        "kimi-k2.7-code",
-        "kimi-k2.6"
-      ],
       "canonical_model": "kimi-k2.7-code-highspeed",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
@@ -5500,10 +5567,6 @@
       "cache_write_per_1m": 3.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "kimi-k3.1-pro",
-      "downgrade_candidates": [
-        "kimi-k2.7-code",
-        "kimi-k2.6"
-      ],
       "canonical_model": "kimi-k3",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
@@ -5523,10 +5586,6 @@
       "cached_input_per_1m": 0.2,
       "cache_write_per_1m": 2.0,
       "supports_prompt_caching": true,
-      "downgrade_candidates": [
-        "kimi-k2.7-code",
-        "kimi-k2.6"
-      ],
       "canonical_model": "kimi-k3.1-pro",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
@@ -6172,6 +6231,9 @@
       "cached_input_per_1m": 0.025,
       "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.1-flash-lite",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6198,6 +6260,9 @@
       "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-3.8-flash",
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.5-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6223,6 +6288,9 @@
       "cached_input_per_1m": 0.03,
       "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.5-flash-lite",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6249,6 +6317,9 @@
       "cache_write_per_1m": 0.041667,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-3.8-flash",
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.6-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6276,6 +6347,9 @@
       "cache_write_per_1m": 0.041667,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-3.8-flash",
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.7-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6302,6 +6376,9 @@
       "cached_input_per_1m": 0.075,
       "cache_write_per_1m": 0.041667,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-3.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.8-flash",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6326,6 +6403,9 @@
       "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-4-hydrogen"
+      ],
       "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6345,6 +6425,9 @@
       "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-4-hydrogen"
+      ],
       "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6364,6 +6447,9 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6383,6 +6469,9 @@
       "output_per_1m": 15.0,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-4-hydrogen"
+      ],
       "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6402,6 +6491,9 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gemini-2.5-flash-lite"
+      ],
       "canonical_model": "gemini-helium",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6494,6 +6586,9 @@
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-4.1",
+      "downgrade_candidates": [
+        "openrouter/gpt-4o-mini"
+      ],
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
       "min_cache_tokens": 1024,
@@ -6542,6 +6637,9 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-5-mini"
+      ],
       "canonical_model": "gpt-5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6633,6 +6731,9 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-5-mini"
+      ],
       "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6657,6 +6758,9 @@
       "output_per_1m": 14.0,
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-5-mini"
+      ],
       "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6679,6 +6783,9 @@
       "tier": "flagship",
       "input_per_1m": 21.0,
       "output_per_1m": 168.0,
+      "downgrade_candidates": [
+        "openrouter/gpt-5.2"
+      ],
       "canonical_model": "gpt-5.2-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6702,6 +6809,9 @@
       "output_per_1m": 14.0,
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-5-mini"
+      ],
       "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6750,6 +6860,9 @@
       "output_per_1m": 4.5,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-5.4-nano"
+      ],
       "canonical_model": "gpt-5.4-mini",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6797,6 +6910,9 @@
       "input_per_1m": 30.0,
       "output_per_1m": 180.0,
       "lossless_replacement": "openrouter/gpt-5.5-pro",
+      "downgrade_candidates": [
+        "openrouter/gpt-5.4"
+      ],
       "canonical_model": "gpt-5.4-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6820,6 +6936,9 @@
       "output_per_1m": 30.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6867,6 +6986,9 @@
       "cache_write_per_1m": 0.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6-luna",
+      "downgrade_candidates": [
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6-luna",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6893,6 +7015,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.2-sol",
+      "downgrade_candidates": [
+        "openrouter/gpt-6.1-terra",
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6919,6 +7045,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.1-terra",
+      "downgrade_candidates": [
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-5.6-terra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6945,6 +7074,10 @@
       "cache_write_per_1m": 12.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.3-astra",
+      "downgrade_candidates": [
+        "openrouter/gpt-6.2-sol",
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6996,6 +7129,9 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.2-sol",
+      "downgrade_candidates": [
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7022,6 +7158,10 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.2-sol",
+      "downgrade_candidates": [
+        "openrouter/gpt-6.1-terra",
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.1-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7047,6 +7187,9 @@
       "cached_input_per_1m": 0.05,
       "cache_write_per_1m": 1.25,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.1-terra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7073,6 +7216,10 @@
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.3-astra",
+      "downgrade_candidates": [
+        "openrouter/gpt-6.2-sol",
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7098,6 +7245,9 @@
       "cached_input_per_1m": 0.1,
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.2-sol",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7123,6 +7273,10 @@
       "cached_input_per_1m": 0.4,
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/gpt-6.2-sol",
+        "openrouter/gpt-6-luna"
+      ],
       "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -7184,6 +7338,9 @@
       "cached_input_per_1m": 0.3,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/grok-4.7",
+      "downgrade_candidates": [
+        "openrouter/grok-4.3"
+      ],
       "canonical_model": "grok-4.5",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
@@ -7203,6 +7360,9 @@
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/grok-4.7",
+      "downgrade_candidates": [
+        "openrouter/grok-4.3"
+      ],
       "canonical_model": "grok-4.6",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
@@ -7221,6 +7381,9 @@
       "output_per_1m": 6.0,
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/grok-4.3"
+      ],
       "canonical_model": "grok-4.7",
       "supports_reasoning": true,
       "max_context_tokens": 500000,
@@ -7364,6 +7527,9 @@
       "output_per_1m": 0.24,
       "cached_input_per_1m": 0.01,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/mistral-5-nano"
+      ],
       "canonical_model": "mistral-5-flash",
       "supports_reasoning": true,
       "max_context_tokens": 1048576,
@@ -7567,6 +7733,10 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-fable-5-2",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7595,6 +7765,10 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-fable-5-2",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5-1",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7622,6 +7796,10 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-fable-5-2",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7712,6 +7890,10 @@
       "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "lossless_replacement": "vertex/claude-opus-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7747,6 +7929,10 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-opus-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7775,6 +7961,10 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-opus-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-7",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7803,6 +7993,10 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-opus-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-4-8",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7831,6 +8025,10 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-opus-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7859,6 +8057,10 @@
       "supports_batch": true,
       "batch_discount_pct": 37.5,
       "lossless_replacement": "vertex/claude-opus-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7886,6 +8088,10 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "vertex/claude-sonnet-5-6",
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-opus-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7914,6 +8120,9 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-4-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7954,6 +8163,9 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-4-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -7982,6 +8194,9 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8010,6 +8225,9 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "vertex/claude-sonnet-5-6",
+      "downgrade_candidates": [
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5-5",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8037,6 +8255,9 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "vertex/claude-haiku-5-5"
+      ],
       "canonical_model": "claude-sonnet-5-6",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8238,6 +8459,9 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "vertex/gemini-3.5-flash-lite"
+      ],
       "canonical_model": "gemini-3.8-flash",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8263,6 +8487,9 @@
       "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "vertex/gemini-4-hydrogen"
+      ],
       "canonical_model": "gemini-4-argon",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8283,6 +8510,9 @@
       "output_per_1m": 20.0,
       "cached_input_per_1m": 0.2,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "vertex/gemini-4-hydrogen"
+      ],
       "canonical_model": "gemini-4-carbon",
       "region_scope": "global",
       "supports_reasoning": true,
@@ -8323,6 +8553,9 @@
       "output_per_1m": 15.0,
       "cached_input_per_1m": 0.15,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "vertex/gemini-4-hydrogen"
+      ],
       "canonical_model": "gemini-4-neon",
       "region_scope": "global",
       "supports_reasoning": true,
