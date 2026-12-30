@@ -19,7 +19,7 @@
   const DIRECT_EXCLUDED = new Set(['bedrock', 'vertex', 'azure', 'openrouter', 'deepinfra', 'fireworks', 'together']);
   const RATIO_SHARES = { '3:1': [0.75, 0.25], '10:1': [10 / 11, 1 / 11], '1:1': [0.5, 0.5], '1:3': [0.25, 0.75] };
   const providerNames = {
-    alibaba: 'Alibaba (Qwen)', anthropic: 'Anthropic', azure: 'Microsoft Foundry',
+    anthropic: 'Anthropic', azure: 'Microsoft Foundry',
     bedrock: 'Amazon Bedrock', deepinfra: 'DeepInfra', deepseek: 'DeepSeek',
     fireworks: 'Fireworks', google: 'Google', groq: 'Groq', meta: 'Meta',
     mistral: 'Mistral', moonshotai: 'Moonshot AI', openai: 'OpenAI',

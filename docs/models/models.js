@@ -14,7 +14,7 @@
     rag: { models: ['gpt-4o-2024-08-06', 'gpt-4o', 'claude-opus-4-6'], calls: 50000, avgIn: 12000, avgOut: 800, cache: 50, reasoningPct: 0, reasoningEffort: '' },
   };
   const providerNames = {
-    alibaba: 'Alibaba (Qwen)', anthropic: 'Anthropic', azure: 'Microsoft Foundry',
+    anthropic: 'Anthropic', azure: 'Microsoft Foundry',
     bedrock: 'Amazon Bedrock', deepinfra: 'DeepInfra', deepseek: 'DeepSeek',
     fireworks: 'Fireworks', google: 'Google', groq: 'Groq', meta: 'Meta',
     mistral: 'Mistral', moonshotai: 'Moonshot AI', openai: 'OpenAI',
