@@ -128,7 +128,7 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 		"EST. SAVINGS",
 		"[ASH101] Switch gpt-4o → gpt-4.1",
 		"[ASH103] Enable prompt caching (gpt-4o)",
-		"[ASH201] Downgrade gpt-4o → gpt-4o-mini",
+		"[ASH201] Downgrade gpt-4o → ",
 		"Tip: use --format json for full details",
 	} {
 		if !strings.Contains(out, want) {

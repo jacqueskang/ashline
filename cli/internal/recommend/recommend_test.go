@@ -359,7 +359,39 @@ func TestRule_BatchAPISupportedAPIFilter(t *testing.T) {
 }
 
 func TestRule_DowngradeCandidate(t *testing.T) {
-	pack := intel.Embedded()
+	pack := &intel.Pack{
+		SchemaVersion: "1",
+		PackVersion:   "test",
+		Currency:      "USD",
+		Models: map[string]intel.ModelSpec{
+			"gpt-4o": {
+				Provider:            "openai",
+				Tier:                "flagship",
+				InputPer1M:          2.5,
+				OutputPer1M:         10.0,
+				DowngradeCandidates: []string{"gpt-4.1-mini", "gpt-4o-mini"},
+			},
+			"gpt-4.1": {
+				Provider:            "openai",
+				Tier:                "flagship",
+				InputPer1M:          2.0,
+				OutputPer1M:         8.0,
+				DowngradeCandidates: []string{"gpt-4.1-mini"},
+			},
+			"gpt-4.1-mini": {
+				Provider:    "openai",
+				Tier:        "mini",
+				InputPer1M:  0.4,
+				OutputPer1M: 1.6,
+			},
+			"gpt-4o-mini": {
+				Provider:    "openai",
+				Tier:        "mini",
+				InputPer1M:  0.15,
+				OutputPer1M: 0.60,
+			},
+		},
+	}
 
 	// 10 calls gpt-4o, avg out 200 (<=300): candidates gpt-4.1-mini & gpt-4o-mini (cheaper!)
 	events := makeEvents(10, "classify", "gpt-4o", 2000, 200, 0, true, "success", 0)
