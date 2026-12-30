@@ -115,9 +115,6 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 
 	for _, row := range rows {
 		line := formatTableRow(row, widths, aligns)
-		if strings.Contains(line, "(unattributed)") {
-			line = p.amber(line)
-		}
 		b.WriteString(line)
 		b.WriteByte('\n')
 	}
@@ -138,9 +135,8 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 		outcomeSummary = p.red(outcomeSummary)
 	}
 
-	unattrStr := formatUnattributed(report)
-	fmt.Fprintf(&b, "  Calls: %s (%s)  |  Unattributed: %s\n",
-		formatInt(report.Totals.Calls), outcomeSummary, unattrStr)
+	fmt.Fprintf(&b, "  Calls: %s (%s)\n",
+		formatInt(report.Totals.Calls), outcomeSummary)
 
 	if report.SkippedLines > 0 {
 		fmt.Fprintf(&b, "  Skipped: %s\n", formatSkipped(report.SkippedLines))
@@ -170,7 +166,7 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				return
 			}
 			type recRow struct {
-				feature       string
+				scope         string
 				code          string
 				action        string
 				plainAction   string
@@ -178,19 +174,25 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				coloredImpact string
 			}
 			rows := make([]recRow, 0, len(items))
-			wFeat := utf8.RuneCountInString("FEATURE")
+			wScope := len("SCOPE")
 			wAct := utf8.RuneCountInString("ACTION")
 			wImp := utf8.RuneCountInString("EST. SAVINGS")
 			for _, rec := range items {
-				feat := recommendationFeature(rec)
+				scope := rec.Scope
+				if scope == "" {
+					scope = "-"
+				}
+				if rec.Provider != "" {
+					scope += " (" + rec.Provider + ")"
+				}
 				action := recommendationAction(rec)
 				plainAct := action
 				if rec.RuleCode != "" {
 					plainAct = fmt.Sprintf("[%s] %s", rec.RuleCode, action)
 				}
 				plainImp, coloredImp := recommendationImpact(rec, report.Totals.EstCostUSD, tierColor, p)
-				if n := utf8.RuneCountInString(feat); n > wFeat {
-					wFeat = n
+				if n := utf8.RuneCountInString(scope); n > wScope {
+					wScope = n
 				}
 				if n := utf8.RuneCountInString(plainAct); n > wAct {
 					wAct = n
@@ -199,7 +201,7 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 					wImp = n
 				}
 				rows = append(rows, recRow{
-					feature:       feat,
+					scope:         scope,
 					code:          rec.RuleCode,
 					action:        action,
 					plainAction:   plainAct,
@@ -209,17 +211,14 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 			}
 
 			fmt.Fprintf(&b, "\n%s\n", tierColor(heading))
-			headerLine := "FEATURE" + strings.Repeat(" ", wFeat-utf8.RuneCountInString("FEATURE")) +
+			headerLine := "SCOPE" + strings.Repeat(" ", wScope-len("SCOPE")) +
 				"  " + "ACTION" + strings.Repeat(" ", wAct-utf8.RuneCountInString("ACTION")) +
 				"  " + strings.Repeat(" ", wImp-utf8.RuneCountInString("EST. SAVINGS")) + "EST. SAVINGS"
 			b.WriteString(p.bold(headerLine) + "\n")
-			b.WriteString(p.dim(strings.Repeat("-", wFeat+2+wAct+2+wImp)) + "\n")
+			b.WriteString(p.dim(strings.Repeat("-", wScope+2+wAct+2+wImp)) + "\n")
 			for _, row := range rows {
-				featCell := row.feature
-				if row.feature == "(unattributed)" {
-					featCell = p.amber(row.feature)
-				}
-				featCell += strings.Repeat(" ", wFeat-utf8.RuneCountInString(row.feature))
+				scopeCell := row.scope
+				scopeCell += strings.Repeat(" ", wScope-utf8.RuneCountInString(row.scope))
 
 				var actCell string
 				if row.code != "" {
@@ -230,7 +229,7 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				actCell += strings.Repeat(" ", wAct-utf8.RuneCountInString(row.plainAction))
 
 				impCell := strings.Repeat(" ", wImp-utf8.RuneCountInString(row.plainImpact)) + row.coloredImpact
-				b.WriteString(featCell + "  " + actCell + "  " + impCell + "\n")
+				b.WriteString(scopeCell + "  " + actCell + "  " + impCell + "\n")
 			}
 		}
 		writeRecTable("Tier 1 recommendations (safe quick wins)", tier1, p.green)
@@ -240,16 +239,6 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 
 	_, err := io.WriteString(w, b.String())
 	return err
-}
-
-func recommendationFeature(rec recommend.Recommendation) string {
-	if feat, _, ok := strings.Cut(rec.Scope, " / "); ok && feat != "" {
-		return feat
-	}
-	if rec.Scope != "" {
-		return rec.Scope
-	}
-	return "-"
 }
 
 func recommendationAction(rec recommend.Recommendation) string {
@@ -268,9 +257,9 @@ func recommendationAction(rec recommend.Recommendation) string {
 			title = string(unicode.ToUpper(r)) + title[size:]
 		}
 	}
-	if feat, model, ok := strings.Cut(rec.Scope, " / "); ok && feat != "" && model != "" {
-		title = strings.ReplaceAll(title, " for "+rec.Scope, " ("+model+")")
-		title = strings.ReplaceAll(title, " on "+rec.Scope, " ("+model+")")
+	if rec.Scope != "" {
+		title = strings.TrimSuffix(title, " for "+rec.Scope)
+		title = strings.TrimSuffix(title, " on "+rec.Scope)
 	}
 	return title
 }
@@ -309,17 +298,14 @@ func buildTableCells(report analyze.Report) (headers []string, rows [][]string, 
 	dims := report.GroupBy.Dimensions()
 	for _, d := range dims {
 		switch d {
-		case "feature":
-			headers = append(headers, "FEATURE")
+		case "agent":
+			headers = append(headers, "AGENT")
 			rightAlign = append(rightAlign, false)
 		case "model":
 			headers = append(headers, "MODEL", "PROVIDER")
 			rightAlign = append(rightAlign, false, false)
 		case "app_id":
 			headers = append(headers, "APP_ID")
-			rightAlign = append(rightAlign, false)
-		case "team":
-			headers = append(headers, "TEAM")
 			rightAlign = append(rightAlign, false)
 		case "env":
 			headers = append(headers, "ENV")
@@ -335,14 +321,12 @@ func buildTableCells(report analyze.Report) (headers []string, rows [][]string, 
 		row := make([]string, 0, len(headers))
 		for _, d := range dims {
 			switch d {
-			case "feature":
-				row = append(row, r.Feature)
+			case "agent":
+				row = append(row, r.Agent)
 			case "model":
 				row = append(row, r.Model, r.Provider)
 			case "app_id":
 				row = append(row, r.AppID)
-			case "team":
-				row = append(row, r.Team)
 			case "env":
 				row = append(row, r.Env)
 			}

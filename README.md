@@ -18,7 +18,7 @@ Run the bundled OTLP demo with no model API credentials:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo-otlp.jsonl \
-  | ashline analyze - --offline --by feature,model
+  | ashline analyze - --offline
 ```
 
 [Try the browser simulator](https://jacqueskang.github.io/ashline/models/) if you want to compare model prices without installing the CLI.
@@ -32,16 +32,16 @@ Use the [production recipes](docs/production-recipes.md) to export GenAI model-c
 ashline analyze ./otel-traces.jsonl --offline
 
 # Group by agent or workflow when the model-call span carries gen_ai.agent.name
-ashline analyze ./otel-traces.jsonl --offline --by feature,model
+ashline analyze ./otel-traces.jsonl --offline --by agent,model
 
-# Map a business label already present on your model-call spans
-ashline analyze ./otel-traces.jsonl --offline --by feature,model --otel-feature-attr app.feature
+# Compare deployment environments
+ashline analyze ./otel-traces.jsonl --offline --by env,app_id,model
 
 # Export FinOps FOCUS 1.5 daily rollups
 ashline analyze ./otel-traces.jsonl --offline --format focus > costs.focus.csv
 ```
 
-`app_id` comes from the OTel Resource's `service.name`. The default `feature` label comes from `gen_ai.agent.name` on the model-call span. When a workflow publishes that name only on a parent span, the default service and model report still counts the call, and feature grouping shows `(unattributed)`.
+`app_id` comes from the OTel Resource's `service.name` and `env` from `deployment.environment.name`. Agent grouping uses `gen_ai.agent.name` on the model-call span. Calls without a name on that span appear as `(unnamed)` in agent reports and still count toward service and model totals.
 
 Ashline estimates the cost of **observed, priceable usage**. Keep model-call spans unsampled when you need coverage across every request. To switch an existing SDK or raw `event.v1` JSONL integration, export GenAI OTLP spans for v0.6.0 or use [v0.5.1](https://github.com/jacqueskang/ashline/releases/tag/v0.5.1) to analyze historical data.
 

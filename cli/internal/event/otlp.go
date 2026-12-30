@@ -134,7 +134,7 @@ func hasResourceSpans(line []byte) bool {
 
 // parseOTLPLine consumes a single trace batch. It returns false when the
 // resourceSpans key is nested inside an application-specific envelope.
-func parseOTLPLine(line []byte, featureAttr string, stats *ScanStats, emit func(Event)) bool {
+func parseOTLPLine(line []byte, stats *ScanStats, emit func(Event)) bool {
 	var payload otlpPayload
 	if err := json.Unmarshal(line, &payload); err != nil {
 		stats.SkippedLines++
@@ -157,7 +157,7 @@ func parseOTLPLine(line []byte, featureAttr string, stats *ScanStats, emit func(
 					stats.IgnoredLines++
 					continue
 				}
-				ev, err := buildEventFromOTLP(span, attrs, resourceAttrs, featureAttr)
+				ev, err := buildEventFromOTLP(span, attrs, resourceAttrs)
 				if err != nil {
 					stats.SkippedLines++
 					if errors.Is(err, errMissingUsage) {

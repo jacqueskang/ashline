@@ -25,7 +25,7 @@ func TestCLI_ConfigAutoLoadAndPrecedence(t *testing.T) {
 	// Write a third-party OpenLLMetry OTLP file with 12 gpt-4o calls (triggers ASH101).
 	var spans []string
 	for i := 0; i < 12; i++ {
-		spans = append(spans, `{"traceId":"t`+string(rune('a'+i))+`","spanId":"s1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":2000}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":200}},{"key":"app.feature","value":{"stringValue":"triage"}}]}`)
+		spans = append(spans, `{"traceId":"t`+string(rune('a'+i))+`","spanId":"s1","endTimeUnixNano":"1766484000000000000","attributes":[{"key":"gen_ai.system","value":{"stringValue":"openai"}},{"key":"gen_ai.request.model","value":{"stringValue":"gpt-4o"}},{"key":"gen_ai.usage.prompt_tokens","value":{"intValue":2000}},{"key":"gen_ai.usage.completion_tokens","value":{"intValue":200}},{"key":"gen_ai.agent.name","value":{"stringValue":"triage"}}]}`)
 	}
 	otlp := `{"resourceSpans":[{"scopeSpans":[{"scope":{"name":"openllmetry"},"spans":[` + strings.Join(spans, ",") + `]}]}]}` + "\n"
 	eventsPath := filepath.Join(tmpDir, "otel.json")
@@ -33,12 +33,11 @@ func TestCLI_ConfigAutoLoadAndPrecedence(t *testing.T) {
 		t.Fatalf("write otel.json: %v", err)
 	}
 
-	// Auto-loaded ./ashline.toml maps app.feature, sets offline, and ignores ASH101.
+	// Auto-loaded ./ashline.toml sets offline and ignores ASH101.
 	tomlCfg := `
 # Project defaults
 ignore = ["ASH101"]
 exclude_providers = ["deepseek", "xai"]
-otel_feature_attr = "app.feature"
 offline = true
 `
 	if err := os.WriteFile(filepath.Join(tmpDir, "ashline.toml"), []byte(tomlCfg), 0o600); err != nil {
@@ -46,7 +45,7 @@ offline = true
 	}
 
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", eventsPath, "--by", "feature", "--format", "json"}, nil, &stdout, &stderr)
+	code := run([]string{"analyze", eventsPath, "--by", "agent", "--format", "json"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("auto-config analyze exit=%d stderr=%s", code, stderr.String())
 	}
@@ -57,8 +56,8 @@ offline = true
 	if rep.Totals.Calls != 12 {
 		t.Fatalf("expected 12 calls from OTLP, got %d", rep.Totals.Calls)
 	}
-	if len(rep.Rows) != 1 || rep.Rows[0].Feature != "triage" {
-		t.Fatalf("expected feature=triage from otel_feature_attr config, got %+v", rep.Rows)
+	if len(rep.Rows) != 1 || rep.Rows[0].Agent != "triage" {
+		t.Fatalf("expected agent=triage from standard span attribute, got %+v", rep.Rows)
 	}
 	for _, r := range rep.Recommendations {
 		if r.RuleCode == "ASH101" {
@@ -87,21 +86,6 @@ offline = true
 	if !foundASH101 {
 		t.Fatalf("expected --ignore \"\" to override ashline.toml and re-enable ASH101")
 	}
-
-	// Choosing another attribute explicitly bypasses the configured one.
-	stdout.Reset()
-	stderr.Reset()
-	code = run([]string{"analyze", eventsPath, "--otel-feature-attr", "app.other_feature", "--by", "feature", "--format", "json"}, nil, &stdout, &stderr)
-	if code != 0 {
-		t.Fatalf("override feature attribute exit=%d stderr=%s", code, stderr.String())
-	}
-	rep = analyze.Report{}
-	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
-		t.Fatalf("decode json: %v", err)
-	}
-	if rep.Totals.Calls != 12 || len(rep.Rows) != 1 || rep.Rows[0].Feature != analyze.UnattributedFeature {
-		t.Fatalf("expected all calls without a label from the overridden key, got %+v", rep)
-	}
 }
 
 func TestCLI_ConfigErrors(t *testing.T) {
@@ -125,6 +109,13 @@ func TestCLI_ConfigErrors(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "bogus_key") {
 		t.Fatalf("expected unknown key name in stderr, got: %s", stderr.String())
+	}
+	retiredKeyPath := writeFile(t, dir, "retired-key.toml", "otel_feature_attr = \"app.feature\"\n")
+	stdout.Reset()
+	stderr.Reset()
+	if got := run([]string{"analyze", "-", "--config", retiredKeyPath}, nil, &stdout, &stderr); got != 2 ||
+		!strings.Contains(stderr.String(), "otel_feature_attr") {
+		t.Fatalf("expected removed feature mapping to be rejected, exit=%d stderr=%q", got, stderr.String())
 	}
 
 	// Unknown rule code inside config fails with exit code 2.

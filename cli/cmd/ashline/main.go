@@ -10,33 +10,31 @@ import (
 	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
-	"github.com/jacqueskang/ashline/cli/internal/event"
 	"github.com/jacqueskang/ashline/cli/internal/focus"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/recommend"
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
-var version = "0.6.0"
+var version = "0.6.1"
 
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze <path...|-> [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
+  ashline analyze <path...|-> [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
   ashline version
   ashline help
 
 Defaults:
   path     OTLP JSON trace export file or directory (recursive, supports gzip; use "-" for stdin)
   --config ./ashline.toml if present (CLI flags override config values)
-  --by     app_id,model (comma-separated: feature, model, app_id, env)
+  --by     app_id,model (comma-separated: agent, model, app_id, env)
   --format table
   --color  auto (auto-detects TTY; respects NO_COLOR, CLICOLOR_FORCE, TERM=dumb)
 
 Filtering & options:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
   --until <range>    Exclude events on/after range (half-open [since, until))
-  --otel-feature-attr <k> OTel span attribute used for feature (default gen_ai.agent.name)
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
   --ignore <rules>  Comma-separated rule codes or IDs to suppress (e.g. ASH105,batch_api)
 
@@ -81,12 +79,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 
 	configPath := fs.String("config", "", "path to ashline.toml config file (auto-loads ./ashline.toml if present)")
-	byStr := fs.String("by", string(analyze.GroupByAppModel), "grouping dimension(s): comma-separated feature, model, app_id, env")
+	byStr := fs.String("by", string(analyze.GroupByAppModel), "grouping dimension(s): comma-separated agent, model, app_id, env")
 	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
 	colorStr := fs.String("color", string(render.ColorAuto), "color mode for table output: auto, always, or never")
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
-	featureAttr := fs.String("otel-feature-attr", "", "OTel span attribute used for feature (default gen_ai.agent.name)")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
 	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
@@ -123,14 +120,6 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	if !setFlags["otel-feature-attr"] && cfg.OtelFeatureAttr != nil {
-		*featureAttr = *cfg.OtelFeatureAttr
-	}
-	featureKey := strings.TrimSpace(*featureAttr)
-	if err := event.ValidateFeatureAttr(featureKey); err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: invalid --otel-feature-attr: %v\n", err)
-		return 2
-	}
 	if !setFlags["offline"] && cfg.Offline != nil {
 		*offline = *cfg.Offline
 	}
@@ -216,9 +205,8 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	opts := streamOptions{
-		since:       since,
-		until:       until,
-		featureAttr: featureKey,
+		since: since,
+		until: until,
 	}
 
 	if format == render.FormatFocus {
@@ -337,7 +325,7 @@ func parseIgnoreRules(value string) ([]string, error) {
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "config", "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "otel-feature-attr":
+	case "config", "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore":
 		return true
 	default:
 		return false

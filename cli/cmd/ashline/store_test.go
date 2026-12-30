@@ -12,8 +12,8 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
 )
 
-func makeEventLine(id, ts, feature string) string {
-	return makeRichTraceLine(id, ts, "app", "test", feature)
+func makeEventLine(id, ts, agent string) string {
+	return makeRichTraceLine(id, ts, "app", "test", agent)
 }
 
 func writeFile(t *testing.T, dir, name, content string) string {

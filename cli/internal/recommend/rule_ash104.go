@@ -8,7 +8,7 @@ const (
 )
 
 // evalASH104 evaluates cache_write_overhead (Tier 1), quantifying write
-// premiums net of observed cache-read savings for this (feature, provider, model) group.
+// premiums net of observed cache-read savings for this attribution, provider, and model group.
 func evalASH104(ctx *evalContext) *Recommendation {
 	spec := ctx.spec
 	if spec.CacheWritePer1M == nil || spec.CachedInputPer1M == nil ||

@@ -292,7 +292,7 @@ func TestEvaluateRejectsUnknownAndInvalidRequests(t *testing.T) {
 	}
 }
 
-func TestEvaluateOmitsUnattributedScope(t *testing.T) {
+func TestEvaluateUsesModelOnlyScope(t *testing.T) {
 	pack := testPack(map[string]intel.ModelSpec{
 		"claude-3-5-sonnet-20241022": {
 			Provider:              "anthropic",
@@ -321,8 +321,8 @@ func TestEvaluateOmitsUnattributedScope(t *testing.T) {
 		if rec.RuleID == recommend.RulePromptCaching {
 			hasCache = true
 		}
-		if strings.Contains(rec.Title, "(unattributed)") || strings.Contains(rec.Scope, "(unattributed)") {
-			t.Fatalf("calculator recommendation leaked (unattributed) scope: %+v", rec)
+		if strings.Contains(rec.Title, "(unnamed)") || rec.Scope != got.Model {
+			t.Fatalf("expected a model-only recommendation scope: %+v", rec)
 		}
 	}
 	if !hasCache {
@@ -366,8 +366,8 @@ func TestEvaluateReasoningShareAndOverthinkingEffort(t *testing.T) {
 			continue
 		}
 		foundOverthinking = true
-		if strings.Contains(rec.Title, "(unattributed)") || strings.Contains(rec.Detail, "(unattributed)") {
-			t.Fatalf("overthinking recommendation leaked (unattributed): %+v", rec)
+		if strings.Contains(rec.Title, "(unnamed)") || strings.Contains(rec.Detail, "(unnamed)") {
+			t.Fatalf("overthinking recommendation used an Agent placeholder: %+v", rec)
 		}
 		if !strings.HasPrefix(rec.Detail, "This workload averages ") {
 			t.Fatalf("expected cleaned detail prefix, got: %q", rec.Detail)

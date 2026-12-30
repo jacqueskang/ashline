@@ -93,17 +93,6 @@ func formatTotalShare(report analyze.Report) string {
 	return "100.0%"
 }
 
-func formatUnattributed(report analyze.Report) string {
-	u := report.Unattributed
-	if u.Calls == 0 {
-		return "0.0% ($0.00)"
-	}
-	if u.CostPct != nil && u.EstCostUSD != nil {
-		return fmt.Sprintf("%.1f%% (%s)", *u.CostPct, formatCost(u.EstCostUSD))
-	}
-	return fmt.Sprintf("%.1f%% (%s)", u.CallPct, formatCost(u.EstCostUSD))
-}
-
 func formatSkipped(n int) string {
 	if n == 1 {
 		return "1 invalid record"

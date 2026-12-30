@@ -61,7 +61,7 @@ Unknown codes or IDs return an error so typos never fail silently.
 - **Tier**: 1 (Safe Quick Win)
 - **What it detects**: Workloads with `≥ 50` calls, `< 50%` streaming rate, and `≥ $0.10` estimated spend on models that support asynchronous Batch API discounts. Calls without streaming metadata count toward the upper bound of the streaming rate.
 - **Savings estimate**: `current_cost * (batch_discount_pct / 100)` (commonly `50%`).
-- **When to ignore**: The feature is interactive / user-facing and requires real-time synchronous responses.
+- **When to ignore**: The workload is interactive and requires real-time synchronous responses.
 
 ## ASH106 — long_context_tier_cliff
 

@@ -19,7 +19,7 @@ func almostEqual(a, b float64) bool {
 	return math.Abs(a-b) < 1e-9
 }
 
-func makeEvents(n int, feature, model string, in, out, cached int64, isStream bool, outcome string, retries int64) []event.Event {
+func makeEvents(n int, agent, model string, in, out, cached int64, isStream bool, outcome string, retries int64) []event.Event {
 	ts := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
 	outEvents := make([]event.Event, 0, n)
 	for i := 0; i < n; i++ {
@@ -32,7 +32,7 @@ func makeEvents(n int, feature, model string, in, out, cached int64, isStream bo
 			TokensIn:      in,
 			TokensOut:     out,
 			TokensCached:  int64Ptr(cached),
-			Feature:       strPtr(feature),
+			Agent:         strPtr(agent),
 			IsStream:      boolPtr(isStream),
 			OutcomeStatus: strPtr(outcome),
 			RetryCount:    int64Ptr(retries),
@@ -451,10 +451,10 @@ func TestRule_DowngradeCandidate_OneTierStepAndReasoningVisibleOut(t *testing.T)
 	}
 
 	ts := time.Date(2026, 12, 30, 10, 0, 0, 0, time.UTC)
-	makeReasoningEvents := func(calls int, feature, model string, tokensOut, tokensReasoning int64) []event.Event {
+	makeReasoningEvents := func(calls int, agent, model string, tokensOut, tokensReasoning int64) []event.Event {
 		out := make([]event.Event, 0, calls)
 		for i := 0; i < calls; i++ {
-			f := feature
+			f := agent
 			tr := tokensReasoning
 			out = append(out, event.Event{
 				EventID:         "e",
@@ -464,7 +464,7 @@ func TestRule_DowngradeCandidate_OneTierStepAndReasoningVisibleOut(t *testing.T)
 				TokensIn:        4000,
 				TokensOut:       tokensOut,
 				TokensReasoning: &tr,
-				Feature:         &f,
+				Agent:           &f,
 				OutcomeStatus:   strPtr("success"),
 			})
 		}
@@ -572,7 +572,7 @@ func TestSumCost_IncludesCacheWrite(t *testing.T) {
 	// 0.4*3.00 + 0.4*0.30 + 0.2*3.75 + 0.1*15.00 = 1.20 + 0.12 + 0.75 + 1.50 = 3.57
 	acc := NewAccumulator(pack)
 	acc.Add(ev)
-	g := acc.groups[groupKey{feature: unattributedFeature, provider: ev.Provider, model: ev.Model}]
+	g := acc.groups[groupKey{provider: ev.Provider, model: ev.Model}]
 	got := groupCost(g, spec)
 	if !almostEqual(got, 3.57) {
 		t.Fatalf("expected groupCost 3.57, got %.12f", got)
@@ -595,7 +595,7 @@ func TestUS2_LongContextTierCliffUsesPerRequestBoundaries(t *testing.T) {
 		events = append(events, event.Event{Provider: "openai", Model: "long-model", TokensIn: threshold + 1})
 	}
 	recs := Generate(events, pack)
-	r, ok := findRule(recs, RuleLongContextTierCliff, "(unattributed) / long-model")
+	r, ok := findRule(recs, RuleLongContextTierCliff, "long-model")
 	if !ok {
 		t.Fatalf("expected long-context tier cliff, got %+v", recs)
 	}
@@ -643,7 +643,7 @@ func TestUS2_LongContextTierCliffUsesPerRequestBoundaries(t *testing.T) {
 	mixed := NewAccumulator(pack)
 	mixed.Add(event.Event{Provider: "openai", Model: "mixed", TokensIn: 100})
 	mixed.Add(event.Event{Provider: "openai", Model: "mixed", TokensIn: 1000})
-	g := mixed.groups[groupKey{feature: unattributedFeature, provider: "openai", model: "mixed"}]
+	g := mixed.groups[groupKey{provider: "openai", model: "mixed"}]
 	if got, want := groupCost(g, pack.Models["mixed"]), 0.0031; !almostEqual(got, want) {
 		t.Fatalf("mixed request group cost = %.12f, want %.12f", got, want)
 	}
@@ -683,7 +683,7 @@ func TestAccumulatorAddAggregateMatchesRepeatedAdd(t *testing.T) {
 	}
 	aggregate := NewAccumulator(intel.Embedded())
 	aggregate.AddAggregate(ev, 100)
-	aggregateGroup := aggregate.groups[groupKey{feature: unattributedFeature, provider: ev.Provider, model: ev.Model}]
+	aggregateGroup := aggregate.groups[groupKey{provider: ev.Provider, model: ev.Model}]
 	if aggregateGroup.streamCalls != 100 {
 		t.Fatalf("AddAggregate streamCalls = %d, want 100", aggregateGroup.streamCalls)
 	}
@@ -953,11 +953,11 @@ func TestUS5_CrossProviderSkipsDeprecatedTarget(t *testing.T) {
 		"current": {Provider: "openai", Tier: "mid", InputPer1M: 10, OutputPer1M: 20, CanonicalModel: "weights"},
 		"retired": {Provider: "together", Tier: "mid", InputPer1M: 0.1, OutputPer1M: 0.2, CanonicalModel: "weights", Status: "deprecated"},
 	}}
-	events := makeEvents(10, "feature", "current", 1_000_000, 100_000, 0, false, "success", 0)
+	events := makeEvents(10, "agent", "current", 1_000_000, 100_000, 0, false, "success", 0)
 	for i := range events {
 		events[i].Provider = "openai"
 	}
-	if _, ok := findRule(Generate(events, pack), RuleCrossProviderSwitch, "feature / current"); ok {
+	if _, ok := findRule(Generate(events, pack), RuleCrossProviderSwitch, "agent / current"); ok {
 		t.Fatal("do not recommend switching to a deprecated provider/model entry")
 	}
 }

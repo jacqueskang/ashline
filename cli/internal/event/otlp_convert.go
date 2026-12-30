@@ -8,44 +8,10 @@ import (
 	"unicode/utf8"
 )
 
-const DefaultFeatureAttr = "gen_ai.agent.name"
-
 var (
 	providerPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
 	errMissingUsage = errors.New("missing inference input or output token count")
 )
-
-var sensitiveFeatureKeys = []string{
-	"api_key", "authorization", "choices", "content", "headers", "input", "messages",
-	"output", "prompt", "request.body", "response", "http.request.body", "http.response.body",
-	"http.request.header", "http.response.header", "url.full", "url.query",
-	"gen_ai.prompt", "gen_ai.completion", "gen_ai.input.messages", "gen_ai.output.messages",
-	"gen_ai.system_instructions", "gen_ai.tool.definitions", "gen_ai.tool.call.arguments",
-	"gen_ai.tool.call.result", "gen_ai.request.instructions", "gen_ai.request.messages",
-	"gen_ai.request.response_format", "gen_ai.request.prompt_template", "gen_ai.request.tool_definitions",
-	"gen_ai.response.text", "gen_ai.response.content", "gen_ai.response.output",
-	"ai.prompt", "ai.response", "llm.prompts", "llm.completions", "llm.input_messages", "llm.output_messages",
-	"traceloop.entity.input", "traceloop.entity.output",
-	"input.value", "output.value", "exception.message", "exception.stacktrace",
-}
-
-// ValidateFeatureAttr forbids selecting well-known content, credentials, or
-// request body attributes as the business label included in output reports.
-func ValidateFeatureAttr(key string) error {
-	if key == "" {
-		return nil
-	}
-	if !validLen(key, 1, 128) || strings.ContainsAny(key, " \t\r\n") {
-		return errors.New("expected a non-empty OTel attribute key of up to 128 characters")
-	}
-	key = strings.ToLower(key)
-	for _, sensitiveKey := range sensitiveFeatureKeys {
-		if key == sensitiveKey || strings.HasPrefix(key, sensitiveKey+".") {
-			return errors.New("content and credential attributes cannot be used for feature attribution")
-		}
-	}
-	return nil
-}
 
 func isInferenceSpan(attrs otlpAttributes) bool {
 	if _, legacy := attrs["ashline.marker"]; legacy {
@@ -86,13 +52,13 @@ func normalizeGenAIProvider(raw string) string {
 	}
 }
 
-func buildEventFromOTLP(span otlpSpan, attrs, resourceAttrs otlpAttributes, featureAttr string) (Event, error) {
+func buildEventFromOTLP(span otlpSpan, attrs, resourceAttrs otlpAttributes) (Event, error) {
 	ev := Event{
 		Provider:        normalizeGenAIProvider(attrs.firstString("gen_ai.provider.name", "gen_ai.system")),
 		Model:           attrs.firstString("gen_ai.response.model", "gen_ai.request.model"),
 		AppID:           resourceAttrs.firstString("service.name"),
 		Env:             resourceAttrs.stringValue(64, "deployment.environment.name", "deployment.environment"),
-		Feature:         attrs.stringValue(128, featureAttr),
+		Agent:           attrs.stringValue(128, "gen_ai.agent.name"),
 		ReasoningEffort: attrs.stringValue(32, "gen_ai.request.reasoning.level", "gen_ai.request.reasoning_effort"),
 	}
 	if ev.AppID == "" {

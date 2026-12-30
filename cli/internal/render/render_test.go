@@ -28,7 +28,7 @@ func sampleReport(groupBy analyze.GroupBy, skipped int, withUnpriced bool) analy
 			Model:         "gpt-4.1",
 			TokensIn:      1_000_000,
 			TokensOut:     200_000,
-			Feature:       strPtr("refund-reply"),
+			Agent:         strPtr("refund-reply"),
 			OutcomeStatus: strPtr("success"),
 		},
 		{
@@ -52,7 +52,7 @@ func sampleReport(groupBy analyze.GroupBy, skipped int, withUnpriced bool) analy
 			Model:         "mystery-model",
 			TokensIn:      1000,
 			TokensOut:     500,
-			Feature:       strPtr("beta"),
+			Agent:         strPtr("beta"),
 			OutcomeStatus: strPtr("timeout"),
 		})
 	}
@@ -61,7 +61,7 @@ func sampleReport(groupBy analyze.GroupBy, skipped int, withUnpriced bool) analy
 
 func TestWriteTable_MatchesDXSpec(t *testing.T) {
 	var buf bytes.Buffer
-	rep := sampleReport(analyze.GroupByFeature, 2, true)
+	rep := sampleReport(analyze.GroupByAgent, 2, true)
 	if err := Write(&buf, rep, FormatTable); err != nil {
 		t.Fatalf("Write(table) error: %v", err)
 	}
@@ -69,15 +69,15 @@ func TestWriteTable_MatchesDXSpec(t *testing.T) {
 
 	for _, want := range []string{
 		"Ashline Cost Attribution  |  2026-12-16 00:00Z .. 2026-12-23 16:10Z",
-		"Source: .ashline/events.jsonl  |  Grouped by: feature  |  Currency: USD",
-		"FEATURE",
+		"Source: .ashline/events.jsonl  |  Grouped by: agent  |  Currency: USD",
+		"AGENT",
 		"CALLS",
 		"TOKENS (IN/OUT)",
 		"CACHED",
 		"EST. COST",
 		"SHARE",
 		"refund-reply",
-		"(unattributed)",
+		"(unnamed)",
 		"beta",
 		"n/a",
 		"TOTAL",
@@ -109,11 +109,11 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 			TokensIn:      2000,
 			TokensOut:     150,
 			TokensCached:  int64Ptr(0),
-			Feature:       strPtr("support-reply"),
+			Agent:         strPtr("support-reply"),
 			OutcomeStatus: strPtr("success"),
 		})
 	}
-	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByFeature)
+	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByAgent)
 	var buf bytes.Buffer
 	if err := Write(&buf, rep, FormatTable); err != nil {
 		t.Fatalf("Write(table) error: %v", err)
@@ -123,11 +123,13 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 		"Intel: " + intel.Embedded().PackVersion + " (embedded)",
 		"Tier 1 recommendations (safe quick wins)",
 		"Tier 2 recommendations (verify quality first)",
-		"FEATURE",
+		"AGENT",
 		"ACTION",
 		"EST. SAVINGS",
 		"[ASH101] Switch gpt-4o → gpt-4.1",
-		"[ASH103] Enable prompt caching (gpt-4o)",
+		"SCOPE",
+		"support-reply / gpt-4o (openai)",
+		"[ASH103] Enable prompt caching",
 		"[ASH201] Downgrade gpt-4o → ",
 		"Tip: use --format json for full details",
 	} {
@@ -152,7 +154,7 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 	}
 }
 
-func TestWriteTable_ModelAndFeatureModelHeaders(t *testing.T) {
+func TestWriteTable_ModelAndAgentModelHeaders(t *testing.T) {
 	var bufModel bytes.Buffer
 	if err := Write(&bufModel, sampleReport(analyze.GroupByModel, 0, false), FormatTable); err != nil {
 		t.Fatalf("Write(model) error: %v", err)
@@ -168,20 +170,20 @@ func TestWriteTable_ModelAndFeatureModelHeaders(t *testing.T) {
 	}
 
 	var bufFM bytes.Buffer
-	if err := Write(&bufFM, sampleReport(analyze.GroupByFeatureModel, 0, false), FormatTable); err != nil {
-		t.Fatalf("Write(feature,model) error: %v", err)
+	if err := Write(&bufFM, sampleReport(analyze.GroupByAgentModel, 0, false), FormatTable); err != nil {
+		t.Fatalf("Write(agent,model) error: %v", err)
 	}
 	fmOut := bufFM.String()
-	for _, h := range []string{"FEATURE", "MODEL", "PROVIDER"} {
+	for _, h := range []string{"AGENT", "MODEL", "PROVIDER"} {
 		if !strings.Contains(fmOut, h) {
-			t.Fatalf("feature,model table missing %q:\n%s", h, fmOut)
+			t.Fatalf("agent,model table missing %q:\n%s", h, fmOut)
 		}
 	}
 }
 
 func TestWriteTable_EmptyReport(t *testing.T) {
 	var buf bytes.Buffer
-	rep := analyze.Run("empty.jsonl", nil, 1, analyze.GroupByFeature)
+	rep := analyze.Run("empty.jsonl", nil, 1, analyze.GroupByAgent)
 	if err := Write(&buf, rep, FormatTable); err != nil {
 		t.Fatalf("Write(empty) error: %v", err)
 	}
@@ -196,7 +198,7 @@ func TestWriteTable_EmptyReport(t *testing.T) {
 
 func TestWriteJSON(t *testing.T) {
 	var buf bytes.Buffer
-	rep := sampleReport(analyze.GroupByFeature, 1, true)
+	rep := sampleReport(analyze.GroupByAgent, 1, true)
 	rep.Recommendations = []recommend.Recommendation{{
 		Tier:     1,
 		RuleCode: recommend.CodeLosslessUpgrade,
@@ -252,7 +254,7 @@ func TestParseFormat_Focus(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	rep := sampleReport(analyze.GroupByFeature, 0, false)
+	rep := sampleReport(analyze.GroupByAgent, 0, false)
 	if err := Write(&buf, rep, FormatFocus); err == nil {
 		t.Fatalf("expected render.Write to reject FormatFocus (requires event-level input)")
 	}
@@ -262,7 +264,7 @@ func TestWriteTable_RecommendationSavingsPctUsesTotalBill(t *testing.T) {
 	totalCost := 100.00
 	savingsUSD := 25.00
 	modelPct := 50.0
-	rep := sampleReport(analyze.GroupByFeature, 0, false)
+	rep := sampleReport(analyze.GroupByAgent, 0, false)
 	rep.Totals.EstCostUSD = &totalCost
 	rep.Recommendations = []recommend.Recommendation{
 		{
@@ -289,7 +291,7 @@ func TestWriteTable_RecommendationSavingsPctUsesTotalBill(t *testing.T) {
 	}
 }
 
-func TestWriteTable_NonASCIIFeatureAlignment(t *testing.T) {
+func TestWriteTable_NonASCIIAgentAlignment(t *testing.T) {
 	ts := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
 	events := []event.Event{
 		{
@@ -300,11 +302,11 @@ func TestWriteTable_NonASCIIFeatureAlignment(t *testing.T) {
 			Model:         "gpt-4.1-mini",
 			TokensIn:      1000,
 			TokensOut:     200,
-			Feature:       strPtr("客服退款助手"),
+			Agent:         strPtr("客服退款助手"),
 			OutcomeStatus: strPtr("success"),
 		},
 	}
-	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByFeature)
+	rep := analyze.Run("events.jsonl", events, 0, analyze.GroupByAgent)
 	var buf bytes.Buffer
 	if err := Write(&buf, rep, FormatTable); err != nil {
 		t.Fatalf("Write(table) error: %v", err)
@@ -312,7 +314,7 @@ func TestWriteTable_NonASCIIFeatureAlignment(t *testing.T) {
 	lines := strings.Split(buf.String(), "\n")
 	var headerLen, sepLen int
 	for _, line := range lines {
-		if strings.HasPrefix(line, "FEATURE") {
+		if strings.HasPrefix(line, "AGENT") {
 			headerLen = len([]rune(line))
 		}
 		if strings.HasPrefix(line, "---") && sepLen == 0 {

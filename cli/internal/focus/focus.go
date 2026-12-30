@@ -84,8 +84,7 @@ type rollupKey struct {
 	dayStart string
 	dayEnd   string
 	appID    string
-	feature  string
-	team     string
+	agent    string
 	env      string
 	provider string
 	model    string
@@ -103,10 +102,9 @@ type rollupAcc struct {
 }
 
 type tagsObject struct {
-	AppID   string `json:"app_id,omitempty"`
-	Feature string `json:"feature,omitempty"`
-	Team    string `json:"team,omitempty"`
-	Env     string `json:"env,omitempty"`
+	AppID string `json:"app_id,omitempty"`
+	Agent string `json:"agent,omitempty"`
+	Env   string `json:"env,omitempty"`
 }
 
 type priceFunc func(ev event.Event) (cost float64, priced bool)
@@ -153,8 +151,7 @@ func (a *Accumulator) Add(ev event.Event) {
 		dayStart: dayStart.Format(utcTimeLayout),
 		dayEnd:   dayEnd.Format(utcTimeLayout),
 		appID:    ev.AppID,
-		feature:  derefString(ev.Feature),
-		team:     derefString(ev.Team),
+		agent:    derefString(ev.Agent),
 		env:      derefString(ev.Env),
 		provider: normalizeProvider(ev.Provider),
 		model:    ev.Model,
@@ -192,7 +189,7 @@ func (a *Accumulator) BuildRows() ([]Row, error) {
 
 	rows := make([]Row, 0, len(a.buckets))
 	for _, acc := range a.buckets {
-		tags, err := marshalTags(acc.key.appID, acc.key.feature, acc.key.team, acc.key.env)
+		tags, err := marshalTags(acc.key.appID, acc.key.agent, acc.key.env)
 		if err != nil {
 			return nil, err
 		}
@@ -250,7 +247,7 @@ func (a *Accumulator) WriteCSV(w io.Writer) error {
 	return writeRowsCSV(w, rows)
 }
 
-// BuildRows aggregates events by (UTC Day, app_id, feature, team, env, provider, model)
+// BuildRows aggregates events by (UTC Day, app_id, agent, env, provider, model)
 // using pack for cost estimation and returns deterministically sorted FOCUS 1.5 rows.
 func BuildRows(events []event.Event, pack *intel.Pack) ([]Row, error) {
 	acc := NewAccumulator(pack)
@@ -346,15 +343,14 @@ func formatCostUSD(v float64) string {
 	return s
 }
 
-func marshalTags(appID, feature, team, env string) (string, error) {
+func marshalTags(appID, agent, env string) (string, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
 	if err := enc.Encode(tagsObject{
-		AppID:   appID,
-		Feature: feature,
-		Team:    team,
-		Env:     env,
+		AppID: appID,
+		Agent: agent,
+		Env:   env,
 	}); err != nil {
 		return "", err
 	}

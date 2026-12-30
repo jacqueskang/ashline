@@ -14,44 +14,43 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/recommend"
 )
 
-// UnattributedFeature is the synthetic bucket name for events without a feature tag.
-const UnattributedFeature = "(unattributed)"
+// UnnamedAgent is the report bucket for calls without gen_ai.agent.name.
+const UnnamedAgent = "(unnamed)"
 
 // UnsetDimension is the synthetic bucket name for optional grouping dimensions
-// (such as team or env) when absent on an event.
+// when absent on an event.
 const UnsetDimension = "(unset)"
 
 // GroupBy selects the attribution grouping dimension(s).
 type GroupBy string
 
 const (
-	GroupByFeature      GroupBy = "feature"
-	GroupByModel        GroupBy = "model"
-	GroupByFeatureModel GroupBy = "feature,model"
-	GroupByAppModel     GroupBy = "app_id,model"
+	GroupByAgent      GroupBy = "agent"
+	GroupByModel      GroupBy = "model"
+	GroupByAgentModel GroupBy = "agent,model"
+	GroupByAppModel   GroupBy = "app_id,model"
 )
 
 var validDimensions = map[string]struct{}{
-	"feature": {},
-	"model":   {},
-	"app_id":  {},
-	"team":    {},
-	"env":     {},
+	"agent":  {},
+	"model":  {},
+	"app_id": {},
+	"env":    {},
 }
 
 // ParseGroupBy validates and parses the --by flag value (any unique
-// comma-separated subset of feature, model, app_id, team, env).
+// comma-separated subset of agent, model, app_id, env).
 func ParseGroupBy(s string) (GroupBy, error) {
 	parts := strings.Split(s, ",")
 	if len(parts) == 0 || strings.TrimSpace(s) == "" {
-		return "", fmt.Errorf("invalid --by value %q (must be one or more of feature, model, app_id, team, env)", s)
+		return "", fmt.Errorf("invalid --by value %q (must be one or more of agent, model, app_id, env)", s)
 	}
 	seen := make(map[string]struct{}, len(parts))
 	dims := make([]string, 0, len(parts))
 	for _, raw := range parts {
 		d := strings.TrimSpace(raw)
 		if _, ok := validDimensions[d]; !ok {
-			return "", fmt.Errorf("invalid --by value %q (must be one or more of feature, model, app_id, team, env)", s)
+			return "", fmt.Errorf("invalid --by value %q (must be one or more of agent, model, app_id, env)", s)
 		}
 		if _, dup := seen[d]; dup {
 			return "", fmt.Errorf("duplicate dimension %q in --by %q", d, s)
@@ -65,7 +64,7 @@ func ParseGroupBy(s string) (GroupBy, error) {
 // Dimensions returns the ordered grouping dimensions selected by g.
 func (g GroupBy) Dimensions() []string {
 	if g == "" {
-		return []string{"feature"}
+		return []string{"app_id", "model"}
 	}
 	parts := strings.Split(string(g), ",")
 	out := make([]string, 0, len(parts))
@@ -79,11 +78,10 @@ func (g GroupBy) Dimensions() []string {
 
 // Row represents one aggregated attribution bucket.
 type Row struct {
-	Feature       string   `json:"feature,omitempty"`
+	Agent         string   `json:"agent,omitempty"`
 	Model         string   `json:"model,omitempty"`
 	Provider      string   `json:"provider,omitempty"`
 	AppID         string   `json:"app_id,omitempty"`
-	Team          string   `json:"team,omitempty"`
 	Env           string   `json:"env,omitempty"`
 	Calls         int64    `json:"calls"`
 	TokensIn      int64    `json:"tokens_in"`
@@ -111,15 +109,6 @@ type Totals struct {
 	Cancelled     int64    `json:"cancelled"`
 }
 
-// UnattributedSummary summarizes events missing the feature tag.
-type UnattributedSummary struct {
-	Calls      int64    `json:"calls"`
-	CallPct    float64  `json:"call_pct"`
-	EstCostUSD *float64 `json:"est_cost_usd"`
-	CostPct    *float64 `json:"cost_pct"`
-	Priced     bool     `json:"priced"`
-}
-
 // Report is the complete deterministic analysis output.
 type Report struct {
 	Source            string                     `json:"source"`
@@ -130,7 +119,6 @@ type Report struct {
 	TimeEnd           *time.Time                 `json:"time_end,omitempty"`
 	Rows              []Row                      `json:"rows"`
 	Totals            Totals                     `json:"totals"`
-	Unattributed      UnattributedSummary        `json:"unattributed"`
 	SkippedLines      int                        `json:"skipped_lines"`
 	IgnoredLines      int                        `json:"ignored_lines,omitempty"`
 	DuplicatesSkipped int                        `json:"duplicates_skipped,omitempty"`
@@ -139,11 +127,10 @@ type Report struct {
 }
 
 type groupKey struct {
-	feature  string
+	agent    string
 	model    string
 	provider string
 	appID    string
-	team     string
 	env      string
 }
 
@@ -174,10 +161,6 @@ type Accumulator struct {
 	totals              Totals
 	totalCost           float64
 	totalEffectiveCache int64
-	unattrCalls         int64
-	unattrCost          float64
-	unattrPriced        int64
-	unattrUnpriced      int64
 	hasEvents           bool
 	minTS               time.Time
 	maxTS               time.Time
@@ -194,6 +177,9 @@ func NewAccumulator(source string, groupBy GroupBy, pack *intel.Pack, intelSourc
 
 // NewAccumulatorWithOptions creates an attribution accumulator with recommendation options.
 func NewAccumulatorWithOptions(source string, groupBy GroupBy, pack *intel.Pack, intelSource intel.Source, recommendationOptions recommend.Options) *Accumulator {
+	if groupBy == "" {
+		groupBy = GroupByAppModel
+	}
 	if pack == nil {
 		pack = intel.Embedded()
 		intelSource = intel.SourceEmbedded
@@ -231,16 +217,12 @@ func (a *Accumulator) Add(ev event.Event) {
 	}
 	a.hasEvents = true
 
-	feature := UnattributedFeature
-	isUnattr := true
-	if ev.Feature != nil && *ev.Feature != "" {
-		feature = *ev.Feature
-		isUnattr = false
-	}
-
 	var key groupKey
-	if a.dims["feature"] {
-		key.feature = feature
+	if a.dims["agent"] {
+		key.agent = UnnamedAgent
+		if ev.Agent != nil && *ev.Agent != "" {
+			key.agent = *ev.Agent
+		}
 	}
 	if a.dims["model"] {
 		key.model = ev.Model
@@ -248,9 +230,6 @@ func (a *Accumulator) Add(ev event.Event) {
 	}
 	if a.dims["app_id"] {
 		key.appID = ev.AppID
-	}
-	if a.dims["team"] {
-		key.team = optDim(ev.Team)
 	}
 	if a.dims["env"] {
 		key.env = optDim(ev.Env)
@@ -315,17 +294,11 @@ func (a *Accumulator) Add(ev event.Event) {
 		}
 	}
 
-	if isUnattr {
-		a.unattrCalls++
-		if priced {
-			a.unattrCost += cost
-			a.unattrPriced++
-		} else {
-			a.unattrUnpriced++
-		}
-	}
-
-	a.recAcc.Add(ev)
+	a.recAcc.AddAttributed(ev, recommend.Attribution{
+		AppID: key.appID,
+		Agent: key.agent,
+		Env:   key.env,
+	})
 }
 
 // Build finalizes and returns the deterministic attribution Report.
@@ -363,26 +336,13 @@ func (a *Accumulator) Build() Report {
 	}
 	sort.Strings(report.UnpricedModels)
 
-	report.Unattributed.Calls = a.unattrCalls
-	report.Unattributed.CallPct = pct(a.unattrCalls, report.Totals.Calls)
-	report.Unattributed.Priced = a.unattrUnpriced == 0
-	if a.unattrUnpriced == 0 && (a.unattrCalls == 0 || a.unattrPriced > 0) {
-		uc := a.unattrCost
-		report.Unattributed.EstCostUSD = &uc
-		if report.Totals.UnpricedCalls == 0 && a.totalCost > 0 {
-			cp := (a.unattrCost / a.totalCost) * 100
-			report.Unattributed.CostPct = &cp
-		}
-	}
-
 	rows := make([]Row, 0, len(a.buckets))
 	for _, acc := range a.buckets {
 		r := Row{
-			Feature:       acc.key.feature,
+			Agent:         acc.key.agent,
 			Model:         acc.key.model,
 			Provider:      acc.key.provider,
 			AppID:         acc.key.appID,
-			Team:          acc.key.team,
 			Env:           acc.key.env,
 			Calls:         acc.calls,
 			TokensIn:      acc.tokensIn,
@@ -417,14 +377,11 @@ func (a *Accumulator) Build() Report {
 		if x.AppID != y.AppID {
 			return x.AppID < y.AppID
 		}
-		if x.Team != y.Team {
-			return x.Team < y.Team
-		}
 		if x.Env != y.Env {
 			return x.Env < y.Env
 		}
-		if x.Feature != y.Feature {
-			return x.Feature < y.Feature
+		if x.Agent != y.Agent {
+			return x.Agent < y.Agent
 		}
 		if x.Model != y.Model {
 			return x.Model < y.Model
