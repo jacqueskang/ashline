@@ -16,7 +16,7 @@ func evalASH101(ctx *evalContext) *Recommendation {
 		return nil
 	}
 	replSpec, replID, replOK := lookupCandidate(ctx.pack, spec.LosslessReplacement, spec.Provider)
-	if !replOK || !candidateCompatible(ctx.g, replSpec) {
+	if !replOK || !candidateCompatible(ctx.g, spec, replSpec) {
 		return nil
 	}
 	replCost := groupCost(ctx.g, replSpec)

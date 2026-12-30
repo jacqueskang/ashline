@@ -3,97 +3,72 @@ package event
 import (
 	"bufio"
 	"bytes"
+	"encoding/json"
 	"errors"
 	"io"
 )
 
-// MaxLineBytes bounds memory usage per line when scanning mixed production logs
-// (valid Ashline events are < 2 KiB; OTel Collector NDJSON batches can reach a few MiB).
+// MaxLineBytes bounds memory usage for a single exported OTLP batch.
 const MaxLineBytes = 4 << 20 // 4 MiB
 
-// ScanOptions configures optional parsing behaviors while streaming log input.
-type ScanOptions struct {
-	OTLP OTLPParseOptions
-}
-
-// ScanStats summarizes line classification while streaming log input.
+// ScanStats summarizes span and input classification.
 type ScanStats struct {
-	ValidEvents        int
-	SkippedLines       int // Looked like an Ashline event (or failed validation)
-	IgnoredLines       int // Non-Ashline business log noise or oversized line
-	AshlineOTLPEvents  int
-	GenericGenAIEvents int
+	ValidEvents       int
+	SkippedLines      int // malformed batches or invalid inference spans
+	IgnoredLines      int // unsupported records or non-inference spans
+	MissingUsageSpans int // inference spans missing input or output token counts
 }
 
-// ScanEvents streams lines from r with a bounded per-line buffer, unwraps
-// supported container/cloud log envelopes, validates every candidate strictly
-// against schema/event.v1.json via ParseLine, and invokes fn for each valid event.
-func ScanEvents(r io.Reader, fn func(Event)) (ScanStats, error) {
-	return ScanEventsWithOptions(r, ScanOptions{}, fn)
-}
-
-// ScanEventsWithOptions streams lines from r using opts.
-func ScanEventsWithOptions(r io.Reader, opts ScanOptions, fn func(Event)) (ScanStats, error) {
+// ScanEvents streams newline-delimited OTLP trace batches with bounded memory.
+func ScanEvents(r io.Reader, featureAttr string, emit func(Event)) (ScanStats, error) {
 	var stats ScanStats
+	if err := ValidateFeatureAttr(featureAttr); err != nil {
+		return stats, err
+	}
+	if featureAttr == "" {
+		featureAttr = DefaultFeatureAttr
+	}
 	br := bufio.NewReaderSize(r, 64*1024)
-
 	for {
 		line, oversized, err := readBoundedLine(br, MaxLineBytes)
-		if oversized {
-			stats.IgnoredLines++
-		} else if len(line) > 0 {
-			trimmed := bytes.TrimSpace(line)
-			if len(trimmed) > 0 {
-				if isOTLPLine(trimmed) {
-					events, skipped, ignored, ashlineCount, genericCount := parseOTLPLineDetailed(trimmed, opts.OTLP)
-					stats.SkippedLines += skipped
-					stats.IgnoredLines += ignored
-					stats.AshlineOTLPEvents += ashlineCount
-					stats.GenericGenAIEvents += genericCount
-					for _, ev := range events {
-						stats.ValidEvents++
-						if fn != nil {
-							fn(ev)
-						}
-					}
-				} else {
-					cands, looksLike := ExtractCandidates(trimmed)
-					if len(cands) == 0 {
-						if looksLike {
-							stats.SkippedLines++
-						} else {
-							stats.IgnoredLines++
-						}
-					} else {
-						for _, cand := range cands {
-							ev, parseErr := ParseLine(cand)
-							if parseErr != nil {
-								if LooksLikeAshline(cand) {
-									stats.SkippedLines++
-								} else {
-									stats.IgnoredLines++
-								}
-								continue
-							}
-							stats.ValidEvents++
-							if fn != nil {
-								fn(ev)
-							}
-						}
-					}
-				}
+		switch {
+		case oversized:
+			stats.SkippedLines++
+		default:
+			if line := bytes.TrimSpace(line); len(line) > 0 {
+				scanLine(line, featureAttr, &stats, emit)
 			}
 		}
-
+		if errors.Is(err, io.EOF) {
+			return stats, nil
+		}
 		if err != nil {
-			if errors.Is(err, io.EOF) {
-				break
-			}
 			return stats, err
 		}
 	}
+}
 
-	return stats, nil
+func scanLine(line []byte, featureAttr string, stats *ScanStats, emit func(Event)) {
+	// Valid single-line OTLP batches avoid the envelope decoder. The JSON
+	// validity check lets concatenated export batches reach the envelope parser.
+	if line[0] == '{' && hasResourceSpans(line) && json.Valid(line) &&
+		parseOTLPLine(line, featureAttr, stats, emit) {
+		return
+	}
+	batches := extractOTLPBatches(line, 0)
+	if len(batches) == 0 {
+		if line[0] == '{' && hasResourceSpans(line) && !json.Valid(line) {
+			stats.SkippedLines++
+		} else {
+			stats.IgnoredLines++
+		}
+		return
+	}
+	for _, batch := range batches {
+		if !parseOTLPLine(batch, featureAttr, stats, emit) {
+			stats.IgnoredLines++
+		}
+	}
 }
 
 // readBoundedLine reads up to maxBytes until '\n' or EOF. If a line exceeds

@@ -1,41 +1,26 @@
 # Ashline
 
-> Local-first AI cost attribution & optimization — zero payload, zero proxy, zero-dependency Python SDK (OpenAI, Anthropic, Google Gemini, Mistral, OpenAI-compatible gateways) + single-binary Go CLI with deterministic Tier 1/Tier 2 savings rules and FinOps FOCUS 1.5 CSV export.
+> Ashline is an Apache-2.0 Go CLI that estimates LLM spend from OpenTelemetry GenAI model-call spans, recommends savings opportunities locally, and exports FOCUS 1.5 CSV.
 
-## Core Links
+## Start here
 
-- [Interactive Demo & Docs](https://jacqueskang.github.io/ashline/): Browser showcase with live sample output and quickstart
-- [LLM Savings Simulator](https://jacqueskang.github.io/ashline/models/): Static, private-by-design estimator for model upgrades, prompt caching, Batch API, and downgrade candidates
-- [LLM Pricing & Model Comparison](https://jacqueskang.github.io/ashline/compare/): Daily-updated side-by-side API pricing, capabilities, blended $/1M calculator, and cross-cloud hosting comparison
-- [GitHub Repository](https://github.com/jacqueskang/ashline): Source code, releases, and issue tracker (Apache-2.0)
-- [PyPI Package](https://pypi.org/project/ashline/): Thin Python SDK (`pip install ashline`, Python >= 3.10, zero required dependencies)
-- [Daily LLM Model Pricing JSON API](https://jacqueskang.github.io/ashline/intel/v1/models.json): Zero-auth static JSON synced daily against the latest provider releases and pricing changes (OpenAI, Anthropic, Google, DeepSeek, xAI, Mistral) with curated upgrade/downgrade paths, prompt caching, and Batch API discounts
-- [Event JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/event.v1.json): Strict Draft 2020-12 whitelist schema (`additionalProperties: false`, optional `"ashline": "event.v1"` marker)
-- [Intel JSON Schema v1](https://github.com/jacqueskang/ashline/blob/main/schema/intel.v1.json): Model intelligence pack contract
-- [Framework Recipes](https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md): Explicit `ashline.instrument()` / `uninstrument()` and `ashline.record()` recipes for LangChain, Microsoft Agent Framework (MAF), and raw `httpx`
-- [Production Recipes](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md): Copy-paste K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, Azure, and OTel Collector configs
+- [GitHub repository](https://github.com/jacqueskang/ashline)
+- [Install CLI from Releases](https://github.com/jacqueskang/ashline/releases)
+- [Production OTel recipes](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md)
+- [Python setup with official OpenAI and Anthropic OTel instrumentation](https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md)
+- [OTLP demo](https://github.com/jacqueskang/ashline/blob/main/examples/demo-otlp.jsonl)
+- [Recommendation rules](https://github.com/jacqueskang/ashline/blob/main/docs/rules.md)
 
-## Quickstart
+## Interface
 
-```bash
-# Install the standalone Go CLI binary (Linux / macOS, SHA-256 verified)
-curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh
+`ashline analyze <path|-> [--offline] [--by app_id,model] [--format table|json|focus]`
 
-# Install the zero-dependency Python SDK
-pip install ashline
+The input is OTLP JSON `resourceSpans`, with one object per line. Files, gzip, directories, and stdin are supported. It reads standard `gen_ai.*` provider, model, and token attributes. The default grouping is service and model. `app_id` comes from resource `service.name`. `--by feature,model` uses `gen_ai.agent.name` on the model-call span, or a custom attribute named by `--otel-feature-attr`.
 
-# Try immediately with the hosted 7-day sample (454 events, no clone or API key required)
-curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo.jsonl | ashline analyze -
+The CLI runs locally and estimates cost from observed usage and public prices. `--offline` disables its network requests. Configure sampling, content capture, and export destinations upstream. Raw Ashline SDK `event.v1` files can be analyzed with [v0.5.1](https://github.com/jacqueskang/ashline/releases/tag/v0.5.1).
 
-# Export FinOps FOCUS 1.5 daily-rollup CSV
-ashline analyze --format focus > costs.focus.csv
-```
+## Model intelligence
 
-## Core Guarantees
-
-- **Zero payload**: Never reads, caches, or emits prompts, responses, headers, or API keys.
-- **Zero proxy**: Calls go straight from your app to your LLM provider; no proxy sits in the critical path.
-- **Zero LLM tokens burned**: Deterministic Tier 1 (lossless) and Tier 2 (verify-first) rules run locally in milliseconds.
-- **Local-first & auditable**: No account, no outbound telemetry, Apache-2.0 licensed.
-- **FOCUS 1.5 compliant**: UTC daily rollups with `BilledCost` left blank until invoice reconciliation.
-- **Production-ready without daemons**: `wrap(client)`, explicit reversible `instrument()` / `uninstrument()` (reentrancy-safe for LangChain/MAF/multi-client apps), `record()`, pluggable Python SDK exporters (`file`, `stdout`, `stderr`, soft-import `otel`, custom callbacks), and a streaming Go CLI that recursively scans `.gz` archives, unwraps K8s/Docker/CloudWatch/Firehose/GCP/Azure envelopes and Ashline OTLP JSON (`resourceSpans`/`resourceLogs`), deduplicates by `event_id`, and supports `--since`/`--until` and `--by app_id,team,env`.
+- [Daily public model and price feed](https://jacqueskang.github.io/ashline/intel/v1/models.json)
+- [Savings Simulator](https://jacqueskang.github.io/ashline/models/)
+- [Model Compare](https://jacqueskang.github.io/ashline/compare/)

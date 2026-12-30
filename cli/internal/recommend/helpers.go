@@ -57,14 +57,16 @@ func lookupCandidate(pack *intel.Pack, modelID, provider string) (intel.ModelSpe
 	return intel.ModelSpec{}, "", false
 }
 
-func candidateCompatible(g *groupStats, candidate intel.ModelSpec) bool {
+func candidateCompatible(g *groupStats, source, candidate intel.ModelSpec) bool {
 	if candidate.MaxContextTokens != nil && g.maxTokensIn > *candidate.MaxContextTokens {
 		return false
 	}
-	if g.usesTools && !candidate.SupportsToolCalling {
+	// Preserve known source capabilities when the workload does not say
+	// whether it relies on them.
+	if (g.usesTools || g.toolUsageUnknown && source.SupportsToolCalling) && !candidate.SupportsToolCalling {
 		return false
 	}
-	if g.usesStructuredOutput && !candidate.SupportsStructuredOutputs {
+	if (g.usesStructuredOutput || g.structuredUsageUnknown && source.SupportsStructuredOutputs) && !candidate.SupportsStructuredOutputs {
 		return false
 	}
 	return true

@@ -1,6 +1,6 @@
 # Ashline CLI (Go)
 
-Zero-daemon local CLI for deterministic LLM cost attribution and optimization recommendations. Distributed as a single static binary and consumes local JSONL usage events conforming to [`schema/event.v1.json`](../schema/event.v1.json).
+Ashline estimates costs of observed GenAI model calls and reports deterministic savings suggestions. It runs locally as a standalone Go binary on OTLP JSON trace exports.
 
 ## Install
 
@@ -17,12 +17,10 @@ cd cli
 go build -o ashline ./cmd/ashline
 ```
 
-> Note: `ashline` (this CLI binary) and `pip install ashline` (the Python SDK) are installed separately.
-
 ## Usage
 
 ```bash
-ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--otel-feature-attr <key>] [intel flags]
+ashline analyze <path...|-> [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-feature-attr <key>] [intel flags]
 ashline version
 ashline help
 ```
@@ -31,14 +29,13 @@ ashline help
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `[path...]` | `.ashline` | One or more files, directories (scanned recursively; transparent gzip by magic bytes, cloud log envelopes & OTLP JSON), or `-` for `stdin`. |
+| `<path...\|->` | Required | OTLP JSON trace files, directories scanned recursively, gzip archives, or `-` for stdin. Each line contains a complete `resourceSpans` object. |
 | `--config <file>` | `./ashline.toml` *(if present)* | Path to a TOML project config file. CLI flags always override config values. |
-| `--by` | `feature` | Comma-separated grouping dimension(s): `feature`, `model`, `app_id`, `team`, `env` (ignored for `--format focus`). |
+| `--by` | `app_id,model` | Comma-separated dimensions. `app_id` is Resource `service.name`; `feature` uses the selected span attribute. Other dimensions include `model` and `env`. The legacy `team` dimension has no default OTLP mapping. FOCUS uses fixed daily groups. |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
 | `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
 | `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window with +1 day conservative date-path pruning buffer). |
-| `--otel-genai` | `false` | Also scan third-party standard `gen_ai.*` OTLP spans/logs without an Ashline SDK (ignores prompt/completion payloads in memory). |
-| `--otel-feature-attr <key>` | *(unset)* | OTel attribute key mapped to `feature` in `--otel-genai` mode (e.g. `app.feature`). |
+| `--otel-feature-attr <key>` | `gen_ai.agent.name` | Model-call span attribute used for `feature`, such as `app.feature`. |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
 | `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack (override URL via `ASHLINE_INTEL_URL`). |
@@ -52,9 +49,8 @@ Keep team-wide defaults in a git-tracked `ashline.toml` (auto-loaded from the cu
 ignore = ["ASH105"]
 exclude_providers = ["deepseek", "xai"]
 
-# Zero-SDK OpenTelemetry scanning defaults
-otel_genai = true
-otel_feature_attr = "app.feature"
+# Optional custom business label on model-call spans
+# otel_feature_attr = "app.feature"
 
 # Optional air-gapped intel settings
 offline = false
@@ -69,37 +65,30 @@ offline = false
 
 ### Examples
 
+Run from the `cli/` directory after building `./ashline`.
+
 ```bash
-# Default: scan .ashline/ (daily rotated events-YYYY-MM-DD.jsonl & events.jsonl)
-./ashline analyze
+# Group observed usage by service and model
+./ashline analyze ../examples/demo-otlp.jsonl --offline
 
-# Filter to the last 7 days (skips older daily files)
-./ashline analyze --since 7d --by feature,model
+# Group by agent/workflow using gen_ai.agent.name on the model-call span
+./ashline analyze ../examples/demo-otlp.jsonl --by feature,model --offline
 
-# Analyze offline using cached or embedded intelligence pack
-./ashline analyze ../schema/examples/valid.jsonl --by model --offline
+# Use a fixed price pack or pipe a gzip export
+./ashline analyze ../examples/genai-otlp.jsonl --intel ../docs/intel/v1/models.json --format json
+gzip -dc ./otel-traces.jsonl.gz | ./ashline analyze - --offline
 
-# Load an explicit local intel pack and output structured JSON
-./ashline analyze ../schema/examples/valid.jsonl --intel internal/intel/snapshot.v1.json --format json
-
-# Export deterministic FOCUS 1.5 daily-rollup CSV
-./ashline analyze ../schema/examples/valid.jsonl --format focus --offline > focus.csv
-
-# Pipe JSONL from stdin
-cat events.jsonl | ./ashline analyze - --by feature,model --offline
-
-# Production Containers / Kubernetes (with ASHLINE_EXPORTER=stdout in your app)
-kubectl logs -l app=support-bot --since=24h | ashline analyze - --by app_id,feature,model
-
-# Multi-replica archive directory (recursive .gz, cloud envelopes, Ashline OTLP JSON, deduped)
-ashline analyze ./prod-logs/ --since 2026-12-01 --until 2027-01-01 --by app_id,feature
+# Export deterministic FOCUS 1.5 daily rollups
+./ashline analyze ../examples/demo-otlp.jsonl --format focus --offline > focus.csv
 ```
 
-See [`docs/production-recipes.md`](../docs/production-recipes.md) for K8s Fluent Bit, AWS Lambda Firehose, GCP Cloud Run, and OTel Collector configs.
+The estimate covers observed spans with valid provider, model, and usage fields. Sampling and missing token counts affect coverage. Model calls without a workflow label still count in service reports and are `(unattributed)` in feature reports.
+
+See the [production recipes](../docs/production-recipes.md) for export configuration and [Python setup](../docs/framework-recipes.md) for official instrumentation. CLI v0.6.0 uses standard GenAI spans by default. For historical Ashline SDK JSONL or marked OTLP events, continue using [v0.5.1](https://github.com/jacqueskang/ashline/releases/tag/v0.5.1).
 
 ## FOCUS 1.5 CSV Export (`--format focus`)
 
-Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, model)` and writes RFC 4180 CSV sorted ascending by `(ChargePeriodStart, ServiceProviderName, SkuId, ResourceName, Tags)`. Empty input still emits the header row and exits `0`. `stderr` only prints when intel fallback warnings occur.
+Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, model)` and writes RFC 4180 CSV sorted ascending by `(ChargePeriodStart, ServiceProviderName, SkuId, ResourceName, Tags)`. Empty input still emits the header row and exits `0`. Diagnostics use stderr.
 
 | Column | Semantics |
 | --- | --- |
@@ -112,7 +101,7 @@ Aggregates valid events by `(UTC Day, app_id, feature, team, env, provider, mode
 | `SkuId` | `<provider>:<model>`. |
 | `ResourceName` | `app_id`. |
 | `BillingCurrency` | `"USD"`. |
-| `BilledCost` | Always empty (`""`) in Phase 1 local probe mode (estimates are never reported as billed costs). |
+| `BilledCost` | Always empty (`""`) for local estimates. |
 | `EffectiveCost` | Estimated USD formatted to 6 decimal places when priced (`""` when fully unpriced; priced subtotal when `partial`). |
 | `ConsumedQuantity` | `tokens_in + tokens_out`. |
 | `ConsumedUnit` | `"Tokens"`. |
@@ -134,20 +123,11 @@ Load priority and fail-open behavior:
 3. `--offline`: stale valid cache if present, otherwise the embedded snapshot (zero network).
 4. Single pull-only HTTP `GET` (3s timeout, 2 MiB max, `If-None-Match` ETag support, zero user/event data). On any network or validation failure, the CLI prints one concise warning to `stderr` and falls back to stale cache or the embedded snapshot.
 
-Models absent from the pack (even after normalizing snapshot suffixes such as `-YYYY-MM-DD`, `-YYYYMMDD`, or `-latest` and gateway prefixes such as `openai/` or `openrouter/openai/`) display `n/a` and are listed under `Unpriced models`. Original `model` strings on event records are never mutated.
+Models absent from the pack (even after normalizing snapshot suffixes such as `-YYYY-MM-DD`, `-YYYYMMDD`, or `-latest` and gateway prefixes such as `openai/` or `openrouter/openai/`) display `n/a` and are listed under `Unpriced models`. Reports keep the original model identifier from each observed span.
 
 ## Deterministic Optimization Rules
 
-All recommendations are computed locally with zero token usage:
-
-- **Tier 1 (zero quality risk):**
-  - `lossless_upgrade` — same-provider drop-in replacement that is strictly cheaper on observed tokens.
-  - `prompt_caching` — groups with `>= 10` calls, avg `tokens_in >= 1000`, and `< 20%` cache hit rate (estimates savings using a conservative 50% cacheable-prefix assumption).
-  - `cache_write_overhead` — groups with `>= 10` calls where cache-write premiums exceed observed cache-read savings by `>= $1.00`.
-  - `excessive_retries` — groups with `>= 10` calls and either `>= 5` retries at a `>= 15%` retry rate or `>= 5` failed calls at a `>= 5%` error rate; reports estimated cost only for failed calls with priced token usage.
-  - `batch_api` — groups with `>= 50` calls, `< 50%` streaming calls, `>= $0.10` estimated spend, and Batch API support (`supported_apis`, when provided, must include `batch`).
-- **Tier 2 (verify quality first):**
-  - `downgrade_candidate` — `flagship` / `mid` groups with `>= 10` calls, avg `tokens_out <= 300`, and a lower-tier candidate saving `>= 30%`.
+Recommendations use observed usage and public model prices. Before applying a model switch, verify application quality and any capabilities absent from the telemetry. See the [rules reference](../docs/rules.md) for thresholds and data requirements.
 
 ## Tests & Checks
 

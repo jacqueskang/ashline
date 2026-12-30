@@ -106,7 +106,7 @@ func formatUnattributed(report analyze.Report) string {
 
 func formatSkipped(n int) string {
 	if n == 1 {
-		return "1 invalid line"
+		return "1 invalid record"
 	}
-	return fmt.Sprintf("%s invalid lines", formatInt(int64(n)))
+	return fmt.Sprintf("%s invalid records", formatInt(int64(n)))
 }

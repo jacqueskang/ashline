@@ -33,12 +33,11 @@ func TestCLI_ConfigAutoLoadAndPrecedence(t *testing.T) {
 		t.Fatalf("write otel.json: %v", err)
 	}
 
-	// Auto-loaded ./ashline.toml enables otel_genai, maps app.feature, sets offline, and ignores ASH101.
+	// Auto-loaded ./ashline.toml maps app.feature, sets offline, and ignores ASH101.
 	tomlCfg := `
 # Project defaults
 ignore = ["ASH101"]
 exclude_providers = ["deepseek", "xai"]
-otel_genai = true
 otel_feature_attr = "app.feature"
 offline = true
 `
@@ -47,7 +46,7 @@ offline = true
 	}
 
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"analyze", eventsPath, "--format", "json"}, nil, &stdout, &stderr)
+	code := run([]string{"analyze", eventsPath, "--by", "feature", "--format", "json"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("auto-config analyze exit=%d stderr=%s", code, stderr.String())
 	}
@@ -56,7 +55,7 @@ offline = true
 		t.Fatalf("decode json: %v", err)
 	}
 	if rep.Totals.Calls != 12 {
-		t.Fatalf("expected 12 calls from otel_genai=true config, got %d", rep.Totals.Calls)
+		t.Fatalf("expected 12 calls from OTLP, got %d", rep.Totals.Calls)
 	}
 	if len(rep.Rows) != 1 || rep.Rows[0].Feature != "triage" {
 		t.Fatalf("expected feature=triage from otel_feature_attr config, got %+v", rep.Rows)
@@ -89,19 +88,19 @@ offline = true
 		t.Fatalf("expected --ignore \"\" to override ashline.toml and re-enable ASH101")
 	}
 
-	// Explicit --otel-genai=false overrides config otel_genai = true.
+	// Choosing another attribute explicitly bypasses the configured one.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", eventsPath, "--otel-genai=false", "--format", "json"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", eventsPath, "--otel-feature-attr", "app.other_feature", "--by", "feature", "--format", "json"}, nil, &stdout, &stderr)
 	if code != 0 {
-		t.Fatalf("override --otel-genai=false exit=%d stderr=%s", code, stderr.String())
+		t.Fatalf("override feature attribute exit=%d stderr=%s", code, stderr.String())
 	}
 	rep = analyze.Report{}
 	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
 		t.Fatalf("decode json: %v", err)
 	}
-	if rep.Totals.Calls != 0 {
-		t.Fatalf("expected 0 calls when --otel-genai=false overrides config, got %d", rep.Totals.Calls)
+	if rep.Totals.Calls != 12 || len(rep.Rows) != 1 || rep.Rows[0].Feature != analyze.UnattributedFeature {
+		t.Fatalf("expected all calls without a label from the overridden key, got %+v", rep)
 	}
 }
 
@@ -110,7 +109,7 @@ func TestCLI_ConfigErrors(t *testing.T) {
 
 	// Explicit missing --config fails with exit code 2.
 	var stdout, stderr bytes.Buffer
-	if got := run([]string{"analyze", "--config", filepath.Join(dir, "missing.toml")}, nil, &stdout, &stderr); got != 2 {
+	if got := run([]string{"analyze", "-", "--config", filepath.Join(dir, "missing.toml")}, nil, &stdout, &stderr); got != 2 {
 		t.Fatalf("missing --config exit=%d, want 2", got)
 	}
 
@@ -121,7 +120,7 @@ func TestCLI_ConfigErrors(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if got := run([]string{"analyze", "--config", badKeyPath}, nil, &stdout, &stderr); got != 2 {
+	if got := run([]string{"analyze", "-", "--config", badKeyPath}, nil, &stdout, &stderr); got != 2 {
 		t.Fatalf("unknown key exit=%d, want 2 (stderr=%s)", got, stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "bogus_key") {
@@ -135,7 +134,7 @@ func TestCLI_ConfigErrors(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if got := run([]string{"analyze", "--config", badRulePath}, nil, &stdout, &stderr); got != 2 {
+	if got := run([]string{"analyze", "-", "--config", badRulePath}, nil, &stdout, &stderr); got != 2 {
 		t.Fatalf("unknown rule in config exit=%d, want 2 (stderr=%s)", got, stderr.String())
 	}
 }

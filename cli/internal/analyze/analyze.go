@@ -28,6 +28,7 @@ const (
 	GroupByFeature      GroupBy = "feature"
 	GroupByModel        GroupBy = "model"
 	GroupByFeatureModel GroupBy = "feature,model"
+	GroupByAppModel     GroupBy = "app_id,model"
 )
 
 var validDimensions = map[string]struct{}{

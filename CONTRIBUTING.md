@@ -4,64 +4,30 @@ Thank you for your interest in contributing to Ashline!
 
 ## Design Principles
 
-Please keep these invariants intact in all contributions:
-
-- **Zero payload:** Never capture, store, log, or transmit prompts, responses, headers, or API keys.
-- **Zero proxy:** Keep LLM calls going directly to the user's provider.
-- **Local-first & minimal dependencies:** Prefer standard library solutions in both the Python SDK and Go CLI.
-- **Fail-open:** Instrumentation or intel refresh failures must never break the host application or hide original exceptions.
+- Keep the CLI outside the model request path and analyze usage locally.
+- Map allowlisted OpenTelemetry GenAI attributes to the internal usage record. Keep message content, tool definitions, headers, and credentials out of reports and diagnostics.
+- Measure the calls represented by the input spans and make usage gaps visible.
 
 ## Local Development & Checks
 
-Run these checks before opening a pull request. They mirror `.github/workflows/ci.yml`.
-
-### Pre-commit Hook (Recommended)
-
-Install the Python dev tools into `.venv` and enable the repository's versioned pre-commit hook (`.githooks/pre-commit`):
+Enable the versioned pre-commit hook and install the model schema validator:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install jsonschema ruff mypy
+python3 -m venv .venv
+.venv/bin/pip install jsonschema
 git config core.hooksPath .githooks
-```
-
-The hook runs only the relevant checks for staged files (Python `ruff` / `mypy` / unit tests, schema validation, and Go `gofmt` / `go vet` / `go test`). To run all checks manually at any time:
-
-```bash
-ASHLINE_PRECOMMIT_ALL=1 .githooks/pre-commit
-```
-
-### 1. Schemas & Model Intelligence Snapshot
-
-Requires Python 3.10+ and `jsonschema`:
-
-```bash
-pip install jsonschema
 python3 scripts/validate_schema.py
 ```
 
-### 2. Python SDK (`sdks/python/`)
-
-Install development tools and run linting, formatting, type checking, and unit tests from the repository root:
+Run the Go and website checks:
 
 ```bash
-pip install jsonschema ruff mypy
-
-ruff check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
-ruff format --check --config sdks/python/pyproject.toml sdks/python scripts/validate_schema.py
-mypy --config-file sdks/python/pyproject.toml sdks/python/src
-PYTHONPATH=sdks/python/src python3 -m unittest discover -s sdks/python/tests -v
+(cd cli && go vet ./... && go test -race ./...)
+node scripts/models_calculator.test.cjs
+node scripts/compare_page.test.cjs
 ```
 
-### 3. Go CLI (`cli/`)
-
-Requires Go 1.26+ (CI uses Go 1.27):
-
-```bash
-cd cli
-test -z "$(gofmt -l .)"
-go vet ./...
-go test -race -v ./...
-```
+Use the [OpenAI and Anthropic fixture generator](examples/generate-otel-fixtures.py) when updating producer coverage. Keep fixtures free of real prompts, credentials, and customer data.
 
 ## Commit Convention
 

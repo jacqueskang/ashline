@@ -66,6 +66,7 @@ type groupStats struct {
 	errorCostUSD           float64
 	pricedErrorCalls       int64
 	streamCalls            int64
+	streamUnknownCalls     int64
 	tokensReasoning        int64
 	tokensOutWithReasoning int64
 	reasoningCalls         int64
@@ -73,6 +74,8 @@ type groupStats struct {
 	maxTokensIn            int64
 	usesTools              bool
 	usesStructuredOutput   bool
+	toolUsageUnknown       bool
+	structuredUsageUnknown bool
 	longContextCalls       int64
 	longContextActualUSD   float64
 	longContextBaseUSD     float64
@@ -181,10 +184,14 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 		}
 		g.reasoningEffortCounts[strings.ToLower(strings.TrimSpace(*ev.ReasoningEffort))] += calls
 	}
-	if ev.UsesTools != nil && *ev.UsesTools {
+	if ev.UsesTools == nil {
+		g.toolUsageUnknown = true
+	} else if *ev.UsesTools {
 		g.usesTools = true
 	}
-	if ev.UsesStructuredOutput != nil && *ev.UsesStructuredOutput {
+	if ev.UsesStructuredOutput == nil {
+		g.structuredUsageUnknown = true
+	} else if *ev.UsesStructuredOutput {
 		g.usesStructuredOutput = true
 	}
 
@@ -206,10 +213,10 @@ func (a *Accumulator) AddAggregate(ev event.Event, calls int64) {
 	a.recordTieredUsage(g, ev, tokensIn, tokensOut, cached, cacheWrite, calls)
 
 	a.recordRetryErrorUsage(g, ev, calls)
-	if ev.IsStream != nil {
-		if *ev.IsStream {
-			g.streamCalls += calls
-		}
+	if ev.IsStream == nil {
+		g.streamUnknownCalls += calls
+	} else if *ev.IsStream {
+		g.streamCalls += calls
 	}
 }
 

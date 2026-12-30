@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -40,8 +41,15 @@ func TestCLI_VersionAndHelp(t *testing.T) {
 
 func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
-	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
-	invalidPath := filepath.Join("..", "..", "..", "schema", "examples", "invalid.jsonl")
+	validPath := writeFile(t, t.TempDir(), "valid-otlp.jsonl",
+		makeEventLine("s1", "2026-12-23T15:30:00Z", "rag-answer")+
+			makeEventLine("s2", "2026-12-23T15:31:00Z", "")+
+			makeEventLine("s3", "2026-12-23T15:32:00Z", "support"))
+	missingUsage := strings.ReplaceAll(
+		makeEventLine("bad", "2026-12-23T15:30:00Z", "rag-answer"),
+		"gen_ai.usage.output_tokens", "other.output")
+	invalidPath := writeFile(t, t.TempDir(), "invalid-otlp.jsonl", missingUsage+
+		`{"resourceSpans":true}`+"\n"+`{"event_id":"old","tokens_in":1,"tokens_out":1}`+"\n")
 
 	// valid.jsonl with table format, path before flags.
 	var stdout, stderr bytes.Buffer
@@ -71,7 +79,7 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 		t.Fatalf("unexpected report: %+v", rep)
 	}
 
-	// invalid.jsonl -> 0 valid, 5 skipped, exit 0.
+	// Missing usage and invalid OTLP are skipped, and legacy JSONL is ignored.
 	stdout.Reset()
 	stderr.Reset()
 	code = run([]string{"analyze", invalidPath, "--format", "json", "--offline"}, nil, &stdout, &stderr)
@@ -82,13 +90,14 @@ func TestCLI_AnalyzeFixturesAndFlags(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &badRep); err != nil {
 		t.Fatalf("invalid json: %v", err)
 	}
-	if badRep.Totals.Calls != 0 || badRep.SkippedLines != 5 {
-		t.Fatalf("expected 0 calls and 5 skipped, got %+v", badRep)
+	if badRep.Totals.Calls != 0 || badRep.SkippedLines != 2 || badRep.IgnoredLines != 1 ||
+		!strings.Contains(stderr.String(), "missing input or output token counts") {
+		t.Fatalf("expected 0 calls, 2 skipped and 1 ignored, got %+v stderr=%q", badRep, stderr.String())
 	}
 }
 
 func TestCLI_StdinAndEmptyInput(t *testing.T) {
-	line := `{"schema_version":"1","event_id":"s1","ts":"2026-12-23T15:30:00Z","app_id":"pipe","provider":"openai","model":"gpt-4.1-mini","tokens_in":1000,"tokens_out":500,"tokens_cached":200,"feature":"chat"}` + "\n"
+	line := makeRichTraceLine("s1", "2026-12-23T15:30:00Z", "pipe", "test", "chat")
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"analyze", "-", "--by", "feature,model", "--format", "table", "--offline"}, strings.NewReader(line), &stdout, &stderr)
 	if code != 0 {
@@ -134,18 +143,20 @@ func TestCLI_ExitCodes(t *testing.T) {
 	for _, badArgs := range [][]string{
 		{},
 		{"bogus"},
-		{"analyze", "--unknown"},
-		{"analyze", "--by", "invalid"},
-		{"analyze", "--format", "xml"},
-		{"analyze", "--color", "invalid"},
+		{"analyze", "-", "--unknown"},
+		{"analyze", "-", "--otel-genai"},
+		{"analyze", "-", "--otel-feature-attr", "Gen_Ai.Input.Messages.0.content"},
+		{"analyze", "-", "--by", "invalid"},
+		{"analyze", "-", "--format", "xml"},
+		{"analyze", "-", "--color", "invalid"},
 		{"analyze", "--color"},
 		{"analyze", "--by"},
 		{"analyze", "--intel"},
-		{"analyze", "--ignore", "ASH999"},
+		{"analyze", "-", "--ignore", "ASH999"},
 		{"analyze", "--until"},
-		{"analyze", "--exclude-providers", ",openrouter"},
-		{"analyze", "--exclude-providers", "openrouter,,together"},
-		{"analyze", "--exclude-providers", "openrouter, openrouter"},
+		{"analyze", "-", "--exclude-providers", ",openrouter"},
+		{"analyze", "-", "--exclude-providers", "openrouter,,together"},
+		{"analyze", "-", "--exclude-providers", "openrouter, openrouter"},
 	} {
 		stdout.Reset()
 		stderr.Reset()
@@ -163,7 +174,7 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 	}
 	var input strings.Builder
 	for i := 0; i < 10; i++ {
-		input.WriteString(fmt.Sprintf(`{"schema_version":"1","event_id":"x-%d","ts":"2026-12-23T15:30:00Z","app_id":"app","provider":"openai","model":"current","tokens_in":1000000,"tokens_out":100000,"feature":"api"}`+"\n", i))
+		input.WriteString(makeTraceLine(fmt.Sprintf("s%d", i), "2026-12-23T15:30:00Z", "app", "test", "api", "current", 1000000, 100000))
 	}
 
 	runJSON := func(extra ...string) analyze.Report {
@@ -228,7 +239,7 @@ func TestCLI_CrossProviderRecommendationFlags(t *testing.T) {
 
 func TestCLI_IgnoreUnknownRule(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if code := run([]string{"analyze", "--ignore", "ASH999"}, nil, &stdout, &stderr); code != 2 {
+	if code := run([]string{"analyze", "-", "--ignore", "ASH999"}, nil, &stdout, &stderr); code != 2 {
 		t.Fatalf("unknown --ignore rule exit=%d, want 2 (stderr=%q)", code, stderr.String())
 	}
 	if !strings.Contains(stderr.String(), `--ignore contains unknown rule "ASH999"`) {
@@ -246,7 +257,7 @@ func hasRecommendationTarget(report analyze.Report, provider string) bool {
 }
 
 func TestCLI_IntelFlags(t *testing.T) {
-	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
+	validPath := filepath.Join("..", "..", "..", "examples", "genai-otlp.jsonl")
 	intelPath := filepath.Join("..", "..", "internal", "intel", "snapshot.v1.json")
 
 	// --intel <file>
@@ -317,7 +328,7 @@ func TestCLI_IntelFlags(t *testing.T) {
 }
 
 func TestCLI_AnalyzeFocusCSV(t *testing.T) {
-	validPath := filepath.Join("..", "..", "..", "schema", "examples", "valid.jsonl")
+	validPath := filepath.Join("..", "..", "..", "examples", "genai-otlp.jsonl")
 
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"analyze", validPath, "--format", "focus", "--offline"}, nil, &stdout, &stderr)
@@ -332,8 +343,8 @@ func TestCLI_AnalyzeFocusCSV(t *testing.T) {
 	if err != nil {
 		t.Fatalf("invalid focus CSV: %v", err)
 	}
-	if len(records) != 4 {
-		t.Fatalf("expected header + 3 rollup rows for valid.jsonl, got %d", len(records))
+	if len(records) != 2 {
+		t.Fatalf("expected header + 1 rollup row for sample OTLP export, got %d", len(records))
 	}
 	if !reflect.DeepEqual(records[0], focus.Header) {
 		t.Fatalf("CSV header mismatch:\n got: %v\nwant: %v", records[0], focus.Header)
@@ -346,8 +357,8 @@ func TestCLI_AnalyzeFocusCSV(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("empty focus stdin exit=%d want 0 stderr=%s", code, stderr.String())
 	}
-	if stderr.Len() != 0 {
-		t.Fatalf("expected empty stderr on empty focus export, got %q", stderr.String())
+	if !strings.Contains(stderr.String(), "no matching GenAI inference spans") {
+		t.Fatalf("expected no-span diagnostic, got %q", stderr.String())
 	}
 	emptyRecords, err := csv.NewReader(&stdout).ReadAll()
 	if err != nil {
@@ -355,5 +366,70 @@ func TestCLI_AnalyzeFocusCSV(t *testing.T) {
 	}
 	if len(emptyRecords) != 1 || !reflect.DeepEqual(emptyRecords[0], focus.Header) {
 		t.Fatalf("expected header-only CSV for empty stdin, got %v", emptyRecords)
+	}
+}
+
+func TestCLI_PricesOfficialInstrumentorExports(t *testing.T) {
+	pack := `{"schema_version":"1","pack_version":"fixture","generated_at":"2026-12-30T00:00:00Z","currency":"USD","models":{"gpt-4.1":{"provider":"openai","tier":"mid","input_per_1m":2,"output_per_1m":8,"cached_input_per_1m":0.5},"claude-sonnet-4-5":{"provider":"anthropic","tier":"mid","input_per_1m":3,"output_per_1m":15,"cached_input_per_1m":0.3,"cache_write_per_1m":3.75}}}`
+	intelPath := writeFile(t, t.TempDir(), "models.json", pack)
+	for _, tt := range []struct {
+		file, model, feature        string
+		tokensIn, tokensOut, cached int64
+		cost                        float64
+	}{
+		{"openai-otlp.jsonl", "gpt-4.1", "support-chat", 1200, 160, 400, 0.00308},
+		{"anthropic-otlp.jsonl", "claude-sonnet-4-5", "refund-review", 2100, 160, 100, 0.00903},
+	} {
+		t.Run(tt.file, func(t *testing.T) {
+			input := filepath.Join("..", "..", "..", "examples", tt.file)
+			var stdout, stderr bytes.Buffer
+			code := run([]string{"analyze", input, "--intel", intelPath, "--by", "app_id,feature,model", "--format", "json"}, nil, &stdout, &stderr)
+			if code != 0 || stderr.Len() != 0 {
+				t.Fatalf("exit=%d stderr=%q", code, stderr.String())
+			}
+			var rep analyze.Report
+			if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+				t.Fatal(err)
+			}
+			if rep.Totals.Calls != 1 || rep.Totals.PricedCalls != 1 || len(rep.Rows) != 1 {
+				t.Fatalf("unexpected report: %+v", rep)
+			}
+			got := rep.Rows[0]
+			if got.AppID != "support-api" || got.Feature != tt.feature || got.Model != tt.model ||
+				got.TokensIn != tt.tokensIn || got.TokensOut != tt.tokensOut || got.TokensCached != tt.cached ||
+				got.EstCostUSD == nil || math.Abs(*got.EstCostUSD-tt.cost) > 1e-9 {
+				t.Fatalf("unexpected attribution: %+v, want %+v", got, tt)
+			}
+		})
+	}
+}
+
+func TestCLI_StandardAndLegacyCacheWritePriceMatch(t *testing.T) {
+	original, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "anthropic-otlp.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := bytes.ReplaceAll(original, []byte("gen_ai.usage.cache_write.input_tokens"), []byte("gen_ai.usage.cache_creation.input_tokens"))
+	if bytes.Equal(legacy, original) {
+		t.Fatal("fixture has no standard cache-write attribute")
+	}
+	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
+	singleCost := func(input []byte) float64 {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		if code := run([]string{"analyze", "-", "--offline", "--format", "json"}, bytes.NewReader(input), &stdout, &stderr); code != 0 {
+			t.Fatalf("exit=%d stderr=%q", code, stderr.String())
+		}
+		var rep analyze.Report
+		if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+			t.Fatal(err)
+		}
+		if rep.Totals.PricedCalls != 1 || rep.Totals.EstCostUSD == nil {
+			t.Fatalf("expected one priced call, got %+v", rep.Totals)
+		}
+		return *rep.Totals.EstCostUSD
+	}
+	if got, want := singleCost(legacy), singleCost(original); got != want {
+		t.Fatalf("estimated cost disagrees between old and new usages: %v != %v", got, want)
 	}
 }

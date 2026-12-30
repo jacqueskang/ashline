@@ -1,4 +1,4 @@
-# Ashline local runtime output (keep schema/examples/*.jsonl tracked)
+# Local OTLP exports and historical Ashline runtime output
 .ashline/
 *.local.jsonl
 
@@ -28,8 +28,6 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-sdks/python/build/
-sdks/python/dist/
 
 # Environment & local secrets
 .env

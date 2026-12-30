@@ -39,7 +39,7 @@
             <rect x="22.8" y="3.4" width="1.7" height="1.7" transform="rotate(45 23.65 4.25)" fill="#e6edf3" opacity="0.75" />
           </svg>
           <span>Ashline</span>
-          <span class="pill-ver">v0.5.1</span>
+          <span class="pill-ver">v0.6.0</span>
         </a>
         <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" data-target="ashNavMenu">
           <span aria-hidden="true"></span>
@@ -217,13 +217,12 @@
 
     <section id="cli-cta" class="section cli-cta">
       <div class="cli-cta-content">
-        <span class="eyebrow">Estimate here. Verify on real logs.</span>
-        <h2>Verify these savings on your real logs.</h2>
-        <p>Finance &amp; product leads: share your estimate link with engineering. Ashline runs 100% locally in minutes — no prompts captured, no API keys handled, and no proxy in your request path.</p>
-        <p class="cli-eng-label">For engineering (runs locally in &lt; 2 min):</p>
+        <span class="eyebrow">Estimate here. Verify on your traces.</span>
+        <h2>Check these savings on your GenAI traces.</h2>
+        <p>Share your estimate with engineering. The Ashline CLI uses token metadata from a GenAI OTLP export to check estimated savings locally.</p>
+        <p class="cli-eng-label">Install the CLI:</p>
         <div class="cli-install-list">
           <div class="install-line"><code>curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh</code><button class="mini-copy" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh">Copy</button></div>
-          <div class="install-line"><code>pip install ashline</code><button class="mini-copy" type="button" data-copy="pip install ashline">Copy</button></div>
         </div>
         <div class="cta-links">
           <button class="btn btn-primary" id="ctaShareBtn" type="button">Share estimate with engineering</button>
@@ -243,7 +242,7 @@
     <div class="container">
       <div class="footer-grid">
         <div><div class="footer-title">Ashline</div><p class="footer-description">Local-first AI cost attribution &amp; optimization for small and mid-size AI product teams. Open source under Apache-2.0.</p></div>
-        <div><div class="footer-title">Project</div><ul class="footer-list"><li><a href="../">Home</a></li><li><a href="../compare/">Compare</a></li><li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li><li><a href="https://pypi.org/project/ashline/">PyPI Package</a></li><li><a href="../intel/v1/models.json">Daily Model Intel API</a></li></ul></div>
+        <div><div class="footer-title">Project</div><ul class="footer-list"><li><a href="../">Home</a></li><li><a href="../compare/">Compare</a></li><li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li><li><a href="https://github.com/jacqueskang/ashline/releases">CLI Releases</a></li><li><a href="../intel/v1/models.json">Daily Model Intel API</a></li></ul></div>
         <div><div class="footer-title">Simulator</div><ul class="footer-list"><li><a href="#top">Back to simulator</a></li><li><a href="https://github.com/jacqueskang/ashline/blob/main/SECURITY.md">Security Policy</a></li><li><a href="https://github.com/jacqueskang/ashline/blob/main/LICENSE">Apache-2.0 License</a></li></ul></div>
       </div>
       <div class="footer-bottom"><span>0 trackers · 0 cookies · Local-first</span><span>All simulator inputs stay in this browser</span></div>

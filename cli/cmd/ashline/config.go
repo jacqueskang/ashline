@@ -15,7 +15,6 @@ const defaultConfigFile = "ashline.toml"
 type fileConfig struct {
 	Ignore           []string `toml:"ignore"`
 	ExcludeProviders []string `toml:"exclude_providers"`
-	OtelGenAI        *bool    `toml:"otel_genai"`
 	OtelFeatureAttr  *string  `toml:"otel_feature_attr"`
 	Offline          *bool    `toml:"offline"`
 	Intel            *string  `toml:"intel"`

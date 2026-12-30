@@ -42,7 +42,7 @@ func evalASH203(ctx *evalContext) *Recommendation {
 		if candidate.Spec.Status == "deprecated" {
 			continue
 		}
-		if !candidateCompatible(g, candidate.Spec) {
+		if !candidateCompatible(g, ctx.spec, candidate.Spec) {
 			continue
 		}
 		cost := groupCost(g, candidate.Spec)
