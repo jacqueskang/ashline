@@ -4,7 +4,7 @@
 
 Ashline tracks LLM spend by feature and uses **daily-updated AI market data** (model prices, new releases, retirements, and cloud discounts) to tell you what to switch or tune — **without ever seeing your prompts, responses, or API keys.**
 
-**Cost Attribution** · **Market-Aware Savings Advice** · **Zero Prompts Sent** · **Zero Proxy** · **Apache-2.0**
+**Cost Attribution** · **Market-Aware Savings Advice** · **Zero-SDK OTel** · **Zero Prompts Sent** · **Zero Proxy** · **Apache-2.0**
 
 [Try Savings Simulator](https://jacqueskang.github.io/ashline/models/) · [Compare Models](https://jacqueskang.github.io/ashline/compare/) · [Website](https://jacqueskang.github.io/ashline/) · [PyPI](https://pypi.org/project/ashline/) · [Daily Pricing JSON](https://jacqueskang.github.io/ashline/intel/v1/models.json) · [Releases](https://github.com/jacqueskang/ashline/releases)
 
@@ -12,6 +12,7 @@ Ashline tracks LLM spend by feature and uses **daily-updated AI market data** (m
 
 - **See what each feature actually costs** — Stop staring at one giant OpenAI or Anthropic invoice. Know whether *Contract Review* or *Support Bot* is driving your bill.
 - **Get savings advice, not just charts** — Most tools only show *what you spent yesterday*. Ashline compares your usage against **daily-updated market intelligence** to tell you *what to change today* — split into **safe quick wins** and **ideas to test first**.
+- **Reuse your existing GenAI telemetry** — Already exporting standard OpenTelemetry `gen_ai.*` spans or logs? Scan the existing OTLP JSON with the CLI, with no app code changes or Ashline SDK to add.
 - **Zero privacy or uptime risk** — Runs locally with no proxy in your traffic path, no cloud account, and no prompts, responses, or API keys ever leaving your machine.
 
 ```text
@@ -103,11 +104,17 @@ Every rule runs deterministically on your machine with zero LLM calls and zero p
 
 ## How It Works (in 10 Seconds)
 
-Ashline has two small pieces: a **Python SDK** inside your app and a **CLI binary** on your machine.
+Choose either of two ways to provide usage metadata. Both feed the same standalone CLI and its local cost analysis:
 
-1. **Your app calls the LLM directly** (OpenAI, Anthropic, Gemini, Mistral, etc.) — no proxy in between.
-2. **The Python SDK writes metadata only** — model name, token counts, latency, and your `feature` label (never prompts or responses) — to a local file (`.ashline/events-YYYY-MM-DD.jsonl`) or `stdout`.
-3. **Run `ashline analyze`** in your terminal to pair your local metadata with the daily-updated model intelligence pack — producing feature-level cost attribution, Tier 1 / Tier 2 savings recommendations, and FinOps FOCUS 1.5 exports.
+1. **Already exporting standard OpenTelemetry `gen_ai.*` spans or logs?** Scan the existing OTLP JSON export directly — no app code changes or Ashline SDK required:
+
+   ```bash
+   ashline analyze ./otel-traces.json.gz --otel-genai --by feature,model
+   ```
+
+   `--otel-genai` is opt-in; leave it off when Ashline SDK events already cover the same calls to avoid double-counting. Prompt and completion payload attributes are ignored in memory and never printed or stored. Works with OpenLLMetry, OpenInference, Logfire, and standard GenAI OTel exports from any language.
+2. **No existing GenAI OTel data?** Add the optional Python SDK. Your app still calls the LLM directly (OpenAI, Anthropic, Gemini, Mistral, etc.) — no proxy in between. The SDK writes metadata only (model name, token counts, latency, and your `feature` label; never prompts or responses) to a local file (`.ashline/events-YYYY-MM-DD.jsonl`) or `stdout`.
+3. **Run `ashline analyze`** to pair either input with the daily-updated model intelligence pack — producing feature-level cost attribution, Tier 1 / Tier 2 savings recommendations, and FinOps FOCUS 1.5 exports.
 
 ## Try It in 5 Seconds (No API Key Required)
 
@@ -125,16 +132,6 @@ curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/d
 ```
 
 > **CLI vs Python SDK:** The CLI (`ashline`) is a standalone binary that *reads* log files and prints reports. The Python package (`pip install ashline`) is a tiny library you install *inside your app* to record token metadata. Use `--offline` with the CLI in air-gapped environments to use the embedded pricing snapshot.
->
-> **Already have OpenTelemetry `gen_ai.*` traces? Skip the SDK entirely:**
-> ```bash
-> # Works with OpenLLMetry, OpenInference, Logfire, or any language OTel SDK (no code changes)
-> ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model
->
-> # Map a custom span attribute to feature (falls back to gen_ai.agent.name / traceloop.workflow.name)
-> ashline analyze ./otel-traces.json.gz --otel-genai --otel-feature-attr app.feature --by feature,model
-> ```
-> `--otel-genai` is opt-in to prevent double-counting if you also run the Ashline SDK; prompt/completion payload attributes are ignored in memory and never printed or stored.
 
 ## Add to Your App in 3 Steps
 
@@ -314,7 +311,7 @@ For multi-replica K8s, AWS Lambda, GCP Cloud Run, Azure, and OpenTelemetry Colle
 - **Exporters**: `file` (daily UTC rotation), `stdout`, `stderr`, optional `otel` (`pip install "ashline[otel]"`), and custom Python callbacks
 
 **Go Core CLI (`ashline`):**
-- **Ingest**: Recursive directory scan, auto gzip decompression, K8s / Docker / CloudWatch / Firehose / GCP log envelope unwrapping, and read-only Ashline OTLP JSON (`resourceSpans` / `resourceLogs`)
+- **Ingest**: Recursive directory scan, auto gzip decompression, K8s / Docker / CloudWatch / Firehose / GCP log envelope unwrapping, read-only Ashline OTLP JSON, and opt-in third-party standard `gen_ai.*` OTLP span/log scanning (`--otel-genai`)
 - **Analysis**: `O(groups)` streaming aggregation, `event_id` deduplication, `--since` / `--until` time windows, `--by feature,model,app_id,team,env`, and `--format table|json|focus`
 - **Pricing & Optimization**: Prompt cache read/write cost calculation, 10 deterministic Tier 1 / Tier 2 savings rules, `ashline.toml` project config (`--config`), `--ignore` and `--exclude-providers` controls, and a pull-only daily model intelligence pack (with `--offline` embedded snapshot fallback)
 - **Browser Tools**: Zero-install [**Savings Simulator**](https://jacqueskang.github.io/ashline/models/) and [**Model Compare**](https://jacqueskang.github.io/ashline/compare/) powered by the same Go engine compiled to WebAssembly
@@ -336,7 +333,7 @@ Need a TypeScript/Node SDK, additional providers, or real-bill reconciliation? O
 | --- | --- | --- |
 | **LLM Proxies / Gateways** (LiteLLM, Helicone, Portkey) | Routing, retries, rate limits, spend caps | Traffic and API keys flow through an online proxy hop |
 | **Full Observability Platforms** (Langfuse, LangSmith, Phoenix) | Prompt debugging, traces, evals, dashboards ("what you spent") | Captures prompt/response payloads, requires a backend/database, and focuses on tracing over market-aware optimization |
-| **Ashline** | Zero proxy, zero payload, local JSONL + single Go CLI, feature-level attribution **plus** a daily market-intelligence recommendation engine ("what to change next"), FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
+| **Ashline** | Zero proxy, zero payload, existing `gen_ai.*` OTel or local JSONL + single Go CLI, feature-level attribution **plus** a daily market-intelligence recommendation engine ("what to change next"), FOCUS 1.5 CSV | Metadata-only (not a prompt debugger or request router) |
 
 ## Repository Layout
 

@@ -6,14 +6,14 @@
   <title>Ashline — Local-first AI Cost Attribution &amp; Optimization</title>
   <meta
     name="description"
-    content="See which AI feature burns your LLM budget — and get model upgrade, downgrade, caching, and Batch savings advice synced daily with the latest provider releases and pricing. Zero payload, zero proxy, local-first Python SDK + Go CLI with FOCUS 1.5 export."
+    content="See AI spend by feature and get daily savings advice. Scan existing OpenTelemetry gen_ai.* exports with no code changes or Ashline SDK. Local-first, zero prompt capture."
   />
   <link rel="canonical" href="https://jacqueskang.github.io/ashline/" />
   <meta property="og:site_name" content="Ashline" />
   <meta property="og:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
   <meta
     property="og:description"
-    content="See which AI feature burns your LLM budget — with model upgrade, downgrade, caching, and Batch savings advice synced daily with the latest provider releases and pricing. Zero payload, zero proxy, local-first Python SDK + Go CLI."
+    content="See AI spend by feature and get daily savings advice. Scan existing OpenTelemetry gen_ai.* exports with no code changes or Ashline SDK. Local-first, zero prompt capture."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://jacqueskang.github.io/ashline/" />
@@ -23,7 +23,7 @@
   <meta property="og:image:alt" content="Ashline — Local-first AI cost attribution and optimization CLI and Python SDK" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Ashline — Local-first AI Cost Attribution &amp; Optimization" />
-  <meta name="twitter:description" content="See which AI feature burns your LLM budget — with model upgrade, downgrade, caching, and Batch savings advice synced daily with the latest provider releases and pricing. Zero payload, zero proxy, local-first Python SDK + Go CLI." />
+  <meta name="twitter:description" content="See AI spend by feature and get daily savings advice. Scan existing OpenTelemetry gen_ai.* exports with no code changes or Ashline SDK. Local-first, zero prompt capture." />
   <meta name="twitter:image" content="https://jacqueskang.github.io/ashline/og-image.png" />
   <meta name="twitter:image:alt" content="Ashline — Local-first AI cost attribution and optimization CLI and Python SDK" />
   <script type="application/ld+json">
@@ -36,7 +36,7 @@
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
         "softwareVersion": "0.5.1",
-        "description": "Local-first AI cost attribution and optimization. Zero payload, zero proxy — zero-dependency Python SDK (OpenAI, Anthropic, Google Gemini, Mistral) and single-binary Go CLI with deterministic savings rules and FinOps FOCUS 1.5 CSV export.",
+        "description": "Local-first AI cost attribution and optimization. Scan existing OpenTelemetry gen_ai.* exports with no code changes or Ashline SDK, or use the zero-dependency Python SDK. Includes deterministic savings rules and FinOps FOCUS 1.5 CSV export.",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://jacqueskang.github.io/ashline/",
         "image": "https://jacqueskang.github.io/ashline/og-image.png",
@@ -119,9 +119,17 @@
       </h1>
 
       <p class="lead">
-        Attribute LLM spend by feature using our <strong>tiny Python SDK</strong> or <strong>zero-SDK OpenTelemetry (<code>gen_ai.*</code>)</strong> —
-        daily-updated savings advice, zero proxy, zero prompt capture.
+        See LLM spend by feature and get daily-updated savings advice, locally and with zero prompt capture.
       </p>
+
+      <div class="otel-callout" aria-label="Scan existing OpenTelemetry traces">
+        <div class="otel-callout-copy">
+          <strong>Already exporting OpenTelemetry <code>gen_ai.*</code> traces?</strong>
+          <span>Scan your existing OTLP JSON export with no code changes or Ashline SDK.</span>
+        </div>
+        <code class="otel-command">ashline analyze ./otel-traces.json.gz --otel-genai --by feature,model</code>
+        <span class="otel-note">Opt in to avoid double-counting. Prompt and completion payload attributes are ignored in memory and never printed or stored.</span>
+      </div>
 
       <div class="cta-row">
         <a class="btn btn-primary" href="models/">Try Savings Simulator →</a>
@@ -143,6 +151,7 @@
       <div class="hero-trust" aria-label="Core properties">
         <span><i></i>Zero Prompt Capture</span>
         <span><i></i>Zero Proxy</span>
+        <span><i></i>Zero-SDK OTel</span>
         <span><i></i>Daily Model Intel</span>
         <span><i></i>Works Offline</span>
         <span><i></i>Apache-2.0</span>
