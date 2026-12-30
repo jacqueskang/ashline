@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-30",
-  "generated_at": "2026-12-30T10:50:23Z",
+  "generated_at": "2026-12-30T11:23:28Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -525,14 +525,15 @@
     },
     "azure/codestral": {
       "provider": "azure",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.3,
       "output_per_1m": 0.9,
       "canonical_model": "codestral",
       "supports_reasoning": false,
       "max_context_tokens": 256000,
       "supports_tool_calling": true,
-      "release_date": "2025-01-01"
+      "release_date": "2025-01-01",
+      "model_family": "mistral/codestral"
     },
     "azure/deepseek-v4-flash": {
       "provider": "azure",
@@ -1686,7 +1687,7 @@
     },
     "azure/mistral-small": {
       "provider": "azure",
-      "tier": "nano",
+      "tier": "mid",
       "input_per_1m": 0.1,
       "output_per_1m": 0.3,
       "canonical_model": "mistral-small",
@@ -1694,7 +1695,8 @@
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
       "status": "deprecated",
-      "release_date": "2025-03-01"
+      "release_date": "2025-03-01",
+      "model_family": "mistral/mistral-small"
     },
     "bedrock/claude-fable-5": {
       "provider": "bedrock",
@@ -3509,13 +3511,17 @@
     },
     "codestral-2508": {
       "provider": "mistral",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.3,
       "output_per_1m": 0.9,
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "codestral-latest",
+      "downgrade_candidates": [
+        "mistral-5-nano"
+      ],
       "canonical_model": "codestral",
       "supports_reasoning": false,
       "max_context_tokens": 256000,
@@ -3523,17 +3529,21 @@
       "supports_structured_outputs": true,
       "status": "deprecated",
       "deprecated_date": "2026-12-31",
-      "release_date": "2025-07-30"
+      "release_date": "2025-07-30",
+      "model_family": "mistral/codestral"
     },
     "codestral-latest": {
       "provider": "mistral",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.3,
       "output_per_1m": 0.9,
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "mistral-5-nano"
+      ],
       "canonical_model": "codestral",
       "supports_reasoning": false,
       "max_context_tokens": 256000,
@@ -3541,7 +3551,8 @@
       "supports_structured_outputs": true,
       "status": "deprecated",
       "deprecated_date": "2026-12-31",
-      "release_date": "2024-05-29"
+      "release_date": "2024-05-29",
+      "model_family": "mistral/codestral"
     },
     "deepinfra/claude-fable-5": {
       "provider": "deepinfra",
@@ -4153,38 +4164,6 @@
       "release_date": "2026-11-18",
       "model_family": "google/gemini-4"
     },
-    "gemini-flash-latest": {
-      "provider": "google",
-      "tier": "mid",
-      "input_per_1m": 1.5,
-      "output_per_1m": 7.5,
-      "cached_input_per_1m": 0.15,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-flash",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-09-02"
-    },
-    "gemini-flash-lite-latest": {
-      "provider": "google",
-      "tier": "mini",
-      "input_per_1m": 0.3,
-      "output_per_1m": 2.5,
-      "cached_input_per_1m": 0.03,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-flash-lite",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-07-21"
-    },
     "gemini-helium": {
       "provider": "google",
       "tier": "mid",
@@ -4209,26 +4188,6 @@
       ],
       "release_date": "2026-12-18",
       "model_family": "google/gemini-4"
-    },
-    "gemini-pro-latest": {
-      "provider": "google",
-      "tier": "mid",
-      "input_per_1m": 2.0,
-      "output_per_1m": 12.0,
-      "cached_input_per_1m": 0.2,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "gemini-pro",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-02-19",
-      "long_context_threshold_tokens": 200000,
-      "long_context_input_per_1m": 4.0,
-      "long_context_output_per_1m": 18.0,
-      "long_context_cached_input_per_1m": 0.4
     },
     "gpt-4.1": {
       "provider": "openai",
@@ -5771,55 +5730,61 @@
     },
     "ministral-14b-2512": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.2,
       "output_per_1m": 0.2,
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "ministral-8b-latest",
       "canonical_model": "ministral-14b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "ministral-14b-latest": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.2,
       "output_per_1m": 0.2,
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "ministral-8b-latest",
       "canonical_model": "ministral-14b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "ministral-3b-2512": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.1,
       "output_per_1m": 0.1,
       "cached_input_per_1m": 0.01,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "ministral-3b-latest",
       "canonical_model": "ministral-3b",
       "supports_reasoning": false,
       "max_context_tokens": 131072,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "ministral-3b-latest": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.1,
       "output_per_1m": 0.1,
       "cached_input_per_1m": 0.01,
@@ -5831,27 +5796,30 @@
       "max_context_tokens": 131072,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "ministral-8b-2512": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.15,
       "output_per_1m": 0.15,
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "ministral-8b-latest",
       "canonical_model": "ministral-8b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "ministral-8b-latest": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.15,
       "output_per_1m": 0.15,
       "cached_input_per_1m": 0.015,
@@ -5863,7 +5831,8 @@
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "mistral-5-flash": {
       "provider": "mistral",
@@ -5953,22 +5922,6 @@
       "release_date": "2026-10-05",
       "model_family": "mistral/mistral-large"
     },
-    "mistral-large-latest": {
-      "provider": "mistral",
-      "tier": "mini",
-      "input_per_1m": 0.7,
-      "output_per_1m": 2.1,
-      "cached_input_per_1m": 0.07,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "mistral-large",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-10-05"
-    },
     "mistral-medium-2604": {
       "provider": "mistral",
       "tier": "mid",
@@ -5978,6 +5931,9 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "mistral-5-nano"
+      ],
       "canonical_model": "mistral-medium",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
@@ -5985,57 +5941,28 @@
       "supports_structured_outputs": true,
       "status": "deprecated",
       "deprecated_date": "2027-04-30",
-      "release_date": "2026-04-28"
-    },
-    "mistral-medium-latest": {
-      "provider": "mistral",
-      "tier": "mid",
-      "input_per_1m": 1.5,
-      "output_per_1m": 7.5,
-      "cached_input_per_1m": 0.15,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "mistral-medium",
-      "supports_reasoning": true,
-      "max_context_tokens": 262144,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "status": "deprecated",
-      "deprecated_date": "2027-04-30",
-      "release_date": "2026-04-28"
+      "release_date": "2026-04-28",
+      "model_family": "mistral/mistral-medium"
     },
     "mistral-small-2603": {
       "provider": "mistral",
-      "tier": "nano",
+      "tier": "mid",
       "input_per_1m": 0.15,
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "mistral-5-nano"
+      ],
       "canonical_model": "mistral-small",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2026-03-16"
-    },
-    "mistral-small-latest": {
-      "provider": "mistral",
-      "tier": "nano",
-      "input_per_1m": 0.15,
-      "output_per_1m": 0.6,
-      "cached_input_per_1m": 0.015,
-      "supports_prompt_caching": true,
-      "supports_batch": true,
-      "batch_discount_pct": 50.0,
-      "canonical_model": "mistral-small",
-      "supports_reasoning": true,
-      "max_context_tokens": 262144,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "release_date": "2026-03-16"
+      "release_date": "2026-03-16",
+      "model_family": "mistral/mistral-small"
     },
     "o3": {
       "provider": "openai",
@@ -6213,11 +6140,14 @@
     },
     "openrouter/codestral": {
       "provider": "openrouter",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.3,
       "output_per_1m": 0.9,
       "cached_input_per_1m": 0.03,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/mistral-5-nano"
+      ],
       "canonical_model": "codestral",
       "supports_reasoning": false,
       "max_context_tokens": 256000,
@@ -6227,7 +6157,8 @@
         "chat.completions"
       ],
       "status": "deprecated",
-      "release_date": "2025-07-30"
+      "release_date": "2025-07-30",
+      "model_family": "mistral/codestral"
     },
     "openrouter/deepseek-flash": {
       "provider": "openrouter",
@@ -6578,23 +6509,6 @@
       "release_date": "2026-11-18",
       "model_family": "google/gemini-4"
     },
-    "openrouter/gemini-flash": {
-      "provider": "openrouter",
-      "tier": "mid",
-      "input_per_1m": 1.5,
-      "output_per_1m": 7.5,
-      "cached_input_per_1m": 0.075,
-      "supports_prompt_caching": true,
-      "canonical_model": "gemini-flash",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "supported_apis": [
-        "chat.completions"
-      ],
-      "release_date": "2026-04-27"
-    },
     "openrouter/gemini-helium": {
       "provider": "openrouter",
       "tier": "mid",
@@ -6616,23 +6530,6 @@
       ],
       "release_date": "2026-12-18",
       "model_family": "google/gemini-4"
-    },
-    "openrouter/gemini-pro": {
-      "provider": "openrouter",
-      "tier": "mid",
-      "input_per_1m": 4.0,
-      "output_per_1m": 20.0,
-      "cached_input_per_1m": 0.2,
-      "supports_prompt_caching": true,
-      "canonical_model": "gemini-pro",
-      "supports_reasoning": true,
-      "max_context_tokens": 1048576,
-      "supports_tool_calling": true,
-      "supports_structured_outputs": true,
-      "supported_apis": [
-        "chat.completions"
-      ],
-      "release_date": "2026-04-27"
     },
     "openrouter/gpt-4.1": {
       "provider": "openrouter",
@@ -7674,11 +7571,12 @@
     },
     "openrouter/ministral-14b": {
       "provider": "openrouter",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.2,
       "output_per_1m": 0.2,
       "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/ministral-8b",
       "canonical_model": "ministral-14b",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
@@ -7687,11 +7585,12 @@
       "supported_apis": [
         "chat.completions"
       ],
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "openrouter/ministral-3b": {
       "provider": "openrouter",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.1,
       "output_per_1m": 0.1,
       "cached_input_per_1m": 0.01,
@@ -7704,11 +7603,12 @@
       "supported_apis": [
         "chat.completions"
       ],
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "openrouter/ministral-8b": {
       "provider": "openrouter",
-      "tier": "nano",
+      "tier": "mini",
       "input_per_1m": 0.15,
       "output_per_1m": 0.15,
       "cached_input_per_1m": 0.015,
@@ -7721,7 +7621,8 @@
       "supported_apis": [
         "chat.completions"
       ],
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/ministral"
     },
     "openrouter/mistral-5-flash": {
       "provider": "openrouter",
@@ -7779,11 +7680,14 @@
     },
     "openrouter/mistral-small": {
       "provider": "openrouter",
-      "tier": "nano",
+      "tier": "mid",
       "input_per_1m": 0.15,
       "output_per_1m": 0.6,
       "cached_input_per_1m": 0.015,
       "supports_prompt_caching": true,
+      "downgrade_candidates": [
+        "openrouter/mistral-5-nano"
+      ],
       "canonical_model": "mistral-small",
       "supports_reasoning": true,
       "max_context_tokens": 262144,
@@ -7792,7 +7696,8 @@
       "supported_apis": [
         "chat.completions"
       ],
-      "release_date": "2026-03-16"
+      "release_date": "2026-03-16",
+      "model_family": "mistral/mistral-small"
     },
     "together/kimi-k3": {
       "provider": "together",
@@ -8265,7 +8170,7 @@
     },
     "vertex/mistral-small": {
       "provider": "vertex",
-      "tier": "nano",
+      "tier": "mid",
       "input_per_1m": 0.1,
       "output_per_1m": 0.3,
       "canonical_model": "mistral-small",
@@ -8273,7 +8178,8 @@
       "max_context_tokens": 128000,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
-      "release_date": "2025-03-17"
+      "release_date": "2025-03-17",
+      "model_family": "mistral/mistral-small"
     },
     "zai-glm-5-3": {
       "provider": "mistral",
