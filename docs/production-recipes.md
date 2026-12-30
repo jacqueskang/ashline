@@ -225,7 +225,7 @@ Already exporting OpenTelemetry traces with **OpenLLMetry**, **OpenInference**, 
 ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model
 
 # Map your own span attribute to feature (defaults: ashline.feature → gen_ai.agent.name → traceloop.workflow.name)
-ashline analyze ./otel-traces.json.gz --otel-genai --feature-attr app.feature --by feature,model
+ashline analyze ./otel-traces.json.gz --otel-genai --otel-feature-attr app.feature --by feature,model
 
 # Export FinOps FOCUS 1.5 CSV directly
 ashline analyze ./otel-traces.json.gz --otel-genai --format focus > costs.focus.csv

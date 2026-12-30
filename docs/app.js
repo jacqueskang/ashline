@@ -116,7 +116,7 @@
       'ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model\n\n' +
       '<span class="syn-cm"># Optionally map a custom span attribute to feature (defaults: agent/workflow name)</span>\n' +
       'ashline analyze ./otel-traces.json.gz --otel-genai \\\n' +
-      '  --feature-attr app.feature --by feature,model\n\n' +
+      '  --otel-feature-attr app.feature --by feature,model\n\n' +
       '<span class="syn-cm"># Export FOCUS 1.5 CSV directly from existing OTel exports</span>\n' +
       'ashline analyze ./otel-traces.json.gz --otel-genai --format focus &gt; costs.focus.csv',
     openai:
@@ -230,7 +230,7 @@
       '<span class="syn-cm"># 3. Analyze the exported OTLP JSON &amp; export FOCUS 1.5 CSV</span>\n' +
       'ashline analyze /var/log/otel/ --since 30d --format focus &gt; costs.focus.csv\n\n' +
       '<span class="syn-cm"># Zero-SDK alternative: scan existing standard gen_ai.* OTLP exports directly</span>\n' +
-      'ashline analyze ./otel-traces.json.gz --otel-genai --feature-attr app.feature --by feature,model',
+      'ashline analyze ./otel-traces.json.gz --otel-genai --otel-feature-attr app.feature --by feature,model',
     hook:
       '<span class="syn-kw">from</span> openai <span class="syn-kw">import</span> OpenAI\n' +
       '<span class="syn-kw">import</span> ashline\n\n' +

@@ -21,7 +21,7 @@ var version = "0.4.4"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--otel-feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
   ashline version
   ashline help
 
@@ -35,7 +35,7 @@ Filtering & options:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
   --until <range>    Exclude events on/after range (half-open [since, until))
   --otel-genai       Also scan third-party standard gen_ai.* OTLP spans/logs (no SDK required)
-  --feature-attr <k> OTel attribute key mapped to feature in --otel-genai mode (e.g. app.feature)
+  --otel-feature-attr <k> OTel attribute key mapped to feature in --otel-genai mode (e.g. app.feature)
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
   --ignore <rules>  Comma-separated rule codes or IDs to suppress (e.g. ASH105,batch_api)
 
@@ -85,7 +85,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	otelGenAI := fs.Bool("otel-genai", false, "also scan third-party standard gen_ai.* OTLP spans/logs without an Ashline SDK")
-	featureAttr := fs.String("feature-attr", "", "OTel attribute key to map to feature in --otel-genai mode (e.g. app.feature)")
+	featureAttr := fs.String("otel-feature-attr", "", "OTel attribute key to map to feature in --otel-genai mode (e.g. app.feature)")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
 	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
@@ -294,7 +294,7 @@ func parseIgnoreRules(value string) ([]string, error) {
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "feature-attr":
+	case "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "otel-feature-attr":
 		return true
 	default:
 		return false

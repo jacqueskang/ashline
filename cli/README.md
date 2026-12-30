@@ -22,7 +22,7 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--feature-attr <key>] [intel flags]
+ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--otel-feature-attr <key>] [intel flags]
 ashline version
 ashline help
 ```
@@ -37,7 +37,7 @@ ashline help
 | `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
 | `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window with +1 day conservative date-path pruning buffer). |
 | `--otel-genai` | `false` | Also scan third-party standard `gen_ai.*` OTLP spans/logs without an Ashline SDK (ignores prompt/completion payloads in memory). |
-| `--feature-attr <key>` | *(unset)* | OTel attribute key mapped to `feature` in `--otel-genai` mode (e.g. `app.feature`). |
+| `--otel-feature-attr <key>` | *(unset)* | OTel attribute key mapped to `feature` in `--otel-genai` mode (e.g. `app.feature`). |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
 | `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack (override URL via `ASHLINE_INTEL_URL`). |

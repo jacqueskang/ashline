@@ -278,7 +278,7 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 	// --otel-genai parses all 12 LLM spans, ignores the parent workflow span, never leaks prompts, and triggers ASH101.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", dir, "--otel-genai", "--feature-attr", "app.feature", "--by", "feature,model", "--format", "json", "--offline"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", dir, "--otel-genai", "--otel-feature-attr", "app.feature", "--by", "feature,model", "--format", "json", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("otel-genai analyze exit=%d stderr=%s", code, stderr.String())
 	}
@@ -309,7 +309,7 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 	// FOCUS 1.5 export also works with --otel-genai.
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", dir, "--otel-genai", "--feature-attr", "app.feature", "--format", "focus", "--offline"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", dir, "--otel-genai", "--otel-feature-attr", "app.feature", "--format", "focus", "--offline"}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("otel-genai focus exit=%d stderr=%s", code, stderr.String())
 	}

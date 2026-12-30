@@ -132,7 +132,7 @@ curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/d
 > ashline analyze ./otel-traces.json.gz --otel-genai --by app_id,model
 >
 > # Map a custom span attribute to feature (falls back to gen_ai.agent.name / traceloop.workflow.name)
-> ashline analyze ./otel-traces.json.gz --otel-genai --feature-attr app.feature --by feature,model
+> ashline analyze ./otel-traces.json.gz --otel-genai --otel-feature-attr app.feature --by feature,model
 > ```
 > `--otel-genai` is opt-in to prevent double-counting if you also run the Ashline SDK; prompt/completion payload attributes are ignored in memory and never printed or stored.
 
