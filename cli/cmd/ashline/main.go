@@ -21,34 +21,28 @@ var version = "0.4.4"
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--color auto|always|never] [--since <range>] [--until <range>] [--no-dedupe] [--otel-genai] [--feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
-  ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
+  ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--feature-attr <key>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
   ashline version
   ashline help
 
 Defaults:
-  path     .ashline directory (recursive scan; supports .gz, cloud log envelopes & Ashline OTLP JSON; use "-" for stdin)
+  path     .ashline directory (recursive scan; supports .gz, cloud log envelopes & OTLP JSON; use "-" for stdin)
   --by     feature (comma-separated: feature, model, app_id, team, env)
   --format table
   --color  auto (auto-detects TTY; respects NO_COLOR, CLICOLOR_FORCE, TERM=dumb)
 
-Filtering & retention:
+Filtering & options:
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
   --until <range>    Exclude events on/after range (half-open [since, until))
-  --no-dedupe        Disable event_id deduplication while scanning archives
   --otel-genai       Also scan third-party standard gen_ai.* OTLP spans/logs (no SDK required)
   --feature-attr <k> OTel attribute key mapped to feature in --otel-genai mode (e.g. app.feature)
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
   --ignore <rules>  Comma-separated rule codes or IDs to suppress (e.g. ASH105,batch_api)
-  --keep <Nd>        Prune daily event files older than the most recent N UTC days
-  --before <date>    Prune daily event files dated strictly before YYYY-MM-DD (UTC)
-  --dry-run          Preview files matched by prune without deleting them
 
 Intel flags:
   --intel <file>     Load model intelligence pack strictly from a local JSON file (zero network)
-  --intel-url <url>  Override pull-only intel pack URL (env: ASHLINE_INTEL_URL)
   --offline          Disable network requests; prefer local cache over embedded snapshot
-  --refresh-intel    Bypass 24h cache TTL and check upstream for an updated pack
+  --refresh-intel    Bypass 24h cache TTL and check upstream (env: ASHLINE_INTEL_URL)
 
 Exit codes:
   0  success (including empty input)
@@ -75,8 +69,6 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	case "analyze":
 		return runAnalyze(args[1:], stdin, stdout, stderr)
-	case "prune":
-		return runPrune(args[1:], stdout, stderr, time.Now)
 	default:
 		fmt.Fprintf(stderr, "ashline: unknown command %q\n\n%s", args[0], usageText)
 		return 2
@@ -92,13 +84,11 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	colorStr := fs.String("color", string(render.ColorAuto), "color mode for table output: auto, always, or never")
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
-	noDedupe := fs.Bool("no-dedupe", false, "disable event_id deduplication")
 	otelGenAI := fs.Bool("otel-genai", false, "also scan third-party standard gen_ai.* OTLP spans/logs without an Ashline SDK")
 	featureAttr := fs.String("feature-attr", "", "OTel attribute key to map to feature in --otel-genai mode (e.g. app.feature)")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
 	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
-	intelURL := fs.String("intel-url", "", "override pull-only model intelligence pack URL")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
 	refreshIntel := fs.Bool("refresh-intel", false, "bypass cache TTL and refresh model intelligence pack")
 
@@ -176,7 +166,6 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 	intelRes, err := intel.Load(intel.Options{
 		FilePath: *intelFile,
-		URL:      *intelURL,
 		Offline:  *offline,
 		Refresh:  *refreshIntel,
 		Stderr:   stderr,
@@ -189,7 +178,6 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	opts := streamOptions{
 		since:       since,
 		until:       until,
-		noDedupe:    *noDedupe,
 		otelGenAI:   *otelGenAI,
 		featureAttr: strings.TrimSpace(*featureAttr),
 	}
@@ -306,7 +294,7 @@ func parseIgnoreRules(value string) ([]string, error) {
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "by", "format", "color", "since", "until", "intel", "intel-url", "keep", "before", "exclude-providers", "ignore", "feature-attr":
+	case "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "feature-attr":
 		return true
 	default:
 		return false

@@ -115,28 +115,6 @@ func TestCLI_RecursiveArchiveGzipEnvelopesAndMultiPath(t *testing.T) {
 		t.Fatalf("expected 1 ignored business line, got %d", rep.IgnoredLines)
 	}
 
-	// Verify --no-dedupe counts duplicate e1 twice.
-	stdout.Reset()
-	stderr.Reset()
-	code = run([]string{
-		"analyze", root, extraFile,
-		"--since", "2026-12-20",
-		"--until", "2026-12-22",
-		"--no-dedupe",
-		"--format", "json",
-		"--offline",
-	}, nil, &stdout, &stderr)
-	if code != 0 {
-		t.Fatalf("analyze --no-dedupe exit=%d stderr=%s", code, stderr.String())
-	}
-	rep = analyze.Report{}
-	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
-		t.Fatalf("decode json: %v", err)
-	}
-	if rep.Totals.Calls != 5 || rep.DuplicatesSkipped != 0 {
-		t.Fatalf("expected 5 calls and 0 dupes with --no-dedupe, got calls=%d dupes=%d", rep.Totals.Calls, rep.DuplicatesSkipped)
-	}
-
 	// Verify table output for --by team,env and duplicates summary line.
 	stdout.Reset()
 	stderr.Reset()

@@ -141,7 +141,6 @@ func TestCLI_ExitCodes(t *testing.T) {
 		{"analyze", "--color"},
 		{"analyze", "--by"},
 		{"analyze", "--intel"},
-		{"analyze", "--intel-url"},
 		{"analyze", "--ignore", "ASH999"},
 		{"analyze", "--until"},
 		{"analyze", "--exclude-providers", ",openrouter"},
@@ -271,7 +270,7 @@ func TestCLI_IntelFlags(t *testing.T) {
 		t.Fatalf("missing --intel exit=%d, want 1", got)
 	}
 
-	// --intel-url + --refresh-intel against httptest.Server
+	// ASHLINE_INTEL_URL + --refresh-intel against httptest.Server
 	var hits atomic.Int32
 	rawIntel, err := os.ReadFile(intelPath)
 	if err != nil {
@@ -286,11 +285,12 @@ func TestCLI_IntelFlags(t *testing.T) {
 	defer srv.Close()
 
 	t.Setenv("ASHLINE_CACHE_DIR", t.TempDir())
+	t.Setenv("ASHLINE_INTEL_URL", srv.URL)
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", "--intel-url", srv.URL, "--refresh-intel", validPath, "--format", "json"}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", "--refresh-intel", validPath, "--format", "json"}, nil, &stdout, &stderr)
 	if code != 0 {
-		t.Fatalf("--intel-url --refresh-intel exit=%d stderr=%s", code, stderr.String())
+		t.Fatalf("ASHLINE_INTEL_URL --refresh-intel exit=%d stderr=%s", code, stderr.String())
 	}
 	var pulledRep analyze.Report
 	if err := json.Unmarshal(stdout.Bytes(), &pulledRep); err != nil {
@@ -303,7 +303,7 @@ func TestCLI_IntelFlags(t *testing.T) {
 	// Subsequent run without --refresh-intel uses cache (still 1 hit total).
 	stdout.Reset()
 	stderr.Reset()
-	code = run([]string{"analyze", "--intel-url", srv.URL, "--format", "json", validPath}, nil, &stdout, &stderr)
+	code = run([]string{"analyze", "--format", "json", validPath}, nil, &stdout, &stderr)
 	if code != 0 {
 		t.Fatalf("cached run exit=%d stderr=%s", code, stderr.String())
 	}

@@ -22,8 +22,7 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--no-dedupe] [intel flags]
-ashline prune [dir] (--keep <Nd> | --before <YYYY-MM-DD>) [--dry-run]
+ashline analyze [path...] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--otel-genai] [--feature-attr <key>] [intel flags]
 ashline version
 ashline help
 ```
@@ -32,19 +31,16 @@ ashline help
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `[path...]` | `.ashline` | One or more files, directories (scanned recursively; transparent gzip by magic bytes, cloud log envelopes & Ashline OTLP JSON), or `-` for `stdin`. |
+| `[path...]` | `.ashline` | One or more files, directories (scanned recursively; transparent gzip by magic bytes, cloud log envelopes & OTLP JSON), or `-` for `stdin`. |
 | `--by` | `feature` | Comma-separated grouping dimension(s): `feature`, `model`, `app_id`, `team`, `env` (ignored for `--format focus`). |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
 | `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
 | `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window with +1 day conservative date-path pruning buffer). |
-| `--no-dedupe` | `false` | Disable `event_id` deduplication (enabled by default using 128-bit SHA-256 digests). |
-| `--keep <Nd>` | *(unset)* | For `prune`: keep the most recent `N` UTC calendar days (e.g. `30d`). |
-| `--before <YYYY-MM-DD>` | *(unset)* | For `prune`: delete daily files dated strictly before the given UTC date. |
-| `--dry-run` | `false` | For `prune`: preview files that would be removed without deleting them. |
+| `--otel-genai` | `false` | Also scan third-party standard `gen_ai.*` OTLP spans/logs without an Ashline SDK (ignores prompt/completion payloads in memory). |
+| `--feature-attr <key>` | *(unset)* | OTel attribute key mapped to `feature` in `--otel-genai` mode (e.g. `app.feature`). |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
-| `--intel-url <url>` | `https://jacqueskang.github.io/ashline/intel/v1/models.json` | Override pull-only intelligence pack URL (also via `ASHLINE_INTEL_URL`). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
-| `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack. |
+| `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack (override URL via `ASHLINE_INTEL_URL`). |
 
 ### Exit Codes
 
@@ -60,10 +56,6 @@ ashline help
 
 # Filter to the last 7 days (skips older daily files)
 ./ashline analyze --since 7d --by feature,model
-
-# Preview and prune daily files older than 30 UTC days (never deletes undated events.jsonl)
-./ashline prune --keep 30d --dry-run
-./ashline prune --keep 30d
 
 # Analyze offline using cached or embedded intelligence pack
 ./ashline analyze ../schema/examples/valid.jsonl --by model --offline

@@ -22,7 +22,6 @@ const (
 )
 
 var (
-	dailyFilePattern  = regexp.MustCompile(`^events-(\d{4}-\d{2}-\d{2})\.jsonl$`)
 	slashDatePattern  = regexp.MustCompile(`(?:^|/)(\d{4})/(\d{2})/(\d{2})(?:/|$)`)
 	hyphenDatePattern = regexp.MustCompile(`(?:^|[^0-9])(\d{4}-\d{2}-\d{2})(?:[^0-9]|$)`)
 )
@@ -30,7 +29,6 @@ var (
 type streamOptions struct {
 	since       *time.Time
 	until       *time.Time
-	noDedupe    bool
 	otelGenAI   bool
 	featureAttr string
 }
@@ -89,28 +87,6 @@ type argError struct{ msg string }
 
 func (e *argError) Error() string { return e.msg }
 
-func parseKeepDays(raw string) (int, error) {
-	s := strings.TrimSpace(strings.ToLower(raw))
-	s = strings.TrimSuffix(s, "d")
-	if s == "" {
-		return 0, &argError{msg: "invalid --keep value " + strconv.Quote(raw) + " (expected positive integer or Nd)"}
-	}
-	days, err := strconv.Atoi(s)
-	if err != nil || days < 1 {
-		return 0, &argError{msg: "invalid --keep value " + strconv.Quote(raw) + " (expected positive integer or Nd)"}
-	}
-	return days, nil
-}
-
-func parseBeforeDate(raw string) (time.Time, error) {
-	s := strings.TrimSpace(raw)
-	day, err := time.Parse("2006-01-02", s)
-	if err != nil {
-		return time.Time{}, &argError{msg: "invalid --before value " + strconv.Quote(raw) + " (expected YYYY-MM-DD)"}
-	}
-	return day.UTC(), nil
-}
-
 // resolveTargets validates and expands input paths (defaulting to .ashline
 // when empty, falling back to .ashline/events.jsonl so missing-default errors
 // stay informative).
@@ -144,16 +120,13 @@ func resolveTargets(paths []string) (targets []string, source string, err error)
 
 func streamEvents(targets []string, source string, stdin io.Reader, opts streamOptions, emit func(event.Event)) (streamSummary, error) {
 	summary := streamSummary{Source: source}
-	var deduper *idDeduper
-	if !opts.noDedupe {
-		deduper = newIDDeduper()
-	}
+	deduper := newIDDeduper()
 
 	handleEvent := func(ev event.Event) {
 		if !inWindow(ev.TS, opts.since, opts.until) {
 			return
 		}
-		if deduper != nil && deduper.Seen(ev.EventID) {
+		if deduper.Seen(ev.EventID) {
 			summary.DuplicatesSkipped++
 			return
 		}

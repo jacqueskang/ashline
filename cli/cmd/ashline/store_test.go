@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -114,76 +113,9 @@ func TestParseSince(t *testing.T) {
 	}
 }
 
-func TestCLI_PruneKeepDryRunAndBefore(t *testing.T) {
-	dir := t.TempDir()
-	now := func() time.Time { return time.Date(2026, 12, 23, 15, 0, 0, 0, time.UTC) }
-
-	old1 := writeFile(t, dir, "events-2026-12-10.jsonl", makeEventLine("1", "2026-12-10T10:00:00Z", "f"))
-	old2 := writeFile(t, dir, "events-2026-12-16.jsonl", makeEventLine("2", "2026-12-16T10:00:00Z", "f"))
-	keepEdge := writeFile(t, dir, "events-2026-12-17.jsonl", makeEventLine("3", "2026-12-17T10:00:00Z", "f"))
-	keepToday := writeFile(t, dir, "events-2026-12-23.jsonl", makeEventLine("4", "2026-12-23T10:00:00Z", "f"))
-	legacy := writeFile(t, dir, "events.jsonl", makeEventLine("5", "2026-01-01T10:00:00Z", "f"))
-	unrelated := writeFile(t, dir, "notes.txt", "keep me\n")
-
-	// Dry run must not delete anything.
-	var stdout, stderr bytes.Buffer
-	code := runPrune([]string{dir, "--keep", "7d", "--dry-run"}, &stdout, &stderr, now)
-	if code != 0 {
-		t.Fatalf("prune dry-run exit=%d stderr=%s", code, stderr.String())
-	}
-	if !strings.Contains(stdout.String(), "would remove 2 file(s)") || !strings.Contains(stdout.String(), "events-2026-12-16.jsonl") {
-		t.Fatalf("unexpected dry-run output:\n%s", stdout.String())
-	}
-	for _, p := range []string{old1, old2, keepEdge, keepToday, legacy, unrelated} {
-		if _, err := os.Stat(p); err != nil {
-			t.Fatalf("dry-run should keep %s: %v", p, err)
-		}
-	}
-
-	// Real prune deletes only expired daily files.
-	stdout.Reset()
-	stderr.Reset()
-	code = runPrune([]string{"--keep", "7d", dir}, &stdout, &stderr, now)
-	if code != 0 {
-		t.Fatalf("prune exit=%d stderr=%s", code, stderr.String())
-	}
-	if !strings.Contains(stdout.String(), "Pruned 2 file(s)") || !strings.Contains(stdout.String(), "events.jsonl is preserved") {
-		t.Fatalf("unexpected prune output:\n%s", stdout.String())
-	}
-	for _, p := range []string{old1, old2} {
-		if _, err := os.Stat(p); !os.IsNotExist(err) {
-			t.Fatalf("expected %s to be deleted", p)
-		}
-	}
-	for _, p := range []string{keepEdge, keepToday, legacy, unrelated} {
-		if _, err := os.Stat(p); err != nil {
-			t.Fatalf("expected %s to be preserved: %v", p, err)
-		}
-	}
-
-	// --before removes events-2026-12-17.jsonl and leaves 2026-12-23.jsonl intact.
-	stdout.Reset()
-	stderr.Reset()
-	code = runPrune([]string{dir, "--before", "2026-12-20"}, &stdout, &stderr, now)
-	if code != 0 {
-		t.Fatalf("prune --before exit=%d stderr=%s", code, stderr.String())
-	}
-	if _, err := os.Stat(keepEdge); !os.IsNotExist(err) {
-		t.Fatalf("expected %s to be deleted by --before", keepEdge)
-	}
-	if _, err := os.Stat(keepToday); err != nil {
-		t.Fatalf("expected %s to be preserved", keepToday)
-	}
-}
-
-func TestCLI_PruneAndSinceExitCodes(t *testing.T) {
+func TestCLI_SinceExitCodes(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	for _, badArgs := range [][]string{
-		{"prune"},
-		{"prune", "--keep", "7d", "--before", "2026-12-20"},
-		{"prune", "--keep", "0d"},
-		{"prune", "--before", "not-a-date"},
-		{"prune", "--keep", "7d", "a", "b"},
 		{"analyze", "--since", "bad", "--offline"},
 		{"analyze", "--since"},
 	} {
