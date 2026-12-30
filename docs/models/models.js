@@ -276,10 +276,10 @@
     elements.modelDetailsPanel.hidden = false;
     text(elements.modelDetailsTitle, modelId);
     const subtitleParts = [
-      providerLabel(spec.provider),
-      spec.tier ? titleCase(spec.tier) : '',
-      spec.model_family || '',
-      spec.region_scope ? titleCase(spec.region_scope) : '',
+      spec.provider ? `Provider: ${providerLabel(spec.provider)}` : '',
+      spec.tier ? `Tier: ${titleCase(spec.tier)}` : '',
+      spec.model_family ? `Family: ${spec.model_family}` : '',
+      spec.region_scope ? `Region: ${titleCase(spec.region_scope)}` : '',
     ].filter(Boolean);
     text(elements.modelDetailsSubtitle, subtitleParts.join(' · '));
 

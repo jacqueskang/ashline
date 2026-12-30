@@ -10,25 +10,10 @@ const (
 	overthinkingFallbackMaxOut   = 80.0
 )
 
-func downgradeTierRank(tier string) int {
-	switch tier {
-	case "flagship", "reasoning":
-		return 3
-	case "mid":
-		return 2
-	case "mini":
-		return 1
-	case "nano":
-		return 0
-	default:
-		return -1
-	}
-}
-
 // evalASH201 evaluates downgrade_candidate (Tier 2).
-// It always recommends a single-tier step-down (preferring mid over mini/nano,
-// and mini over nano) and applies the 300-token short-output gate only when
-// stepping down to mini/nano, using visible output tokens (excluding reasoning).
+// Relies on the intel pack's single-tier downgrade_candidates, and applies the
+// 300-token short-output gate only when stepping down to mini/nano using
+// visible output tokens (excluding reasoning).
 func evalASH201(ctx *evalContext) *Recommendation {
 	spec := ctx.spec
 	if (spec.Tier != "flagship" && spec.Tier != "reasoning" && spec.Tier != "mid") || len(spec.DowngradeCandidates) == 0 {
@@ -48,7 +33,6 @@ func evalASH201(ctx *evalContext) *Recommendation {
 	var (
 		bestCand   string
 		bestCost   float64
-		bestRank   int
 		bestActive bool
 		found      bool
 	)
@@ -65,19 +49,16 @@ func evalASH201(ctx *evalContext) *Recommendation {
 			continue
 		}
 		candActive := candSpec.Status != "deprecated"
-		candRank := downgradeTierRank(candSpec.Tier)
 		if found && bestActive && !candActive {
 			continue
 		}
 		better := !found ||
 			(candActive && !bestActive) ||
-			(candActive == bestActive && candRank > bestRank) ||
-			(candActive == bestActive && candRank == bestRank && c < bestCost) ||
-			(candActive == bestActive && candRank == bestRank && c == bestCost && candID < bestCand)
+			(candActive == bestActive && c < bestCost) ||
+			(candActive == bestActive && c == bestCost && candID < bestCand)
 		if better {
 			bestCand = candID
 			bestCost = c
-			bestRank = candRank
 			bestActive = candActive
 			found = true
 		}

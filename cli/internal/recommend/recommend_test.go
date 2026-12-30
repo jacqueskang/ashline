@@ -436,7 +436,7 @@ func TestRule_DowngradeCandidate_OneTierStepAndReasoningVisibleOut(t *testing.T)
 				Tier:                "flagship",
 				InputPer1M:          4.0,
 				OutputPer1M:         20.0,
-				DowngradeCandidates: []string{"claude-sonnet-5-6", "claude-haiku-5-5"},
+				DowngradeCandidates: []string{"claude-sonnet-5-6"},
 			},
 			"claude-sonnet-5-6": {
 				Provider:            "anthropic",
