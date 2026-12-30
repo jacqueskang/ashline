@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-30",
-  "generated_at": "2026-12-30T11:26:16Z",
+  "generated_at": "2026-12-30T12:15:10Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -16,8 +16,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-fable-5-2",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5",
       "supports_reasoning": true,
@@ -49,8 +48,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-fable-5-2",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5-1",
       "supports_reasoning": true,
@@ -81,8 +79,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5-2",
       "supports_reasoning": true,
@@ -176,8 +173,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-opus-5-6",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
@@ -211,8 +207,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-opus-5-6",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-6",
       "supports_reasoning": true,
@@ -244,8 +239,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-opus-5-6",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-7",
       "supports_reasoning": true,
@@ -277,8 +271,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-opus-5-6",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-8",
       "supports_reasoning": true,
@@ -310,8 +303,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-opus-5-6",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5",
       "supports_reasoning": true,
@@ -343,8 +335,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/claude-opus-5-6",
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5-5",
       "supports_reasoning": true,
@@ -375,8 +366,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/claude-sonnet-5-6",
-        "azure/claude-haiku-5-5"
+        "azure/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5-6",
       "supports_reasoning": true,
@@ -586,7 +576,6 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna",
         "azure/gpt-4.1-mini"
       ],
       "canonical_model": "gpt-4.1",
@@ -693,9 +682,7 @@
       "lossless_replacement": "azure/gpt-4.1",
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna",
-        "azure/gpt-5.4-mini",
-        "azure/gpt-5.4-nano"
+        "azure/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
@@ -765,9 +752,7 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna",
-        "azure/gpt-5.4-mini",
-        "azure/gpt-5.4-nano"
+        "azure/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5",
       "supports_reasoning": true,
@@ -875,9 +860,7 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna",
-        "azure/gpt-5.4-mini",
-        "azure/gpt-5.4-nano"
+        "azure/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
@@ -911,9 +894,7 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna",
-        "azure/gpt-5.4-mini",
-        "azure/gpt-5.4-nano"
+        "azure/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
@@ -944,8 +925,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/gpt-5.4-mini",
-        "azure/gpt-5.4-nano"
+        "azure/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
@@ -978,8 +958,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna"
+        "azure/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
@@ -1114,8 +1093,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/gpt-6.1-terra",
-        "azure/gpt-6-luna"
+        "azure/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
@@ -1187,7 +1165,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-6.2-sol",
       "downgrade_candidates": [
-        "azure/gpt-6-luna",
         "azure/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.6-sol",
@@ -1264,8 +1241,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-6.3-astra",
       "downgrade_candidates": [
-        "azure/gpt-6.2-sol",
-        "azure/gpt-6-luna"
+        "azure/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
@@ -1337,7 +1313,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-6.2-sol",
       "downgrade_candidates": [
-        "azure/gpt-6-luna",
         "azure/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6-sol",
@@ -1376,7 +1351,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-6.2-sol",
       "downgrade_candidates": [
-        "azure/gpt-6-luna",
         "azure/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.1-sol",
@@ -1452,8 +1426,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "azure/gpt-6.3-astra",
       "downgrade_candidates": [
-        "azure/gpt-6.2-sol",
-        "azure/gpt-6-luna"
+        "azure/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
@@ -1490,7 +1463,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/gpt-6-luna",
         "azure/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.2-sol",
@@ -1528,8 +1500,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "azure/gpt-6.2-sol",
-        "azure/gpt-6-luna"
+        "azure/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
@@ -1710,8 +1681,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-fable-5-2",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5",
       "supports_reasoning": true,
@@ -1743,8 +1713,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-fable-5-2",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5-1",
       "supports_reasoning": true,
@@ -1775,8 +1744,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5-2",
       "supports_reasoning": true,
@@ -1868,8 +1836,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-opus-5-6",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-1",
       "supports_reasoning": true,
@@ -1903,8 +1870,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-opus-5-6",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
@@ -1938,8 +1904,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-opus-5-6",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-7",
       "supports_reasoning": true,
@@ -1971,8 +1936,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-opus-5-6",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-8",
       "supports_reasoning": true,
@@ -2004,8 +1968,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-opus-5-6",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5",
       "supports_reasoning": true,
@@ -2037,8 +2000,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "bedrock/claude-opus-5-6",
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5-5",
       "supports_reasoning": true,
@@ -2069,8 +2031,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "bedrock/claude-sonnet-5-6",
-        "bedrock/claude-haiku-5-5"
+        "bedrock/claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5-6",
       "supports_reasoning": true,
@@ -2264,8 +2225,7 @@
       "cached_input_per_1m": 0.275,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "bedrock/gpt-6.1-terra",
-        "bedrock/gpt-6-luna"
+        "bedrock/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
@@ -2294,8 +2254,7 @@
       "cached_input_per_1m": 0.55,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "bedrock/gpt-6.1-terra",
-        "bedrock/gpt-6-luna"
+        "bedrock/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
@@ -2359,7 +2318,6 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/gpt-6.2-sol",
       "downgrade_candidates": [
-        "bedrock/gpt-6-luna",
         "bedrock/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.6-sol",
@@ -2432,8 +2390,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/gpt-6.3-astra",
       "downgrade_candidates": [
-        "bedrock/gpt-6.2-sol",
-        "bedrock/gpt-6-luna"
+        "bedrock/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
@@ -2501,7 +2458,6 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/gpt-6.2-sol",
       "downgrade_candidates": [
-        "bedrock/gpt-6-luna",
         "bedrock/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6-sol",
@@ -2538,7 +2494,6 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/gpt-6.2-sol",
       "downgrade_candidates": [
-        "bedrock/gpt-6-luna",
         "bedrock/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.1-sol",
@@ -2610,8 +2565,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "bedrock/gpt-6.3-astra",
       "downgrade_candidates": [
-        "bedrock/gpt-6.2-sol",
-        "bedrock/gpt-6-luna"
+        "bedrock/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
@@ -2646,7 +2600,6 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "bedrock/gpt-6-luna",
         "bedrock/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.2-sol",
@@ -2682,8 +2635,7 @@
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "bedrock/gpt-6.2-sol",
-        "bedrock/gpt-6-luna"
+        "bedrock/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
@@ -2840,8 +2792,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5",
       "supports_reasoning": true,
@@ -2873,8 +2824,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-fable-5-2",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5-1",
       "supports_reasoning": true,
@@ -2905,8 +2855,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-fable-5-2",
       "supports_reasoning": true,
@@ -3029,8 +2978,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-1",
       "supports_reasoning": true,
@@ -3062,8 +3010,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
@@ -3097,8 +3044,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-5",
       "supports_reasoning": true,
@@ -3132,8 +3078,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-6",
       "supports_reasoning": true,
@@ -3165,8 +3110,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-7",
       "supports_reasoning": true,
@@ -3198,8 +3142,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-4-8",
       "supports_reasoning": true,
@@ -3231,8 +3174,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5",
       "supports_reasoning": true,
@@ -3264,8 +3206,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "claude-opus-5-6",
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5-5",
       "supports_reasoning": true,
@@ -3296,8 +3237,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "claude-sonnet-5-6",
-        "claude-haiku-5-5"
+        "claude-sonnet-5-6"
       ],
       "canonical_model": "claude-opus-5-6",
       "supports_reasoning": true,
@@ -3841,9 +3781,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-2.5-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -4066,8 +4003,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-helium",
       "downgrade_candidates": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite"
+        "gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
@@ -4095,8 +4031,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-helium",
       "downgrade_candidates": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite"
+        "gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
@@ -4121,9 +4056,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-helium",
-      "downgrade_candidates": [
-        "gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -4148,8 +4080,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gemini-helium",
       "downgrade_candidates": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite"
+        "gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
@@ -4173,9 +4104,6 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "downgrade_candidates": [
-        "gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-helium",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -4200,7 +4128,6 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
         "gpt-4.1-mini"
       ],
       "canonical_model": "gpt-4.1",
@@ -4305,9 +4232,7 @@
       "lossless_replacement": "gpt-4.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
@@ -4342,9 +4267,7 @@
       "lossless_replacement": "gpt-4.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
@@ -4379,9 +4302,7 @@
       "lossless_replacement": "gpt-4.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
@@ -4451,9 +4372,7 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5",
       "supports_reasoning": true,
@@ -4558,9 +4477,7 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
@@ -4594,9 +4511,7 @@
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
         "gpt-6.1-terra",
-        "gpt-6-luna",
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
@@ -4625,8 +4540,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-5.6",
-        "gpt-5.4-mini"
+        "gpt-5.6"
       ],
       "canonical_model": "gpt-5.2-pro",
       "supports_reasoning": true,
@@ -4656,8 +4570,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-5.4-mini",
-        "gpt-5.4-nano"
+        "gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
@@ -4690,8 +4603,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-6.1-terra",
-        "gpt-6-luna"
+        "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
@@ -4831,8 +4743,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-5.6",
       "downgrade_candidates": [
-        "gpt-6.1-terra",
-        "gpt-6-luna"
+        "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
@@ -4899,8 +4810,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-6.1-terra",
-        "gpt-6-luna"
+        "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.6",
       "supports_reasoning": true,
@@ -4973,7 +4883,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
-        "gpt-6-luna",
         "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.6-sol",
@@ -5050,8 +4959,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.3-astra",
       "downgrade_candidates": [
-        "gpt-6.2-sol",
-        "gpt-6-luna"
+        "gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
@@ -5123,7 +5031,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
-        "gpt-6-luna",
         "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6-sol",
@@ -5162,7 +5069,6 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.2-sol",
       "downgrade_candidates": [
-        "gpt-6-luna",
         "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.1-sol",
@@ -5238,8 +5144,7 @@
       "batch_discount_pct": 50.0,
       "lossless_replacement": "gpt-6.3-astra",
       "downgrade_candidates": [
-        "gpt-6.2-sol",
-        "gpt-6-luna"
+        "gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
@@ -5276,7 +5181,6 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-6-luna",
         "gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.2-sol",
@@ -5314,8 +5218,7 @@
       "supports_batch": true,
       "batch_discount_pct": 50.0,
       "downgrade_candidates": [
-        "gpt-6.2-sol",
-        "gpt-6-luna"
+        "gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
@@ -6432,8 +6335,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-helium",
       "downgrade_candidates": [
-        "openrouter/gemini-3.8-flash",
-        "openrouter/gemini-3.5-flash-lite"
+        "openrouter/gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
@@ -6456,8 +6358,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-helium",
       "downgrade_candidates": [
-        "openrouter/gemini-3.8-flash",
-        "openrouter/gemini-3.5-flash-lite"
+        "openrouter/gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
@@ -6479,9 +6380,6 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-helium",
-      "downgrade_candidates": [
-        "openrouter/gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6503,8 +6401,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-helium",
       "downgrade_candidates": [
-        "openrouter/gemini-3.8-flash",
-        "openrouter/gemini-3.5-flash-lite"
+        "openrouter/gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
@@ -6525,9 +6422,6 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
-      "downgrade_candidates": [
-        "openrouter/gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-helium",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -6549,7 +6443,6 @@
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna",
         "openrouter/gpt-4.1-mini"
       ],
       "canonical_model": "gpt-4.1",
@@ -6639,9 +6532,7 @@
       "lossless_replacement": "openrouter/gpt-4.1",
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna",
-        "openrouter/gpt-5.4-mini",
-        "openrouter/gpt-5.4-nano"
+        "openrouter/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-4o",
       "supports_reasoning": false,
@@ -6699,9 +6590,7 @@
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna",
-        "openrouter/gpt-5.4-mini",
-        "openrouter/gpt-5.4-nano"
+        "openrouter/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5",
       "supports_reasoning": true,
@@ -6793,9 +6682,7 @@
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna",
-        "openrouter/gpt-5.4-mini",
-        "openrouter/gpt-5.4-nano"
+        "openrouter/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.1",
       "supports_reasoning": true,
@@ -6823,9 +6710,7 @@
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna",
-        "openrouter/gpt-5.4-mini",
-        "openrouter/gpt-5.4-nano"
+        "openrouter/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.2",
       "supports_reasoning": true,
@@ -6849,9 +6734,6 @@
       "tier": "flagship",
       "input_per_1m": 21.0,
       "output_per_1m": 168.0,
-      "downgrade_candidates": [
-        "openrouter/gpt-5.4-mini"
-      ],
       "canonical_model": "gpt-5.2-pro",
       "supports_reasoning": true,
       "reasoning_effort_levels": [
@@ -6876,8 +6758,7 @@
       "cached_input_per_1m": 0.175,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "openrouter/gpt-5.4-mini",
-        "openrouter/gpt-5.4-nano"
+        "openrouter/gpt-5.4-mini"
       ],
       "canonical_model": "gpt-5.3-codex",
       "supports_reasoning": true,
@@ -6904,8 +6785,7 @@
       "cached_input_per_1m": 0.25,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna"
+        "openrouter/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.4",
       "supports_reasoning": true,
@@ -7016,8 +6896,7 @@
       "cached_input_per_1m": 0.5,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "openrouter/gpt-6.1-terra",
-        "openrouter/gpt-6-luna"
+        "openrouter/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.5",
       "supports_reasoning": true,
@@ -7093,7 +6972,6 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.2-sol",
       "downgrade_candidates": [
-        "openrouter/gpt-6-luna",
         "openrouter/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-5.6-sol",
@@ -7152,8 +7030,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.3-astra",
       "downgrade_candidates": [
-        "openrouter/gpt-6.2-sol",
-        "openrouter/gpt-6-luna"
+        "openrouter/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6-astra",
       "supports_reasoning": true,
@@ -7207,7 +7084,6 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.2-sol",
       "downgrade_candidates": [
-        "openrouter/gpt-6-luna",
         "openrouter/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6-sol",
@@ -7237,7 +7113,6 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.2-sol",
       "downgrade_candidates": [
-        "openrouter/gpt-6-luna",
         "openrouter/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.1-sol",
@@ -7295,8 +7170,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gpt-6.3-astra",
       "downgrade_candidates": [
-        "openrouter/gpt-6.2-sol",
-        "openrouter/gpt-6-luna"
+        "openrouter/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.2-astra",
       "supports_reasoning": true,
@@ -7329,7 +7203,6 @@
       "cache_write_per_1m": 2.5,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "openrouter/gpt-6-luna",
         "openrouter/gpt-6.1-terra"
       ],
       "canonical_model": "gpt-6.2-sol",
@@ -7363,8 +7236,7 @@
       "cache_write_per_1m": 10.0,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
-        "openrouter/gpt-6.2-sol",
-        "openrouter/gpt-6-luna"
+        "openrouter/gpt-6.2-sol"
       ],
       "canonical_model": "gpt-6.3-astra",
       "supports_reasoning": true,
@@ -7993,8 +7865,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "vertex/gemini-helium",
       "downgrade_candidates": [
-        "vertex/gemini-3.8-flash",
-        "vertex/gemini-3.5-flash-lite"
+        "vertex/gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-argon",
       "supports_reasoning": true,
@@ -8018,8 +7889,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "vertex/gemini-helium",
       "downgrade_candidates": [
-        "vertex/gemini-3.8-flash",
-        "vertex/gemini-3.5-flash-lite"
+        "vertex/gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-carbon",
       "supports_reasoning": true,
@@ -8042,9 +7912,6 @@
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
       "lossless_replacement": "vertex/gemini-helium",
-      "downgrade_candidates": [
-        "vertex/gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-4-hydrogen",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
@@ -8067,8 +7934,7 @@
       "supports_prompt_caching": true,
       "lossless_replacement": "vertex/gemini-helium",
       "downgrade_candidates": [
-        "vertex/gemini-3.8-flash",
-        "vertex/gemini-3.5-flash-lite"
+        "vertex/gemini-3.8-flash"
       ],
       "canonical_model": "gemini-4-neon",
       "supports_reasoning": true,
@@ -8090,9 +7956,6 @@
       "output_per_1m": 7.5,
       "cached_input_per_1m": 0.075,
       "supports_prompt_caching": true,
-      "downgrade_candidates": [
-        "vertex/gemini-3.5-flash-lite"
-      ],
       "canonical_model": "gemini-helium",
       "supports_reasoning": true,
       "min_cache_tokens": 1024,
