@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -85,24 +86,16 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 	}
 	b.WriteByte('\n')
 
-	// Column headers and row rendering.
-	headers, rows, totalCells, aligns := buildTableCells(report)
+	// Share dimension columns and widths between the cost and recommendation tables.
+	dimensions := report.GroupBy.Dimensions()
+	columns := groupColumns(dimensions)
+	headers, rows, totalCells, aligns := buildTableCells(report, columns)
 	widths := make([]int, len(headers))
-	for i, h := range headers {
-		widths[i] = utf8.RuneCountInString(h)
-	}
+	widenColumns(widths, headers)
 	for _, row := range rows {
-		for i, c := range row {
-			if n := utf8.RuneCountInString(c); n > widths[i] {
-				widths[i] = n
-			}
-		}
+		widenColumns(widths, row)
 	}
-	for i, c := range totalCells {
-		if n := utf8.RuneCountInString(c); n > widths[i] {
-			widths[i] = n
-		}
-	}
+	widenColumns(widths, totalCells)
 
 	// Render header line.
 	headerLine := formatTableRow(headers, widths, aligns)
@@ -161,84 +154,75 @@ func writeTable(w io.Writer, report analyze.Report, p palette) error {
 				tier2 = append(tier2, rec)
 			}
 		}
-		writeRecTable := func(heading string, items []recommend.Recommendation, tierColor func(string) string) {
-			if len(items) == 0 {
-				return
-			}
-			type recRow struct {
-				scope         string
-				code          string
-				action        string
-				plainAction   string
-				plainImpact   string
-				coloredImpact string
-			}
-			rows := make([]recRow, 0, len(items))
-			wScope := len("SCOPE")
-			wAct := utf8.RuneCountInString("ACTION")
-			wImp := utf8.RuneCountInString("EST. SAVINGS")
-			for _, rec := range items {
-				scope := rec.Scope
-				if scope == "" {
-					scope = "-"
-				}
-				if rec.Provider != "" {
-					scope += " (" + rec.Provider + ")"
-				}
-				action := recommendationAction(rec)
-				plainAct := action
-				if rec.RuleCode != "" {
-					plainAct = fmt.Sprintf("[%s] %s", rec.RuleCode, action)
-				}
-				plainImp, coloredImp := recommendationImpact(rec, report.Totals.EstCostUSD, tierColor, p)
-				if n := utf8.RuneCountInString(scope); n > wScope {
-					wScope = n
-				}
-				if n := utf8.RuneCountInString(plainAct); n > wAct {
-					wAct = n
-				}
-				if n := utf8.RuneCountInString(plainImp); n > wImp {
-					wImp = n
-				}
-				rows = append(rows, recRow{
-					scope:         scope,
-					code:          rec.RuleCode,
-					action:        action,
-					plainAction:   plainAct,
-					plainImpact:   plainImp,
-					coloredImpact: coloredImp,
-				})
-			}
-
-			fmt.Fprintf(&b, "\n%s\n", tierColor(heading))
-			headerLine := "SCOPE" + strings.Repeat(" ", wScope-len("SCOPE")) +
-				"  " + "ACTION" + strings.Repeat(" ", wAct-utf8.RuneCountInString("ACTION")) +
-				"  " + strings.Repeat(" ", wImp-utf8.RuneCountInString("EST. SAVINGS")) + "EST. SAVINGS"
-			b.WriteString(p.bold(headerLine) + "\n")
-			b.WriteString(p.dim(strings.Repeat("-", wScope+2+wAct+2+wImp)) + "\n")
-			for _, row := range rows {
-				scopeCell := row.scope
-				scopeCell += strings.Repeat(" ", wScope-utf8.RuneCountInString(row.scope))
-
-				var actCell string
-				if row.code != "" {
-					actCell = tierColor("["+row.code+"]") + " " + row.action
-				} else {
-					actCell = row.action
-				}
-				actCell += strings.Repeat(" ", wAct-utf8.RuneCountInString(row.plainAction))
-
-				impCell := strings.Repeat(" ", wImp-utf8.RuneCountInString(row.plainImpact)) + row.coloredImpact
-				b.WriteString(scopeCell + "  " + actCell + "  " + impCell + "\n")
-			}
+		groupWidths := widths[:len(columns)]
+		recommendationColumns := columns
+		if !slices.Contains(dimensions, "model") {
+			recommendationColumns = append(recommendationColumns, groupColumns([]string{"model"})...)
 		}
-		writeRecTable("Tier 1 recommendations (safe quick wins)", tier1, p.green)
-		writeRecTable("Tier 2 recommendations (verify quality first)", tier2, p.amber)
+		writeRecommendationTable(&b, "Tier 1 recommendations (safe quick wins)", tier1, recommendationColumns, groupWidths, report.Totals.EstCostUSD, p.green, p)
+		writeRecommendationTable(&b, "Tier 2 recommendations (verify quality first)", tier2, recommendationColumns, groupWidths, report.Totals.EstCostUSD, p.amber, p)
 		fmt.Fprintf(&b, "\n%s\n", p.dim("Tip: use --format json for full details · --ignore ASH105,ASH201 to hide rules"))
 	}
 
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+func writeRecommendationTable(
+	b *strings.Builder,
+	heading string,
+	items []recommend.Recommendation,
+	columns []groupColumn,
+	groupWidths []int,
+	totalCostUSD *float64,
+	tierColor func(string) string,
+	p palette,
+) {
+	if len(items) == 0 {
+		return
+	}
+	headers := append(groupHeaders(columns), "ACTION", "EST. SAVINGS")
+	widths := make([]int, len(headers))
+	copy(widths, groupWidths)
+	aligns := append(make([]bool, len(columns)+1), true)
+	widenColumns(widths, headers)
+
+	type recommendationRow struct {
+		cells  []string
+		styled []string
+	}
+	rows := make([]recommendationRow, 0, len(items))
+	for _, rec := range items {
+		dimensions := analyze.Row{
+			AppID:    rec.Attribution.AppID,
+			Agent:    rec.Attribution.Agent,
+			Env:      rec.Attribution.Env,
+			Model:    rec.Model,
+			Provider: rec.Provider,
+		}
+		action := recommendationAction(rec)
+		plainAction, styledAction := action, action
+		if rec.RuleCode != "" {
+			code := "[" + rec.RuleCode + "]"
+			plainAction = code + " " + action
+			styledAction = tierColor(code) + " " + action
+		}
+		plainImpact, styledImpact := recommendationImpact(rec, totalCostUSD, tierColor, p)
+		cells := append(groupCells(columns, dimensions), plainAction, plainImpact)
+		styled := slices.Clone(cells)
+		styled[len(columns)] = styledAction
+		styled[len(columns)+1] = styledImpact
+		widenColumns(widths, cells)
+		rows = append(rows, recommendationRow{cells: cells, styled: styled})
+	}
+
+	fmt.Fprintf(b, "\n%s\n", tierColor(heading))
+	headerLine := formatTableRow(headers, widths, aligns)
+	b.WriteString(p.bold(headerLine) + "\n")
+	b.WriteString(p.dim(strings.Repeat("-", utf8.RuneCountInString(headerLine))) + "\n")
+	for _, row := range rows {
+		b.WriteString(formatStyledTableRow(row.cells, row.styled, widths, aligns) + "\n")
+	}
 }
 
 func recommendationAction(rec recommend.Recommendation) string {
@@ -294,43 +278,54 @@ func recommendationImpact(rec recommend.Recommendation, totalCostUSD *float64, t
 	}
 }
 
-func buildTableCells(report analyze.Report) (headers []string, rows [][]string, totals []string, rightAlign []bool) {
-	dims := report.GroupBy.Dimensions()
-	for _, d := range dims {
-		switch d {
+type groupColumn struct {
+	header string
+	value  func(analyze.Row) string
+}
+
+func groupColumns(dimensions []string) []groupColumn {
+	var columns []groupColumn
+	for _, dim := range dimensions {
+		switch dim {
 		case "agent":
-			headers = append(headers, "AGENT")
-			rightAlign = append(rightAlign, false)
+			columns = append(columns, groupColumn{"AGENT", func(r analyze.Row) string { return r.Agent }})
 		case "model":
-			headers = append(headers, "MODEL", "PROVIDER")
-			rightAlign = append(rightAlign, false, false)
+			columns = append(columns,
+				groupColumn{"MODEL", func(r analyze.Row) string { return r.Model }},
+				groupColumn{"PROVIDER", func(r analyze.Row) string { return r.Provider }},
+			)
 		case "app_id":
-			headers = append(headers, "APP_ID")
-			rightAlign = append(rightAlign, false)
+			columns = append(columns, groupColumn{"APP_ID", func(r analyze.Row) string { return r.AppID }})
 		case "env":
-			headers = append(headers, "ENV")
-			rightAlign = append(rightAlign, false)
+			columns = append(columns, groupColumn{"ENV", func(r analyze.Row) string { return r.Env }})
 		}
 	}
+	return columns
+}
 
-	dimColCount := len(headers)
-	headers = append(headers, "CALLS", "TOKENS (IN/OUT)", "CACHED", "EST. COST", "SHARE")
-	rightAlign = append(rightAlign, true, true, true, true, true)
+func groupHeaders(columns []groupColumn) []string {
+	headers := make([]string, len(columns))
+	for i, column := range columns {
+		headers[i] = column.header
+	}
+	return headers
+}
+
+func groupCells(columns []groupColumn, row analyze.Row) []string {
+	cells := make([]string, len(columns))
+	for i, column := range columns {
+		cells[i] = column.value(row)
+	}
+	return cells
+}
+
+func buildTableCells(report analyze.Report, columns []groupColumn) (headers []string, rows [][]string, totals []string, rightAlign []bool) {
+	dimColCount := len(columns)
+	headers = append(groupHeaders(columns), "CALLS", "TOKENS (IN/OUT)", "CACHED", "EST. COST", "SHARE")
+	rightAlign = append(make([]bool, dimColCount), true, true, true, true, true)
 
 	for _, r := range report.Rows {
-		row := make([]string, 0, len(headers))
-		for _, d := range dims {
-			switch d {
-			case "agent":
-				row = append(row, r.Agent)
-			case "model":
-				row = append(row, r.Model, r.Provider)
-			case "app_id":
-				row = append(row, r.AppID)
-			case "env":
-				row = append(row, r.Env)
-			}
-		}
+		row := groupCells(columns, r)
 		row = append(row,
 			formatInt(r.Calls),
 			formatTokenPair(r.TokensIn, r.TokensOut),
@@ -359,13 +354,27 @@ func buildTableCells(report analyze.Report) (headers []string, rows [][]string, 
 	return headers, rows, totals, rightAlign
 }
 
+func widenColumns(widths []int, cells []string) {
+	for i, cell := range cells {
+		widths[i] = max(widths[i], utf8.RuneCountInString(cell))
+	}
+}
+
 func formatTableRow(cells []string, widths []int, rightAlign []bool) string {
+	return formatStyledTableRow(cells, nil, widths, rightAlign)
+}
+
+// Styled cells use the visible text for width calculations.
+func formatStyledTableRow(cells, styled []string, widths []int, rightAlign []bool) string {
 	var b strings.Builder
 	for i, c := range cells {
 		if i > 0 {
 			b.WriteString("   ")
 		}
 		pad := widths[i] - utf8.RuneCountInString(c)
+		if styled != nil {
+			c = styled[i]
+		}
 		if rightAlign[i] {
 			if pad > 0 {
 				b.WriteString(strings.Repeat(" ", pad))

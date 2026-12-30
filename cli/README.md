@@ -123,7 +123,7 @@ Models absent from the pack (even after normalizing snapshot suffixes such as `-
 
 ## Deterministic Optimization Rules
 
-Recommendations use the dimensions selected by `--by`. Rules evaluate each provider and model separately inside those groups, and the `SCOPE` column identifies the usage behind each suggestion. Estimates use observed usage and public model prices. Before applying a model switch, verify application quality and any capabilities absent from the telemetry. See the [rules reference](../docs/rules.md) for thresholds and data requirements.
+The cost table groups usage by the dimensions selected with `--by`. For example, `--by app_id` shows one total per service. Recommendation tables keep those columns in the same order and add `MODEL` and `PROVIDER` when the cost table omits them. Rules evaluate each provider and model separately inside each group. Estimates use observed usage and public model prices. Before applying a model switch, verify application quality and any capabilities absent from the telemetry. See the [rules reference](../docs/rules.md) for thresholds and data requirements.
 
 ## Tests & Checks
 

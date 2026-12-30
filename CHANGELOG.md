@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-30
+
+### Changed
+
+- Terminal recommendation tables keep the cost table's grouping columns in the same order, with separate model and provider columns when the cost view groups at a higher level. For example, `--by app_id` still shows one cost row per service while each recommendation identifies its model and provider.
+
 ## [0.6.1] - 2026-12-30
 
 ### Changed

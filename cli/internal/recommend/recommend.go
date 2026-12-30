@@ -32,15 +32,17 @@ type Options struct {
 
 // Recommendation represents a single deterministic optimization suggestion.
 type Recommendation struct {
-	Tier          int      `json:"tier"`
-	RuleCode      string   `json:"rule_code"`
-	RuleID        string   `json:"rule_id"`
-	Scope         string   `json:"scope"`
-	Provider      string   `json:"provider,omitempty"`
-	Title         string   `json:"title"`
-	Detail        string   `json:"detail"`
-	EstSavingsUSD *float64 `json:"est_savings_usd,omitempty"`
-	EstSavingsPct *float64 `json:"est_savings_pct,omitempty"`
+	Tier          int         `json:"tier"`
+	RuleCode      string      `json:"rule_code"`
+	RuleID        string      `json:"rule_id"`
+	Scope         string      `json:"scope"`
+	Provider      string      `json:"provider,omitempty"`
+	Title         string      `json:"title"`
+	Detail        string      `json:"detail"`
+	EstSavingsUSD *float64    `json:"est_savings_usd,omitempty"`
+	EstSavingsPct *float64    `json:"est_savings_pct,omitempty"`
+	Attribution   Attribution `json:"-"`
+	Model         string      `json:"-"`
 }
 
 // Attribution holds the report dimensions selected for a usage bucket.
@@ -293,6 +295,8 @@ func (a *Accumulator) Build() []Recommendation {
 			rec.RuleID = entry.Spec.ID
 			rec.RuleCode = entry.Spec.Code
 			rec.Provider = g.key.provider
+			rec.Attribution = g.key.attribution
+			rec.Model = g.key.model
 			ctx.emitted[entry.Spec.ID] = true
 			if _, ignored := a.ignoreRules[entry.Spec.ID]; ignored {
 				continue

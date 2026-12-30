@@ -127,8 +127,6 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 		"ACTION",
 		"EST. SAVINGS",
 		"[ASH101] Switch gpt-4o → gpt-4.1",
-		"SCOPE",
-		"support-reply / gpt-4o (openai)",
 		"[ASH103] Enable prompt caching",
 		"[ASH201] Downgrade gpt-4o → ",
 		"Tip: use --format json for full details",
@@ -136,6 +134,51 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("table output missing %q\n---\n%s", want, out)
 		}
+	}
+
+	for _, tc := range []struct {
+		groupBy analyze.GroupBy
+		cost    string
+		recs    string
+	}{
+		{analyze.GroupByAppModel, "APP_ID MODEL PROVIDER", "APP_ID MODEL PROVIDER"},
+		{analyze.GroupByAgentModel, "AGENT MODEL PROVIDER", "AGENT MODEL PROVIDER"},
+		{"app_id", "APP_ID", "APP_ID MODEL PROVIDER"},
+		{"env,agent", "ENV AGENT", "ENV AGENT MODEL PROVIDER"},
+		{"model,env", "MODEL PROVIDER ENV", "MODEL PROVIDER ENV"},
+	} {
+		t.Run(string(tc.groupBy), func(t *testing.T) {
+			report := analyze.Run("events.jsonl", events, 0, tc.groupBy)
+			var output bytes.Buffer
+			if err := Write(&output, report, FormatTable); err != nil {
+				t.Fatal(err)
+			}
+			var costHeader string
+			recommendationHeaders := 0
+			for _, line := range strings.Split(output.String(), "\n") {
+				if strings.Contains(line, "TOKENS (IN/OUT)") {
+					costHeader = line
+					if dimensions, _, _ := strings.Cut(strings.Join(strings.Fields(line), " "), " CALLS "); dimensions != tc.cost {
+						t.Fatalf("unexpected cost columns: %q", line)
+					}
+				}
+				if !strings.HasSuffix(line, "EST. SAVINGS") {
+					continue
+				}
+				recommendationHeaders++
+				if got := strings.Join(strings.Fields(line), " "); got != tc.recs+" ACTION EST. SAVINGS" {
+					t.Fatalf("unexpected recommendation columns: %q", line)
+				}
+				for _, name := range strings.Fields(tc.cost) {
+					if strings.Index(costHeader, name) != strings.Index(line, name) {
+						t.Errorf("%s is not aligned with the cost table:\n%s\n%s", name, costHeader, line)
+					}
+				}
+			}
+			if recommendationHeaders != 2 {
+				t.Fatalf("expected both recommendation tiers, got:\n%s", output.String())
+			}
+		})
 	}
 
 	// Hand-built reports can omit RuleCode and continue to render cleanly.
