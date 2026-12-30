@@ -12,5 +12,7 @@ else
   cp "$GOROOT/misc/wasm/wasm_exec.js" "$OUT_DIR/wasm_exec.js"
 fi
 
+cp "$ROOT/docs/intel/v1/models.json" "$ROOT/cli/internal/intel/snapshot.v1.json"
+
 (cd "$ROOT/cli" && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o "$OUT_DIR/ashline.wasm" ./cmd/ashline-wasm)
 ls -lh "$OUT_DIR/ashline.wasm" "$OUT_DIR/wasm_exec.js"

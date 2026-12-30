@@ -16,7 +16,7 @@ coverage.*
 cli/ashline
 docs/models/ashline.wasm
 docs/models/wasm_exec.js
-docs/intel/v1/models.json
+cli/internal/intel/snapshot.v1.json
 
 # Python
 __pycache__/

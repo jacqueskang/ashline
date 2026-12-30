@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const wasmPath = path.join(root, 'docs/models/ashline.wasm');
 const runtimePath = path.join(root, 'docs/models/wasm_exec.js');
 const sourcePath = path.join(root, 'docs/models/models.js');
-const packPath = path.join(root, 'cli/internal/intel/snapshot.v1.json');
+const packPath = path.join(root, 'docs/intel/v1/models.json');
 
 class Element {
   constructor(id = '') {

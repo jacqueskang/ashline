@@ -422,7 +422,7 @@
     elements.modelDetailsBody.replaceChildren(...sections);
   }
 
-  function drawActionList(container, recommendations, emptyMessage) {
+  function drawActionList(container, recommendations, emptyMessage, totalUsd = 0) {
     container.replaceChildren();
     if (!recommendations.length) {
       const empty = document.createElement('p');
@@ -452,8 +452,9 @@
       if (Number.isFinite(rec.est_savings_usd)) {
         const savings = document.createElement('span');
         savings.className = 'action-savings';
-        const pct = Number.isFinite(rec.est_savings_pct) ? ` · ${rec.est_savings_pct.toFixed(1)}%` : '';
-        savings.textContent = `${money(rec.est_savings_usd)} / mo · ${money(rec.est_savings_usd * 12)} / yr${pct}`;
+        const pctNum = totalUsd > 0 ? (rec.est_savings_usd / totalUsd) * 100 : rec.est_savings_pct;
+        const pct = Number.isFinite(pctNum) ? ` (-${pctNum.toFixed(1)}%)` : '';
+        savings.textContent = `-${money(rec.est_savings_usd)} / mo${pct}`;
         top.append(savings);
       } else if (rec.rule_id === 'deprecated_model') {
         const badge = document.createElement('span');
@@ -545,8 +546,8 @@
     renderModelDetails(model, spec, averageInput);
     const tierOne = result.tier_one || [];
     const tierTwo = result.tier_two || [];
-    drawActionList(elements.tierOne, tierOne, 'No lower-risk savings rule is available for this workload.');
-    drawActionList(elements.tierTwo, tierTwo, 'No cheaper downgrade candidate is listed for this model.');
+    drawActionList(elements.tierOne, tierOne, 'No lower-risk savings rule is available for this workload.', breakdown.total_usd);
+    drawActionList(elements.tierTwo, tierTwo, 'No cheaper downgrade candidate is listed for this model.', breakdown.total_usd);
     syncUrl();
   }
 

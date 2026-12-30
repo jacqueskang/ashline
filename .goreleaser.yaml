@@ -2,6 +2,10 @@ version: 2
 
 project_name: ashline
 
+before:
+  hooks:
+    - cp docs/intel/v1/models.json cli/internal/intel/snapshot.v1.json
+
 builds:
   - id: ashline
     dir: cli
