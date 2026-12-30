@@ -252,6 +252,7 @@
 
   function renderModelDetails(modelId, spec, averageInput = 0) {
     elements.modelDetailsPanel.hidden = false;
+    text(elements.modelDetailsTitle, 'Current model');
     const subtitleParts = [
       modelId,
       spec.provider ? `Provider: ${providerLabel(spec.provider)}` : '',
