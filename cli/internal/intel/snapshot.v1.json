@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-30",
-  "generated_at": "2026-12-30T11:23:28Z",
+  "generated_at": "2026-12-30T11:26:16Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -5881,21 +5881,30 @@
     },
     "mistral-large-2512": {
       "provider": "mistral",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.5,
       "output_per_1m": 1.5,
       "cached_input_per_1m": 0.05,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "downgrade_candidates": [
+        "mistral-5-flash",
+        "mistral-5-nano"
+      ],
       "canonical_model": "mistral-large",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
       "supports_tool_calling": true,
       "supports_structured_outputs": true,
+      "supported_apis": [
+        "chat.completions",
+        "batch"
+      ],
       "status": "deprecated",
       "deprecated_date": "2027-04-30",
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/mistral-large"
     },
     "mistral-large-4": {
       "provider": "mistral",
@@ -7665,9 +7674,13 @@
     },
     "openrouter/mistral-large": {
       "provider": "openrouter",
-      "tier": "mini",
+      "tier": "mid",
       "input_per_1m": 0.5,
       "output_per_1m": 1.5,
+      "downgrade_candidates": [
+        "openrouter/mistral-5-flash",
+        "openrouter/mistral-5-nano"
+      ],
       "canonical_model": "mistral-large",
       "supports_reasoning": false,
       "max_context_tokens": 262144,
@@ -7676,7 +7689,8 @@
       "supported_apis": [
         "chat.completions"
       ],
-      "release_date": "2025-12-02"
+      "release_date": "2025-12-02",
+      "model_family": "mistral/mistral-large"
     },
     "openrouter/mistral-small": {
       "provider": "openrouter",
