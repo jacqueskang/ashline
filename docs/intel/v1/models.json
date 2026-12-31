@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "pack_version": "2026-12-31",
-  "generated_at": "2026-12-31T14:26:30Z",
+  "generated_at": "2026-12-31T14:33:38Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -679,7 +679,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "azure/gpt-4.1",
+      "lossless_replacement": "azure/gpt-5.1",
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
         "azure/gpt-5.4-mini"
@@ -750,6 +750,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "azure/gpt-5.1",
       "downgrade_candidates": [
         "azure/gpt-6.1-terra",
         "azure/gpt-5.4-mini"
@@ -4487,7 +4488,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "gpt-4.1",
+      "lossless_replacement": "gpt-5.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
         "gpt-5.4-mini"
@@ -4522,7 +4523,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "gpt-4.1",
+      "lossless_replacement": "gpt-5.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
         "gpt-5.4-mini"
@@ -4557,7 +4558,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
-      "lossless_replacement": "gpt-4.1",
+      "lossless_replacement": "gpt-5.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
         "gpt-5.4-mini"
@@ -4628,6 +4629,7 @@
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
+      "lossless_replacement": "gpt-5.1",
       "downgrade_candidates": [
         "gpt-6.1-terra",
         "gpt-5.4-mini"
@@ -6914,7 +6916,7 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 1.25,
       "supports_prompt_caching": true,
-      "lossless_replacement": "openrouter/gpt-4.1",
+      "lossless_replacement": "openrouter/gpt-5.1",
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
         "openrouter/gpt-5.4-mini"
@@ -6973,6 +6975,7 @@
       "output_per_1m": 10.0,
       "cached_input_per_1m": 0.125,
       "supports_prompt_caching": true,
+      "lossless_replacement": "openrouter/gpt-5.1",
       "downgrade_candidates": [
         "openrouter/gpt-6.1-terra",
         "openrouter/gpt-5.4-mini"
