@@ -23,6 +23,7 @@
             <rect x="7" y="27" width="14" height="2.4" rx="0.5" fill="#e6edf3" />
           </svg>
           <span>Ashline</span>
+          <span class="pill-ver">v0.8.0</span>
         </a>
         <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" data-target="ashNavMenu">
           <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
@@ -53,30 +54,41 @@
     </section>
 
     <section class="section">
-      <div class="section-head">
-        <span class="eyebrow">Option 1 · Fastest</span>
-        <h2>Live capture with <code>ashline capture</code></h2>
-        <p>Start a temporary local OTLP/HTTP Protobuf listener (like <code>tcpdump</code> for GenAI spans). Run your workload, press <code>Ctrl+C</code>, and get your report immediately.</p>
-      </div>
-      <pre class="code-block"><code># Terminal 1: start local listener on 127.0.0.1:4318
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-left"><span class="step-num">1</span>Install the CLI</div>
+            <button class="mini-copy" type="button" data-copy-el="code-install">Copy</button>
+          </div>
+          <pre id="code-install" class="step-code">curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh</pre>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-left"><span class="step-num">2</span>Live capture with <code>ashline capture</code></div>
+            <button class="mini-copy" type="button" data-copy-el="code-capture">Copy</button>
+          </div>
+          <pre id="code-capture" class="step-code"># Terminal 1: start local listener on 127.0.0.1:4318
 ashline capture --port 4318
 
 # Terminal 2: point any OTel-instrumented app at Ashline
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
 export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces
 python your_app.py
 
-# Press Ctrl+C in Terminal 1 to print the cost &amp; savings report</code></pre>
-      <p class="muted-note">No Python or Node telemetry yet? Follow the <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">OpenAI &amp; Anthropic OTel setup guide</a>.</p>
-    </section>
+# Press Ctrl+C in Terminal 1 to print the cost &amp; savings report</pre>
+          <div class="step-note step-links">
+            <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">Set up Python OpenTelemetry instrumentation →</a>
+            <a href="https://github.com/jacqueskang/ashline/tree/main/cli#codex-cli">Set up Codex CLI →</a>
+          </div>
+        </div>
 
-    <section class="section">
-      <div class="section-head">
-        <span class="eyebrow">Option 2 · Archives &amp; CI</span>
-        <h2>Analyze exported OTLP JSON with <code>ashline analyze</code></h2>
-        <p>Scan files, directories, gzip archives, or stdin locally. Use <code>--offline</code> or <code>--intel &lt;file&gt;</code> for zero network requests.</p>
-      </div>
-      <pre class="code-block"><code># Try the bundled demo archive
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-left"><span class="step-num">3</span>Analyze exported OTLP JSON with <code>ashline analyze</code></div>
+            <button class="mini-copy" type="button" data-copy-el="code-analyze">Copy</button>
+          </div>
+          <pre id="code-analyze" class="step-code"># Try the bundled demo archive
 ashline analyze examples/demo-otlp.jsonl --by agent,model
 
 # Analyze a directory of gzipped exports from the last 7 days
@@ -86,25 +98,56 @@ ashline analyze ./traces/ --since 7d --format table
 ashline analyze ./traces/ --format focus &gt; costs.focus.csv
 
 # Strict offline mode with a local intel file
-ashline analyze ./traces/ --offline --intel ./models.json</code></pre>
-    </section>
+ashline analyze ./traces/ --offline --intel ./models.json</pre>
+        </div>
 
-    <section class="section">
-      <div class="section-head">
-        <span class="eyebrow">Configuration</span>
-        <h2>Optional <code>ashline.toml</code></h2>
-        <p>Place an <code>ashline.toml</code> in your project root to avoid repeating flags across runs. CLI flags always override config values.</p>
-      </div>
-      <pre class="code-block"><code>provider_fallback = "azure"
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-left"><span class="step-num">4</span>Optional <code>ashline.toml</code> config</div>
+            <button class="mini-copy" type="button" data-copy-el="code-toml">Copy</button>
+          </div>
+          <pre id="code-toml" class="step-code">provider_fallback = "azure"
 exclude_providers = ["openrouter"]
 ignore = ["ASH105"]
-offline = false</code></pre>
-      <p class="muted-note">See the full <a href="https://github.com/jacqueskang/ashline/blob/main/docs/rules.md">recommendation rules reference (ASH101–ASH203)</a>.</p>
+offline = false</pre>
+          <div class="step-note step-links">
+            <a href="https://github.com/jacqueskang/ashline/blob/main/docs/rules.md">Recommendation rules reference (ASH101–ASH203) →</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="container site-footer">
-    <p>Ashline · Apache-2.0 · Local-first AI cost attribution · <a href="https://github.com/jacqueskang/ashline">GitHub</a> · <a href="../production/">Production Guide</a></p>
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title">Ashline</div>
+          <p style="margin: 0; max-width: 340px;">Local-first AI cost attribution &amp; optimization for small and mid-size AI product teams. Open source under Apache-2.0.</p>
+        </div>
+        <div>
+          <div class="footer-title">Guides &amp; Tools</div>
+          <ul class="footer-list">
+            <li><a href="../">Home</a></li>
+            <li><a href="../production/">Production Guide</a></li>
+            <li><a href="../models/">Savings Simulator</a></li>
+            <li><a href="../compare/">Model Comparison</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Project</div>
+          <ul class="footer-list">
+            <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.8.0">Releases (v0.8.0)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/blob/main/docs/rules.md">Rules Reference</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>0 trackers · 0 cookies · Local-first</span>
+        <span>github.com/jacqueskang/ashline</span>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

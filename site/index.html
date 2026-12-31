@@ -124,17 +124,10 @@
         Estimate LLM spend by service and model, and see what you could save. Ashline analyzes GenAI OpenTelemetry traces locally.
       </p>
 
-      <div class="otel-callout">
-        <div class="otel-callout-copy">
-          <strong>Choose how you want to run Ashline</strong>
-          <span>Use <code>ashline capture</code> or <code>analyze</code> locally, or deploy stateless <code>ashline serve</code> in Kubernetes for Prometheus &amp; Grafana.</span>
-        </div>
-        <a class="otel-command" href="local/">Local &amp; Dev →</a>
-      </div>
-
       <div class="cta-row">
-        <a class="btn btn-primary" href="production/">Production Setup →</a>
-        <a class="btn btn-secondary" href="models/">Try Savings Simulator →</a>
+        <a class="btn btn-primary" href="models/">Try Savings Simulator →</a>
+        <a class="btn btn-secondary" href="local/">Local &amp; Dev →</a>
+        <a class="btn btn-secondary" href="production/">Production K8s →</a>
       </div>
 
       <div class="install-wrap">
@@ -251,50 +244,24 @@ support-bot     gpt-4o-2024-08-06            openai       <span class="c-amber">
       </div>
     </section>
 
-    <!-- 3. Quickstart -->
-    <section id="quickstart" class="section reveal">
+    <!-- 3. Choose Your Path -->
+    <section id="quickstart" class="section reveal" aria-labelledby="pathsTitle">
       <div class="section-head">
-        <h2>Try the CLI with OpenTelemetry data</h2>
-        <p>Run the bundled demo without provider credentials, then capture traces from your instrumented app.</p>
+        <span class="eyebrow">Get Started</span>
+        <h2 id="pathsTitle">Two clean ways to run Ashline</h2>
+        <p>Start locally in two minutes, or deploy a single stateless metering side-tap alongside your existing OpenTelemetry Collector.</p>
       </div>
-
-      <div class="steps">
-        <div class="step-card">
-          <div class="step-head">
-            <div class="step-title step-left"><span class="step-num">1</span>Install the CLI</div>
-            <button class="mini-copy" type="button" data-copy-el="code-step1">Copy</button>
-          </div>
-          <pre id="code-step1" class="step-code">curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/scripts/install.sh | sh</pre>
-        </div>
-
-        <div class="step-card">
-          <div class="step-head">
-            <div class="step-left"><span class="step-num">2</span>Analyze the demo</div>
-            <button class="mini-copy" type="button" data-copy-el="code-step2">Copy</button>
-          </div>
-          <pre id="code-step2" class="step-code">curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo-otlp.jsonl \
-  | ashline analyze -</pre>
-        </div>
-
-        <div id="capture" class="step-card">
-          <div class="step-head">
-            <div class="step-left"><span class="step-num">3</span>Capture your own traces</div>
-            <button class="mini-copy" type="button" data-copy-el="code-step3">Copy</button>
-          </div>
-          <pre id="code-step3" class="step-code">ashline capture</pre>
-          <div class="step-head">
-            <div class="step-left">Point your app’s exporter at Ashline in a second terminal</div>
-            <button class="mini-copy" type="button" data-copy-el="code-capture-exporter">Copy</button>
-          </div>
-          <pre id="code-capture-exporter" class="step-code">export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces</pre>
-          <p class="step-note">Run a few model calls, exit your app or flush its exporter, then press <strong>Ctrl+C</strong> in Ashline for the report.</p>
-          <div class="step-note step-links">
-            <a href="https://github.com/jacqueskang/ashline/tree/main/cli#codex-cli">Set up Codex CLI</a>
-            <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">Set up Python instrumentation</a>
-            <a href="#production">Analyze an existing export</a>
-          </div>
-        </div>
+      <div class="tools-strip">
+        <a class="tool-tile" href="local/">
+          <span class="bento-kicker" style="color: var(--emerald);">Local &amp; Development</span>
+          <h3>Capture or analyze on your machine →</h3>
+          <p>Use <code>ashline capture</code> for live loopback traces, or <code>ashline analyze</code> on OTLP JSON/gzip exports and CI runs.</p>
+        </a>
+        <a class="tool-tile" href="production/">
+          <span class="bento-kicker" style="color: var(--cyan);">Production · Kubernetes &amp; Azure</span>
+          <h3>Stateless OTLP → Prometheus exporter →</h3>
+          <p>Run one ~50MB <code>ashline serve</code> Deployment (zero DB, zero custom UI) and view live cost metrics in Grafana.</p>
+        </a>
       </div>
     </section>
 
@@ -359,7 +326,7 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces</pre>
 
           <rect x="710" y="176" width="264" height="66" rx="12" fill="#1b2230" stroke="#334155" stroke-width="1.2" />
           <text x="732" y="204" fill="#f1f5f9" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">Pull-only Intel Pack</text>
-          <text x="732" y="225" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">6 providers · daily sync · --offline</text>
+          <text x="732" y="225" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">15 providers · 318 models · --offline</text>
 
           <!-- Local OTLP JSON -> CLI -->
           <path d="M276 209 H354" stroke="url(#metaGrad)" stroke-width="2" class="dash-flow" />
@@ -381,7 +348,7 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces</pre>
       <div class="section-head">
         <span class="eyebrow">Built for Trust</span>
         <h2>Auditable by default. Boring where it counts.</h2>
-        <p>Ashline processes observed token usage locally and keeps prompt and response bodies out of reports.</p>
+        <p>Not another tracing backend. Not a proxy. Zero DB. Ashline processes observed token usage and keeps prompt and response bodies out of reports.</p>
       </div>
 
       <div class="bento">
@@ -441,7 +408,7 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces</pre>
           <p>Pricing and model lineups are <strong>synced daily against the latest provider releases and pricing changes</strong> across OpenAI, Anthropic, Google Gemini, DeepSeek, xAI &amp; Mistral — including prompt caching and Batch API discounts, with automated sanity checks before every publish. Your cost breakdown and upgrade/downgrade advice stay current <strong>without upgrading the CLI</strong>, and the same zero-auth JSON feed is free to use directly:</p>
           <div class="chip-group">
             <span class="chip chip-allow">✓ Synced Daily</span>
-            <span class="chip chip-allow">✓ 6 Major Providers</span>
+            <span class="chip chip-allow">✓ 15 Providers · 318 Models</span>
             <span class="chip chip-allow">✓ Curated Upgrade &amp; Downgrade Paths</span>
             <span class="chip chip-allow">✓ No CLI Upgrade Needed</span>
           </div>
@@ -458,28 +425,6 @@ export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces</pre>
       </div>
     </section>
 
-    <!-- 6. Production traces -->
-    <section id="production" class="section reveal">
-      <div class="section-head">
-        <h2>Analyze your production traces</h2>
-        <p>Export model-call spans through your existing OpenTelemetry pipeline. Sampling and missing token counts affect how much of your spend appears in the report.</p>
-      </div>
-
-      <div class="step-card">
-        <div class="step-head">
-          <div class="step-left">
-            <span class="step-title">Analyze a local archive</span>
-          </div>
-          <button class="mini-copy" type="button" data-copy-el="code-prod">Copy</button>
-        </div>
-        <pre id="code-prod" class="step-code">ashline analyze ./trace-archive/ --since 7d
-gzip -dc ./otel-traces.jsonl.gz | ashline analyze -</pre>
-        <div class="intel-feed-row" style="padding: 12px 18px; margin-top: 0; border-top: 1px solid var(--border); background: var(--surface-elev);">
-          <a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">Configure an OTLP export</a>
-          <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">Set up Python instrumentation</a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -493,7 +438,9 @@ gzip -dc ./otel-traces.jsonl.gz | ashline analyze -</pre>
           <div class="footer-title">Project</div>
           <ul class="footer-list">
             <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.7.0">Releases (v0.7.0)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.8.0">Releases (v0.8.0)</a></li>
+            <li><a href="local/">Local &amp; Dev Guide</a></li>
+            <li><a href="production/">Production Guide</a></li>
             <li><a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">Daily Model Intel API</a></li>
             <li><a href="models/">Savings Simulator</a></li>
             <li><a href="compare/">Model Comparison</a></li>
