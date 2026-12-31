@@ -32,6 +32,14 @@ type streamSummary struct {
 	MatchedSpans         int
 }
 
+func (s *streamSummary) setScanStats(stats event.ScanStats) {
+	s.SkippedLines = stats.SkippedLines
+	s.IgnoredLines = stats.IgnoredLines
+	s.MissingUsageSpans = stats.MissingUsageSpans
+	s.MissingModelSpans = stats.MissingModelSpans
+	s.MissingProviderSpans = stats.MissingProviderSpans
+}
+
 func parseSince(raw string, now time.Time) (time.Time, error) {
 	return parseTimeBound("--since", raw, now)
 }
@@ -150,12 +158,7 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 		}
 	}
 
-	stats := scanner.Finish()
-	summary.SkippedLines = stats.SkippedLines
-	summary.IgnoredLines = stats.IgnoredLines
-	summary.MissingUsageSpans = stats.MissingUsageSpans
-	summary.MissingModelSpans = stats.MissingModelSpans
-	summary.MissingProviderSpans = stats.MissingProviderSpans
+	summary.setScanStats(scanner.Finish())
 	return summary, nil
 }
 

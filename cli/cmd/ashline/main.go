@@ -9,12 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jacqueskang/ashline/cli/internal/analyze"
-	"github.com/jacqueskang/ashline/cli/internal/event"
-	"github.com/jacqueskang/ashline/cli/internal/focus"
-	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/recommend"
-	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
 var version = "0.6.3"
@@ -23,6 +18,7 @@ const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
   ashline analyze <path...|-> [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--exclude-providers <list>] [--ignore <rules>] [--provider-fallback <provider>] [intel flags]
+  ashline capture [--port <port>] [report options] [intel flags]
   ashline version
   ashline help
 
@@ -34,6 +30,7 @@ Defaults:
   --color  auto (auto-detects TTY; respects NO_COLOR, CLICOLOR_FORCE, TERM=dumb)
 
 Filtering & options:
+  --port <port>      Local OTLP/HTTP listener port for capture (default: 4318)
   --since <range>    Include only events on/after range (e.g. 7d, 24h, 2026-12-20, RFC3339)
   --until <range>    Exclude events on/after range (half-open [since, until))
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
@@ -70,6 +67,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	case "analyze":
 		return runAnalyze(args[1:], stdin, stdout, stderr)
+	case "capture":
+		return runCapture(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "ashline: unknown command %q\n\n%s", args[0], usageText)
 		return 2
@@ -80,18 +79,10 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("analyze", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 
-	configPath := fs.String("config", "", "path to ashline.toml config file (auto-loads ./ashline.toml if present)")
-	byStr := fs.String("by", string(analyze.GroupByAppModel), "grouping dimension(s): comma-separated agent, model, app_id, env")
-	formatStr := fs.String("format", string(render.FormatTable), "output format: table, json, or focus")
-	colorStr := fs.String("color", string(render.ColorAuto), "color mode for table output: auto, always, or never")
+	var flags reportFlags
+	flags.register(fs)
 	sinceStr := fs.String("since", "", "include only events on or after range (e.g. 7d, 24h, YYYY-MM-DD, RFC3339)")
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
-	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
-	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
-	providerFallback := fs.String("provider-fallback", "", "provider for GenAI usage missing one")
-	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
-	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
-	refreshIntel := fs.Bool("refresh-intel", false, "bypass cache TTL and refresh model intelligence pack")
 
 	flagArgs, posArgs, err := splitFlagsAndPositionals(args)
 	if err != nil {
@@ -112,68 +103,9 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	setFlags := make(map[string]bool)
-	fs.Visit(func(f *flag.Flag) {
-		setFlags[f.Name] = true
-	})
-
-	cfg, _, err := loadConfig(strings.TrimSpace(*configPath))
+	settings, err := flags.resolve(fs)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
-		return 2
-	}
-
-	if !setFlags["offline"] && cfg.Offline != nil {
-		*offline = *cfg.Offline
-	}
-	if !setFlags["intel"] && cfg.Intel != nil {
-		*intelFile = *cfg.Intel
-	}
-
-	excludeRaw := *excludeProviders
-	if !setFlags["exclude-providers"] && len(cfg.ExcludeProviders) > 0 {
-		excludeRaw = strings.Join(cfg.ExcludeProviders, ",")
-	}
-	ignoreRaw := *ignoreRules
-	if !setFlags["ignore"] && len(cfg.Ignore) > 0 {
-		ignoreRaw = strings.Join(cfg.Ignore, ",")
-	}
-
-	groupBy, err := analyze.ParseGroupBy(*byStr)
-	if err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
-		return 2
-	}
-	format, err := render.ParseFormat(*formatStr)
-	if err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
-		return 2
-	}
-	colorMode, err := render.ParseColorMode(*colorStr)
-	if err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
-		return 2
-	}
-	excludedProviders, err := parseProviderList(excludeRaw)
-	if err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
-		return 2
-	}
-	ignoredRules, err := parseIgnoreRules(ignoreRaw)
-	if err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
-		return 2
-	}
-
-	providerFallbackSource := "--provider-fallback"
-	providerFallbackRaw := *providerFallback
-	if !setFlags["provider-fallback"] {
-		providerFallbackSource = "provider_fallback in ashline.toml"
-		providerFallbackRaw = cfg.ProviderFallback
-	}
-	providerFallbackID := strings.ToLower(strings.TrimSpace(providerFallbackRaw))
-	if providerFallbackID != "" && !event.ValidProviderID(providerFallbackID) {
-		fmt.Fprintf(stderr, "ashline analyze: %s requires one provider ID\n", providerFallbackSource)
 		return 2
 	}
 
@@ -208,52 +140,22 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 1
 	}
 
-	intelRes, err := intel.Load(intel.Options{
-		FilePath: *intelFile,
-		Offline:  *offline,
-		Refresh:  *refreshIntel,
-		Stderr:   stderr,
-	})
+	intelRes, err := settings.loadIntel(stderr)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 1
 	}
 
-	opts := streamOptions{
-		since:            since,
-		until:            until,
-		providerFallback: providerFallbackID,
-	}
-
-	if format == render.FormatFocus {
-		focusAcc := focus.NewAccumulator(intelRes.Pack)
-		summary, err := streamEvents(targets, source, stdin, opts, focusAcc.Add)
-		if err != nil {
-			fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
-			return 1
-		}
-		reportInputDiagnostics(stderr, summary)
-		if err := focusAcc.WriteCSV(stdout); err != nil {
-			fmt.Fprintf(stderr, "ashline analyze: failed to render focus CSV: %v\n", err)
-			return 1
-		}
-		return 0
-	}
-
-	acc := analyze.NewAccumulatorWithOptions(source, groupBy, intelRes.Pack, intelRes.Source, recommend.Options{
-		ExcludeProviders: excludedProviders,
-		IgnoreRules:      ignoredRules,
-	})
-	summary, err := streamEvents(targets, source, stdin, opts, acc.Add)
+	opts := streamOptions{since: since, until: until, providerFallback: settings.providerFallback}
+	report := settings.newReport(source, intelRes)
+	summary, err := streamEvents(targets, source, stdin, opts, report.add)
 	if err != nil {
 		fmt.Fprintf(stderr, "ashline analyze: failed to read %q: %v\n", summary.Source, err)
 		return 1
 	}
 	reportInputDiagnostics(stderr, summary)
-	acc.SetScanStats(summary.SkippedLines, summary.IgnoredLines, summary.DuplicatesSkipped)
-	report := acc.Build()
-	if err := render.WriteWithOptions(stdout, report, format, render.Options{Color: colorMode}); err != nil {
-		fmt.Fprintf(stderr, "ashline analyze: failed to render output: %v\n", err)
+	if err := report.write(stdout, summary); err != nil {
+		fmt.Fprintf(stderr, "ashline analyze: %v\n", err)
 		return 1
 	}
 	return 0

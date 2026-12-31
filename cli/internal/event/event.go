@@ -9,6 +9,7 @@ type Event struct {
 	TS                   time.Time
 	AppID                string
 	Provider             string
+	UsedProviderFallback bool `json:"-"`
 	Model                string
 	TokensIn             int64
 	TokensOut            int64

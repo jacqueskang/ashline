@@ -1,6 +1,6 @@
 # Ashline CLI (Go)
 
-Ashline estimates costs of observed GenAI model calls and reports deterministic savings suggestions. It runs locally as a standalone Go binary on OTLP JSON trace exports.
+Ashline estimates costs of observed GenAI model calls and reports deterministic savings suggestions. It runs locally as a standalone Go binary on OTLP/HTTP Protobuf traces or OTLP JSON trace exports.
 
 ## Install
 
@@ -21,6 +21,7 @@ go build -o ashline ./cmd/ashline
 
 ```bash
 ashline analyze <path...|-> [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--provider-fallback <provider>] [intel flags]
+ashline capture [--port <port>] [--by <dims>] [--format table|json|focus] [--provider-fallback <provider>] [intel flags]
 ashline version
 ashline help
 ```
@@ -69,22 +70,47 @@ Run from the `cli/` directory after building `./ashline`.
 
 ```bash
 # Group observed usage by service and model
-./ashline analyze ../examples/demo-otlp.jsonl --offline
+./ashline analyze ../examples/demo-otlp.jsonl
 
 # Group by agent/workflow using gen_ai.agent.name on the model-call span
-./ashline analyze ../examples/demo-otlp.jsonl --by agent,model --offline
+./ashline analyze ../examples/demo-otlp.jsonl --by agent,model
 
 # Use a fixed price pack or pipe a gzip export
 ./ashline analyze ../examples/genai-otlp.jsonl --intel ../docs/intel/v1/models.json --format json
-gzip -dc ./otel-traces.jsonl.gz | ./ashline analyze - --offline
+gzip -dc ./otel-traces.jsonl.gz | ./ashline analyze -
 
 # Export deterministic FOCUS 1.5 daily rollups
-./ashline analyze ../examples/demo-otlp.jsonl --format focus --offline > focus.csv
+./ashline analyze ../examples/demo-otlp.jsonl --format focus > focus.csv
 ```
 
 The estimate covers observed spans with valid provider, model, and usage fields. Sampling and missing token counts affect coverage. Calls without an agent name on the model-call span still count in service reports and appear as `(unnamed)` when grouped by agent.
 
 See the [production recipes](../docs/production-recipes.md) for export configuration and [Python setup](../docs/framework-recipes.md) for official instrumentation. CLI v0.6.0 uses standard GenAI spans by default. For historical Ashline SDK JSONL or marked OTLP events, continue using [v0.5.1](https://github.com/jacqueskang/ashline/releases/tag/v0.5.1).
+
+## Capture Local Traces
+
+1. Start `ashline capture` in one terminal. Ashline listens for OTLP/HTTP Protobuf traces at `http://127.0.0.1:4318/v1/traces`. Use `--port` if the default port is occupied. Each OTLP batch can contain up to 4 MiB after decompression. Gzip is supported.
+2. Set `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf` and `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces` for your app, or use its equivalent exporter settings. Start the app and run a few model calls.
+3. Exit the app or flush its exporter, then press **Ctrl+C** in the capture terminal. Ashline finishes processing in-flight requests and writes the final report to stdout.
+
+Progress and diagnostics go to stderr. Capture confirms when traces arrive and updates the count of spans with token usage. The final report resolves attribution across batches and deduplicates calls. If a provider fallback was used, capture reports how many calls it supplied a provider for. Use `--format json` or `--format focus` to redirect the final report to a file. Grouping, report options, and `ashline.toml` defaults are shared with `analyze`. Capture uses all spans it receives during the session.
+
+If the report is empty, the capture diagnostic indicates whether traces arrived, whether they included GenAI model-call spans, and whether those spans had usable token counts and attribution. Raw spans are never saved. Use the [production recipes](../docs/production-recipes.md) to analyze exports from an existing telemetry pipeline.
+
+### Codex CLI
+
+Set the trace exporter in `~/.codex/config.toml` before starting a new Codex session:
+
+```toml
+[otel]
+log_user_prompt = false
+
+[otel.trace_exporter.otlp-http]
+endpoint = "http://127.0.0.1:4318/v1/traces"
+protocol = "binary"
+```
+
+If your Codex spans omit the provider and your session uses OpenAI directly, start capture with `ashline capture --provider-fallback openai`. For a different provider, pass its provider ID.
 
 ## FOCUS 1.5 CSV Export (`--format focus`)
 

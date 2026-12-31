@@ -14,7 +14,7 @@ var (
 )
 
 func isInferenceSpan(attrs otlpAttributes) bool {
-	if _, legacy := attrs["ashline.marker"]; legacy {
+	if _, legacy := attrs("ashline.marker"); legacy {
 		return false
 	}
 	op := inferenceOperation(attrs)
@@ -48,7 +48,7 @@ func isInferenceOperation(op string) bool {
 
 func hasGenAITokenUsage(attrs otlpAttributes) bool {
 	for _, key := range []string{"gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens", "gen_ai.usage.prompt_tokens", "gen_ai.usage.completion_tokens"} {
-		if _, present := attrs[key]; present {
+		if _, present := attrs(key); present {
 			return true
 		}
 	}
