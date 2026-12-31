@@ -12,7 +12,7 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/recommend"
 )
 
-var version = "0.7.0"
+var version = "0.8.0"
 
 const usageText = `Ashline CLI — local LLM cost attribution
 

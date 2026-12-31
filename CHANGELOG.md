@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Added
+
+- `ashline serve` runs a stateless OTLP/HTTP (Protobuf & JSON, gzip supported) to Prometheus `/metrics` exporter with rolling hourly recommendation windows, bounded series cardinality (`--max-series`), `/healthz`, and daily intel pack hot-refresh. Zero database, zero custom web UI.
+- Multi-arch container image published to GHCR (`ghcr.io/jacqueskang/ashline`, `linux/amd64` + `linux/arm64`) on version tags via `release.yml`.
+- Kubernetes single-replica manifest (`examples/k8s/ashline-exporter.yaml`) and importable Grafana dashboard JSON (`examples/grafana/ashline-dashboard.json`) with Data Links to rule docs and the public simulator.
+
+### Changed
+
+- Separated the GitHub Pages website and public model price feed into `site/` (with dedicated `/local/` and `/production/` guides), keeping `docs/` strictly for Markdown documentation.
+
 ## [0.7.0] - 2026-12-31
 
 ### Added

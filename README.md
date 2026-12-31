@@ -67,7 +67,11 @@ Ashline estimates the cost of **observed, priceable usage**. Keep model-call spa
 Run one stateless `ashline serve` Deployment (~50MB RAM, zero DB, zero custom web UI) alongside your existing official `otel-collector`. Fork `gen_ai.*` traces **before sampling** so your main tracing backend keeps sampling while Ashline prices 100% of GenAI calls into Prometheus & Grafana.
 
 ```bash
+# Kubernetes (single stateless Deployment + Service)
 kubectl apply -f https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/k8s/ashline-exporter.yaml
+
+# Or run the multi-arch container directly (linux/amd64 & linux/arm64)
+docker run --rm -p 4318:4318 -p 9090:9090 ghcr.io/jacqueskang/ashline:latest
 ```
 
 See the [Production guide](https://jacqueskang.github.io/ashline/production/), [Grafana dashboard JSON](examples/grafana/ashline-dashboard.json), and [production recipes](docs/production-recipes.md) (including Azure App Service and offline CronJob setups).

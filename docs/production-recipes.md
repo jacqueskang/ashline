@@ -24,6 +24,7 @@ Deploy the exporter and import the dashboard:
 
 - Kubernetes manifest: [`examples/k8s/ashline-exporter.yaml`](../examples/k8s/ashline-exporter.yaml)
 - Grafana dashboard JSON: [`examples/grafana/ashline-dashboard.json`](../examples/grafana/ashline-dashboard.json)
+- Container image (`linux/amd64` + `linux/arm64`): `ghcr.io/jacqueskang/ashline:latest` (run locally with `docker run --rm -p 4318:4318 -p 9090:9090 ghcr.io/jacqueskang/ashline:latest`)
 - Container image build: [`Dockerfile`](../Dockerfile)
 
 Ashline exposes only `/metrics` and `/healthz` on `:9090` (no DB, no query API, no custom web UI). Raw spans are priced and discarded immediately; historical retention lives in Prometheus/VictoriaMetrics.

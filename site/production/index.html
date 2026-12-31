@@ -71,7 +71,10 @@ exporters:
     compression: gzip
 
 # Apply the single-replica Deployment &amp; Service
-kubectl apply -f https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/k8s/ashline-exporter.yaml</code></pre>
+kubectl apply -f https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/k8s/ashline-exporter.yaml
+
+# Or run the multi-arch container image directly (linux/amd64 &amp; linux/arm64)
+docker run --rm -p 4318:4318 -p 9090:9090 ghcr.io/jacqueskang/ashline:latest</code></pre>
     </section>
 
     <section class="section">
