@@ -12,35 +12,7 @@
   <script src="../nav.js" defer></script>
 </head>
 <body>
-  <header class="ash-header">
-    <nav class="navbar container" role="navigation" aria-label="Primary">
-      <div class="navbar-brand">
-        <a class="navbar-item brand" href="../" aria-label="Ashline home">
-          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path d="M14 4.5L8.5 16v4.5l3.7 4 1.8-3.2-2.6-3.1 4.8-9.4L14 4.5Z" fill="#e8834a" />
-            <path d="M12.2 24.5h3.6l3.7-4-2.7-2.3-2.8 3.1-1.8 3.2Z" fill="#c9642d" />
-            <path d="M16.6 10.2l-1.9 3.4 2.1 4.6 2.7 2.3V16l-2.9-5.8Z" fill="#e8834a" />
-            <rect x="7" y="27" width="14" height="2.4" rx="0.5" fill="#e6edf3" />
-          </svg>
-          <span>Ashline</span>
-          <span class="pill-ver">v0.8.0</span>
-        </a>
-        <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" data-target="ashNavMenu">
-          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-        </button>
-      </div>
-      <div id="ashNavMenu" class="navbar-menu">
-        <div class="navbar-end">
-          <a class="navbar-item" href="../">Home</a>
-          <a class="navbar-item is-active" href="./" aria-current="page">Local &amp; Dev</a>
-          <a class="navbar-item" href="../production/">Production</a>
-          <a class="navbar-item" href="../models/">Simulator</a>
-          <a class="navbar-item" href="../compare/">Compare</a>
-          <a class="navbar-item nav-gh-link" href="https://github.com/jacqueskang/ashline"><span>GitHub</span></a>
-        </div>
-      </div>
-    </nav>
-  </header>
+  <header class="ash-header" data-active="local" data-base="../"></header>
 
   <main class="container">
     <section class="hero">
@@ -118,36 +90,6 @@ offline = false</pre>
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-title">Ashline</div>
-          <p style="margin: 0; max-width: 340px;">Local-first AI cost attribution &amp; optimization for small and mid-size AI product teams. Open source under Apache-2.0.</p>
-        </div>
-        <div>
-          <div class="footer-title">Guides &amp; Tools</div>
-          <ul class="footer-list">
-            <li><a href="../">Home</a></li>
-            <li><a href="../production/">Production Guide</a></li>
-            <li><a href="../models/">Savings Simulator</a></li>
-            <li><a href="../compare/">Model Comparison</a></li>
-          </ul>
-        </div>
-        <div>
-          <div class="footer-title">Project</div>
-          <ul class="footer-list">
-            <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.8.0">Releases (v0.8.0)</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/blob/main/docs/rules.md">Rules Reference</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>0 trackers · 0 cookies · Local-first</span>
-        <span>github.com/jacqueskang/ashline</span>
-      </div>
-    </div>
-  </footer>
+  <footer data-base="../"></footer>
 </body>
 </html>
