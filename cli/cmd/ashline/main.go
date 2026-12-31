@@ -10,18 +10,19 @@ import (
 	"time"
 
 	"github.com/jacqueskang/ashline/cli/internal/analyze"
+	"github.com/jacqueskang/ashline/cli/internal/event"
 	"github.com/jacqueskang/ashline/cli/internal/focus"
 	"github.com/jacqueskang/ashline/cli/internal/intel"
 	"github.com/jacqueskang/ashline/cli/internal/recommend"
 	"github.com/jacqueskang/ashline/cli/internal/render"
 )
 
-var version = "0.6.2"
+var version = "0.6.3"
 
 const usageText = `Ashline CLI — local LLM cost attribution
 
 Usage:
-  ashline analyze <path...|-> [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--exclude-providers <list>] [--ignore <rules>] [intel flags]
+  ashline analyze <path...|-> [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--exclude-providers <list>] [--ignore <rules>] [--provider-fallback <provider>] [intel flags]
   ashline version
   ashline help
 
@@ -37,6 +38,7 @@ Filtering & options:
   --until <range>    Exclude events on/after range (half-open [since, until))
   --exclude-providers <list>  Comma-separated providers excluded from switch suggestions
   --ignore <rules>  Comma-separated rule codes or IDs to suppress (e.g. ASH105,batch_api)
+  --provider-fallback <provider>  Provider for GenAI usage missing one
 
 Intel flags:
   --intel <file>     Load model intelligence pack strictly from a local JSON file (zero network)
@@ -86,6 +88,7 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	untilStr := fs.String("until", "", "exclude events on or after range (half-open [since, until))")
 	excludeProviders := fs.String("exclude-providers", "", "comma-separated providers excluded from cross-provider switch suggestions")
 	ignoreRules := fs.String("ignore", "", "comma-separated rule codes or IDs to suppress")
+	providerFallback := fs.String("provider-fallback", "", "provider for GenAI usage missing one")
 	intelFile := fs.String("intel", "", "path to a local model intelligence pack JSON file")
 	offline := fs.Bool("offline", false, "disable network requests; use local cache or embedded snapshot")
 	refreshIntel := fs.Bool("refresh-intel", false, "bypass cache TTL and refresh model intelligence pack")
@@ -162,6 +165,18 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 2
 	}
 
+	providerFallbackSource := "--provider-fallback"
+	providerFallbackRaw := *providerFallback
+	if !setFlags["provider-fallback"] {
+		providerFallbackSource = "provider_fallback in ashline.toml"
+		providerFallbackRaw = cfg.ProviderFallback
+	}
+	providerFallbackID := strings.ToLower(strings.TrimSpace(providerFallbackRaw))
+	if providerFallbackID != "" && !event.ValidProviderID(providerFallbackID) {
+		fmt.Fprintf(stderr, "ashline analyze: %s requires one provider ID\n", providerFallbackSource)
+		return 2
+	}
+
 	now := time.Now()
 	var since *time.Time
 	if *sinceStr != "" {
@@ -205,8 +220,9 @@ func runAnalyze(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	opts := streamOptions{
-		since: since,
-		until: until,
+		since:            since,
+		until:            until,
+		providerFallback: providerFallbackID,
 	}
 
 	if format == render.FormatFocus {
@@ -247,7 +263,13 @@ func reportInputDiagnostics(stderr io.Writer, summary streamSummary) {
 	if summary.MissingUsageSpans > 0 {
 		fmt.Fprintf(stderr, "ashline analyze: skipped %d GenAI inference spans missing input or output token counts\n", summary.MissingUsageSpans)
 	}
-	if summary.MatchedSpans == 0 {
+	if summary.MissingModelSpans > 0 {
+		fmt.Fprintf(stderr, "ashline analyze: %d GenAI usage spans are missing a model; include the related parent spans and any rotated trace files\n", summary.MissingModelSpans)
+	}
+	if summary.MissingProviderSpans > 0 {
+		fmt.Fprintf(stderr, "ashline analyze: %d GenAI usage spans are missing a provider; set provider_fallback in ashline.toml or pass --provider-fallback\n", summary.MissingProviderSpans)
+	}
+	if summary.MatchedSpans == 0 && summary.MissingModelSpans == 0 && summary.MissingProviderSpans == 0 {
 		fmt.Fprintln(stderr, "ashline analyze: no matching GenAI inference spans; provide an OTLP JSON trace export with resourceSpans and token usage")
 	}
 }
@@ -325,7 +347,7 @@ func parseIgnoreRules(value string) ([]string, error) {
 func flagTakesValue(f string) bool {
 	trimmed := strings.TrimLeft(f, "-")
 	switch trimmed {
-	case "config", "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore":
+	case "config", "by", "format", "color", "since", "until", "intel", "exclude-providers", "ignore", "provider-fallback":
 		return true
 	default:
 		return false

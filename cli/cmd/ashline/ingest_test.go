@@ -424,3 +424,88 @@ func TestAnalyze_OtelGenAIZeroSDK(t *testing.T) {
 		t.Fatalf("unexpected FOCUS tags: %s", tags)
 	}
 }
+
+func TestCLI_InheritsGenAIMetadataAcrossRotatedFiles(t *testing.T) {
+	dir := t.TempDir()
+	batch := func(span string) string {
+		return `{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"example-sdk"}}]},"scopeSpans":[{"spans":[{"traceId":"test-trace","endTimeUnixNano":"1798632000400000000",` + span + `}]}]}]}` + "\n"
+	}
+	writeRequestArchive := func(attrs ...testAttribute) {
+		t.Helper()
+		encodedAttrs, err := json.Marshal(testAttrs(attrs...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeBytes(t, filepath.Join(dir, "traces-2026-12-29-size.jsonl.gz"), gzipBytes(t,
+			batch(`"spanId":"stream","parentSpanId":"request"`)+
+				batch(`"spanId":"request","attributes":`+string(encodedAttrs))))
+	}
+	writeBytes(t, filepath.Join(dir, "traces.jsonl"), []byte(batch(
+		`"spanId":"response","parentSpanId":"stream","name":"response.completed","attributes":[{"key":"gen_ai.usage.input_tokens","value":{"intValue":1000}},{"key":"gen_ai.usage.output_tokens","value":{"intValue":200}}]`)))
+	intelPath := filepath.Join(t.TempDir(), "models.json")
+	writeBytes(t, intelPath, []byte(`{"schema_version":"1","pack_version":"test","generated_at":"2026-12-26T00:00:00Z","currency":"USD","models":{"azure/test-model":{"provider":"azure","tier":"mid","input_per_1m":2,"output_per_1m":8}}}`))
+
+	args := []string{"analyze", dir, "--intel", intelPath, "--since", "2026-12-30"}
+	for _, tc := range []struct {
+		name     string
+		attrs    []testAttribute
+		fallback string
+		config   string
+	}{
+		{
+			name: "inherits metadata by default",
+			attrs: []testAttribute{
+				{"gen_ai.request.model", "stringValue", "test-model"},
+				{"gen_ai.provider.name", "stringValue", "azure.ai.openai"},
+			},
+		},
+		{
+			name:     "accepts explicit fallback when provider is absent",
+			attrs:    []testAttribute{{"model", "stringValue", "test-model"}},
+			fallback: "azure",
+		},
+		{
+			name:   "uses the TOML fallback",
+			attrs:  []testAttribute{{"model", "stringValue", "test-model"}},
+			config: "azure",
+		},
+		{
+			name:     "command-line fallback overrides TOML",
+			attrs:    []testAttribute{{"model", "stringValue", "test-model"}},
+			config:   "openai",
+			fallback: "azure",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			writeRequestArchive(tc.attrs...)
+			var stdout, stderr bytes.Buffer
+			runArgs := args
+			if tc.config != "" {
+				config := writeFile(t, t.TempDir(), "ashline.toml", fmt.Sprintf("provider_fallback = %q\n", tc.config))
+				runArgs = append(runArgs, "--config", config)
+				if code := run(append(runArgs, "--provider-fallback="), nil, &stdout, &stderr); code != 0 ||
+					!strings.Contains(stderr.String(), "1 GenAI usage spans are missing a provider") {
+					t.Fatalf("CLI did not clear the fallback: code=%d stderr=%q", code, stderr.String())
+				}
+				stdout.Reset()
+				stderr.Reset()
+			}
+			if tc.fallback != "" && tc.config == "" {
+				if code := run(args, nil, &stdout, &stderr); code != 0 ||
+					!strings.Contains(stderr.String(), "1 GenAI usage spans are missing a provider") {
+					t.Fatalf("missing provider diagnostic: code=%d stderr=%q", code, stderr.String())
+				}
+				stdout.Reset()
+				stderr.Reset()
+			}
+			if tc.fallback != "" {
+				runArgs = append(runArgs, "--provider-fallback", tc.fallback)
+			}
+			if code := run(runArgs, nil, &stdout, &stderr); code != 0 ||
+				stderr.Len() > 0 || !strings.Contains(stdout.String(), "test-model") ||
+				!strings.Contains(stdout.String(), "Calls: 1") || !strings.Contains(stdout.String(), "$0.0036") {
+				t.Fatalf("unexpected analysis: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}

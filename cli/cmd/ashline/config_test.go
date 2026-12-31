@@ -118,6 +118,14 @@ func TestCLI_ConfigErrors(t *testing.T) {
 		t.Fatalf("expected removed feature mapping to be rejected, exit=%d stderr=%q", got, stderr.String())
 	}
 
+	invalidFallback := writeFile(t, dir, "invalid-fallback.toml", `provider_fallback = "azure,openai"`)
+	stdout.Reset()
+	stderr.Reset()
+	if got := run([]string{"analyze", "-", "--config", invalidFallback}, nil, &stdout, &stderr); got != 2 ||
+		!strings.Contains(stderr.String(), "provider_fallback in ashline.toml requires one provider ID") {
+		t.Fatalf("expected invalid fallback to be rejected, exit=%d stderr=%q", got, stderr.String())
+	}
+
 	// Unknown rule code inside config fails with exit code 2.
 	badRulePath := filepath.Join(dir, "bad-rule.toml")
 	if err := os.WriteFile(badRulePath, []byte("ignore = [\"ASH999\"]\n"), 0o600); err != nil {

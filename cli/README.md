@@ -20,7 +20,7 @@ go build -o ashline ./cmd/ashline
 ## Usage
 
 ```bash
-ashline analyze <path...|-> [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [intel flags]
+ashline analyze <path...|-> [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--provider-fallback <provider>] [intel flags]
 ashline version
 ashline help
 ```
@@ -34,7 +34,8 @@ ashline help
 | `--by` | `app_id,model` | Comma-separated dimensions: `app_id` (Resource `service.name`), `model` (GenAI model and provider), `agent` (model-call span `gen_ai.agent.name`), and `env` (Resource `deployment.environment.name`). FOCUS uses fixed daily groups. |
 | `--format` | `table` | Output format: `table` (ASCII summary), `json` (structured report), or `focus` (FinOps FOCUS 1.5 daily-rollup CSV). |
 | `--since <range>` | *(unset)* | Include only events on/after relative window (`7d`, `24h`) or UTC date/timestamp (`YYYY-MM-DD`, RFC 3339). |
-| `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window with +1 day conservative date-path pruning buffer). |
+| `--until <range>` | *(unset)* | Exclude events on/after range (half-open `[since, until)` window). |
+| `--provider-fallback <provider>` | *(unset)* | Use this provider for calls that still have no provider after checking their parent spans. |
 | `--intel <file>` | *(unset)* | Load model intelligence pack strictly from a local JSON file (zero network). |
 | `--offline` | `false` | Disable network requests; prefer local cache over embedded snapshot. |
 | `--refresh-intel` | `false` | Bypass the 24-hour cache TTL and check upstream for an updated pack (override URL via `ASHLINE_INTEL_URL`). |
@@ -47,11 +48,14 @@ Keep team-wide defaults in a git-tracked `ashline.toml` (auto-loaded from the cu
 # Persistent rule suppressions and provider policies
 ignore = ["ASH105"]
 exclude_providers = ["deepseek", "xai"]
+# provider_fallback = "azure"
 
 # Optional air-gapped intel settings
 offline = false
 # intel = "./models.json"
 ```
+
+Set `provider_fallback` when traces omit the provider and the project uses a known provider. An explicit `--provider-fallback` overrides it for one run. Pass `--provider-fallback=""` to clear the project default for that run.
 
 ### Exit Codes
 

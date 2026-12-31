@@ -4,12 +4,12 @@ Ashline reads local OTLP JSON trace exports and estimates the cost of observed m
 
 ## Check an Export
 
-Each line should be one complete OTLP object containing `resourceSpans`. Collector JSON file exports use this layout. For a single pretty-printed OTLP export, compact it with `jq -c . traces.json | ashline analyze - --offline`.
+Each line should be one complete OTLP object containing `resourceSpans`. Collector JSON file exports use this layout. For a single pretty-printed OTLP export, compact it with `jq -c . traces.json | ashline analyze -`.
 
 A priceable span needs a GenAI provider, model, and valid input and output token counts. When present, cache and reasoning token details are subsets of those totals. Ashline reads the response model first and falls back to the requested model. See the [GenAI inference conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-inference.md).
 
 ```bash
-ashline analyze examples/genai-otlp.jsonl --offline --by agent,model
+ashline analyze examples/genai-otlp.jsonl --by agent,model
 ```
 
 The quick sample contains one priced `gpt-4.1` call for the `support-triage` workflow. The [demo archive](../examples/demo-otlp.jsonl) also exercises grouping and savings rules.
@@ -44,9 +44,23 @@ For a local HTTP exporter, use the traces endpoint `http://127.0.0.1:4318/v1/tra
 Wait for the SDK and Collector exporters to flush, then run:
 
 ```bash
-ashline analyze ./otel-traces.jsonl --offline
-ashline analyze ./otel-traces.jsonl --offline --by agent,model
-ashline analyze ./otel-traces.jsonl --offline --format focus > costs.focus.csv
+ashline analyze ./otel-traces.jsonl
+ashline analyze ./otel-traces.jsonl --by agent,model
+ashline analyze ./otel-traces.jsonl --format focus > costs.focus.csv
+```
+
+## Analyze Usage With Metadata on Parent Spans
+
+When an instrumentation library puts GenAI token counts on a child span, Ashline automatically looks for missing model and provider metadata on its ancestors. It follows parent span IDs within the same trace and service across OTLP batches and files. It reads standard GenAI model and provider attributes and accepts the common `model` attribute as a model name in this mode. Pass the whole archive directory so related spans can be found across rotated files. Date filters apply to usage timestamps. Ashline still reads the selected files to look up parent spans. An untyped child with no model of its own is skipped when an ancestor already accounts for the same provider, model, and input and output token counts.
+
+```bash
+ashline analyze ./traces/
+```
+
+If the producer omits the provider entirely, use `--provider-fallback` to supply the provider for otherwise unattributed calls. For a project that always uses the same provider, set `provider_fallback = "azure"` in `ashline.toml`. The CLI flag overrides this setting. Use separate inputs when different providers need different fallback values.
+
+```bash
+ashline analyze ./traces/ --provider-fallback azure
 ```
 
 ## Analyze an Existing Archive
@@ -54,8 +68,8 @@ ashline analyze ./otel-traces.jsonl --offline --format focus > costs.focus.csv
 Export or download trace objects from your existing pipeline to a local directory. The CLI can scan that directory recursively and read gzip files. Pass a time window to bound an analysis:
 
 ```bash
-ashline analyze ./trace-archive/ --since 7d --offline
-gzip -dc ./otel-traces.jsonl.gz | ashline analyze - --offline --format json
+ashline analyze ./trace-archive/ --since 7d
+gzip -dc ./otel-traces.jsonl.gz | ashline analyze - --format json
 ```
 
 Ashline deduplicates repeated exports of the same span by trace ID and span ID. Two producers can create different spans for the same model call, so configure a single instrumentation path for the calls you want to count.

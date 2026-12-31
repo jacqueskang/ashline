@@ -13,54 +13,92 @@ const MaxLineBytes = 4 << 20 // 4 MiB
 
 // ScanStats summarizes span and input classification.
 type ScanStats struct {
-	ValidEvents       int
-	SkippedLines      int // malformed batches or invalid inference spans
-	IgnoredLines      int // unsupported records or non-inference spans
-	MissingUsageSpans int // inference spans missing input or output token counts
+	ValidEvents          int
+	SkippedLines         int // malformed batches or invalid inference spans
+	IgnoredLines         int // unsupported records or non-inference spans
+	MissingUsageSpans    int // inference spans missing input or output token counts
+	MissingModelSpans    int
+	MissingProviderSpans int
 }
 
-// ScanEvents streams newline-delimited OTLP trace batches with bounded memory.
+// ScanEvents scans a single newline-delimited OTLP trace archive.
 func ScanEvents(r io.Reader, emit func(Event)) (ScanStats, error) {
-	var stats ScanStats
+	scanner := NewScanner("", emit)
+	err := scanner.Scan(r)
+	return scanner.Finish(), err
+}
+
+// Scanner reads OTLP batches across one or more files. It keeps span IDs
+// and attribution metadata until Finish so parent and child spans can arrive
+// in either order.
+type Scanner struct {
+	stats   ScanStats
+	emit    func(Event)
+	inherit spanInheritance
+}
+
+func NewScanner(providerFallback string, emit func(Event)) *Scanner {
+	return &Scanner{
+		emit: emit,
+		inherit: spanInheritance{
+			providerFallback: normalizeGenAIProvider(providerFallback),
+			spans:            make(map[traceSpanKey]spanAttribution),
+		},
+	}
+}
+
+func (s *Scanner) Finish() ScanStats {
+	s.inherit.finish(s)
+	return s.stats
+}
+
+func (s *Scanner) emitEvent(ev Event) {
+	s.stats.ValidEvents++
+	if s.emit != nil {
+		s.emit(ev)
+	}
+}
+
+func (s *Scanner) Scan(r io.Reader) error {
 	br := bufio.NewReaderSize(r, 64*1024)
 	for {
 		line, oversized, err := readBoundedLine(br, MaxLineBytes)
 		switch {
 		case oversized:
-			stats.SkippedLines++
+			s.stats.SkippedLines++
 		default:
 			if line := bytes.TrimSpace(line); len(line) > 0 {
-				scanLine(line, &stats, emit)
+				s.scanLine(line)
 			}
 		}
 		if errors.Is(err, io.EOF) {
-			return stats, nil
+			return nil
 		}
 		if err != nil {
-			return stats, err
+			return err
 		}
 	}
 }
 
-func scanLine(line []byte, stats *ScanStats, emit func(Event)) {
+func (s *Scanner) scanLine(line []byte) {
 	// Valid single-line OTLP batches avoid the envelope decoder. The JSON
 	// validity check lets concatenated export batches reach the envelope parser.
 	if line[0] == '{' && hasResourceSpans(line) && json.Valid(line) &&
-		parseOTLPLine(line, stats, emit) {
+		s.parseOTLPLine(line) {
 		return
 	}
 	batches := extractOTLPBatches(line, 0)
 	if len(batches) == 0 {
 		if line[0] == '{' && hasResourceSpans(line) && !json.Valid(line) {
-			stats.SkippedLines++
+			s.stats.SkippedLines++
 		} else {
-			stats.IgnoredLines++
+			s.stats.IgnoredLines++
 		}
 		return
 	}
 	for _, batch := range batches {
-		if !parseOTLPLine(batch, stats, emit) {
-			stats.IgnoredLines++
+		if !s.parseOTLPLine(batch) {
+			s.stats.IgnoredLines++
 		}
 	}
 }

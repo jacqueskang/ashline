@@ -7,7 +7,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,23 +15,21 @@ import (
 	"github.com/jacqueskang/ashline/cli/internal/event"
 )
 
-var (
-	slashDatePattern  = regexp.MustCompile(`(?:^|/)(\d{4})/(\d{2})/(\d{2})(?:/|$)`)
-	hyphenDatePattern = regexp.MustCompile(`(?:^|[^0-9])(\d{4}-\d{2}-\d{2})(?:[^0-9]|$)`)
-)
-
 type streamOptions struct {
-	since *time.Time
-	until *time.Time
+	since            *time.Time
+	until            *time.Time
+	providerFallback string
 }
 
 type streamSummary struct {
-	Source            string
-	SkippedLines      int
-	IgnoredLines      int
-	DuplicatesSkipped int
-	MissingUsageSpans int
-	MatchedSpans      int
+	Source               string
+	SkippedLines         int
+	IgnoredLines         int
+	DuplicatesSkipped    int
+	MissingUsageSpans    int
+	MissingModelSpans    int
+	MissingProviderSpans int
+	MatchedSpans         int
 }
 
 func parseSince(raw string, now time.Time) (time.Time, error) {
@@ -117,9 +114,10 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 		}
 	}
 
+	scanner := event.NewScanner(opts.providerFallback, handleEvent)
 	for _, target := range targets {
 		if target == "-" {
-			if err := streamFromReader(stdin, opts, &summary, handleEvent); err != nil {
+			if err := streamFromReader(stdin, scanner); err != nil {
 				summary.Source = "stdin"
 				return summary, err
 			}
@@ -132,30 +130,38 @@ func streamEvents(targets []string, source string, stdin io.Reader, opts streamO
 			return summary, err
 		}
 		if !info.IsDir() {
-			if err := streamFromFile(target, opts, &summary, handleEvent); err != nil {
+			if err := streamFromFile(target, scanner); err != nil {
 				summary.Source = target
 				return summary, err
 			}
 			continue
 		}
 
-		files, err := collectArchiveFiles(target, opts.since, opts.until)
+		files, err := collectArchiveFiles(target)
 		if err != nil {
 			summary.Source = target
 			return summary, err
 		}
 		for _, fp := range files {
-			if err := streamFromFile(fp, opts, &summary, handleEvent); err != nil {
+			if err := streamFromFile(fp, scanner); err != nil {
 				summary.Source = fp
 				return summary, err
 			}
 		}
 	}
 
+	stats := scanner.Finish()
+	summary.SkippedLines = stats.SkippedLines
+	summary.IgnoredLines = stats.IgnoredLines
+	summary.MissingUsageSpans = stats.MissingUsageSpans
+	summary.MissingModelSpans = stats.MissingModelSpans
+	summary.MissingProviderSpans = stats.MissingProviderSpans
 	return summary, nil
 }
 
-func collectArchiveFiles(root string, since, until *time.Time) ([]string, error) {
+// Collect all files in the selected archive. A usage span within the time
+// window can have parents written to files dated outside the window.
+func collectArchiveFiles(root string) ([]string, error) {
 	var files []string
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -165,26 +171,15 @@ func collectArchiveFiles(root string, since, until *time.Time) ([]string, error)
 			return nil
 		}
 		name := d.Name()
-		rel, err := filepath.Rel(root, path)
-		if err != nil {
-			return err
-		}
-		relSlash := filepath.ToSlash(rel)
 
 		if d.IsDir() {
 			if strings.HasPrefix(name, ".") {
-				return filepath.SkipDir
-			}
-			if shouldPruneDatePath(relSlash, since, until) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 
 		if !isCandidateArchiveFile(name) {
-			return nil
-		}
-		if shouldPruneDatePath(relSlash, since, until) {
 			return nil
 		}
 		files = append(files, path)
@@ -212,47 +207,6 @@ func isCandidateArchiveFile(name string) bool {
 	}
 }
 
-// shouldPruneDatePath conservatively skips clearly dated directories/files
-// outside [since, until), keeping a full +1 day buffer past until so
-// cross-midnight buffered log shards are never dropped.
-func shouldPruneDatePath(relSlash string, since, until *time.Time) bool {
-	if since == nil && until == nil {
-		return false
-	}
-	day, ok := extractDateFromPath(relSlash)
-	if !ok {
-		return false
-	}
-	if since != nil {
-		nextDay := day.AddDate(0, 0, 1)
-		if !nextDay.After(*since) {
-			return true
-		}
-	}
-	if until != nil {
-		untilDay := until.UTC().Truncate(24 * time.Hour)
-		// Keep day <= untilDay + 1 day as a cross-midnight buffer.
-		if day.After(untilDay.AddDate(0, 0, 1)) {
-			return true
-		}
-	}
-	return false
-}
-
-func extractDateFromPath(relSlash string) (time.Time, bool) {
-	if m := slashDatePattern.FindStringSubmatch(relSlash); m != nil {
-		if d, err := time.Parse("2006-01-02", m[1]+"-"+m[2]+"-"+m[3]); err == nil {
-			return d.UTC(), true
-		}
-	}
-	if m := hyphenDatePattern.FindStringSubmatch(relSlash); m != nil {
-		if d, err := time.Parse("2006-01-02", m[1]); err == nil {
-			return d.UTC(), true
-		}
-	}
-	return time.Time{}, false
-}
-
 func inWindow(ts time.Time, since, until *time.Time) bool {
 	if since != nil && ts.Before(*since) {
 		return false
@@ -263,27 +217,23 @@ func inWindow(ts time.Time, since, until *time.Time) bool {
 	return true
 }
 
-func streamFromFile(path string, opts streamOptions, summary *streamSummary, handle func(event.Event)) error {
+func streamFromFile(path string, scanner *event.Scanner) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	return streamFromReader(f, opts, summary, handle)
+	return streamFromReader(f, scanner)
 }
 
-func streamFromReader(r io.Reader, opts streamOptions, summary *streamSummary, handle func(event.Event)) error {
+func streamFromReader(r io.Reader, scanner *event.Scanner) error {
 	reader, closeFn, err := openMaybeGzip(r)
 	if err != nil {
 		return err
 	}
 	defer closeFn()
 
-	stats, err := event.ScanEvents(reader, handle)
-	summary.SkippedLines += stats.SkippedLines
-	summary.IgnoredLines += stats.IgnoredLines
-	summary.MissingUsageSpans += stats.MissingUsageSpans
-	return err
+	return scanner.Scan(reader)
 }
 
 // openMaybeGzip peeks the first 2 bytes for gzip magic bytes (0x1f 0x8b) and
