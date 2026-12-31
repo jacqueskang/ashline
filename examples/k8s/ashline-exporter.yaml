@@ -1,0 +1,113 @@
+# Cluster-level single-replica stateless Ashline OTLP -> Prometheus exporter.
+# Zero database, zero custom web UI, zero changes to application Pods.
+#
+# Pre-sampling fan-out snippet for your existing official otel-collector config:
+#
+#   exporters:
+#     otlphttp/ashline:
+#       traces_endpoint: http://ashline.observability.svc.cluster.local:4318/v1/traces
+#       compression: gzip
+#   service:
+#     pipelines:
+#       traces/ashline:
+#         receivers: [otlp]
+#         processors: [filter/genai_only, batch]
+#         exporters: [otlphttp/ashline]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ashline
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: ashline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ashline
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ashline
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: ashline
+          image: ghcr.io/jacqueskang/ashline:latest
+          args:
+            - serve
+            - --listen=0.0.0.0:4318
+            - --metrics-listen=0.0.0.0:9090
+            - --window=24h
+            - --max-series=5000
+          ports:
+            - name: otlp-http
+              containerPort: 4318
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ashline
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: ashline
+spec:
+  selector:
+    app.kubernetes.io/name: ashline
+  ports:
+    - name: otlp-http
+      port: 4318
+      targetPort: otlp-http
+      protocol: TCP
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP
+# Optional: Prometheus Operator ServiceMonitor
+# ---
+# apiVersion: monitoring.coreos.com/v1
+# kind: ServiceMonitor
+# metadata:
+#   name: ashline
+#   namespace: observability
+# spec:
+#   selector:
+#     matchLabels:
+#       app.kubernetes.io/name: ashline
+#   endpoints:
+#     - port: metrics
+#       path: /metrics
+#       interval: 30s

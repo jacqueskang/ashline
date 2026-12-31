@@ -19,6 +19,7 @@ const usageText = `Ashline CLI — local LLM cost attribution
 Usage:
   ashline analyze <path...|-> [--config <file>] [--by <dims>] [--format table|json|focus] [--since <range>] [--until <range>] [--exclude-providers <list>] [--ignore <rules>] [--provider-fallback <provider>] [intel flags]
   ashline capture [--port <port>] [report options] [intel flags]
+  ashline serve [--listen <addr>] [--metrics-listen <addr>] [--window <dur>] [--max-series <n>] [--exclude-providers <list>] [--ignore <rules>] [--provider-fallback <provider>] [intel flags]
   ashline version
   ashline help
 
@@ -69,6 +70,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return runAnalyze(args[1:], stdin, stdout, stderr)
 	case "capture":
 		return runCapture(args[1:], stdout, stderr)
+	case "serve":
+		return runServe(args[1:], stderr)
 	default:
 		fmt.Fprintf(stderr, "ashline: unknown command %q\n\n%s", args[0], usageText)
 		return 2

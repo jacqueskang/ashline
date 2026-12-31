@@ -1,0 +1,206 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "title": "Ashline Rules Reference",
+      "type": "link",
+      "url": "https://jacqueskang.github.io/ashline/rules.html",
+      "targetBlank": true
+    },
+    {
+      "title": "Model Cost Calculator",
+      "type": "link",
+      "url": "https://jacqueskang.github.io/ashline/models/",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Estimated Spend",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum(increase(ashline_genai_cost_usd_total{service=~\"$service\"}[$__range]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tier 1 Safe Savings (Monthly)",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "color": { "mode": "fixed", "fixedColor": "green" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(ashline_recommendation_monthly_savings_usd{service=~\"$service\",tier=\"1\"})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Tier 2 Downgrade Potential (Monthly)",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "color": { "mode": "fixed", "fixedColor": "orange" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(ashline_recommendation_monthly_savings_usd{service=~\"$service\",tier=\"2\"})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Prompt Cache Hit Rate",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "sum(rate(ashline_genai_tokens_total{service=~\"$service\",type=\"cached\"}[$__rate_interval])) / sum(rate(ashline_genai_tokens_total{service=~\"$service\",type=~\"input|cached\"}[$__rate_interval]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Spend by Model",
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": { "stacking": { "mode": "normal" }, "drawStyle": "bars" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by (model) (increase(ashline_genai_cost_usd_total{service=~\"$service\"}[$__interval]))",
+          "legendFormat": "{{model}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "bargauge",
+      "title": "Spend by Service / Agent",
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 5 },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
+      "targets": [
+        {
+          "expr": "topk(10, sum by (service, agent) (increase(ashline_genai_cost_usd_total{service=~\"$service\"}[$__range])))",
+          "legendFormat": "{{service}} / {{agent}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Top Savings Opportunities",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 14 },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "rule" },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "View Rule Docs",
+                    "url": "https://jacqueskang.github.io/ashline/rules.html#${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "model" },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Simulate in Ashline Calculator",
+                    "url": "https://jacqueskang.github.io/ashline/models/?model=${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Value" },
+            "properties": [
+              { "id": "unit", "value": "currencyUSD" },
+              { "id": "displayName", "value": "Est. Monthly Savings" }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "sort_desc(ashline_recommendation_monthly_savings_usd{service=~\"$service\"})",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true, "__name__": true, "instance": true, "job": true }
+          }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["ashline", "genai", "finops", "opentelemetry"],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "query",
+        "query": "label_values(ashline_genai_cost_usd_total, service)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "time": { "from": "now-7d", "to": "now" },
+  "title": "Ashline / GenAI Cost & Savings",
+  "uid": "ashline-genai-cost-savings",
+  "version": 1
+}
