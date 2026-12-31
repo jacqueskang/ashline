@@ -38,6 +38,7 @@
       "id": 2,
       "type": "stat",
       "title": "Tier 1 Safe Savings (Monthly)",
+      "description": "Estimated monthly savings from public pricing and rolling-window observed usage (not guaranteed savings). Verify quality on representative samples before switching models.",
       "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
       "fieldConfig": {
         "defaults": {
@@ -57,6 +58,7 @@
       "id": 3,
       "type": "stat",
       "title": "Tier 2 Downgrade Potential (Monthly)",
+      "description": "Estimated monthly savings for lower-tier model candidates based on public pricing and observed usage (not guaranteed savings). Always validate quality on business samples before rollout.",
       "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
       "fieldConfig": {
         "defaults": {
@@ -123,6 +125,7 @@
       "id": 7,
       "type": "table",
       "title": "Top Savings Opportunities",
+      "description": "Estimates computed from public model rates and rolling-window observed usage — not guaranteed invoice reductions. Verify model switches/downgrades on real samples first. Alert on ashline_series_overflow_total > 0 if cardinality hits --max-series.",
       "gridPos": { "h": 10, "w": 24, "x": 0, "y": 14 },
       "fieldConfig": {
         "defaults": {},

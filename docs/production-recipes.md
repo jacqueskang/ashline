@@ -29,6 +29,10 @@ Deploy the exporter and import the dashboard:
 
 Ashline exposes only `/metrics` and `/healthz` on `:9090` (no DB, no query API, no custom web UI). Raw spans are priced and discarded immediately; historical retention lives in Prometheus/VictoriaMetrics.
 
+- **Metering side-tap, not a tracing backend:** `ashline serve` never stores raw spans and does not replace Jaeger, Tempo, or Datadog. You can stop or remove it at any time without affecting your main telemetry pipeline.
+- **Estimates, not guaranteed savings:** `ashline_recommendation_monthly_savings_usd` is estimated from public rates and rolling-window observed usage. Always validate output quality on representative samples before switching or downgrading models.
+- **Cardinality hygiene:** Keep labels (`service`, `agent`, `model`, `provider`) low-cardinality — never put dynamic IDs (`user_id`, `session_id`, `request_id`) into `gen_ai.agent.name`. Tune `--max-series` (default `5000`) and alert on `ashline_series_overflow_total > 0`.
+
 ## Option 2 · Azure App Service + Application Insights
 
 Keep `AzureMonitorTraceExporter` untouched and add a second standard `OTLPSpanExporter` pointing to `ashline serve` running either as an App Service Linux Sidecar (`http://127.0.0.1:4318/v1/traces`) or a single shared Azure Container App in the same VNet. Scrape `:9090/metrics` with Azure Monitor Managed Prometheus and view in Azure Managed Grafana.

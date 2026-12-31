@@ -56,7 +56,7 @@
       <div class="section-head">
         <span class="eyebrow">Recommended · Kubernetes</span>
         <h2>1. Add a single stateless <code>ashline serve</code> Deployment</h2>
-        <p>No sidecar injection into app Pods, no database, and no custom web UI. Ashline computes counters and discards raw spans immediately; Prometheus handles history and Alertmanager handles Slack alerts.</p>
+        <p><strong>A stateless metering side-tap — not a new tracing backend.</strong> No sidecar injection into app Pods, no database, and no custom web UI. Ashline stores no raw spans and can be stopped or removed at any time without affecting your tracing pipeline; Prometheus handles history and Alertmanager handles Slack alerts.</p>
       </div>
       <pre class="code-block"><code>App Pods (OTel SDK)
   └──► Existing official otel-collector (unchanged image)
@@ -96,6 +96,10 @@ docker run --rm -p 4318:4318 -p 9090:9090 ghcr.io/jacqueskang/ashline:latest</co
           </tbody>
         </table>
       </div>
+      <ul>
+        <li><strong>Estimates, not guaranteed savings:</strong> <code>ashline_recommendation_monthly_savings_usd</code> is estimated from public pricing and rolling-window observed usage. Treat it as a shortlist and verify output quality on representative samples before switching or downgrading models.</li>
+        <li><strong>Cardinality hygiene:</strong> Metric labels (<code>service</code>, <code>agent</code>, <code>model</code>, <code>provider</code>) must stay low-cardinality. Never put dynamic IDs (<code>user_id</code>, <code>session_id</code>, <code>request_id</code>) into <code>gen_ai.agent.name</code>. Tune <code>--max-series</code> (default <code>5000</code>) and alert on <code>ashline_series_overflow_total &gt; 0</code>.</li>
+      </ul>
     </section>
 
     <section class="section">
