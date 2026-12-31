@@ -24,7 +24,7 @@ else
   run_schema=0
   run_go=0
 
-  if grep -Eq '^(schema/|docs/intel/|scripts/validate_schema\.py$)' <<< "$STAGED"; then
+  if grep -Eq '^(schema/|site/intel/|scripts/validate_schema\.py$)' <<< "$STAGED"; then
     run_schema=1
   fi
   if grep -Eq '^(cli/|examples/)' <<< "$STAGED"; then
@@ -39,7 +39,7 @@ fi
 
 if [[ "$run_go" -eq 1 ]]; then
   echo "pre-commit: [go] gofmt, go vet, go test"
-  cp docs/intel/v1/models.json cli/internal/intel/snapshot.v1.json
+  cp site/intel/v1/models.json cli/internal/intel/snapshot.v1.json
   unformatted="$(cd cli && gofmt -l .)"
   if [[ -n "$unformatted" ]]; then
     echo "pre-commit: unformatted Go files (run gofmt -w):" >&2

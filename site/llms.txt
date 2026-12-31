@@ -6,14 +6,18 @@
 
 - [GitHub repository](https://github.com/jacqueskang/ashline)
 - [Install CLI from Releases](https://github.com/jacqueskang/ashline/releases)
-- [Production OTel recipes](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md)
+- [Local & Dev setup](https://jacqueskang.github.io/ashline/local/)
+- [Production deployment (Kubernetes & Prometheus)](https://jacqueskang.github.io/ashline/production/)
+- [Production OTel recipes (Markdown)](https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md)
 - [Python setup with official OpenAI and Anthropic OTel instrumentation](https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md)
 - [OTLP demo](https://github.com/jacqueskang/ashline/blob/main/examples/demo-otlp.jsonl)
 - [Recommendation rules](https://github.com/jacqueskang/ashline/blob/main/docs/rules.md)
 
 ## Interface
 
+`ashline capture [--port 4318]`
 `ashline analyze <path|-> [--offline] [--by app_id,model] [--format table|json|focus]`
+`ashline serve [--listen 0.0.0.0:4318] [--metrics-listen 0.0.0.0:9090] [--window 24h] [--max-series 5000]`
 
 The input is OTLP JSON `resourceSpans`, with one object per line. Files, gzip, directories, and stdin are supported. It reads standard `gen_ai.*` provider, model, and token attributes. The default grouping is service and model. `app_id` comes from Resource `service.name`. `--by agent,model` groups by `gen_ai.agent.name` on the model-call span, and `env` uses Resource `deployment.environment.name`.
 

@@ -4,7 +4,7 @@
 
 Ashline analyzes OpenTelemetry GenAI model-call spans against a daily model price and capability feed. See estimated spend by service and model, check savings opportunities, and export FOCUS 1.5 CSV from one Go binary.
 
-[Releases](https://github.com/jacqueskang/ashline/releases) · [Savings Simulator](https://jacqueskang.github.io/ashline/models/) · [Compare Models](https://jacqueskang.github.io/ashline/compare/) · [Daily Model Pricing JSON](https://jacqueskang.github.io/ashline/intel/v1/models.json)
+[Releases](https://github.com/jacqueskang/ashline/releases) · [Local & Dev](https://jacqueskang.github.io/ashline/local/) · [Production (K8s)](https://jacqueskang.github.io/ashline/production/) · [Savings Simulator](https://jacqueskang.github.io/ashline/models/) · [Compare Models](https://jacqueskang.github.io/ashline/compare/) · [Daily Model Pricing JSON](https://jacqueskang.github.io/ashline/intel/v1/models.json)
 
 ## Try It
 
@@ -62,6 +62,16 @@ ashline analyze ./otel-traces.jsonl --format focus > costs.focus.csv
 
 Ashline estimates the cost of **observed, priceable usage**. Keep model-call spans unsampled when you need coverage across every request. To switch an existing SDK or raw `event.v1` JSONL integration, export GenAI OTLP spans for v0.6.0 or use [v0.5.1](https://github.com/jacqueskang/ashline/releases/tag/v0.5.1) to analyze historical data.
 
+## Deploy in Production (Kubernetes + Prometheus)
+
+Run one stateless `ashline serve` Deployment (~50MB RAM, zero DB, zero custom web UI) alongside your existing official `otel-collector`. Fork `gen_ai.*` traces **before sampling** so your main tracing backend keeps sampling while Ashline prices 100% of GenAI calls into Prometheus & Grafana.
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/k8s/ashline-exporter.yaml
+```
+
+See the [Production guide](https://jacqueskang.github.io/ashline/production/), [Grafana dashboard JSON](examples/grafana/ashline-dashboard.json), and [production recipes](docs/production-recipes.md) (including Azure App Service and offline CronJob setups).
+
 ## What Ashline Finds for You
 
 Ashline estimates spend from observed usage and daily-updated public model rates. The estimate can differ from provider invoices, especially for negotiated prices, sampled traces, missing token counts, or models without a matching hosting rate.
@@ -117,10 +127,11 @@ Every rule runs deterministically on your machine with zero LLM calls and zero p
 
 | Path | Description |
 | --- | --- |
-| [`cli/`](cli/) | Go CLI, deterministic recommendations, and FOCUS CSV export |
-| [`examples/`](examples/) | OTLP demo and reproducible OpenAI and Anthropic exports |
+| [`cli/`](cli/) | Go CLI (`analyze`, `capture`, `serve`), deterministic recommendations, Prometheus exporter, and FOCUS CSV export |
+| [`site/`](site/) | GitHub Pages website (homepage, `local/`, `production/`, `models/`, `compare/`) and public model price feed (`site/intel/v1/models.json`) |
+| [`docs/`](docs/) | Markdown documentation (`rules.md`, `framework-recipes.md`, `production-recipes.md`) |
+| [`examples/`](examples/) | OTLP demos, Kubernetes manifest (`examples/k8s/`), and Grafana dashboard JSON (`examples/grafana/`) |
 | [`schema/`](schema/) | Public model intelligence schema |
-| [`docs/`](docs/) | Website, model price feed, and OTel recipes |
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [Feedback](https://github.com/jacqueskang/ashline/issues)
 

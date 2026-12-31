@@ -4,8 +4,8 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const sourcePath = path.join(root, 'docs/compare/compare.js');
-const packPath = path.join(root, 'docs/intel/v1/models.json');
+const sourcePath = path.join(root, 'site/compare/compare.js');
+const packPath = path.join(root, 'site/intel/v1/models.json');
 
 class Element {
   constructor(id = '') {

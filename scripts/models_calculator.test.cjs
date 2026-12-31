@@ -5,10 +5,10 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
-const wasmPath = path.join(root, 'docs/models/ashline.wasm');
-const runtimePath = path.join(root, 'docs/models/wasm_exec.js');
-const sourcePath = path.join(root, 'docs/models/models.js');
-const packPath = path.join(root, 'docs/intel/v1/models.json');
+const wasmPath = path.join(root, 'site/models/ashline.wasm');
+const runtimePath = path.join(root, 'site/models/wasm_exec.js');
+const sourcePath = path.join(root, 'site/models/models.js');
+const packPath = path.join(root, 'site/intel/v1/models.json');
 
 class Element {
   constructor(id = '') {

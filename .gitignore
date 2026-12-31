@@ -14,8 +14,8 @@ coverage.*
 /bin/
 /dist/
 cli/ashline
-docs/models/ashline.wasm
-docs/models/wasm_exec.js
+site/models/ashline.wasm
+site/models/wasm_exec.js
 cli/internal/intel/snapshot.v1.json
 
 # Python

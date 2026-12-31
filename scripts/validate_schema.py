@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INTEL_SCHEMA_PATH = REPO_ROOT / "schema" / "intel.v1.json"
-INTEL_PACK_PATH = REPO_ROOT / "docs" / "intel" / "v1" / "models.json"
+INTEL_PACK_PATH = REPO_ROOT / "site" / "intel" / "v1" / "models.json"
 
 
 def validate_intel_schema() -> tuple[list[str], str]:

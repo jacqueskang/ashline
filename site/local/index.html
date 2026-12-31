@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local &amp; Dev Setup — Ashline</title>
+  <meta name="description" content="Run Ashline locally in minutes with ashline capture or analyze on OTLP JSON trace exports. Zero Collector, database, or account required." />
+  <link rel="canonical" href="https://jacqueskang.github.io/ashline/local/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../nav.js" defer></script>
+</head>
+<body>
+  <header class="ash-header">
+    <nav class="navbar container" role="navigation" aria-label="Primary">
+      <div class="navbar-brand">
+        <a class="navbar-item brand" href="../" aria-label="Ashline home">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M14 4.5L8.5 16v4.5l3.7 4 1.8-3.2-2.6-3.1 4.8-9.4L14 4.5Z" fill="#e8834a" />
+            <path d="M12.2 24.5h3.6l3.7-4-2.7-2.3-2.8 3.1-1.8 3.2Z" fill="#c9642d" />
+            <path d="M16.6 10.2l-1.9 3.4 2.1 4.6 2.7 2.3V16l-2.9-5.8Z" fill="#e8834a" />
+            <rect x="7" y="27" width="14" height="2.4" rx="0.5" fill="#e6edf3" />
+          </svg>
+          <span>Ashline</span>
+        </a>
+        <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" data-target="ashNavMenu">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div id="ashNavMenu" class="navbar-menu">
+        <div class="navbar-end">
+          <a class="navbar-item" href="../">Home</a>
+          <a class="navbar-item is-active" href="./" aria-current="page">Local &amp; Dev</a>
+          <a class="navbar-item" href="../production/">Production</a>
+          <a class="navbar-item" href="../models/">Simulator</a>
+          <a class="navbar-item" href="../compare/">Compare</a>
+          <a class="navbar-item nav-gh-link" href="https://github.com/jacqueskang/ashline"><span>GitHub</span></a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="status-chip"><span class="pulse-dot" aria-hidden="true"></span>Local &amp; Development · zero Collector required</span>
+      <h1>Run Ashline <span class="grad-accent">on your machine.</span></h1>
+      <p class="lead">Get a cost and savings report from live local calls or existing OTLP JSON exports in under two minutes.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="../production/">Deploying to Production? →</a>
+        <a class="btn btn-secondary" href="https://github.com/jacqueskang/ashline/releases">Download CLI ↓</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Option 1 · Fastest</span>
+        <h2>Live capture with <code>ashline capture</code></h2>
+        <p>Start a temporary local OTLP/HTTP Protobuf listener (like <code>tcpdump</code> for GenAI spans). Run your workload, press <code>Ctrl+C</code>, and get your report immediately.</p>
+      </div>
+      <pre class="code-block"><code># Terminal 1: start local listener on 127.0.0.1:4318
+ashline capture --port 4318
+
+# Terminal 2: point any OTel-instrumented app at Ashline
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces
+python your_app.py
+
+# Press Ctrl+C in Terminal 1 to print the cost &amp; savings report</code></pre>
+      <p class="muted-note">No Python or Node telemetry yet? Follow the <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">OpenAI &amp; Anthropic OTel setup guide</a>.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Option 2 · Archives &amp; CI</span>
+        <h2>Analyze exported OTLP JSON with <code>ashline analyze</code></h2>
+        <p>Scan files, directories, gzip archives, or stdin locally. Use <code>--offline</code> or <code>--intel &lt;file&gt;</code> for zero network requests.</p>
+      </div>
+      <pre class="code-block"><code># Try the bundled demo archive
+ashline analyze examples/demo-otlp.jsonl --by agent,model
+
+# Analyze a directory of gzipped exports from the last 7 days
+ashline analyze ./traces/ --since 7d --format table
+
+# Export FinOps FOCUS 1.5 daily summary CSV
+ashline analyze ./traces/ --format focus &gt; costs.focus.csv
+
+# Strict offline mode with a local intel file
+ashline analyze ./traces/ --offline --intel ./models.json</code></pre>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Configuration</span>
+        <h2>Optional <code>ashline.toml</code></h2>
+        <p>Place an <code>ashline.toml</code> in your project root to avoid repeating flags across runs. CLI flags always override config values.</p>
+      </div>
+      <pre class="code-block"><code>provider_fallback = "azure"
+exclude_providers = ["openrouter"]
+ignore = ["ASH105"]
+offline = false</code></pre>
+      <p class="muted-note">See the full <a href="https://github.com/jacqueskang/ashline/blob/main/docs/rules.md">recommendation rules reference (ASH101–ASH203)</a>.</p>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <p>Ashline · Apache-2.0 · Local-first AI cost attribution · <a href="https://github.com/jacqueskang/ashline">GitHub</a> · <a href="../production/">Production Guide</a></p>
+  </footer>
+</body>
+</html>

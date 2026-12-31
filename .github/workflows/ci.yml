@@ -60,7 +60,7 @@ jobs:
 
       - name: Sync embedded intel snapshot
         working-directory: .
-        run: cp docs/intel/v1/models.json cli/internal/intel/snapshot.v1.json
+        run: cp site/intel/v1/models.json cli/internal/intel/snapshot.v1.json
 
       - name: Run go vet
         run: go vet ./...

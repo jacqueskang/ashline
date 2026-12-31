@@ -103,7 +103,7 @@ Replay the traces checked into this repository with the tracked price pack:
 
 ```bash
 ashline analyze examples/openai-otlp.jsonl examples/anthropic-otlp.jsonl \
-  --intel docs/intel/v1/models.json
+  --intel site/intel/v1/models.json
 ```
 
 Expect two calls. The OpenAI span has 1,200 input tokens (400 cache reads) and 160 output tokens. The Anthropic span has 2,100 input tokens (800 cache writes and 100 cache reads) and 160 output tokens. Rates in the public model pack may change.

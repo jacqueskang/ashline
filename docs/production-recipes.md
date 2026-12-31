@@ -1,6 +1,40 @@
-# Analyze OpenTelemetry GenAI Traces
+# Production OpenTelemetry GenAI Recipes
 
-Ashline reads local OTLP JSON trace exports and estimates the cost of observed model calls. Start with your existing export or produce one with the OpenTelemetry Collector. For a Python application without instrumentation, follow the [OpenAI and Anthropic recipes](framework-recipes.md).
+Ashline works alongside your existing OpenTelemetry Collector with zero changes to your application code. Choose either continuous **Prometheus metrics** (recommended for Kubernetes) or offline **JSONL archive analysis** (zero daemon). For local development, see the [Local & Dev guide](https://jacqueskang.github.io/ashline/local/) or [framework-recipes.md](framework-recipes.md).
+
+## Option 1 · Kubernetes Stateless Exporter (`ashline serve`, Recommended)
+
+Run one lightweight, database-free `ashline serve` Deployment (~50MB RAM) outside your official `otel-collector`. Fork `gen_ai.*` traces **before sampling** so your primary backend keeps 5–10% sampling while Ashline prices 100% of GenAI calls into Prometheus & Grafana.
+
+```yaml
+# Add to your existing official otel-collector config (pre-sampling)
+exporters:
+  otlphttp/ashline:
+    traces_endpoint: http://ashline.observability.svc.cluster.local:4318/v1/traces
+    compression: gzip
+service:
+  pipelines:
+    traces/ashline:
+      receivers: [otlp]
+      processors: [filter/genai_only, batch]
+      exporters: [otlphttp/ashline]
+```
+
+Deploy the exporter and import the dashboard:
+
+- Kubernetes manifest: [`examples/k8s/ashline-exporter.yaml`](../examples/k8s/ashline-exporter.yaml)
+- Grafana dashboard JSON: [`examples/grafana/ashline-dashboard.json`](../examples/grafana/ashline-dashboard.json)
+- Container image build: [`Dockerfile`](../Dockerfile)
+
+Ashline exposes only `/metrics` and `/healthz` on `:9090` (no DB, no query API, no custom web UI). Raw spans are priced and discarded immediately; historical retention lives in Prometheus/VictoriaMetrics.
+
+## Option 2 · Azure App Service + Application Insights
+
+Keep `AzureMonitorTraceExporter` untouched and add a second standard `OTLPSpanExporter` pointing to `ashline serve` running either as an App Service Linux Sidecar (`http://127.0.0.1:4318/v1/traces`) or a single shared Azure Container App in the same VNet. Scrape `:9090/metrics` with Azure Monitor Managed Prometheus and view in Azure Managed Grafana.
+
+## Option 3 · Offline Archive Analysis (`ashline analyze`)
+
+Ashline reads local OTLP JSON trace exports and estimates the cost of observed model calls. Start with your existing export or produce one with the OpenTelemetry Collector.
 
 ## Check an Export
 

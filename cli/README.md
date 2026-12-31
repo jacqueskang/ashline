@@ -76,7 +76,7 @@ Run from the `cli/` directory after building `./ashline`.
 ./ashline analyze ../examples/demo-otlp.jsonl --by agent,model
 
 # Use a fixed price pack or pipe a gzip export
-./ashline analyze ../examples/genai-otlp.jsonl --intel ../docs/intel/v1/models.json --format json
+./ashline analyze ../examples/genai-otlp.jsonl --intel ../site/intel/v1/models.json --format json
 gzip -dc ./otel-traces.jsonl.gz | ./ashline analyze -
 
 # Export deterministic FOCUS 1.5 daily rollups

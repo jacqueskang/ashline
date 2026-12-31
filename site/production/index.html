@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Production Deployment — Ashline</title>
+  <meta name="description" content="Deploy Ashline in production Kubernetes as a single stateless OTLP-to-Prometheus exporter with Grafana dashboards. Zero DB, zero custom web UI, zero app changes." />
+  <link rel="canonical" href="https://jacqueskang.github.io/ashline/production/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="../nav.js" defer></script>
+</head>
+<body>
+  <header class="ash-header">
+    <nav class="navbar container" role="navigation" aria-label="Primary">
+      <div class="navbar-brand">
+        <a class="navbar-item brand" href="../" aria-label="Ashline home">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M14 4.5L8.5 16v4.5l3.7 4 1.8-3.2-2.6-3.1 4.8-9.4L14 4.5Z" fill="#e8834a" />
+            <path d="M12.2 24.5h3.6l3.7-4-2.7-2.3-2.8 3.1-1.8 3.2Z" fill="#c9642d" />
+            <path d="M16.6 10.2l-1.9 3.4 2.1 4.6 2.7 2.3V16l-2.9-5.8Z" fill="#e8834a" />
+            <rect x="7" y="27" width="14" height="2.4" rx="0.5" fill="#e6edf3" />
+          </svg>
+          <span>Ashline</span>
+        </a>
+        <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" data-target="ashNavMenu">
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div id="ashNavMenu" class="navbar-menu">
+        <div class="navbar-end">
+          <a class="navbar-item" href="../">Home</a>
+          <a class="navbar-item" href="../local/">Local &amp; Dev</a>
+          <a class="navbar-item is-active" href="./" aria-current="page">Production</a>
+          <a class="navbar-item" href="../models/">Simulator</a>
+          <a class="navbar-item" href="../compare/">Compare</a>
+          <a class="navbar-item nav-gh-link" href="https://github.com/jacqueskang/ashline"><span>GitHub</span></a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="status-chip"><span class="pulse-dot" aria-hidden="true"></span>Production · Kubernetes &amp; Prometheus</span>
+      <h1>Deploy <span class="grad-accent">zero-DB cost metrics</span> in production.</h1>
+      <p class="lead">Run a single stateless <code>ashline serve</code> Deployment alongside your existing OpenTelemetry Collector. Keep sampling your main tracing backend while Ashline prices 100% of GenAI spans into Prometheus &amp; Grafana.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/jacqueskang/ashline/blob/main/examples/k8s/ashline-exporter.yaml">K8s Manifest →</a>
+        <a class="btn btn-secondary" href="https://github.com/jacqueskang/ashline/blob/main/examples/grafana/ashline-dashboard.json">Grafana Dashboard JSON ↓</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Recommended · Kubernetes</span>
+        <h2>1. Add a single stateless <code>ashline serve</code> Deployment</h2>
+        <p>No sidecar injection into app Pods, no database, and no custom web UI. Ashline computes counters and discards raw spans immediately; Prometheus handles history and Alertmanager handles Slack alerts.</p>
+      </div>
+      <pre class="code-block"><code>App Pods (OTel SDK)
+  └──► Existing official otel-collector (unchanged image)
+         ├──► (sampled 5-10%) Jaeger / Tempo / Datadog
+         └──► (pre-sampling 100%, gen_ai.* only) otlphttp exporter
+                └──► ashline Deployment (1 replica, ~50MB RAM, no DB)
+                       └──► :9090/metrics ──► Prometheus ──► Grafana &amp; Alertmanager</code></pre>
+      <pre class="code-block"><code># Add 5 lines to your existing otel-collector config (before sampling)
+exporters:
+  otlphttp/ashline:
+    traces_endpoint: http://ashline.observability.svc.cluster.local:4318/v1/traces
+    compression: gzip
+
+# Apply the single-replica Deployment &amp; Service
+kubectl apply -f https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/k8s/ashline-exporter.yaml</code></pre>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Prometheus Metrics</span>
+        <h2>2. Import the Grafana dashboard</h2>
+        <p>Ashline exposes only <code>/metrics</code> and <code>/healthz</code> on port <code>9090</code>. Table rows include Data Links directly to rule docs and the public simulator.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Metric</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>ashline_genai_calls_total</code></td><td>counter</td><td>Observed GenAI calls by <code>service</code>, <code>agent</code>, <code>model</code>, <code>provider</code>, <code>status</code></td></tr>
+            <tr><td><code>ashline_genai_cost_usd_total</code></td><td>counter</td><td>Estimated GenAI spend in USD</td></tr>
+            <tr><td><code>ashline_genai_tokens_total</code></td><td>counter</td><td>Tokens by <code>type</code> (<code>input</code>, <code>cached</code>, <code>output</code>, <code>reasoning</code>)</td></tr>
+            <tr><td><code>ashline_recommendation_monthly_savings_usd</code></td><td>gauge</td><td>Monthly projected savings by <code>rule</code>, <code>target</code>, <code>tier</code></td></tr>
+            <tr><td><code>ashline_intel_pack_info</code></td><td>gauge</td><td>Loaded model intelligence <code>pack_version</code></td></tr>
+            <tr><td><code>ashline_series_overflow_total</code></td><td>counter</td><td>Series folded into <code>other</code> above <code>--max-series</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="eyebrow">Other Environments</span>
+        <h2>Azure App Service &amp; Offline CronJob</h2>
+        <p>Use the same stateless container image or CLI outside Kubernetes.</p>
+      </div>
+      <ul>
+        <li><strong>Azure App Service + Application Insights:</strong> Dual-export standard OTLP traces from the OTel SDK to an App Service Linux Sidecar or a shared Azure Container App running <code>ashline serve</code>, then scrape <code>/metrics</code> with Azure Monitor Managed Prometheus &amp; Grafana.</li>
+        <li><strong>Offline CronJob (zero daemon):</strong> Add the Collector <code>file</code> exporter to write rotated <code>.jsonl.gz</code> archives and schedule <code>ashline analyze</code> daily. See <a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">production-recipes.md</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <p>Ashline · Apache-2.0 · <a href="https://github.com/jacqueskang/ashline">GitHub</a> · <a href="../local/">Local &amp; Dev Guide</a> · <a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">Markdown Recipes</a></p>
+  </footer>
+</body>
+</html>

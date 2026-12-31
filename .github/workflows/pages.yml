@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "docs/**"
-      - "!docs/**/*.md"
+      - "site/**"
       - "cli/internal/intel/**"
       - "cli/internal/recommend/**"
       - "cli/internal/calc/**"
@@ -45,8 +44,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          cp -r docs/. _site/
-          find _site -type f -name "*.md" -delete
+          cp -r site/. _site/
           test -s _site/intel/v1/models.json
 
       - name: Build browser WebAssembly calculator

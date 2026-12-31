@@ -91,6 +91,8 @@
       <div id="ashNavMenu" class="navbar-menu">
         <div class="navbar-end">
           <a class="navbar-item is-active" href="./" aria-current="page">Home</a>
+          <a class="navbar-item" href="local/">Local &amp; Dev</a>
+          <a class="navbar-item" href="production/">Production</a>
           <a class="navbar-item" href="models/">Simulator</a>
           <a class="navbar-item" href="compare/">Compare</a>
           <a class="navbar-item nav-gh-link" href="https://github.com/jacqueskang/ashline">
@@ -124,15 +126,15 @@
 
       <div class="otel-callout">
         <div class="otel-callout-copy">
-          <strong>Get a cost report from your own model calls</strong>
-          <span>Send GenAI OpenTelemetry traces straight to Ashline on your machine. No Collector or JSONL export required.</span>
+          <strong>Choose how you want to run Ashline</strong>
+          <span>Use <code>ashline capture</code> or <code>analyze</code> locally, or deploy stateless <code>ashline serve</code> in Kubernetes for Prometheus &amp; Grafana.</span>
         </div>
-        <a class="otel-command" href="#capture">See how to run ashline capture ↓</a>
+        <a class="otel-command" href="local/">Local &amp; Dev →</a>
       </div>
 
       <div class="cta-row">
-        <a class="btn btn-primary" href="models/">Try Savings Simulator →</a>
-        <a class="btn btn-secondary" href="#quickstart">Quickstart ↓</a>
+        <a class="btn btn-primary" href="production/">Production Setup →</a>
+        <a class="btn btn-secondary" href="models/">Try Savings Simulator →</a>
       </div>
 
       <div class="install-wrap">
