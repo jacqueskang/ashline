@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-31
+
+### Fixed
+
+- OTLP analysis can recover a model or provider from parent spans in the same trace and service when the usage span omits them. This works across export batches and rotated files.
+- Diagnostics identify usage spans that still lack a model or provider.
+
+### Added
+
+- Use `--provider-fallback` or `provider_fallback` in `ashline.toml` when the trace omits the pricing provider.
+
 ## [0.6.2] - 2026-12-30
 
 ### Changed

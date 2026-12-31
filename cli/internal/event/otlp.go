@@ -29,6 +29,7 @@ type otlpResourceSpans struct {
 // Omit events and links. Attribute values are decoded only when used by the
 // conversion, so an unrelated attribute with an incompatible type is harmless.
 type otlpSpan struct {
+	ParentID   string          `json:"parentSpanId"`
 	TraceID    string          `json:"traceId"`
 	SpanID     string          `json:"spanId"`
 	StartTime  json.RawMessage `json:"startTimeUnixNano"`
@@ -134,10 +135,10 @@ func hasResourceSpans(line []byte) bool {
 
 // parseOTLPLine consumes a single trace batch. It returns false when the
 // resourceSpans key is nested inside an application-specific envelope.
-func parseOTLPLine(line []byte, stats *ScanStats, emit func(Event)) bool {
+func (s *Scanner) parseOTLPLine(line []byte) bool {
 	var payload otlpPayload
 	if err := json.Unmarshal(line, &payload); err != nil {
-		stats.SkippedLines++
+		s.stats.SkippedLines++
 		return true
 	}
 	if payload.ResourceSpans == nil {
@@ -145,32 +146,42 @@ func parseOTLPLine(line []byte, stats *ScanStats, emit func(Event)) bool {
 	}
 	for _, resource := range payload.ResourceSpans {
 		resourceAttrs := indexOTLPAttrs(resource.Resource.Attributes)
+		service := resourceAttrs.firstString("service.name")
 		for _, scope := range resource.ScopeSpans {
 			// The retired SDK exported a private OTLP format under this scope.
 			if scope.Scope.Name == "ashline" {
-				stats.IgnoredLines += len(scope.Spans)
+				s.stats.IgnoredLines += len(scope.Spans)
 				continue
 			}
 			for _, span := range scope.Spans {
 				attrs := indexOTLPAttrs(span.Attributes)
+				if s.inherit.observe(s, span, attrs, resourceAttrs, service) {
+					continue
+				}
 				if !isInferenceSpan(attrs) {
-					stats.IgnoredLines++
+					s.stats.IgnoredLines++
 					continue
 				}
-				ev, err := buildEventFromOTLP(span, attrs, resourceAttrs)
-				if err != nil {
-					stats.SkippedLines++
-					if errors.Is(err, errMissingUsage) {
-						stats.MissingUsageSpans++
-					}
-					continue
-				}
-				stats.ValidEvents++
-				if emit != nil {
-					emit(ev)
-				}
+				s.convertSpan(span, attrs, resourceAttrs)
 			}
 		}
 	}
 	return true
+}
+
+func (s *Scanner) convertSpan(span otlpSpan, attrs, resourceAttrs otlpAttributes) (Event, bool) {
+	ev, err := buildEventFromOTLP(span, attrs, resourceAttrs)
+	if err != nil {
+		s.recordInvalidSpan(err)
+		return Event{}, false
+	}
+	s.emitEvent(ev)
+	return ev, true
+}
+
+func (s *Scanner) recordInvalidSpan(err error) {
+	s.stats.SkippedLines++
+	if errors.Is(err, errMissingUsage) {
+		s.stats.MissingUsageSpans++
+	}
 }

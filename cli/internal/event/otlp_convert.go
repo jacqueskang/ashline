@@ -17,23 +17,47 @@ func isInferenceSpan(attrs otlpAttributes) bool {
 	if _, legacy := attrs["ashline.marker"]; legacy {
 		return false
 	}
-	switch strings.ToLower(strings.TrimSpace(attrs.firstString("gen_ai.operation.name"))) {
-	case "chat", "generate_content", "text_completion", "realtime_inference":
+	op := inferenceOperation(attrs)
+	if isInferenceOperation(op) {
 		return true
-	case "":
+	}
+	if op == "" {
 		// Older producers omit operation. Require a provider, model, and a
 		// token attribute before treating such telemetry as inference.
 		if attrs.firstString("gen_ai.provider.name", "gen_ai.system") == "" ||
 			attrs.firstString("gen_ai.response.model", "gen_ai.request.model") == "" {
 			return false
 		}
-		for _, key := range []string{"gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens", "gen_ai.usage.prompt_tokens", "gen_ai.usage.completion_tokens"} {
-			if _, present := attrs[key]; present {
-				return true
-			}
+		return hasGenAITokenUsage(attrs)
+	}
+	return false
+}
+
+func inferenceOperation(attrs otlpAttributes) string {
+	return strings.ToLower(strings.TrimSpace(attrs.firstString("gen_ai.operation.name")))
+}
+
+func isInferenceOperation(op string) bool {
+	switch op {
+	case "chat", "generate_content", "text_completion", "realtime_inference":
+		return true
+	default:
+		return false
+	}
+}
+
+func hasGenAITokenUsage(attrs otlpAttributes) bool {
+	for _, key := range []string{"gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens", "gen_ai.usage.prompt_tokens", "gen_ai.usage.completion_tokens"} {
+		if _, present := attrs[key]; present {
+			return true
 		}
 	}
 	return false
+}
+
+// ValidProviderID reports whether a provider can be used for cost attribution.
+func ValidProviderID(provider string) bool {
+	return len(provider) <= 64 && providerPattern.MatchString(provider)
 }
 
 func normalizeGenAIProvider(raw string) string {
@@ -53,9 +77,19 @@ func normalizeGenAIProvider(raw string) string {
 }
 
 func buildEventFromOTLP(span otlpSpan, attrs, resourceAttrs otlpAttributes) (Event, error) {
+	provider := normalizeGenAIProvider(attrs.firstString("gen_ai.provider.name", "gen_ai.system"))
+	model := attrs.firstString("gen_ai.response.model", "gen_ai.request.model")
+	if !validLen(model, 1, 128) || !ValidProviderID(provider) {
+		return Event{}, errors.New("missing or invalid inference metadata")
+	}
+	ev, err := buildOTLPUsageEvent(span, attrs, resourceAttrs)
+	ev.Provider = provider
+	ev.Model = model
+	return ev, err
+}
+
+func buildOTLPUsageEvent(span otlpSpan, attrs, resourceAttrs otlpAttributes) (Event, error) {
 	ev := Event{
-		Provider:        normalizeGenAIProvider(attrs.firstString("gen_ai.provider.name", "gen_ai.system")),
-		Model:           attrs.firstString("gen_ai.response.model", "gen_ai.request.model"),
 		AppID:           resourceAttrs.firstString("service.name"),
 		Env:             resourceAttrs.stringValue(64, "deployment.environment.name", "deployment.environment"),
 		Agent:           attrs.stringValue(128, "gen_ai.agent.name"),
@@ -64,8 +98,7 @@ func buildEventFromOTLP(span otlpSpan, attrs, resourceAttrs otlpAttributes) (Eve
 	if ev.AppID == "" {
 		ev.AppID = "unknown_service"
 	}
-	if !validLen(ev.AppID, 1, 128) || !validLen(ev.Model, 1, 128) ||
-		!validLen(ev.Provider, 1, 64) || !providerPattern.MatchString(ev.Provider) {
+	if !validLen(ev.AppID, 1, 128) {
 		return ev, errors.New("missing or invalid inference metadata")
 	}
 	if span.TraceID == "" || span.SpanID == "" || !validLen(span.TraceID+":"+span.SpanID, 1, 128) {
