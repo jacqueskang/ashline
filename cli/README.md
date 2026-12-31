@@ -89,9 +89,22 @@ See the [production recipes](../docs/production-recipes.md) for export configura
 
 ## Capture Local Traces
 
-1. Start `ashline capture` in one terminal. Ashline listens for OTLP/HTTP Protobuf traces at `http://127.0.0.1:4318/v1/traces`. Use `--port` if the default port is occupied. Each OTLP batch can contain up to 4 MiB after decompression. Gzip is supported.
-2. Set `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf` and `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces` for your app, or use its equivalent exporter settings. Start the app and run a few model calls.
-3. Exit the app or flush its exporter, then press **Ctrl+C** in the capture terminal. Ashline finishes processing in-flight requests and writes the final report to stdout.
+Start Ashline in one terminal:
+
+```bash
+ashline capture --port 14318
+```
+
+Ashline prints its receiver URL when it starts. Your app's exporter sends traces to Ashline. Set the exporter protocol and copy the full receiver URL, including `/v1/traces`, into the endpoint setting:
+
+```bash
+export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:14318/v1/traces
+```
+
+Start the app and run a few model calls. Exit the app or flush its exporter, then press **Ctrl+C** in the Ashline terminal to write the final report to stdout.
+
+If you choose another port, update both `--port` and the exporter URL. Capture listens on `127.0.0.1`. Each OTLP batch can contain up to 4 MiB after decompression. Gzip is supported.
 
 Progress and diagnostics go to stderr. Capture confirms when traces arrive and updates the count of spans with token usage. The final report resolves attribution across batches and deduplicates calls. If a provider fallback was used, capture reports how many calls it supplied a provider for. Use `--format json` or `--format focus` to redirect the final report to a file. Grouping, report options, and `ashline.toml` defaults are shared with `analyze`. Capture uses all spans it receives during the session.
 
@@ -99,18 +112,18 @@ If the report is empty, the capture diagnostic indicates whether traces arrived,
 
 ### Codex CLI
 
-Set the trace exporter in `~/.codex/config.toml` before starting a new Codex session:
+In `~/.codex/config.toml`, set the trace exporter’s `endpoint` to **Ashline’s receiver URL** before starting a new Codex session. Codex sends its traces to that address. This configuration matches `ashline capture --port 14318`:
 
 ```toml
 [otel]
 log_user_prompt = false
 
 [otel.trace_exporter.otlp-http]
-endpoint = "http://127.0.0.1:4318/v1/traces"
+endpoint = "http://127.0.0.1:14318/v1/traces"
 protocol = "binary"
 ```
 
-If your Codex spans omit the provider and your session uses OpenAI directly, start capture with `ashline capture --provider-fallback openai`. For a different provider, pass its provider ID.
+If your Codex spans omit the provider and your session uses OpenAI directly, start capture with `ashline capture --port 14318 --provider-fallback openai`. For a different provider, pass its provider ID.
 
 ## FOCUS 1.5 CSV Export (`--format focus`)
 

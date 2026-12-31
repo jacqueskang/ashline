@@ -28,17 +28,17 @@ curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/d
 In one terminal, start a foreground capture:
 
 ```bash
-ashline capture
+ashline capture --port 14318
 ```
 
-In another terminal, configure your instrumented app's OTLP exporter and run a few model calls:
+Ashline listens at `http://127.0.0.1:14318/v1/traces`. In another terminal, configure your app's OpenTelemetry exporter to send traces to that Ashline address:
 
 ```bash
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:14318/v1/traces
 ```
 
-Exit the app or flush its exporter, then press **Ctrl+C** in Ashline to print the cost report. Capture listens only on loopback. Raw spans are processed in memory, so this workflow needs no Collector or JSONL export. See the [CLI capture guide](cli/README.md#capture-local-traces) for options and troubleshooting.
+Start the app and run a few model calls. Exit the app or flush its exporter, then press **Ctrl+C** in Ashline to print the cost report. Capture listens only on loopback. Raw spans are processed in memory, so this workflow needs no Collector or JSONL export. For Codex, set the Ashline URL in [Codex’s trace exporter configuration](cli/README.md#codex-cli). See the [CLI capture guide](cli/README.md#capture-local-traces) for other options and troubleshooting.
 
 ## Analyze Your Own Traces
 
