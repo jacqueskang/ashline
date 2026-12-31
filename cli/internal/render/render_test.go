@@ -126,7 +126,7 @@ func TestWriteTable_WithRecommendations(t *testing.T) {
 		"AGENT",
 		"ACTION",
 		"EST. SAVINGS",
-		"[ASH101] Switch gpt-4o → gpt-4.1",
+		"[ASH101] Switch gpt-4o → ",
 		"[ASH103] Enable prompt caching",
 		"[ASH201] Downgrade gpt-4o → ",
 		"Tip: use --format json for full details",

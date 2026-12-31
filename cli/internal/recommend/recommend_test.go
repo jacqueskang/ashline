@@ -52,7 +52,25 @@ func findRule(recs []Recommendation, ruleID, scope string) (Recommendation, bool
 }
 
 func TestRule_LosslessUpgrade(t *testing.T) {
-	pack := intel.Embedded()
+	pack := &intel.Pack{
+		PackVersion: "test",
+		Currency:    "USD",
+		Models: map[string]intel.ModelSpec{
+			"gpt-4o": {
+				Provider:            "openai",
+				Tier:                "flagship",
+				InputPer1M:          2.50,
+				OutputPer1M:         10.00,
+				LosslessReplacement: "gpt-4.1",
+			},
+			"gpt-4.1": {
+				Provider:    "openai",
+				Tier:        "flagship",
+				InputPer1M:  2.00,
+				OutputPer1M: 8.00,
+			},
+		},
+	}
 	// 1 call gpt-4o: 1M in, 1M out -> $2.50 + $10.00 = $12.50
 	// gpt-4.1: 1M in, 1M out -> $2.00 + $8.00 = $10.00 -> save $2.50 (20.0%)
 	events := makeEvents(1, "chat", "gpt-4o", 1_000_000, 1_000_000, 0, true, "success", 0)
