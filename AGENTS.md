@@ -10,7 +10,6 @@ Instructions for coding agents working in `jacqueskang/ashline`.
 - `schema/`: JSON schemas and validation contracts.
 - `scripts/`: Schema validation, WASM build script, and Node.js unit tests for `site/`.
 - `examples/`: Sample OTLP payloads, Kubernetes exporter manifest (`examples/k8s/`), and Grafana dashboard JSON (`examples/grafana/`).
-- `sdks/`: Optional SDK integrations.
 
 ## Key Invariants
 
