@@ -36,7 +36,7 @@ type spanInheritance struct {
 }
 
 func (h *spanInheritance) observe(s *Scanner, span otlpSpan, attrs, resource otlpAttributes, service string) bool {
-	if _, legacy := attrs["ashline.marker"]; legacy {
+	if _, legacy := attrs("ashline.marker"); legacy {
 		return false
 	}
 	if !validLen(span.TraceID, 1, 96) || !validLen(span.SpanID, 1, 32) || len(service) > 128 {
@@ -90,6 +90,7 @@ func (h *spanInheritance) observe(s *Scanner, span otlpSpan, attrs, resource otl
 		s.recordInvalidSpan(err)
 		return true
 	}
+	s.usageSpans++
 	h.pending = append(h.pending, pendingUsage{key, ev, inference, node.model != ""})
 	return true
 }
@@ -118,8 +119,9 @@ func (h *spanInheritance) finish(s *Scanner) {
 			}
 			return ev.Model == "" || ev.Provider == ""
 		})
-		if ev.Provider == "" {
+		if ev.Provider == "" && h.providerFallback != "" {
 			ev.Provider = h.providerFallback
+			ev.UsedProviderFallback = true
 		}
 		if ev.Model == "" {
 			s.stats.MissingModelSpans++

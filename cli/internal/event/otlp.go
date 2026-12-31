@@ -50,19 +50,22 @@ type otlpKV struct {
 	Value json.RawMessage `json:"value"`
 }
 
-type otlpAttributes map[string]json.RawMessage
+type otlpAttributes func(string) (json.RawMessage, bool)
 
 func indexOTLPAttrs(kvs []otlpKV) otlpAttributes {
-	values := make(otlpAttributes, len(kvs))
+	values := make(map[string]json.RawMessage, len(kvs))
 	for _, attr := range kvs {
 		values[attr.Key] = attr.Value
 	}
-	return values
+	return func(key string) (json.RawMessage, bool) {
+		value, present := values[key]
+		return value, present
+	}
 }
 
 func (attrs otlpAttributes) firstString(keys ...string) string {
 	for _, key := range keys {
-		raw, present := attrs[key]
+		raw, present := attrs(key)
 		if !present {
 			continue
 		}
@@ -86,7 +89,7 @@ func (attrs otlpAttributes) stringValue(maxLen int, keys ...string) *string {
 
 func (attrs otlpAttributes) firstNonNegativeInt(keys ...string) (*int64, error) {
 	for _, key := range keys {
-		raw, present := attrs[key]
+		raw, present := attrs(key)
 		if !present {
 			continue
 		}
@@ -106,7 +109,7 @@ func (attrs otlpAttributes) firstNonNegativeInt(keys ...string) (*int64, error) 
 }
 
 func (attrs otlpAttributes) optionalBool(key string) (*bool, error) {
-	raw, present := attrs[key]
+	raw, present := attrs(key)
 	if !present {
 		return nil, nil
 	}
@@ -148,25 +151,33 @@ func (s *Scanner) parseOTLPLine(line []byte) bool {
 		resourceAttrs := indexOTLPAttrs(resource.Resource.Attributes)
 		service := resourceAttrs.firstString("service.name")
 		for _, scope := range resource.ScopeSpans {
-			// The retired SDK exported a private OTLP format under this scope.
-			if scope.Scope.Name == "ashline" {
-				s.stats.IgnoredLines += len(scope.Spans)
-				continue
-			}
 			for _, span := range scope.Spans {
-				attrs := indexOTLPAttrs(span.Attributes)
-				if s.inherit.observe(s, span, attrs, resourceAttrs, service) {
-					continue
-				}
-				if !isInferenceSpan(attrs) {
-					s.stats.IgnoredLines++
-					continue
-				}
-				s.convertSpan(span, attrs, resourceAttrs)
+				s.observeOTLPSpan(scope.Scope.Name, span, indexOTLPAttrs(span.Attributes), resourceAttrs, service)
 			}
 		}
 	}
 	return true
+}
+
+func (s *Scanner) observeOTLPSpan(scope string, span otlpSpan, attrs, resource otlpAttributes, service string) {
+	s.receivedSpans++
+	// The retired SDK exported a private OTLP format under this scope.
+	if scope == "ashline" {
+		s.stats.IgnoredLines++
+		return
+	}
+	op := inferenceOperation(attrs)
+	if _, legacy := attrs("ashline.marker"); !legacy && (isInferenceOperation(op) || (op == "" && hasGenAITokenUsage(attrs))) {
+		s.inferenceSpans++
+	}
+	if s.inherit.observe(s, span, attrs, resource, service) {
+		return
+	}
+	if !isInferenceSpan(attrs) {
+		s.stats.IgnoredLines++
+		return
+	}
+	s.convertSpan(span, attrs, resource)
 }
 
 func (s *Scanner) convertSpan(span otlpSpan, attrs, resourceAttrs otlpAttributes) (Event, bool) {
@@ -175,6 +186,7 @@ func (s *Scanner) convertSpan(span otlpSpan, attrs, resourceAttrs otlpAttributes
 		s.recordInvalidSpan(err)
 		return Event{}, false
 	}
+	s.usageSpans++
 	s.emitEvent(ev)
 	return ev, true
 }

@@ -35,7 +35,7 @@
         "name": "Ashline",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
-        "softwareVersion": "0.6.2",
+        "softwareVersion": "0.7.0",
         "description": "Local AI cost estimates from OpenTelemetry GenAI model-call spans, with deterministic savings rules and FinOps FOCUS 1.5 CSV export.",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://jacqueskang.github.io/ashline/",
@@ -54,7 +54,7 @@
         "codeRepository": "https://github.com/jacqueskang/ashline",
         "programmingLanguage": "Go",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "version": "0.6.2"
+        "version": "0.7.0"
       }
     ]
   }
@@ -79,7 +79,7 @@
             <rect x="22.8" y="3.4" width="1.7" height="1.7" transform="rotate(45 23.65 4.25)" fill="#e6edf3" opacity="0.75" />
           </svg>
           <span>Ashline</span>
-          <span class="pill-ver">v0.6.2</span>
+          <span class="pill-ver">v0.7.0</span>
         </a>
         <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-expanded="false" data-target="ashNavMenu">
           <span aria-hidden="true"></span>
@@ -107,9 +107,9 @@
   <main id="top" class="container">
     <!-- 1. Hero -->
     <section class="hero">
-      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.6.2">
+      <a class="status-chip" href="https://github.com/jacqueskang/ashline/releases/tag/v0.7.0">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>v0.6.2 · OpenTelemetry input</span>
+        <span>v0.7.0 · Local OTLP capture</span>
         <span aria-hidden="true">→</span>
       </a>
 
@@ -122,12 +122,12 @@
         Estimate LLM spend by service and model, and see what you could save. Ashline analyzes GenAI OpenTelemetry traces locally.
       </p>
 
-      <div class="otel-callout" aria-label="Scan existing OpenTelemetry traces">
+      <div class="otel-callout">
         <div class="otel-callout-copy">
-          <strong>Already exporting OpenTelemetry <code>gen_ai.*</code> traces?</strong>
-          <span>Point Ashline at a local OTLP JSON export. Group by agent or workflow when the model-call span carries its name.</span>
+          <strong>Get a cost report from your own model calls</strong>
+          <span>Send GenAI OpenTelemetry traces straight to Ashline on your machine. No Collector or JSONL export required.</span>
         </div>
-        <code class="otel-command">ashline analyze ./otel-traces.jsonl.gz --offline</code>
+        <a class="otel-command" href="#capture">See how to run ashline capture ↓</a>
       </div>
 
       <div class="cta-row">
@@ -253,7 +253,7 @@ support-bot     gpt-4o-2024-08-06            openai       <span class="c-amber">
     <section id="quickstart" class="section reveal">
       <div class="section-head">
         <h2>Try the CLI with OpenTelemetry data</h2>
-        <p>The bundled demo runs without provider credentials. Use your own OTLP export when you are ready.</p>
+        <p>Run the bundled demo without provider credentials, then capture traces from your instrumented app.</p>
       </div>
 
       <div class="steps">
@@ -271,16 +271,27 @@ support-bot     gpt-4o-2024-08-06            openai       <span class="c-amber">
             <button class="mini-copy" type="button" data-copy-el="code-step2">Copy</button>
           </div>
           <pre id="code-step2" class="step-code">curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo-otlp.jsonl \
-  | ashline analyze - --offline</pre>
+  | ashline analyze -</pre>
         </div>
 
-        <div class="step-card">
+        <div id="capture" class="step-card">
           <div class="step-head">
-            <div class="step-left"><span class="step-num">3</span>Analyze your own export</div>
+            <div class="step-left"><span class="step-num">3</span>Capture your own traces</div>
             <button class="mini-copy" type="button" data-copy-el="code-step3">Copy</button>
           </div>
-          <pre id="code-step3" class="step-code">ashline analyze ./otel-traces.jsonl --offline
-ashline analyze ./otel-traces.jsonl --offline --format focus &gt; costs.focus.csv</pre>
+          <pre id="code-step3" class="step-code">ashline capture</pre>
+          <div class="step-head">
+            <div class="step-left">Point your app’s exporter at Ashline in a second terminal</div>
+            <button class="mini-copy" type="button" data-copy-el="code-capture-exporter">Copy</button>
+          </div>
+          <pre id="code-capture-exporter" class="step-code">export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces</pre>
+          <p class="step-note">Run a few model calls, exit your app or flush its exporter, then press <strong>Ctrl+C</strong> in Ashline for the report.</p>
+          <div class="step-note step-links">
+            <a href="https://github.com/jacqueskang/ashline/tree/main/cli#codex-cli">Set up Codex CLI</a>
+            <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">Set up Python instrumentation</a>
+            <a href="#production">Analyze an existing export</a>
+          </div>
         </div>
       </div>
     </section>
@@ -290,7 +301,7 @@ ashline analyze ./otel-traces.jsonl --offline --format focus &gt; costs.focus.cs
       <div class="section-head">
         <span class="eyebrow">Architecture</span>
         <h2>Analyze telemetry outside your request path.</h2>
-        <p>Your app calls its model provider as usual. Ashline reads usage metadata from a local trace export when you run the CLI.</p>
+        <p>Your app calls its model provider as usual. Ashline analyzes usage metadata from a local capture or a trace export. The diagram shows the file export workflow.</p>
       </div>
 
       <div class="arch-card">
@@ -394,7 +405,7 @@ ashline analyze ./otel-traces.jsonl --offline --format focus &gt; costs.focus.cs
         <article class="bento-card span-5">
           <span class="bento-kicker" style="color: var(--cyan);">Zero Proxy</span>
           <h3>Never sits in front of traffic</h3>
-          <p>Run the CLI after exporting traces. Your application and its model requests continue through their existing providers and gateways.</p>
+          <p>Your application and its model requests continue through their existing providers and gateways while Ashline analyzes telemetry locally.</p>
         </article>
 
         <article class="bento-card span-4">
@@ -408,7 +419,7 @@ ashline analyze ./otel-traces.jsonl --offline --format focus &gt; costs.focus.cs
           <span class="bento-kicker" style="color: var(--emerald);">Go Core CLI · 6 Platforms</span>
           <div class="stat-num emerald">0</div>
           <h3>LLM tokens burned</h3>
-          <p>Single binary with zero AI cost. Analyzes OTLP JSON files and gzip trace archives with built-in savings rules — even <code>--offline</code>.</p>
+          <p>One binary with built-in savings rules. Capture local OTLP/HTTP traces or analyze OTLP JSON and gzip archives.</p>
         </article>
 
         <article class="bento-card span-4">
@@ -459,8 +470,8 @@ ashline analyze ./otel-traces.jsonl --offline --format focus &gt; costs.focus.cs
           </div>
           <button class="mini-copy" type="button" data-copy-el="code-prod">Copy</button>
         </div>
-        <pre id="code-prod" class="step-code">ashline analyze ./trace-archive/ --since 7d --offline
-gzip -dc ./otel-traces.jsonl.gz | ashline analyze - --offline</pre>
+        <pre id="code-prod" class="step-code">ashline analyze ./trace-archive/ --since 7d
+gzip -dc ./otel-traces.jsonl.gz | ashline analyze -</pre>
         <div class="intel-feed-row" style="padding: 12px 18px; margin-top: 0; border-top: 1px solid var(--border); background: var(--surface-elev);">
           <a href="https://github.com/jacqueskang/ashline/blob/main/docs/production-recipes.md">Configure an OTLP export</a>
           <a href="https://github.com/jacqueskang/ashline/blob/main/docs/framework-recipes.md">Set up Python instrumentation</a>
@@ -480,7 +491,7 @@ gzip -dc ./otel-traces.jsonl.gz | ashline analyze - --offline</pre>
           <div class="footer-title">Project</div>
           <ul class="footer-list">
             <li><a href="https://github.com/jacqueskang/ashline">GitHub Repository</a></li>
-            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.6.2">Releases (v0.6.2)</a></li>
+            <li><a href="https://github.com/jacqueskang/ashline/releases/tag/v0.7.0">Releases (v0.7.0)</a></li>
             <li><a href="https://jacqueskang.github.io/ashline/intel/v1/models.json">Daily Model Intel API</a></li>
             <li><a href="models/">Savings Simulator</a></li>
             <li><a href="compare/">Model Comparison</a></li>

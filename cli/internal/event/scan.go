@@ -32,9 +32,12 @@ func ScanEvents(r io.Reader, emit func(Event)) (ScanStats, error) {
 // and attribution metadata until Finish so parent and child spans can arrive
 // in either order.
 type Scanner struct {
-	stats   ScanStats
-	emit    func(Event)
-	inherit spanInheritance
+	stats          ScanStats
+	emit           func(Event)
+	inherit        spanInheritance
+	receivedSpans  int
+	inferenceSpans int
+	usageSpans     int
 }
 
 func NewScanner(providerFallback string, emit func(Event)) *Scanner {
@@ -45,6 +48,15 @@ func NewScanner(providerFallback string, emit func(Event)) *Scanner {
 			spans:            make(map[traceSpanKey]spanAttribution),
 		},
 	}
+}
+
+func (s *Scanner) SpanCounts() (received, inference int) {
+	return s.receivedSpans, s.inferenceSpans
+}
+
+// UsageSpanCount counts spans with valid usage metadata before attribution and deduplication.
+func (s *Scanner) UsageSpanCount() int {
+	return s.usageSpans
 }
 
 func (s *Scanner) Finish() ScanStats {

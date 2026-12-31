@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-31
+
+### Added
+
+- `ashline capture` accepts OTLP/HTTP Protobuf traces on `127.0.0.1:4318/v1/traces` and prints a cost report when you press Ctrl+C. Try your own GenAI model calls locally without a Collector or a JSONL export.
+- Capture confirms when traces arrive, shows how many spans carry token usage, and reports how many calls used a provider fallback. It shares the analysis options and table, JSON, and FOCUS CSV formats with `ashline analyze`.
+
+### Changed
+
+- The homepage Quickstart shows how to capture a first cost report and links existing OTLP archives to the production workflow.
+
 ## [0.6.3] - 2026-12-31
 
 ### Fixed

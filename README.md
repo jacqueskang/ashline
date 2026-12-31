@@ -18,10 +18,27 @@ Run the bundled OTLP demo with no model API credentials:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jacqueskang/ashline/main/examples/demo-otlp.jsonl \
-  | ashline analyze - --offline
+  | ashline analyze -
 ```
 
 [Try the browser simulator](https://jacqueskang.github.io/ashline/models/) if you want to compare model prices without installing the CLI.
+
+## Capture Traces Locally
+
+In one terminal, start a foreground capture:
+
+```bash
+ashline capture
+```
+
+In another terminal, configure your instrumented app's OTLP exporter and run a few model calls:
+
+```bash
+export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces
+```
+
+Exit the app or flush its exporter, then press **Ctrl+C** in Ashline to print the cost report. Capture listens only on loopback. Raw spans are processed in memory, so this workflow needs no Collector or JSONL export. See the [CLI capture guide](cli/README.md#capture-local-traces) for options and troubleshooting.
 
 ## Analyze Your Own Traces
 
@@ -29,16 +46,16 @@ Use the [production recipes](docs/production-recipes.md) to export GenAI model-c
 
 ```bash
 # Estimate spend by service and model
-ashline analyze ./otel-traces.jsonl --offline
+ashline analyze ./otel-traces.jsonl
 
 # Group by agent or workflow when the model-call span carries gen_ai.agent.name
-ashline analyze ./otel-traces.jsonl --offline --by agent,model
+ashline analyze ./otel-traces.jsonl --by agent,model
 
 # Compare deployment environments
-ashline analyze ./otel-traces.jsonl --offline --by env,app_id,model
+ashline analyze ./otel-traces.jsonl --by env,app_id,model
 
 # Export FinOps FOCUS 1.5 daily rollups
-ashline analyze ./otel-traces.jsonl --offline --format focus > costs.focus.csv
+ashline analyze ./otel-traces.jsonl --format focus > costs.focus.csv
 ```
 
 `app_id` comes from the OTel Resource's `service.name` and `env` from `deployment.environment.name`. Agent grouping uses `gen_ai.agent.name` on the model-call span. Calls without a name on that span appear as `(unnamed)` in agent reports and still count toward service and model totals.
@@ -91,7 +108,7 @@ Every rule runs deterministically on your machine with zero LLM calls and zero p
 
 ## Supported Inputs and Privacy
 
-- **Input:** OTLP JSON with `resourceSpans`, one complete export object per line. Pass a file, a directory of exports, gzip archives, or `-` for stdin. See the [production recipes](docs/production-recipes.md) for the required GenAI attributes.
+- **Input:** `capture` receives local OTLP/HTTP Protobuf traces. `analyze` reads OTLP JSON with `resourceSpans`, one complete export object per line. Pass a file, a directory of exports, gzip archives, or `-` for stdin. See the [production recipes](docs/production-recipes.md) for the required GenAI attributes.
 - **Output:** terminal table, JSON, or FOCUS 1.5 CSV. Select dimensions and date ranges, suppress rules with `--ignore`, or set project options in `ashline.toml`.
 - **Local analysis:** Ashline runs outside the model request path and only uses metadata for analysis and reports. Configure content capture and export destinations in your own OpenTelemetry pipeline.
 - **Model prices:** the CLI can fetch the public price feed. Use `--offline` or `--intel <file>` to analyze without a network request from Ashline.
