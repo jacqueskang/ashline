@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "pack_version": "2027-01-01",
-  "generated_at": "2027-01-01T11:25:00Z",
+  "pack_version": "2027-01-02",
+  "generated_at": "2027-01-02T10:36:09Z",
   "currency": "USD",
   "models": {
     "azure/claude-fable-5": {
@@ -1157,10 +1157,10 @@
     "azure/gpt-5.6-sol": {
       "provider": "azure",
       "tier": "mid",
-      "input_per_1m": 4.0,
-      "output_per_1m": 20.0,
-      "cached_input_per_1m": 0.4,
-      "cache_write_per_1m": 5.0,
+      "input_per_1m": 5.0,
+      "output_per_1m": 30.0,
+      "cached_input_per_1m": 0.5,
+      "cache_write_per_1m": 6.25,
       "supports_prompt_caching": true,
       "supports_batch": true,
       "batch_discount_pct": 50.0,
@@ -6583,10 +6583,10 @@
     "openrouter/gemini-3.6-flash": {
       "provider": "openrouter",
       "tier": "mid",
-      "input_per_1m": 0.75,
-      "output_per_1m": 3.75,
-      "cached_input_per_1m": 0.075,
-      "cache_write_per_1m": 0.041667,
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-3.8-flash",
       "downgrade_candidates": [
@@ -6613,10 +6613,10 @@
     "openrouter/gemini-3.7-flash": {
       "provider": "openrouter",
       "tier": "mid",
-      "input_per_1m": 0.75,
-      "output_per_1m": 3.75,
-      "cached_input_per_1m": 0.075,
-      "cache_write_per_1m": 0.041667,
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
       "lossless_replacement": "openrouter/gemini-3.8-flash",
       "downgrade_candidates": [
@@ -6643,10 +6643,10 @@
     "openrouter/gemini-3.8-flash": {
       "provider": "openrouter",
       "tier": "mid",
-      "input_per_1m": 0.75,
-      "output_per_1m": 3.75,
-      "cached_input_per_1m": 0.075,
-      "cache_write_per_1m": 0.041667,
+      "input_per_1m": 1.5,
+      "output_per_1m": 7.5,
+      "cached_input_per_1m": 0.15,
+      "cache_write_per_1m": 0.083333,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/gemini-3.5-flash-lite"
@@ -7946,9 +7946,9 @@
     "openrouter/mistral-5-flash": {
       "provider": "openrouter",
       "tier": "nano",
-      "input_per_1m": 0.084,
-      "output_per_1m": 0.24,
-      "cached_input_per_1m": 0.01,
+      "input_per_1m": 0.168,
+      "output_per_1m": 0.48,
+      "cached_input_per_1m": 0.02,
       "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/mistral-5-nano"
@@ -7967,9 +7967,9 @@
     "openrouter/mistral-5-nano": {
       "provider": "openrouter",
       "tier": "nano",
-      "input_per_1m": 0.042,
-      "output_per_1m": 0.12,
-      "cached_input_per_1m": 0.005,
+      "input_per_1m": 0.084,
+      "output_per_1m": 0.24,
+      "cached_input_per_1m": 0.01,
       "supports_prompt_caching": true,
       "canonical_model": "mistral-5-nano",
       "supports_reasoning": true,
@@ -7987,6 +7987,8 @@
       "tier": "mid",
       "input_per_1m": 0.5,
       "output_per_1m": 1.5,
+      "cached_input_per_1m": 0.05,
+      "supports_prompt_caching": true,
       "downgrade_candidates": [
         "openrouter/mistral-5-flash",
         "openrouter/mistral-5-nano"
